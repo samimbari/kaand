@@ -15,11 +15,10 @@ const MOODS = {
   words: { m: 116, sc: 'khamaj', r: [0, 5, 3, 4], ...FILMI, c: '....1..1....1...', v: 'tumbi', l: 'a...6.5.4.5.6...5.4.2.4.0.......' },
   music: { m: 122, sc: 'kafi', r: [0, 0, 5, 6], ...BHANGRA, c: '....1.......1...', v: 'tumbi', l: '0.0.3.2.0...6.5.4.4.3.2.3...2...', sw: .12 },
   zomato: { m: 108, sc: 'khamaj', r: [0, 0, 6, 0], ...BHANGRA, c: '....1.1.....1.1.', v: 'tumbi', l: '2.4.4...5.4.5.6.4.2.2...1.2.0...', sw: .28 },
-  snap: { m: 140, sc: 'bhairav', r: [0, 1, 0, 6], ...BHANGRA, c: '..1...1...1...11', v: 'tumbi', l: '0.1.2.1.0.0.4...5.4.2.1.2.1.0...' },
   swiggy: { m: 114, sc: 'kafi', r: [0, 3, 0, 6], ...BHANGRA, c: '....1.......1..1', v: 'strings', l: '0.0.2.3.4...3.2.4.4.6.5.4.3.2...', sw: .2 },
   inbox: { m: 128, sc: 'khamaj', r: [0, 3, 0, 4], ...BHANGRA, c: '..1...1...1...1.', v: 'tumbi', l: '0.2.0.2.4...4.5.4.2.0.2.4...2...', sw: .16 },
   time: { m: 110, sc: 'bilawal', r: [0, 4, 3, 4], ...FILMI, c: '....1.......1.1.', v: 'strings', l: '0...2.4.5...4.2.4...5.6.a...6...', sw: .18 },
-  bestie: { m: 92, sc: 'bilawal', r: [0, 4, 3, 0], ...FILMI, c: '....1.......1...', v: 'bansuri', l: '4...4.5.4.2.....0.2.4...5.4.2...', sw: .24 },
+  streak: { m: 92, sc: 'bilawal', r: [0, 4, 3, 0], ...FILMI, c: '....1.......1...', v: 'bansuri', l: '4...4.5.4.2.....0.2.4...5.4.2...', sw: .24 },
   line: { m: 76, sc: 'bhairav', r: [0, 1, 0, 0], ...SLOW, c: '................', v: 'bansuri', l: '4.......5...4...2...1...0.......' },
   evidence: { m: 94, sc: 'bhairav', r: [0, 1, 0, 6], ...FILMI, c: '....1.......1..1', v: 'strings', l: '0.0.1...0.0.2...1.1.2.1.0.......' },
   verdict: { m: 116, sc: 'bilawal', r: [0, 3, 4, 0], ...BHANGRA, c: '....1.......1111', v: 'strings', l: '4.4.4.5.6...a...6.5.4.5.4.......', sw: .2 },
@@ -32,7 +31,7 @@ const MOODS = {
   credits: { m: 84, sc: 'yaman', r: [0, 5, 1, 4], ...SLOW, c: '....1.......1...', v: 'bansuri', l: '4...6.a.6...4...3.4.2...1.0.....', sw: .2 }
 };
 // a real song that suits each card, to add with Instagram's own music sticker
-export const SONG = { bingo: 'Ilahi', thennow: 'Purani Jeans', rapid: 'Chaiyya Chaiyya', report: 'Papa Kehte Hain', flags: 'Badtameez Dil', horoscope: 'Aane Wala Pal', poster: 'Om Shanti Om', numbers: 'Nagada Sang Dhol', year: 'Chak De! India', missing: 'Kabhi Alvida Naa Kehna', clock: 'Raat Akeli Hai', best: 'Kala Chashma', comment: 'Kuch Toh Log Kahenge', fans: 'Tera Yaar Hoon Main', words: 'Baatein Kuch Ankahee Si', music: 'Dil Chahta Hai', zomato: 'Khaike Paan Banaraswala', swiggy: 'Chicken Kuk-Doo-Koo', time: 'Ek Main Aur Ek Tu', inbox: 'Paisa Yeh Paisa', snap: 'Selfie Le Le Re', bestie: 'Yeh Dosti', line: 'Jhooth Bole Kauva Kaate', evidence: 'Dil Toh Baccha Hai Ji', verdict: 'Apna Time Aayega', credits: 'Kal Ho Naa Ho' };
+export const SONG = { bingo: 'Ilahi', thennow: 'Purani Jeans', rapid: 'Chaiyya Chaiyya', report: 'Papa Kehte Hain', flags: 'Badtameez Dil', horoscope: 'Aane Wala Pal', poster: 'Om Shanti Om', numbers: 'Nagada Sang Dhol', year: 'Chak De! India', missing: 'Kabhi Alvida Naa Kehna', clock: 'Raat Akeli Hai', best: 'Kala Chashma', comment: 'Kuch Toh Log Kahenge', fans: 'Tera Yaar Hoon Main', words: 'Baatein Kuch Ankahee Si', music: 'Dil Chahta Hai', zomato: 'Khaike Paan Banaraswala', swiggy: 'Chicken Kuk-Doo-Koo', time: 'Ek Main Aur Ek Tu', inbox: 'Paisa Yeh Paisa', streak: 'Yeh Dosti', line: 'Jhooth Bole Kauva Kaate', evidence: 'Dil Toh Baccha Hai Ji', verdict: 'Apna Time Aayega', credits: 'Kal Ho Naa Ho' };
 export const moods = Object.keys(MOODS);
 const hz = n => 220 * 2 ** (n / 12); let hiss;
 const noise = c => { if (hiss?.rate !== c.sampleRate) { const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; hiss = { rate: c.sampleRate, b }; } const n = c.createBufferSource(); n.buffer = hiss.b; return n; };

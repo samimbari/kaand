@@ -14,16 +14,16 @@ On a free GitHub plan the repository must be public for this. Never put a secret
 
 ## How friends connect
 
-No friend needs a developer account, an MCP address or Claude. They open the site in Safari or Chrome and tap one button. It walks through every login that is switched on, one after the other.
+No friend needs a developer account, uploads a file or pastes anything. They open the site in Safari or Chrome and tap **Connect everything**. It walks through every login that is switched on, one after the other. A login switches itself on when its line in `docs/config.js` is filled in; until then the app shows "Soon".
 
-| Service | How | What you set up once |
+| Service | What the login gives | What you set up once |
 | --- | --- | --- |
-| Google | OAuth login. Reads Swiggy order emails and counts ride, shopping, ticket and travel receipts | A Google client ID, and each friend's Gmail as a test user |
-| Instagram | OAuth login. The account must be public, and creator or business | A Meta app, the login helper, and each friend as an Instagram tester |
-| Spotify | OAuth login | A Spotify app, and each friend under User Management (five at most) |
-| Zomato | A screen recording of their order history, read on the phone. Zomato doesn't allow outside apps to log in | Nothing |
-| Snapchat | One screenshot of the Chat screen, for streaks. Snapchat's login shares only a name and Bitmoji | Nothing |
-| Screen time | One screenshot of Screen Time or Digital Wellbeing, for the Instagram job title. Instagram doesn't share this | Nothing |
+| Google | Swiggy order emails, plus counts of ride, shopping, ticket, travel and Zomato emails | A Google client ID, and each friend's Gmail as a test user |
+| Instagram | Posts and comments. The account must be public, and creator or business | A Meta app, the login helper, and each friend as an Instagram tester |
+| Spotify | Top artists and songs | A Spotify app, and each friend under User Management (five at most) |
+| Snapchat | Name and Bitmoji | A Snap Kit app, and each friend as a demo user (up to 30) |
+
+Three things no app shares are asked as one-tap questions in the story: daily Instagram time, how often they order on Zomato, and their longest Snapchat streak.
 
 ### Google
 
@@ -47,6 +47,13 @@ No friend needs a developer account, an MCP address or Claude. They open the sit
 2. Add the redirect address exactly: `https://samimbari.github.io/kaand/`
 3. Put the Client ID in `docs/config.js`. It isn't a secret.
 
+### Snapchat
+
+1. At developers.snap.com, create an app and turn on **Login Kit** for web, with display name, Bitmoji and external ID.
+2. Redirect address: `https://samimbari.github.io/kaand/`
+3. Add each friend's Snapchat username as a demo user. No review is needed for them.
+4. Put the public OAuth client ID in `docs/config.js` as `SNAPCHAT_CLIENT_ID`. It isn't a secret.
+
 ## Music
 
 `docs/music.js` plays original dhol, tumbi, harmonium, bansuri and string grooves. Nothing is a film recording or tune. Each card also names a real song to add with Instagram's music sticker.
@@ -57,4 +64,4 @@ No friend needs a developer account, an MCP address or Claude. They open the sit
 
 ## Privacy
 
-Logins stay in the browser tab, and the Google login is dropped as soon as the receipts are read. Screenshots and recordings are read on the device by Tesseract (in `docs/ocr`, Apache 2.0). Nothing is sent anywhere else. A circle code holds only totals and the names of top commenters.
+Logins stay in the browser tab, and the Google and Snapchat logins are dropped as soon as they have been read. Nothing is sent anywhere else. A circle code holds only totals and the names of top commenters.

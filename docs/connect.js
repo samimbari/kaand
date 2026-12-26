@@ -1,6 +1,6 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER } from './config.js';
-import { when, toText, fromText, blend } from './scan.js';
+import { SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, SNAPCHAT_CLIENT_ID } from './config.js';
+import { when, toText, fromText, blend } from './lines.js';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
 const here = location.origin + location.pathname;
@@ -9,8 +9,8 @@ async function call(url, opt) { let r; try { r = await fetch(url, opt); } catch 
 // ---- Instagram ----
 const G = 'https://graph.instagram.com/';
 const ig = (path, p, t) => call(G + path + '?' + new URLSearchParams({ ...p, access_token: t }));
-export const igServer = INSTAGRAM_SERVER.replace(/\/$/, '');
-export async function igConnect(token) { const me = await ig('me', { fields: 'user_id,username' }, token); box.set('ig', token); box.set('igUser', me.username); return me.username; }
+const igServer = INSTAGRAM_SERVER.replace(/\/$/, '');
+async function igConnect(token) { const me = await ig('me', { fields: 'user_id,username' }, token); box.set('ig', token); box.set('igUser', me.username); return me.username; }
 export async function igData(tick) {
   const t = box.get('ig'), me = await ig('me', { fields: 'user_id,username,name,profile_picture_url,followers_count,media_count' }, t), media = []; let after = '', done = false;
   for (let p = 0; p < 12 && !done; p++) {
@@ -27,9 +27,7 @@ export async function picture(u) { const i = await load(u) || (igServer && /inst
 
 // ---- Spotify (PKCE, so no secret is needed) ----
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-export const spId = () => { try { return SPOTIFY_CLIENT_ID || localStorage.getItem('sp_id') || ''; } catch { return SPOTIFY_CLIENT_ID; } };
-export const setSpId = v => { try { localStorage.setItem('sp_id', v); } catch { } };
-export const returnAddress = here;
+const spId = () => SPOTIFY_CLIENT_ID;
 export async function spData() {
   const h = { headers: { Authorization: 'Bearer ' + box.get('sp') } }, A = 'https://api.spotify.com/v1/me/', soft = p => p.catch(e => { if (e.message === 'login') throw e; return { items: [], err: e }; });
   const [a, t, r] = await Promise.all([soft(call(A + 'top/artists?time_range=long_term&limit=10', h)), soft(call(A + 'top/tracks?time_range=long_term&limit=20', h)), soft(call(A + 'player/recently-played?limit=50', h))]);
@@ -42,6 +40,7 @@ const random = n => b64(crypto.getRandomValues(new Uint8Array(n))), GMAIL = 'htt
 const AUTH = {
   ig: { name: 'Instagram', on: () => !!igServer, url: st => igServer + '/login?st=' + st },
   sp: { name: 'Spotify', on: () => !!spId(), url: async (st, v) => 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: spId(), response_type: 'code', redirect_uri: here, scope: 'user-top-read user-read-recently-played', state: st, code_challenge_method: 'S256', code_challenge: b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))) }) },
+  sc: { name: 'Snapchat', on: () => !!SNAPCHAT_CLIENT_ID, url: st => 'https://accounts.snapchat.com/accounts/oauth2/auth?' + new URLSearchParams({ client_id: SNAPCHAT_CLIENT_ID, response_type: 'token', redirect_uri: here, scope: ['display_name', 'bitmoji.avatar', 'external_id'].map(x => 'https://auth.snapchat.com/oauth2/api/user.' + x).join(' '), state: st }) },
   google: { name: 'Google', on: () => !!GOOGLE_CLIENT_ID, url: st => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, response_type: 'token', redirect_uri: here, scope: 'openid profile ' + GMAIL, state: st, prompt: 'select_account' }) }
 };
 export const canLogin = k => !!AUTH[k]?.on();
@@ -57,6 +56,7 @@ export async function returning(tick) {
     else {
       if (has('error')) throw Error(`${name} login was cancelled or timed out. Please try again.`);
       if (a.k === 'sp') box.set('sp', (await call('https://accounts.spotify.com/api/token', { method: 'POST', body: new URLSearchParams({ client_id: spId(), grant_type: 'authorization_code', code: q.get('code'), redirect_uri: here, code_verifier: a.v }) })).access_token);
+      if (a.k === 'sc') { const m = (await call('https://kit.snapchat.com/v1/me', { method: 'POST', headers: { Authorization: 'Bearer ' + h.get('access_token'), 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '{me{displayName bitmoji{avatar} externalId}}' }) })).data?.me || {}; box.set('sc', { name: m.displayName || '', pic: m.bitmoji?.avatar || null }); if (m.displayName && !box.get('name')) box.set('name', m.displayName.split(' ')[0].slice(0, 18)); }
       if (a.k === 'google') { if (!(h.get('scope') || '').includes('gmail.readonly')) throw Error('Google signed you in, but reading your receipts wasn’t ticked. Try again and tick that box.'); const r = await inbox(h.get('access_token'), tick); if (box.era !== era) return gone(); if (r.orders.length) box.set('swiggy', toText(blend(fromText(box.get('swiggy')), r.orders))); if (r.name && !box.get('name')) box.set('name', r.name.slice(0, 18)); box.set('google', r.counts); }
     }
   } catch (e) { console.error(e.detail || e); notes.push(e.message === 'net' ? `Couldn’t reach ${name}. Check your connection and try again.` : a.k === 'google' && e.status === 403 ? 'Google receipts aren’t switched on for this app yet.' : /^(api|login)$/.test(e.message) ? `${name} didn’t accept the login. ${e.detail && e.detail.length < 160 ? e.detail : 'Please try again.'}` : e.message); }
@@ -72,11 +72,12 @@ export function swiggyOrder(lines, sent) {
   if (!r || !w || (w.y || sent.getFullYear()) !== 2026) return null; const p = n => String(n).padStart(2, 0); return { d: `2026-${p(w.mo + 1)}-${p(w.d)} ${p(w.h)}:${p(w.mi)}`, r: r.replace(/\|/g, ' '), items: items.map(x => x.replace(/[|;]/g, ' ')).join('; ') || 'Something tasty', a };
 }
 const REAL = ' -category:promotions -in:sent -subject:(refund OR cancelled OR failed) after:2025/12/31 before:2027/01/02';
-export const SEARCH = {
+const SEARCH = {
   rides: 'from:(uber.com OR olacabs.com OR rapido.bike) subject:("trip with" OR invoice OR receipt)' + REAL,
   parcels: 'from:(amazon.in OR flipkart.com OR myntra.com OR ajio.com OR nykaa.com OR meesho.com) subject:delivered' + REAL,
   movies: 'from:(bookmyshow.com OR bookmyshow.email OR district.in OR insider.in OR pvrcinemas.com) subject:(ticket OR tickets OR booking OR confirmed)' + REAL,
   trips: 'from:(irctc.co.in OR makemytrip.com OR goindigo.in OR airindia.com OR akasaair.com OR cleartrip.com OR ixigo.com OR redbus.in OR goibibo.com OR confirmtkt.com) subject:(ticket OR itinerary OR booking OR confirmed)' + REAL,
+  zomato: 'from:zomato.com subject:(order OR ordering)' + REAL,
   unread: 'category:promotions is:unread after:2025/12/31 before:2027/01/02'
 };
 async function inbox(token, tick = () => { }) {
@@ -87,14 +88,3 @@ async function inbox(token, tick = () => { }) {
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < ids.length) { const m = await again(`${G}/${ids[i++]}?format=full`), h = html(m?.payload || {}); if (h) { const d = new DOMParser().parseFromString(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt())), 'text/html'); d.querySelectorAll('style,script,title').forEach(e => e.remove()); const L = [], W = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT); while (W.nextNode()) { const t = W.currentNode.data.replace(/\s+/g, ' ').trim(); if (t) L.push(t); } const x = swiggyOrder(L, new Date(+m.internalDate)); if (x) out.set(x.d + x.r, x); } tick(++n / ids.length, out.size); } }));
   return { orders: [...out.values()].sort((a, b) => a.d < b.d ? 1 : -1), counts, name: await who };
 }
-
-const ask = (app, tip) => `Use my connected ${app} tools to look at my order history. Only read it. Don't place, change or pay for anything.${tip}
-
-List every delivered ${app} food order from 2026, one per line, in exactly this format:
-2026-03-14 22:10 | Restaurant name | Item; Item | 320
-
-That is the date and time in India time, the restaurant, the items separated by semicolons, and the total in rupees. If you can't see the time, leave it out. If you can only see some of my orders, list those. Never guess an order. Write nothing except the lines.`;
-export const FOOD = {
-  zomato: { name: 'Zomato', how: 'In Claude, connect Zomato.', prompt: ask('Zomato', ' Use any one of my saved addresses, and ask for one month at a time from January to December, because it shows only 20 orders at once.') },
-  swiggy: { name: 'Swiggy', how: 'In Claude, add a custom connector with <code>https://mcp.swiggy.com/food</code>', prompt: ask('Swiggy', '') }
-};
