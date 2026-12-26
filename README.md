@@ -1,6 +1,6 @@
 # Kaand
 
-Show me your kaand. A year wrap for a small circle of friends. Connect Instagram, Spotify and food orders, answer silly questions, and get judged one animated card at a time. Every card can be shared to an Instagram story as a photo or a video with music.
+Show me your kaand. A year wrap for a small circle of friends. Connect Instagram, Spotify, Snapchat, Zomato and Swiggy, answer silly questions, and get judged one animated card at a time. Every card can be shared to an Instagram story as a photo or a video with music.
 
 The site is the `docs` folder: plain files, no build step.
 
@@ -22,8 +22,8 @@ Your account must be public, and creator or business.
 
 For friends, a one-tap login button needs the small helper in `worker`, which runs free on Cloudflare:
 
-1. Fill in `IG_APP_ID` and `FRIENDS` in `worker/wrangler.toml`.
-2. In that folder run `npx wrangler deploy`, then `npx wrangler secret put IG_APP_SECRET`.
+1. Copy `.env.example` to `.env` and fill in the Instagram lines. Git ignores `.env`, so it never reaches GitHub.
+2. Run `npx wrangler login` once, then `npm run deploy-login`.
 3. In the Meta app, add `https://YOUR-WORKER-ADDRESS/callback` as the redirect address, and add each friend as an Instagram tester.
 4. Put the worker's address in `docs/config.js`.
 
@@ -34,9 +34,13 @@ For friends, a one-tap login button needs the small helper in `worker`, which ru
 3. Put the Client ID in `docs/config.js`. It isn't a secret.
 4. Add each friend under User Management. Spotify allows five people.
 
-## Zomato and Swiggy
+## Snapchat
 
-They only let approved apps such as Claude read orders. The app gives you a request to send to Claude, and you paste the answer back.
+Snapchat's login shares only a name and Bitmoji, so the app reads Snapchat's own data export instead. At accounts.snapchat.com open My Data, turn on **Export JSON Files**, leave Memories and Chat Media off, and choose the zip in the app. It can take up to a week to arrive.
+
+## Zomato and Swiggy, separately
+
+They connect separately. Both only let approved apps such as Claude read orders, so the app gives you a request to send to Claude, and you paste the answer back.
 
 ## Music
 
@@ -48,4 +52,4 @@ They only let approved apps such as Claude read orders. The app gives you a requ
 
 ## Privacy
 
-Logins stay in the browser tab. Posts, songs, orders and messages are read on the device and not sent anywhere else. A circle code holds only totals and the names of top commenters.
+Logins stay in the browser tab. Posts, songs, orders and snap history are read on the device and not sent anywhere else. A circle code holds only totals and the names of top commenters.

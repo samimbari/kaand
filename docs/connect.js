@@ -48,11 +48,13 @@ export async function returning() {
   try { const r = await call('https://accounts.spotify.com/api/token', { method: 'POST', body: new URLSearchParams({ client_id: spId(), grant_type: 'authorization_code', code: q.get('code'), redirect_uri: here, code_verifier: s.v }) }); box.set('sp', r.access_token); return ''; } catch { return 'Spotify didn’t accept the login. Check the client ID and that this page’s address is on its redirect list.'; }
 }
 
-export const FOOD_PROMPT = `Use my connected Zomato and Swiggy tools to look at my order history. Only read it. Don't place, change or pay for anything.
+const ask = (app, tip) => `Use my connected ${app} tools to look at my order history. Only read it. Don't place, change or pay for anything.${tip}
 
-For Zomato, use any one of my saved addresses, and ask for one month at a time from January to December, because it shows only 20 orders at once.
-
-List every delivered food order from 2026, one per line, in exactly this format:
+List every delivered ${app} food order from 2026, one per line, in exactly this format:
 2026-03-14 22:10 | Restaurant name | Item; Item | 320
 
 That is the date and time in India time, the restaurant, the items separated by semicolons, and the total in rupees. If you can't see the time, leave it out. If you can only see some of my orders, list those. Never guess an order. Write nothing except the lines.`;
+export const FOOD = {
+  zomato: { name: 'Zomato', how: 'In Claude, connect Zomato.', prompt: ask('Zomato', ' Use any one of my saved addresses, and ask for one month at a time from January to December, because it shows only 20 orders at once.') },
+  swiggy: { name: 'Swiggy', how: 'In Claude, add a custom connector with <code>https://mcp.swiggy.com/food</code>', prompt: ask('Swiggy', '') }
+};

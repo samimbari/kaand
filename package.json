@@ -1,1 +1,11 @@
-{"name":"kaand","version":"2.0.0","private":true,"type":"module","scripts":{"start":"node dev/server.js","test":"node --test"}}
+{
+  "name": "kaand",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node dev/server.js",
+    "test": "node --test",
+    "deploy-login": "node --env-file=.env dev/deploy-login.js"
+  }
+}

@@ -81,7 +81,7 @@ export function quiz(s, r = Math.random) {
   return Q;
 }
 
-export const summary = (s, extra = {}) => ({ posts: s.n, likes: s.likes || 0, comments: s.comments, gap: s.gap, streak: s.streak, late: s.late, words: s.words, emoji: s.emojiTotal, albums: s.albums, reels: s.reels, laughs: s.laughs, replies: s.replies, memes: 0, score: 0, type: s.type.name, title: s.type.film, fans: Object.fromEntries(s.fans.slice(0, 40)), jokers: Object.fromEntries(Object.entries(s.jokers).sort((a, b) => b[1] - a[1]).slice(0, 40)), ...extra });
+export const summary = (s, extra = {}) => ({ posts: s.n, likes: s.likes || 0, comments: s.comments, gap: s.gap, streak: s.streak, late: s.late, words: s.words, emoji: s.emojiTotal, albums: s.albums, reels: s.reels, laughs: s.laughs, replies: s.replies, snaps: 0, snapstreak: 0, score: 0, type: s.type.name, title: s.type.film, fans: Object.fromEntries(s.fans.slice(0, 40)), jokers: Object.fromEntries(Object.entries(s.jokers).sort((a, b) => b[1] - a[1]).slice(0, 40)), ...extra });
 
 // awards across the friend group
 export function awards(M) {
@@ -94,7 +94,8 @@ export function awards(M) {
   best('Novelist in residence', m => m.words, n => `Averages ${n} words a caption.`, 8);
   best('Emoji addict', m => m.emoji, n => `${n} emoji in captions alone.`, 5);
   best('Funniest comment section', m => m.laughs, n => `Made people laugh ${n} times.`, 3);
-  best('Meme dealer', m => m.memes, n => `Sent ${n} reels and memes. No survivors.`, 5);
+  best('Snap addict', m => m.snaps, n => `Sent ${n.toLocaleString('en-IN')} snaps. Mostly ceilings.`, 10);
+  best('Keeper of the flame', m => m.snapstreak, n => `Kept a ${n} day streak alive. Commitment does exist.`, 3);
   best('Actually replies', m => m.replies, n => `${n} replies. Raised right.`, 3);
   best('Sponsored by food delivery', m => m.orders || 0, n => `${n} orders. The kitchen is decorative.`, 5);
   best('Biggest spender on dinner', m => m.spent || 0, n => `₹${n.toLocaleString('en-IN')} on delivery. No regrets, some regrets.`, 1000);
@@ -105,19 +106,19 @@ export function awards(M) {
   return out;
 }
 
-// optional: Instagram's own message export, read on this device only
-export function memes(threads, myName) {
-  const fix = s => { try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(s, c => { const n = c.charCodeAt(0); if (n > 255) throw 0; return n; })); } catch { return s; } };
-  const sent = {}, got = {}; let mine = 0, theirs = 0, laughed = 0, threeAm = 0, k = 0; const near = new Map();
-  threads.forEach(t => (t.messages || []).forEach(m => {
-    const d = new Date(m.timestamp_ms); if (d.getFullYear() !== 2026) return; const who = fix(m.sender_name || ''), i = who === myName, x = fix(m.content || ''), room = fix(t.title || '');
-    if (m.share?.link && /instagram\.com\/(reel|p|tv|stories)/.test(m.share.link)) { if (i) { mine++; sent[room] = (sent[room] || 0) + 1; if ((m.reactions || []).some(r => /[😂🤣😭💀]/u.test(fix(r.reaction || '')))) laughed++; } else { theirs++; got[who] = (got[who] || 0) + 1; } }
-    if (i && d.getHours() >= 1 && d.getHours() < 5) threeAm++; if (i && /^(k|ok|kk|hmm+|okay)\.?$/i.test(x.trim())) k++;
-  }));
-  const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0] || null;
-  return { mine, theirs, laughed, threeAm, k, victim: top(sent), dealer: top(got) };
+// ---- Snapchat's own data export, read on this device only ----
+export function snaps(files) {
+  const names = {}; Object.values(files.friends || {}).forEach(l => Array.isArray(l) && l.forEach(f => { if (f?.Username && f['Display Name']) names[f.Username] = f['Display Name']; }));
+  const read = o => Object.entries(o || {}).flatMap(([key, l]) => Array.isArray(l) ? l.map(m => {
+    const old = /^(Sent|Received) /.test(key), who = old ? m.To || m.From : key, group = m['Conversation Title'], d = new Date(String(m.Created || '').replace(' UTC', 'Z').replace(' ', 'T'));
+    return { who: group || names[who] || who, group: !!group, me: old ? /^Sent/.test(key) : m.IsSender ?? m.isSender ?? false, d, type: m['Media Type'] };
+  }) : []).filter(m => m.who && m.d.getFullYear() === 2026);
+  const S = read(files.snap_history), C = read(files.chat_history), all = S.length ? S : C; if (!all.length) return null;
+  const P = {}; all.forEach(m => { const p = P[m.who] ||= { who: m.who, group: m.group, out: 0, in: 0, a: new Set, b: new Set }; m.me ? (p.out++, p.a.add(dayNo(m.d))) : (p.in++, p.b.add(dayNo(m.d))); });
+  const L = Object.values(P), one = L.filter(p => !p.group), sort = (l, k) => [...l].sort((a, b) => k(b) - k(a)), pals = sort(one.length ? one : L, p => p.out + p.in), near = m => { let best = 0, run = 0, last = -9; m.forEach(d => { run = d === last + 1 ? run + 1 : 1; last = d; best = Math.max(best, run); }); return best; };
+  one.forEach(p => { p.streak = near([...p.a].filter(d => p.b.has(d)).sort((a, b) => a - b)); }); const st = sort(one, p => p.streak)[0], ghost = sort(one.filter(p => p.in >= 5 && p.in > p.out * 2), p => p.in - p.out)[0], out = all.filter(m => m.me), late = all.filter(m => m.d.getHours() >= 23 || m.d.getHours() < 5).length, day = count(all.map(m => dayNo(m.d)))[0], t = all.map(m => +m.d).sort((a, b) => a - b);
+  return { snaps: S.length > 0, sent: out.length, got: all.length - out.length, videos: out.filter(m => m.type === 'VIDEO').length, chats: C.filter(m => m.me).length, people: L.length, late: Math.round(late / all.length * 100), busy: { day: day[0], n: day[1] }, from: dayNo(new Date(t[0])), to: dayNo(new Date(t.at(-1))), pals: pals.slice(0, 5).map(p => ({ who: p.who, out: p.out, in: p.in })), streak: st?.streak > 1 ? { who: st.who, n: st.streak } : null, ghost: ghost ? { who: ghost.who, in: ghost.in, out: ghost.out } : null };
 }
-export const owner = threads => { const c = new Map(); threads.forEach(t => new Set((t.participants || []).map(p => p.name)).forEach(n => c.set(n, (c.get(n) || 0) + 1))); return [...c].sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]); };
 
 // ---- music and food ----
 const uniq = a => [...new Set(a)];
@@ -155,7 +156,9 @@ export function flow(D, ids, r = Math.random) {
   const Q = {}, has = id => ids.includes(id), three = (list, i = 0) => mix(list.slice(0, 3).map((x, k) => [x, k === i]), r);
   if (D.s?.n) quiz(D.s, r).forEach(q => { const k = /How many/.test(q.q) ? 'numbers' : /disappear/.test(q.q) ? 'missing' : /commented/.test(q.q) ? 'fans' : /emoji/.test(q.q) ? 'words' : 'year'; Q[k] = q; });
   if (D.music?.artists.length > 2) Q.music = { q: 'Who was your number one artist?', opts: three(D.music.artists.map(a => a.name)), tell: `${D.music.artists[0].name}. As if you didn’t know.` };
-  if (D.food) { const f = D.food; Q.food = f.places.length > 2 && f.places[0][1] > f.places[1][1] ? { q: 'Which kitchen basically raised you this year?', opts: three(f.places.map(p => p[0])), tell: `${f.places[0][0]}, ${f.places[0][1]} times.` } : null; }
+  const f = D.zomato, g = D.swiggy, b = D.snap; if (b?.pals.length > 2 && b.pals[0].out + b.pals[0].in > b.pals[1].out + b.pals[1].in) Q.bestie = { q: 'Who did you snap with the most?', opts: three(b.pals.map(p => p.who)), tell: `${b.pals[0].who}. Obviously.` };
+  if (g?.dishes.length > 2 && g.dishes[0][1] > g.dishes[1][1]) Q.swiggy = { q: 'What do you order on Swiggy without even thinking?', opts: three(g.dishes.map(p => p[0])), tell: `${g.dishes[0][0]}, ${g.dishes[0][1]} times.` };
+  if (f) Q.zomato = f.places.length > 2 && f.places[0][1] > f.places[1][1] ? { q: 'Which Zomato kitchen basically raised you?', opts: three(f.places.map(p => p[0])), tell: `${f.places[0][0]}, ${f.places[0][1]} times.` } : null;
   const out = [], silly = k => out.push({ kind: 'ask', key: k, q: SILLY[k][0], opts: SILLY[k][1].map(o => [o, null]) });
   ids.forEach(id => { if (id === 'line') silly('line'); if (id === 'bingo') out.push({ kind: 'multi', key: 'bingo', q: 'Tap everything you did in 2026', opts: BINGO.map(o => [o, null]) }); if (id === 'rapid') RAPID.forEach((o, k) => out.push({ kind: 'quick', key: 'r' + k, q: k ? 'Quick, pick one' : 'Rapid fire. Don’t think', opts: o.map(x => [x, null]) })); if (id === 'report') ['money', 'villain', 'prop'].forEach(silly); if (id === 'credits') silly('sequel'); if (Q[id]) out.push({ kind: 'guess', ...Q[id] }); if (has(id)) out.push({ kind: 'card', id }); });
   return out;
@@ -164,11 +167,12 @@ export function verdict(D) {
   if (D.s?.n) return D.s.type;
   if (D.food && (!D.music || D.food.n > 60)) return { name: 'The Regular', film: 'Table for One, Again', genre: 'Culinary drama', line: 'Every delivery rider in the city knows your gate. That is a kind of fame.' };
   if (D.music) return { name: 'The Soundtrack', film: 'On Repeat', genre: 'Musical', line: 'You didn’t live through 2026. You scored it.' };
+  if (D.snap) return { name: 'The Flame Keeper', film: 'One Blurry Selfie', genre: 'Slow burn romance', line: 'You kept in touch the hard way: daily, badly lit, and mostly from bed.' };
   return { name: 'The Natural', film: 'Unscripted', genre: 'Slice of life', line: 'No gimmicks, no strategy. Just you, and it worked all year.' };
 }
 
 // ---- circle codes: friends swap one line of text, no server needed ----
-const NUMS = ['posts', 'likes', 'comments', 'gap', 'streak', 'late', 'words', 'emoji', 'albums', 'reels', 'laughs', 'replies', 'memes', 'score', 'orders', 'spent'];
+const NUMS = ['posts', 'likes', 'comments', 'gap', 'streak', 'late', 'words', 'emoji', 'albums', 'reels', 'laughs', 'replies', 'snaps', 'snapstreak', 'score', 'orders', 'spent'];
 export function clean(b) {
   const o = {}; for (const k of NUMS) { const n = Number(b?.[k]); o[k] = Number.isFinite(n) ? Math.max(0, Math.min(1e9, Math.round(n * 10) / 10)) : 0; }
   o.u = String(b?.u || '').toLowerCase().slice(0, 30); o.type = String(b?.type || '').slice(0, 40); o.title = String(b?.title || '').slice(0, 40);
