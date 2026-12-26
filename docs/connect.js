@@ -1,0 +1,58 @@
+// Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
+import { SPOTIFY_CLIENT_ID, INSTAGRAM_SERVER } from './config.js';
+const KEY = 'kaand26';
+export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
+const here = location.origin + location.pathname;
+async function call(url, opt) { let r; try { r = await fetch(url, opt); } catch { throw Error('net'); } const o = await r.json().catch(() => ({})); if (!r.ok || o.error) { const e = Error(r.status === 401 || o.error?.code === 190 ? 'login' : 'api'); e.detail = o.error?.message || o.error_description || String(r.status); throw e; } return o; }
+
+// ---- Instagram ----
+const G = 'https://graph.instagram.com/';
+const ig = (path, p, t) => call(G + path + '?' + new URLSearchParams({ ...p, access_token: t }));
+export const igServer = INSTAGRAM_SERVER.replace(/\/$/, '');
+export async function igConnect(token) { const me = await ig('me', { fields: 'user_id,username' }, token); box.set('ig', token); box.set('igUser', me.username); return me.username; }
+export async function igData(tick) {
+  const t = box.get('ig'), me = await ig('me', { fields: 'user_id,username,name,profile_picture_url,followers_count,media_count' }, t), media = []; let after = '', done = false;
+  for (let p = 0; p < 12 && !done; p++) {
+    const r = await ig('me/media', { fields: 'id,caption,media_type,media_product_type,media_url,thumbnail_url,timestamp,like_count,comments_count', limit: '50', ...(after && { after }) }, t);
+    media.push(...(r.data || []).filter(m => new Date(m.timestamp).getFullYear() === 2026)); const last = r.data?.at(-1); after = r.paging?.cursors?.after; done = !r.paging?.next || !after || !last || new Date(last.timestamp).getFullYear() < 2026; tick(.1 + p * .05);
+  }
+  const busy = media.filter(m => m.comments_count).sort((a, b) => b.comments_count - a.comments_count).slice(0, 60), C = {}; let ok = true, i = 0;
+  await Promise.all(Array.from({ length: 5 }, async () => { while (i < busy.length) { const m = busy[i++]; try { C[m.id] = (await ig(m.id + '/comments', { fields: 'text,timestamp,username,like_count,replies{username,text,timestamp}', limit: '50' }, t)).data || []; } catch { ok = false; } } }));
+  if (busy.length && !Object.values(C).some(l => l.length)) ok = false;
+  return { me: { username: me.username, name: me.name || me.username, pic: me.profile_picture_url || null }, commentsOk: ok, media: media.map(m => ({ id: m.id, caption: m.caption || '', type: m.media_product_type === 'REELS' || m.media_type === 'VIDEO' ? 'reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'album' : 'photo', img: (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url || m.thumbnail_url) || null, t: m.timestamp, likes: m.like_count ?? null, comments: m.comments_count || 0, list: (C[m.id] || []).map(c => ({ u: c.username || '', x: c.text || '', t: c.timestamp, l: c.like_count || 0, r: (c.replies?.data || []).map(r => ({ u: r.username || '', x: r.text || '', t: r.timestamp })) })) })) };
+}
+const load = (u, ms = 12000) => new Promise(r => { const i = new Image, t = setTimeout(() => r(null), ms); i.crossOrigin = 'anonymous'; i.onload = () => { clearTimeout(t); r(i); }; i.onerror = () => { clearTimeout(t); r(null); }; i.src = u; });
+export async function picture(u) { const i = await load(u) || (igServer && /instagram|fbcdn/.test(u) ? await load(`${igServer}/img?u=${encodeURIComponent(u)}`) : null); if (!i) return null; const k = Math.min(1, 1300 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(1, i.width * k | 0); c.height = Math.max(1, i.height * k | 0); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; }
+
+// ---- Spotify (PKCE, so no secret is needed) ----
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const spId = () => { try { return SPOTIFY_CLIENT_ID || localStorage.getItem('sp_id') || ''; } catch { return SPOTIFY_CLIENT_ID; } };
+export const setSpId = v => { try { localStorage.setItem('sp_id', v); } catch { } };
+export const returnAddress = here;
+export async function spLogin() {
+  const v = b64(crypto.getRandomValues(new Uint8Array(48))), st = b64(crypto.getRandomValues(new Uint8Array(16))); box.set('spv', { v, st });
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: spId(), response_type: 'code', redirect_uri: here, scope: 'user-top-read user-read-recently-played', state: st, code_challenge_method: 'S256', code_challenge: b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))) });
+}
+export async function spData() {
+  const h = { headers: { Authorization: 'Bearer ' + box.get('sp') } }, A = 'https://api.spotify.com/v1/me/', soft = p => p.catch(e => { if (e.message === 'login') throw e; return { items: [] }; });
+  const [a, t, r] = await Promise.all([soft(call(A + 'top/artists?time_range=long_term&limit=10', h)), soft(call(A + 'top/tracks?time_range=long_term&limit=20', h)), soft(call(A + 'player/recently-played?limit=50', h))]);
+  return { artists: (a.items || []).map(x => ({ name: x.name, genres: x.genres || [], img: x.images?.[0]?.url || null })), tracks: (t.items || []).map(x => ({ name: x.name, artists: (x.artists || []).map(y => y.name) })), recent: (r.items || []).map(x => x.played_at) };
+}
+
+// coming back from a login page
+export async function returning() {
+  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)); if (![q.get('code'), q.get('error'), h.get('ig'), h.get('igerror')].some(Boolean)) return ''; history.replaceState(null, '', location.pathname);
+  if (h.get('igerror')) return h.get('igerror') === 'friends' ? 'This one is only for a small circle. Ask for your username to be added.' : 'Instagram login didn’t finish. Please try again.';
+  if (h.get('ig')) { try { await igConnect(h.get('ig')); return ''; } catch { return 'Instagram login didn’t finish. Please try again.'; } }
+  const s = box.get('spv'); box.set('spv', null); if (q.get('error') || !s || s.st !== q.get('state')) return 'Spotify login was cancelled or timed out. Please try again.';
+  try { const r = await call('https://accounts.spotify.com/api/token', { method: 'POST', body: new URLSearchParams({ client_id: spId(), grant_type: 'authorization_code', code: q.get('code'), redirect_uri: here, code_verifier: s.v }) }); box.set('sp', r.access_token); return ''; } catch { return 'Spotify didn’t accept the login. Check the client ID and that this page’s address is on its redirect list.'; }
+}
+
+export const FOOD_PROMPT = `Use my connected Zomato and Swiggy tools to look at my order history. Only read it. Don't place, change or pay for anything.
+
+For Zomato, use any one of my saved addresses, and ask for one month at a time from January to December, because it shows only 20 orders at once.
+
+List every delivered food order from 2026, one per line, in exactly this format:
+2026-03-14 22:10 | Restaurant name | Item; Item | 320
+
+That is the date and time in India time, the restaurant, the items separated by semicolons, and the total in rupees. If you can't see the time, leave it out. If you can only see some of my orders, list those. Never guess an order. Write nothing except the lines.`;

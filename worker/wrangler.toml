@@ -1,0 +1,7 @@
+name = "kaand-login"
+main = "index.js"
+compatibility_date = "2026-11-01"
+[vars]
+IG_APP_ID = ""
+SITE = "https://samimbari.github.io/kaand/"
+FRIENDS = ""
