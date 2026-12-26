@@ -94,6 +94,7 @@ export function awards(M) {
   best('Novelist in residence', m => m.words, n => `Averages ${n} words a caption.`, 8);
   best('Emoji addict', m => m.emoji, n => `${n} emoji in captions alone.`, 5);
   best('Funniest comment section', m => m.laughs, n => `Made people laugh ${n} times.`, 3);
+  best('Employee of the year at Instagram', m => m.scroll, n => `${clock(n)} a day. Promote this person.`, 30);
   best('Snap addict', m => m.snaps, n => `Sent ${n.toLocaleString('en-IN')} snaps. Mostly ceilings.`, 10);
   best('Keeper of the flame', m => m.snapstreak, n => `Kept a ${n} day streak alive. Commitment does exist.`, 3);
   best('Actually replies', m => m.replies, n => `${n} replies. Raised right.`, 3);
@@ -120,6 +121,15 @@ export function snaps(files) {
   return { snaps: S.length > 0, sent: out.length, got: all.length - out.length, videos: out.filter(m => m.type === 'VIDEO').length, chats: C.filter(m => m.me).length, people: L.length, late: Math.round(late / all.length * 100), busy: { day: day[0], n: day[1] }, from: dayNo(new Date(t[0])), to: dayNo(new Date(t.at(-1))), pals: pals.slice(0, 5).map(p => ({ who: p.who, out: p.out, in: p.in })), streak: st?.streak > 1 ? { who: st.who, n: st.streak } : null, ghost: ghost ? { who: ghost.who, in: ghost.in, out: ghost.out } : null };
 }
 
+// Instagram minutes a day -> a job title
+const JOBS = [[10, 'Ghost Employee', 'Nobody has seen you online since the interview.'], [30, 'Unpaid Volunteer', 'Pops in, likes one dog, leaves. Suspicious self-control.'], [60, 'Reels Intern', 'Shows promise. Still remembers to blink.'], [120, 'Junior Scroll Analyst', 'Says “one last reel” in every meeting.'], [180, 'Senior Reels Executive', 'Your thumb has a stronger grip than your career.'], [240, 'Regional Head of Reels', 'Sends 40 reels before breakfast. Leads by example.'], [360, 'Vice President, Scrolling', 'Hasn’t seen sunlight. Has seen every dance trend.'], [1e9, 'Basically Owns Instagram', 'The app calls you to ask if it’s okay to sleep.']];
+export const clock = m => m < 60 ? `${m} min` : `${m / 60 | 0}h${m % 60 ? ` ${m % 60}m` : ''}`;
+export const job = m => { if (!(m > 0)) return null; const j = JOBS.find(x => m < x[0]); return { m, title: j[1], line: j[2], days: Math.round(m * 365 / 1440) }; };
+// receipt counts from Gmail; nothing to show if they are all zero
+export const receipts = g => g && ['rides', 'parcels', 'movies', 'trips', 'unread'].some(k => g[k] > 0) ? { rides: 0, parcels: 0, movies: 0, trips: 0, unread: 0, ...g } : null;
+// the quick version: just streaks, read off a screenshot or typed in
+export const quickSnap = l => { const pals = l.filter(p => p.who && p.streak > 0).sort((a, b) => b.streak - a.streak).slice(0, 8); return pals.length ? { quick: true, pals, total: sum(pals.map(p => p.streak)), streak: { who: pals[0].who, n: pals[0].streak } } : null; };
+
 // ---- music and food ----
 const uniq = a => [...new Set(a)];
 export function music(top) {
@@ -139,7 +149,7 @@ export function orders(text) {
 export function food(list) {
   if (!list.length) return null; const n = list.length, spent = Math.round(sum(list.map(o => o.a))), timed = list.filter(o => o.timed), late = timed.length ? Math.round(timed.filter(o => o.d.getHours() >= 23 || o.d.getHours() < 5).length / timed.length * 100) : null;
   const dy = Array(7).fill(0); list.forEach(o => dy[o.d.getDay()]++); const perDay = count(list.map(o => dayNo(o.d)))[0];
-  return { n, spent, late, places: count(list.map(o => o.r)), dishes: count(list.flatMap(o => o.items)), day: dy.indexOf(Math.max(...dy)), big: [...list].sort((a, b) => b.a - a.a)[0], most: perDay[1], first: list[0].d };
+  return { n, spent, late, places: count(list.map(o => o.r)), dishes: count(list.flatMap(o => o.items).filter(x => x !== 'Something tasty')), day: dy.indexOf(Math.max(...dy)), big: [...list].sort((a, b) => b.a - a.a)[0], most: perDay[1], first: list[0].d };
 }
 
 // ---- the whole film: guesses mixed with silly questions, each before the card it belongs to ----
@@ -156,7 +166,8 @@ export function flow(D, ids, r = Math.random) {
   const Q = {}, has = id => ids.includes(id), three = (list, i = 0) => mix(list.slice(0, 3).map((x, k) => [x, k === i]), r);
   if (D.s?.n) quiz(D.s, r).forEach(q => { const k = /How many/.test(q.q) ? 'numbers' : /disappear/.test(q.q) ? 'missing' : /commented/.test(q.q) ? 'fans' : /emoji/.test(q.q) ? 'words' : 'year'; Q[k] = q; });
   if (D.music?.artists.length > 2) Q.music = { q: 'Who was your number one artist?', opts: three(D.music.artists.map(a => a.name)), tell: `${D.music.artists[0].name}. As if you didn’t know.` };
-  const f = D.zomato, g = D.swiggy, b = D.snap; if (b?.pals.length > 2 && b.pals[0].out + b.pals[0].in > b.pals[1].out + b.pals[1].in) Q.bestie = { q: 'Who did you snap with the most?', opts: three(b.pals.map(p => p.who)), tell: `${b.pals[0].who}. Obviously.` };
+  const f = D.zomato, g = D.swiggy, b = D.snap, pull = p => p.streak || p.out + p.in; if (b?.pals.length > 2 && pull(b.pals[0]) > pull(b.pals[1])) Q.bestie = { q: b.quick ? 'Who is your longest streak with?' : 'Who did you snap with the most?', opts: three(b.pals.map(p => p.who)), tell: `${b.pals[0].who}. Obviously.` };
+  if (D.time) { const m = D.time.m, up = m > 780 ? m - 330 : Math.round(m * 1.8 / 5) * 5 + 5, dn = m < 4 ? m + 20 : Math.round(m * .5); Q.time = { q: 'How long are you on Instagram every day?', opts: mix([[clock(m), true], [clock(up), false], [clock(dn), false]], r), tell: `${clock(m)}. Your phone doesn’t lie.` }; }
   if (g?.dishes.length > 2 && g.dishes[0][1] > g.dishes[1][1]) Q.swiggy = { q: 'What do you order on Swiggy without even thinking?', opts: three(g.dishes.map(p => p[0])), tell: `${g.dishes[0][0]}, ${g.dishes[0][1]} times.` };
   if (f) Q.zomato = f.places.length > 2 && f.places[0][1] > f.places[1][1] ? { q: 'Which Zomato kitchen basically raised you?', opts: three(f.places.map(p => p[0])), tell: `${f.places[0][0]}, ${f.places[0][1]} times.` } : null;
   const out = [], silly = k => out.push({ kind: 'ask', key: k, q: SILLY[k][0], opts: SILLY[k][1].map(o => [o, null]) });
@@ -172,12 +183,12 @@ export function verdict(D) {
 }
 
 // ---- circle codes: friends swap one line of text, no server needed ----
-const NUMS = ['posts', 'likes', 'comments', 'gap', 'streak', 'late', 'words', 'emoji', 'albums', 'reels', 'laughs', 'replies', 'snaps', 'snapstreak', 'score', 'orders', 'spent'];
+const NUMS = ['posts', 'likes', 'comments', 'gap', 'streak', 'late', 'words', 'emoji', 'albums', 'reels', 'laughs', 'replies', 'snaps', 'snapstreak', 'scroll', 'score', 'orders', 'spent'];
 export function clean(b) {
   const o = {}; for (const k of NUMS) { const n = Number(b?.[k]); o[k] = Number.isFinite(n) ? Math.max(0, Math.min(1e9, Math.round(n * 10) / 10)) : 0; }
-  o.u = String(b?.u || '').toLowerCase().slice(0, 30); o.type = String(b?.type || '').slice(0, 40); o.title = String(b?.title || '').slice(0, 40);
+  o.u = String(b?.u || '').toLowerCase().slice(0, 30); const i = String(b?.i || '').replace(/\W/g, '').slice(0, 8); if (i) o.i = i; o.type = String(b?.type || '').slice(0, 40); o.title = String(b?.title || '').slice(0, 40);
   const m = src => Object.fromEntries(Object.entries(src && typeof src === 'object' ? src : {}).filter(([u, n]) => /^[\w.]{1,30}$/.test(u) && Number.isFinite(n)).slice(0, 12).map(([u, n]) => [u.toLowerCase(), Math.max(0, Math.min(1e5, n))]));
   o.fans = m(b?.fans); o.jokers = m(b?.jokers); return o;
 }
 export const encode = o => 'M26.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(clean(o))))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-export const decode = text => { const M = new Map(); for (const [, c] of String(text).matchAll(/M26\.([\w-]+)/g)) try { const o = clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt())))); if (/^[\w. ]{1,30}$/.test(o.u)) M.set(o.u, o); } catch { } return [...M.values()]; };
+export const decode = text => { const M = new Map(); for (const [, c] of String(text).matchAll(/M26\.([\w-]+)/g)) try { const o = clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt())))); if (/^[\p{L}\p{M}\p{N}_. '’-]{1,30}$/u.test(o.u)) M.set(o.i || o.u, o); } catch { } return [...M.values()]; };
