@@ -144,7 +144,9 @@ export const SILLY = {
 };
 // things no app will share, so we just ask: one tap, no uploads. Each choice carries its number.
 export const TAPS = {
-  time: ['scroll', 'How long are you on Instagram every day? Be honest', [['Under 30 minutes', 20], ['About an hour', 60], ['Around 2 hours', 120], ['3 to 4 hours', 210], ['5 hours or more', 330], ['I’m never not on it', 600]]],
+  tune: ['tune', 'What did your headphones suffer through?', [['One song, again and again', 5, 'The same song. Again.', 'The singer has filed a complaint. Your neighbours signed it.'], ['Old sad Hindi songs', 5, 'Rain, window, repeat', 'Nothing happened. You just like staring out of cabs.'], ['Punjabi, at full volume', 4, 'One-person baraat', 'You don’t enter rooms. You arrive.'], ['Whatever reels played', 3, 'Fifteen seconds of everything', 'You know every chorus and not one full song.'], ['Podcasts, to feel clever', 3, 'Two times speed', 'Every sentence starts with “So I was listening to this podcast”.']]],
+  swiggytap: ['swiggytap', 'And how often does Swiggy see you?', [['Never. Loyal to Zomato', 0], ['Only when it rains', 12], ['Every weekend', 52], ['3 or 4 times a week', 180], ['Is there another way to eat?', 365]]],
+  time: ['scroll', 'How long are you on Instagram every day?', [['Under 30 minutes', 20], ['About an hour', 60], ['Around 2 hours', 120], ['3 to 4 hours', 210], ['5 hours or more', 330], ['I’m never not on it', 600]]],
   zomato: ['zomato', 'How often does Zomato see you?', [['Never. I cook', 0], ['Once a month', 12], ['Once a week', 52], ['3 or 4 times a week', 180], ['Every day. Don’t judge', 365]]],
   streak: ['streak', 'Your longest Snapchat streak alive right now?', [['I don’t do streaks', 0], ['Under 50 days', 30], ['50 to 200 days', 120], ['200 to 500 days', 350], ['Over 500 days', 600]]]
 };
@@ -159,13 +161,24 @@ export function flow(D, ids, r = Math.random) {
   if (g?.dishes.length > 2 && g.dishes[0][1] > g.dishes[1][1]) Q.swiggy = { q: 'What do you order on Swiggy without even thinking?', opts: three(g.dishes.map(p => p[0])), tell: `${g.dishes[0][0]}, ${g.dishes[0][1]} times.` };
   if (g && g.places.length > 2 && g.places[0][1] > g.places[1][1] && !Q.swiggy) Q.swiggy = { q: 'Which kitchen basically raised you this year?', opts: three(g.places.map(p => p[0])), tell: `${g.places[0][0]}, ${g.places[0][1]} times.` };
   const out = [], silly = k => out.push({ kind: 'ask', key: k, q: SILLY[k][0], opts: SILLY[k][1].map(o => [o, null]) });
-  ids.forEach(id => { if (TAPS[id]) out.push({ kind: 'oath', key: TAPS[id][0], q: TAPS[id][1], opts: TAPS[id][2].map(o => [o[0], null]) }); if (id === 'line') silly('line'); if (id === 'bingo') out.push({ kind: 'multi', key: 'bingo', q: 'Tap everything you did in 2026', opts: BINGO.map(o => [o, null]) }); if (id === 'rapid') RAPID.forEach((o, k) => out.push({ kind: 'quick', key: 'r' + k, q: k ? 'Quick, pick one' : 'Rapid fire. Don’t think', opts: o.map(x => [x, null]) })); if (id === 'report') ['money', 'villain', 'prop'].forEach(silly); if (id === 'credits') silly('sequel'); if (Q[id]) out.push({ kind: 'guess', ...Q[id] }); if (has(id)) out.push({ kind: 'card', id }); });
+  ids.forEach(id => { if (TAPS[id]) out.push({ kind: 'oath', key: TAPS[id][0], q: TAPS[id][1], opts: TAPS[id][2].map(o => [o[0], null]) }); if (id === 'line') silly('line'); if (id === 'bingo') out.push({ kind: 'multi', key: 'bingo', q: 'Tap everything you did in 2026', opts: BINGO.map(o => [o, null]) }); if (id === 'rapid') RAPID.forEach((o, k) => out.push({ kind: 'quick', key: 'r' + k, q: k ? 'Quick, pick one' : 'Rapid fire. Don’t think', opts: o.map(x => [x, null]) })); if (id === 'report') ['money', (has('evidence') || has('credits')) && 'villain', (has('flags') || has('credits')) && 'prop'].filter(Boolean).forEach(silly); if (id === 'credits') silly('sequel'); if (Q[id]) out.push({ kind: 'guess', ...Q[id] }); if (has(id)) out.push({ kind: 'card', id }); });
   return out;
 }
+// verdicts for people who only tapped: the strongest answer wins
+const TAPPED = [
+  [A => tapped('time', A)[1] > 300 && 6, ['The Landlord', 'Reel Estate', 'Saga', 'Instagram is your house. The rest of us are just renting.']],
+  [A => Math.max(tapped('zomato', A)[1], A.swiggytap ? tapped('swiggytap', A)[1] : 0) > 300 && 5.5, ['The Regular', 'Table for One, Again', 'Culinary drama', 'Every delivery rider in the city knows your gate. That is a kind of fame.']],
+  [A => tapped('streak', A)[1] > 300 && 5.2, ['The Streak Keeper', 'Photo of a Ceiling', 'Survival drama', 'You never miss a day. You also never say anything.']],
+  [A => A.tune === TAPS.tune[2][0][0] && 5, ['The Loop', 'From the Top', 'Musical', 'You found one good song and saw no reason to keep looking.']],
+  [A => A.tune === TAPS.tune[2][1][0] && 5, ['The Sad Hero', 'Rain, Window, Repeat', 'Romance', 'Nobody broke your heart. You keep it ready, just in case.']],
+  [A => A.tune === TAPS.tune[2][2][0] && 4, ['The Baraat', 'Volume Is a Lifestyle', 'Action musical', 'Wherever you go, a wedding seems to be starting.']],
+  [A => A.tune === TAPS.tune[2][3][0] && 3, ['The Fifteen-Second Fan', 'Chorus Only', 'Trailer', 'You love music. You have never heard the second half of it.']],
+  [A => A.tune === TAPS.tune[2][4][0] && 3, ['The Professor', 'As I Was Saying', 'Documentary', 'You have facts. You will share them. Nobody asked.']]];
 export function verdict(D) {
   if (D.s?.n) return D.s.type;
   if (D.food && (!D.music || D.food.n > 60)) return { name: 'The Regular', film: 'Table for One, Again', genre: 'Culinary drama', line: 'Every delivery rider in the city knows your gate. That is a kind of fame.' };
   if (D.music) return { name: 'The Soundtrack', film: 'On Repeat', genre: 'Musical', line: 'You didn’t live through 2026. You scored it.' };
+  if (D.answers?.scroll) { const w = TAPPED.map(([f, v]) => [f(D.answers) || 0, v]).sort((a, b) => b[0] - a[0])[0]; if (w[0]) return { name: w[1][0], film: w[1][1], genre: w[1][2], line: w[1][3] }; }
   return { name: 'The Natural', film: 'Unscripted', genre: 'Slice of life', line: 'No gimmicks, no strategy. Just you, and it worked all year.' };
 }
 

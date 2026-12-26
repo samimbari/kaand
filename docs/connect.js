@@ -12,9 +12,9 @@ const ig = (path, p, t) => call(G + path + '?' + new URLSearchParams({ ...p, acc
 const igServer = INSTAGRAM_SERVER.replace(/\/$/, '');
 async function igConnect(token) { const me = await ig('me', { fields: 'user_id,username' }, token); box.set('ig', token); box.set('igUser', me.username); return me.username; }
 export async function igData(tick) {
-  const t = box.get('ig'), me = await ig('me', { fields: 'user_id,username,name,profile_picture_url,followers_count,media_count' }, t), media = []; let after = '', done = false;
+  const t = box.get('ig'), me = await ig('me', { fields: 'user_id,username,name,profile_picture_url,followers_count,media_count' }, t), media = []; let after = '', done = false, F = 'id,caption,media_type,media_product_type,media_url,thumbnail_url,timestamp,like_count,comments_count';
   for (let p = 0; p < 12 && !done; p++) {
-    const r = await ig('me/media', { fields: 'id,caption,media_type,media_product_type,media_url,thumbnail_url,timestamp,like_count,comments_count', limit: '50', ...(after && { after }) }, t);
+    const page = f => ig('me/media', { fields: f, limit: '50', ...(after && { after }) }, t); let r; try { r = await page(F); } catch (e) { if (e.message !== 'api' || !F.includes('caption')) throw e; r = await page(F = F.replace('caption,', '')); } // Meta's own pages disagree on whether this login may read captions
     media.push(...(r.data || []).filter(m => new Date(m.timestamp).getFullYear() === 2026)); const last = r.data?.at(-1); after = r.paging?.cursors?.after; done = !r.paging?.next || !after || !last || new Date(last.timestamp).getFullYear() < 2026; tick(.1 + p * .05);
   }
   const busy = media.filter(m => m.comments_count).sort((a, b) => b.comments_count - a.comments_count).slice(0, 60), C = {}; let ok = true, i = 0;
@@ -28,8 +28,8 @@ export async function picture(u) { const i = await load(u) || (igServer && /inst
 // ---- Spotify (PKCE, so no secret is needed) ----
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const spId = () => SPOTIFY_CLIENT_ID;
-export async function spData() {
-  const h = { headers: { Authorization: 'Bearer ' + box.get('sp') } }, A = 'https://api.spotify.com/v1/me/', soft = p => p.catch(e => { if (e.message === 'login') throw e; return { items: [], err: e }; });
+async function spRead(token) {
+  const h = { headers: { Authorization: 'Bearer ' + token } }, A = 'https://api.spotify.com/v1/me/', soft = p => p.catch(e => { if (e.message === 'login') throw e; return { items: [], err: e }; });
   const [a, t, r] = await Promise.all([soft(call(A + 'top/artists?time_range=long_term&limit=10', h)), soft(call(A + 'top/tracks?time_range=long_term&limit=20', h)), soft(call(A + 'player/recently-played?limit=50', h))]);
   if (a.err && t.err) throw a.err;
   return { artists: (a.items || []).map(x => ({ name: x.name, genres: x.genres || [], img: x.images?.[0]?.url || null })), tracks: (t.items || []).map(x => ({ name: x.name, artists: (x.artists || []).map(y => y.name) })), recent: (r.items || []).map(x => x.played_at) };
@@ -44,24 +44,24 @@ const AUTH = {
   google: { name: 'Google', on: () => !!GOOGLE_CLIENT_ID, url: st => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, response_type: 'token', redirect_uri: here, scope: 'openid profile ' + GMAIL, state: st, prompt: 'select_account' }) }
 };
 export const canLogin = k => !!AUTH[k]?.on();
-export async function login(k, then = []) { const v = random(48), st = random(16); box.set('auth', { k, v, st, then }); location.href = await AUTH[k].url(st, v); }
-/* coming back: finishes the login, then moves on to the next service if "Connect all" was used */
+export async function login(k) { const v = random(48), st = random(16); box.set('auth', { k, v, st }); location.href = await AUTH[k].url(st, v); }
+/* coming back: finishes the login and says which one, whether it worked, and what to tell the person */
 export async function returning(tick) {
-  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), has = k => q.get(k) || h.get(k); if (!['code', 'error', 'access_token', 'ig', 'igerror'].some(has)) return ''; history.replaceState(null, '', location.pathname);
-  const era = box.era, a = box.get('auth') || {}, gone = () => new Promise(() => { }), notes = box.get('notes') || []; const name = AUTH[a.k]?.name || 'That'; box.set('auth', null);
+  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), has = k => q.get(k) || h.get(k); if (!['code', 'error', 'access_token', 'ig', 'igerror'].some(has)) return null; history.replaceState(null, '', location.pathname);
+  const era = box.era, a = box.get('auth') || {}, gone = () => new Promise(() => { }), notes = []; let shut = false; const name = AUTH[a.k]?.name || 'That'; box.set('auth', null);
   try {
     if (!a.st || a.st !== has('state')) throw Error(`${name} login was cancelled or timed out. Please try again.`);
-    if (h.get('igerror')) throw Error(h.get('igerror') === 'friends' ? 'This one is only for a small circle. Ask for your Instagram username to be added.' : 'Instagram login didn’t finish. Please try again.');
-    if (h.get('ig')) await igConnect(h.get('ig'));
+    if (h.get('igerror')) throw Error(h.get('igerror') === 'friends' ? 'This login is only for a small circle. Ask for your Instagram username to be added, or tap “Just ask me”.' : 'Instagram login didn’t finish. It needs a creator or business account and an invite. If you don’t have those, tap “Just ask me”.');
+    if (h.get('ig')) { await igConnect(h.get('ig')); box.set('next', ['sp', 'google', 'sc'].filter(k => canLogin(k) && (k !== 'sp' || h.get('sp')))); }
     else {
       if (has('error')) throw Error(`${name} login was cancelled or timed out. Please try again.`);
-      if (a.k === 'sp') box.set('sp', (await call('https://accounts.spotify.com/api/token', { method: 'POST', body: new URLSearchParams({ client_id: spId(), grant_type: 'authorization_code', code: q.get('code'), redirect_uri: here, code_verifier: a.v }) })).access_token);
+      if (a.k === 'sp') box.set('sp', await spRead((await call('https://accounts.spotify.com/api/token', { method: 'POST', body: new URLSearchParams({ client_id: spId(), grant_type: 'authorization_code', code: q.get('code'), redirect_uri: here, code_verifier: a.v }) })).access_token));
       if (a.k === 'sc') { const m = (await call('https://kit.snapchat.com/v1/me', { method: 'POST', headers: { Authorization: 'Bearer ' + h.get('access_token'), 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '{me{displayName bitmoji{avatar} externalId}}' }) })).data?.me || {}; box.set('sc', { name: m.displayName || '', pic: m.bitmoji?.avatar || null }); if (m.displayName && !box.get('name')) box.set('name', m.displayName.split(' ')[0].slice(0, 18)); }
       if (a.k === 'google') { if (!(h.get('scope') || '').includes('gmail.readonly')) throw Error('Google signed you in, but reading your receipts wasn’t ticked. Try again and tick that box.'); const r = await inbox(h.get('access_token'), tick); if (box.era !== era) return gone(); if (r.orders.length) box.set('swiggy', toText(blend(fromText(box.get('swiggy')), r.orders))); if (r.name && !box.get('name')) box.set('name', r.name.slice(0, 18)); box.set('google', r.counts); }
     }
-  } catch (e) { console.error(e.detail || e); notes.push(e.message === 'net' ? `Couldn’t reach ${name}. Check your connection and try again.` : a.k === 'google' && e.status === 403 ? 'Google receipts aren’t switched on for this app yet.' : /^(api|login)$/.test(e.message) ? `${name} didn’t accept the login. ${e.detail && e.detail.length < 160 ? e.detail : 'Please try again.'}` : e.message); }
+  } catch (e) { console.error(e.detail || e); shut = a.k === 'sp' && e.status === 403; notes.push(shut ? 'Spotify only lets six people into this app, and this account isn’t one of them. No problem, we’ll ask you about music instead.' : e.message === 'net' ? `Couldn’t reach ${name}. Check your connection and try again.` : a.k === 'google' && e.status === 403 ? 'Google receipts aren’t switched on for this app yet.' : /^(api|login)$/.test(e.message) ? `${name} didn’t accept the login. ${e.detail && e.detail.length < 160 ? e.detail : 'Please try again.'}` : e.message); }
   if (box.era !== era) return gone();
-  const next = (a.then || []).filter(k => canLogin(k) && !box.get(k)); if (next.length) { box.set('notes', notes); await login(next[0], next.slice(1)); return gone(); } box.set('notes', null); return notes.join(' ');
+  return { k: a.k, ok: !notes.length, shut, msg: notes.join(' ') };
 }
 
 // ---- Google: one login that covers every app that emails receipts. It is used once and never kept ----
