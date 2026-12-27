@@ -1,14 +1,23 @@
 // One card at a time, for sharing it as a photo or a video. It also asks the tap questions of friends without Instagram.
-import { NAME } from './name.js?v=117';
-import { layers, flat, frame, seconds } from './cards.js?v=117';
-import { question, reveal } from './scroll.js?v=117';
-const MP4 = ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
-export const canShare = !!navigator.canShare;
+import { NAME } from './name.js?v=118';
+import { layers, flat, frame, seconds } from './cards.js?v=118';
+import { question, reveal } from './scroll.js?v=118';
+const MOVES = false; // true brings back the Video button. It has never been tried on a real phone, see TODO.md
+const MP4 = MOVES && ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
+export const canShare = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
 export const canVideo = !!(MP4 && HTMLCanvasElement.prototype.captureStream);
 export const photo = async (card, i) => new File([await new Promise(r => flat(card).toBlob(r, 'image/jpeg', .93))], `${NAME.toLowerCase()}-2026-${String(i + 1).padStart(2, '0')}-${card.id}.jpg`, { type: 'image/jpeg' });
+/* hands the pictures over: through the phone's share sheet, or, inside another app's browser that has none, as pictures to hold and save. On a computer they are downloaded. true when it worked, false when she changed her mind, null when the phone wants one more tap */
 export async function give(files) {
-  try { if (canShare && navigator.canShare({ files })) { await navigator.share({ files }); return true; } } catch (e) { if (e.name === 'AbortError') return false; if (e.name === 'NotAllowedError') return null; }
+  if (canShare) try { const L = navigator.canShare({ files }) ? files : files.slice(0, 1); await navigator.share({ files: L }); return true; } catch (e) { if (e.name === 'AbortError') return false; if (e.name === 'NotAllowedError') return null; }
+  if (matchMedia('(pointer:coarse)').matches) return hold(files);
   files.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3); }, i * 350)); return true;
+}
+const data = f => new Promise(r => { const a = new FileReader; a.onload = () => r(a.result); a.onerror = () => r(''); a.readAsDataURL(f); });
+export async function hold(files) {
+  const L = await Promise.all(files.map(data)), el = document.createElement('div'), before = document.activeElement; el.className = 'player hold'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Save the picture');
+  el.innerHTML = `<div class="top"><h2 tabindex="-1">Hold to save</h2><button class="ic" aria-label="Close">×</button></div><div class="shots">${L.map(u => `<img alt="Your card" src="${u}">`).join('')}</div><p class="tip">Then add it to your story from your photos. If holding does nothing, open your invite link in Safari or Chrome.</p>`;
+  document.body.append(el); el.querySelector('h2').focus({ preventScroll: true }); const off = () => { removeEventListener('keydown', key, true); el.remove(); before?.focus?.({ preventScroll: true }); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); off(); } }; addEventListener('keydown', key, true); el.querySelector('button').onclick = off; return true;
 }
 export function play(items, cards, { answer, end, start = 0, single = false }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = document.createElement('div'); el.className = 'player'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Your ' + NAME + ' 2026 story');

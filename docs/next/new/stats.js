@@ -83,7 +83,7 @@ export function analyse(data, now = new Date()) {
   const today = Math.min(dayNo(now), dayNo(new Date(2026, 11, 31))); s.gap = 0;
   [...days, Math.max(today, days.at(-1))].forEach((d, i, a) => { if (i && d - a[i - 1] > s.gap) { s.gap = d - a[i - 1]; s.gapFrom = a[i - 1]; s.gapTo = i === a.length - 1 ? null : d; } });
   const max = top(Object.values(s.cal)), bd = +Object.keys(s.cal)[max]; s.busiest = { day: bd, n: s.cal[bd] };
-  s.reels = P.filter(p => p.type === 'reel').length; s.odd = s.me.posts > 0 && n > s.me.posts; /* Instagram gave more posts for 2026 than it counts on the profile, so some may be ones that followers don't see. No total is shown then, because it would clash with the profile */ s.albums = P.filter(p => p.type === 'album').length; s.photos = n - s.reels - s.albums;
+  s.reels = P.filter(p => p.type === 'reel').length; s.odd = s.more || s.me.posts > 0 && n > s.me.posts; /* Instagram gave more posts for 2026 than it counts on the profile, so some may be ones that followers don't see. No total is shown then, because it would clash with the profile */ s.albums = P.filter(p => p.type === 'album').length; s.photos = n - s.reels - s.albums;
   const liked = P.filter(p => p.likes != null); s.likes = liked.length ? sum(liked.map(p => p.likes)) : null; s.comments = sum(P.map(p => p.comments));
   s.best = [...P].sort((a, b) => (b.likes ?? -1) - (a.likes ?? -1) || b.comments - a.comments)[0];
   s.talked = [...P].sort((a, b) => b.comments - a.comments)[0];

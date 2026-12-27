@@ -1,13 +1,13 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { NAME } from './name.js?v=117';
-import { SONG } from './songs.js?v=117';
-import { beside } from './brand.js?v=117';
-import { become } from './become.js?v=117';
-import { flags, status, twist } from './flags.js?v=117';
-import { rewind } from './festive.js?v=117';
-import { shares, records } from './share.js?v=117';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=117';
+import { NAME } from './name.js?v=118';
+import { SONG } from './songs.js?v=118';
+import { beside } from './brand.js?v=118';
+import { become } from './become.js?v=118';
+import { flags, status, twist } from './flags.js?v=118';
+import { rewind } from './festive.js?v=118';
+import { shares, records } from './share.js?v=118';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=118';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -251,6 +251,7 @@ put('from', 'note', { text: any('last', LAST[shape(s, season1(s))]), line: `From
     const [hero, line] = flew ? [`${nice(rec.n)} views`, 'One reel did that. I’m still not over it.'] : rise ? [`${Math.floor(rise.x * 10) / 10}x the ${rise.k}`, `On a usual ${rise.k === 'views' ? 'reel' : 'post'}, against my 2025. Same me, better year.`] : s.odd ? s.weeks > 7 ? [`${s.weeks} weeks`, 'In a row, with something new in every one.'] : [T.name, 'My 2026, in a few good moments.'] : s.reels > 11 ? [`${s.reels} reels`, 'And not one of them edited itself.'] : s.daysOn > 19 ? [`${s.daysOn} days`, 'That’s how often I showed up in 2026.'] : s.gapTo && s.gap > 30 ? ['I came back', `After ${s.gap} days. Best decision of my 2026.`] : n6(s) ? [`${s.n} posts`, 'Every one of them made by me.'] : [T.name, 'My 2026, in a few good moments.'];
     put('proud', 'proud', { kicker: `${first === 'You' ? 'My' : first + '’s'} 2026`, post: b, hero, line, theme: 'dark', label: 'Your story card', tip: 'Tag a friend from your year with Instagram’s mention sticker.', extra: true });
     for (const [id, c] of shares(D, any, flew ? 'views' : rise ? '' : /reels$/.test(hero) ? 'reels' : /days$/.test(hero) ? 'days' : /weeks$/.test(hero) ? 'weeks' : '')) put(id, c.kind, { ...c, extra: true }); }
+  if (s?.more) { const out = new Set(['numbers', 'hearts', 'views', 'open', 'thennow', 'missing', 'comeback', 'again', 'year', 'work', 'late', 'chapter0', 'chapter1', 'chapter2', 'chapter3']); for (let i = C.length; i--;) if (out.has(C[i].id) || /^(grew|post)/.test(C[i].id) && C[i].id !== 'poster' && /^Your (most|second|third)/.test(C[i].kicker || '')) C.splice(i, 1); C.forEach(c => { if (/^Your .*(of|in) 2026$/.test(c.kicker || '')) c.kicker = c.kicker.replace(/ (of|in) 2026$/, ', of the ones we could read'); }); C[0].line = `Instagram handed over your latest ${nice(s.n)} posts. Here they come.`; const w = C.find(c => c.id === 'letter'); if (w) w.rows = w.rows.filter(t => !/began|quiet|of the 12|here in/.test(t)); } // only a part of the year came, so nothing here speaks for all of it
   // each chapter has its own sky, see cards.js
   const part = new Map(I ? [['fun', I.fun], ['awards', I.awards], ['year', I.year], ['loved', I.loved], ['built', I.built], ['quiet', I.quiet]].flatMap(([k, L]) => L.map(c => [c.id, k])) : []); C.forEach(c => { c.sky = part.get(c.id) || { hello: 'open', poster: 'open', jury: 'awards', verdict: 'awards', run: 'quiet', letter: 'quiet', from: 'quiet', proud: 'open', creator: 'open', beat: 'awards', credit: 'loved', dare: 'built' }[c.id] || 'fun'; });
   C.forEach(c => { if (!c.tease) c.song = SONG[c.id === 'clock' ? s.body.part : c.id.replace(/^post.*|\d+$/, m => m.startsWith('post') && c.id !== 'poster' ? 'moment' : '')] || SONG.poster; const t = [c.rank, c.kicker, c.hero, c.head, c.text, typeof c.line === 'function' ? '' : c.line, c.why, ...(typeof c.rows === 'function' ? c.rows().flatMap(f => [f[0] ? 'Green flag:' : 'Red flag:', f[1] + '.', f[2]]) : (c.rows || []).flat())].filter(Boolean).join(' '); if (c.intro && c.kind === 'twist') c.alt ||= [c.kicker + '.', c.intro, t.slice(c.kicker.length).trim()].join(' '); c.len ||= Math.round(Math.min(9.5, Math.max(4.4, 2.6 + t.split(/\s+/).length * .24 + (/photo|full|duo|days/.test(c.kind) ? .8 : 0))) * 10) / 10; c.alt ||= t; }); return C;
