@@ -1,23 +1,22 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, SNAPCHAT_CLIENT_ID } from './config.js';
+import { SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js';
 import { when, toText, fromText, blend } from './lines.js';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
 const here = location.origin + location.pathname;
 async function call(url, opt) { let r; try { r = await fetch(url, opt); } catch { throw Error('net'); } const o = await r.json().catch(() => ({})); if (!r.ok || o.error) { const e = Error(r.status === 401 || o.error?.code === 190 ? 'login' : 'api'); e.status = r.status; e.detail = o.error?.message || o.error_description || String(r.status); throw e; } return o; }
 
-// ---- Instagram: the friend types a username, and the helper in /worker reads that account's public posts ----
-const igServer = INSTAGRAM_SERVER.replace(/\/$/, '');
-const KEEP = 'kaand-link', word = () => { const m = location.hash.match(/^#([\w-]{4,64})$/); try { if (m) localStorage.setItem(KEEP, m[1]); return m?.[1] || localStorage.getItem(KEEP) || ''; } catch { return m?.[1] || ''; } }; // the word at the end of the friends' link
-export const linked = !!igServer && !!word(), locked = !!igServer && !linked;
-export const handle = x => String(x || '').trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?#].*$/, '');
-const WHY = { personal: '', typo: 'That doesn’t look like an Instagram username. It has letters, numbers, dots and underscores only.', link: 'This link isn’t the right one any more. Ask the friend who sent it for the new one.', slow: 'That’s a lot of usernames for one hour. Take a break, then try again.', no: 'Kaand only works from its own page. Open the link you were sent.', full: 'Kaand is full for now. Try again later, or answer the seven taps instead.', net: 'Couldn’t reach Kaand’s helper. Check your connection and try again.', x: 'Instagram isn’t answering right now. Try again later, or answer the seven taps instead.' };
-export async function findIg(name) { // says { ok } or why not
-  const u = handle(name); if (!/^(?!.*\.\.|\.|.*\.$)[a-z0-9._]{1,30}$/.test(u)) return { why: 'typo', msg: WHY.typo };
-  let r; try { r = await fetch(`${igServer}/wrap?u=${encodeURIComponent(u)}`, { headers: { 'x-kaand': word() } }); } catch { return { why: 'net', msg: WHY.net }; }
-  const o = await r.json().catch(() => ({})); if (!r.ok || !o.me) return { why: o.error || 'x', msg: WHY[o.error] ?? WHY.x, u };
-  const { sp, ...data } = o; box.set('ig', data); box.set('next', ['sp', 'google', 'sc'].filter(k => canLogin(k) && (k !== 'sp' || sp))); return { ok: true, u };
+// ---- Instagram: the helper in /worker opens a friend's public posts when their Google login, username and mailed code all match ----
+const TRY = 'kaand-try'; try { if (location.hash === '#try') { sessionStorage.setItem(TRY, '1'); history.replaceState(null, '', location.pathname); } } catch { } // #try uses the helper before it is switched on for everyone
+const igServer = (INSTAGRAM_SERVER || ((() => { try { return sessionStorage.getItem(TRY); } catch { } })() ? TRY_SERVER : '')).replace(/\/$/, '');
+export const linked = !!igServer && !!GOOGLE_CLIENT_ID;
+const WHY = { nomatch: 'That username, code and Gmail don’t go together. Check the mail you got, and try again.', locked: 'Too many wrong tries. Wait an hour, then try again.', stranger: 'This Gmail isn’t on the friends’ list, so we’ll go by your taps.', personal: 'Instagram shows Kaand only creator and business accounts, so we’ll go by your taps.', login: 'That Google login has run out. Please connect again.', slow: 'Too many tries from here. Wait an hour, then try again.', full: 'Kaand is full for today, so we’ll go by your taps.', net: 'Couldn’t reach Kaand’s helper. Check your connection and try again.', x: 'Instagram isn’t answering right now, so we’ll go by your taps.' };
+/* asks the helper. With no name and code it only says whether this Gmail is on the list ('code'), so nobody else is asked to type anything */
+export async function findIg(name = '', code = '') {
+  const clean = x => String(x).trim().slice(0, 120).replace(/[^\x21-\x7e]/g, ''); let r; try { r = await fetch(igServer + '/wrap', { headers: { 'x-login': box.get('proof') || '', ...(name && { 'x-name': clean(name), 'x-code': clean(code) }) } }); } catch { return { why: 'net', msg: WHY.net }; }
+  const o = await r.json().catch(() => ({})); if (!r.ok || !o.me) return { why: o.error || 'x', msg: WHY[o.error] || WHY.x }; const { sp, ...data } = o; box.set('ig', data); box.set('proof', null); box.set('next', ['sp', 'sc'].filter(k => canLogin(k) && (k !== 'sp' || sp))); return { ok: true };
 }
+const claims = t => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt()))); } catch { return {}; } };
 const load = (u, ms = 12000) => new Promise(r => { const i = new Image, t = setTimeout(() => r(null), ms); i.crossOrigin = 'anonymous'; i.onload = () => { clearTimeout(t); r(i); }; i.onerror = () => { clearTimeout(t); r(null); }; i.src = u; });
 export async function picture(u) { const i = await load(u); if (!i) return null; const k = Math.min(1, 1300 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(1, i.width * k | 0); c.height = Math.max(1, i.height * k | 0); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; }
 
@@ -36,7 +35,7 @@ const random = n => b64(crypto.getRandomValues(new Uint8Array(n))), GMAIL = 'htt
 const AUTH = {
   sp: { name: 'Spotify', on: () => !!spId(), url: async (st, v) => 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: spId(), response_type: 'code', redirect_uri: here, scope: 'user-top-read user-read-recently-played', state: st, code_challenge_method: 'S256', code_challenge: b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))) }) },
   sc: { name: 'Snapchat', on: () => !!SNAPCHAT_CLIENT_ID, url: st => 'https://accounts.snapchat.com/accounts/oauth2/auth?' + new URLSearchParams({ client_id: SNAPCHAT_CLIENT_ID, response_type: 'token', redirect_uri: here, scope: ['display_name', 'bitmoji.avatar', 'external_id'].map(x => 'https://auth.snapchat.com/oauth2/api/user.' + x).join(' '), state: st }) },
-  google: { name: 'Google', on: () => !!GOOGLE_CLIENT_ID, url: st => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, response_type: 'token', redirect_uri: here, scope: 'openid profile ' + GMAIL, state: st, prompt: 'select_account' }) }
+  google: { name: 'Google', on: () => !!GOOGLE_CLIENT_ID, url: (st, v) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, response_type: linked ? 'token id_token' : 'token', redirect_uri: here, scope: `openid ${linked ? 'email ' : ''}profile ` + GMAIL, state: st, prompt: 'select_account', ...(linked && { nonce: v }) }) }
 };
 export const canLogin = k => !!AUTH[k]?.on();
 export async function login(k) { const v = random(48), st = random(16); box.set('auth', { k, v, st }); location.href = await AUTH[k].url(st, v); }
@@ -49,10 +48,11 @@ export async function returning(tick) {
       if (has('error')) throw Error(`${name} login was cancelled or timed out. Please try again.`);
       if (a.k === 'sp') box.set('sp', await spRead((await call('https://accounts.spotify.com/api/token', { method: 'POST', body: new URLSearchParams({ client_id: spId(), grant_type: 'authorization_code', code: q.get('code'), redirect_uri: here, code_verifier: a.v }) })).access_token));
       if (a.k === 'sc') { const m = (await call('https://kit.snapchat.com/v1/me', { method: 'POST', headers: { Authorization: 'Bearer ' + h.get('access_token'), 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '{me{displayName bitmoji{avatar} externalId}}' }) })).data?.me || {}; box.set('sc', { name: m.displayName || '', pic: m.bitmoji?.avatar || null }); if (m.displayName && !box.get('name')) box.set('name', m.displayName.split(' ')[0].slice(0, 18)); }
-      if (a.k === 'google') { if (!(h.get('scope') || '').includes('gmail.readonly')) throw Error('Google signed you in, but reading your receipts wasn’t ticked. Try again and tick that box.'); const r = await inbox(h.get('access_token'), tick); if (box.era !== era) return gone(); if (r.orders.length) box.set('swiggy', toText(blend(fromText(box.get('swiggy')), r.orders))); if (r.name && !box.get('name')) box.set('name', r.name.slice(0, 18)); box.set('google', r.counts); }
+      if (a.k === 'google') { const proof = h.get('id_token') || '', may = (h.get('scope') || '').includes('gmail.readonly'); if (linked) { if (claims(proof).nonce !== a.v) throw Error('Google login was cancelled or timed out. Please try again.'); box.set('proof', proof); const r = await findIg(); if (box.era !== era) return gone(); const mine = r.why === 'code'; if (!mine) { notes.push(r.msg); box.set('proof', null); } box.set('next', [...(mine ? ['ig'] : []), ...(canLogin('sc') ? ['sc'] : [])]); if (!box.get('name')) box.set('name', (claims(proof).given_name || '').slice(0, 18) || null); }
+        if (!may) { if (!linked) throw Error('Google signed you in, but reading your receipts wasn’t ticked. Try again and tick that box.'); return { k: a.k, ok: true, msg: notes.join(' ') }; } const r = await inbox(h.get('access_token'), tick); if (box.era !== era) return gone(); if (r.orders.length) box.set('swiggy', toText(blend(fromText(box.get('swiggy')), r.orders))); if (r.name && !box.get('name')) box.set('name', r.name.slice(0, 18)); box.set('google', r.counts); }
   } catch (e) { console.error(e.detail || e); shut = a.k === 'sp' && e.status === 403; notes.push(shut ? 'Spotify only lets six people into this app, and this account isn’t one of them. No problem, we’ll ask you about music instead.' : e.message === 'net' ? `Couldn’t reach ${name}. Check your connection and try again.` : a.k === 'google' && e.status === 403 ? 'Google receipts aren’t switched on for this app yet.' : /^(api|login)$/.test(e.message) ? `${name} didn’t accept the login. ${e.detail && e.detail.length < 160 ? e.detail : 'Please try again.'}` : e.message); }
   if (box.era !== era) return gone();
-  return { k: a.k, ok: !notes.length, shut, msg: notes.join(' ') };
+  return { k: a.k, ok: !notes.length || linked && !!box.get('google'), shut, msg: notes.join(' ') };
 }
 
 // ---- Google: one login that covers every app that emails receipts. It is used once and never kept ----
