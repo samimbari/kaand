@@ -1,17 +1,17 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=105';
-import { story, facts, withSong } from './story.js?v=105';
-import { DEDICATED } from './songs.js?v=105';
-import { games } from './flags.js?v=105';
-import { PLACES, clean } from './words.js?v=105';
-import { sound } from './sound.js?v=105';
-import { sample } from './sample.js?v=105';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=105';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=105';
-import * as helper from './connect.js?v=105'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=105';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=106';
+import { story, facts, withSong } from './story.js?v=106';
+import { DEDICATED } from './songs.js?v=106';
+import { games } from './flags.js?v=106';
+import { PLACES, clean } from './words.js?v=106';
+import { sound } from './sound.js?v=106';
+import { sample } from './sample.js?v=106';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=106';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=106';
+import * as helper from './connect.js?v=106'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=106';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=105';
-import { play, photo, give, canShare } from './player.js?v=105';
+import { scroll } from './scroll.js?v=106';
+import { play, photo, give, canShare } from './player.js?v=106';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -26,7 +26,7 @@ const inapp = () => INAPP ? `<p class="note">Open this page in Safari or Chrome 
 function start() {
   if (testing()) { box.set('own', true); box.set('next', ['ig']); return who(); }
   const other = ['sp', 'google', 'sc'].some(canLogin);
-  show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? `<details><summary>What ${NAME} can see</summary><p>Google will ask to let ${NAME} read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. A few of your captions go to an AI at Cloudflare, which writes some of the lines and doesn’t keep them. One screen plays a song, from Spotify, under <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube’s terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>` : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}<p class="small by">${CREDIT}, for friends. Not made by Instagram.</p></div></div>`);
+  show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? `<details><summary>What ${NAME} can see</summary><p>Google will ask to let ${NAME} read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. A few of your captions go to an AI at Cloudflare, which writes some of the lines and doesn’t keep them. One screen plays a song, from Spotify, under <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube’s terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>` : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}<p class="small by">${NAME}, for friends. Not made by Instagram.</p></div></div>`);
 }
 /* after Google: the friend's username and the code from their mail. Only the two of them together, with that Gmail, open the wrap */
 const PRO = 'Works only with creator or business accounts. You can switch in Instagram’s settings and back again anytime, but your profile becomes public.';
@@ -68,7 +68,7 @@ async function roll(back) {
   }
   if (me !== run) return; if (bad.length) { msg = bad.join(' '); return step(); }
   const s = ig ? analyse(ig) : null, mu = sp && music(sp), fo = sw.length >= ENOUGH ? food(sw) : null; const empty = real && ig && !s?.n ? `There are no 2026 posts on @${ig.me.username}, so we’ll go by your taps.` : '';
-  D = { empty, name: ig && (ig.me.name || ig.me.username) || box.get('name') || sc?.name || 'You', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, brands: ig?.brands || null, note: ig?.note || '' };
+  D = { empty, name: ig && (ig.me.name || ig.me.username) || box.get('name') || sc?.name || 'You', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, brands: ig?.brands || null };
   D.type = verdict(D); await fonts(); if (me !== run) return;
   // with Instagram there is nothing to tap in: the story plays, with a few questions about real facts on the way. Without it, the taps come first, because the cards are made of them
   const wit = real && D.s && Promise.resolve(helper.wittyLines?.(facts(D))).then(a => clean(a, facts(D))).catch(() => ({})); // free AI lines, asked for early. The written ones stand until they come
@@ -94,8 +94,8 @@ function pictures() {
 
 const main = () => cards.find(c => c.extra) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (cards.some(c => c.extra) ? 'my story card' : 'my verdict');
 async function results() {
-  const me = ++run, keep = cards.filter(c => !c.tease && !c.own).sort((a, b) => !!b.extra - !!a.extra); pack = vf = null;
-  show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p>${D.type.why ? `<p class="small">Why this title? ${esc(D.type.why)}</p>` : ''}${testing() && D.s ? `<p class="small">Test link only. ${D.last ? growth(D.s, D.last).sides[0] === '2025' ? '2025 came, and it is on a card.' : (D.last.posts > 2 ? '2025 came, but nothing went up against it.' : 'There were almost no posts in 2025 to compare with.') : '2025 didn’t come from Instagram this time.'}</p>` : ''}</header><div class="part"><div class="acts">${btn('verdict', LABEL())}${btn('replay', 'Play again', 'txt')}</div></div></div><div class="part"><h3>All ${keep.length} cards</h3><p class="small">Tap one to share it as a photo or a short video. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${keep.map(c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`).join('')}</div><div class="acts">${btn('all', canShare ? 'Share all photos' : 'Save all photos', 'txt')}${btn('home', 'Back to start', 'txt')}</div><p class="small by">${CREDIT}, for friends. Not made by Instagram.</p></div>`);
+  const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => !!b.extra - !!a.extra); pack = vf = null;
+  show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p>${D.type.why ? `<p class="small">Why this title? ${esc(D.type.why)}</p>` : ''}${testing() && D.s ? `<p class="small">Test link only. ${D.last ? growth(D.s, D.last).sides[0] === '2025' ? '2025 came, and it is on a card.' : (D.last.posts > 2 ? '2025 came, but nothing went up against it.' : 'There were almost no posts in 2025 to compare with.') : '2025 didn’t come from Instagram this time.'}</p>` : ''}</header><div class="part"><div class="acts">${btn('verdict', LABEL())}${btn('replay', 'Play again', 'txt')}</div></div></div><div class="part"><h3>All ${keep.length} cards</h3><p class="small">Tap one to share it as a photo or a short video. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${keep.map(c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`).join('')}</div><div class="acts">${btn('all', canShare ? 'Share all photos' : 'Save all photos', 'txt')}${btn('home', 'Back to start', 'txt')}</div><p class="small by">${NAME}, for friends. Not made by Instagram.</p></div>`);
   const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (me === run) vf = f; }); // ready before the tap, or iPhones refuse to share
   for (const c of keep) { await art.ahead([c]); await new Promise(r => setTimeout(r)); if (me !== run) return; const b = $(`[data-a="one"][data-i="${cards.indexOf(c)}"]`), i = new Image; i.alt = ''; i.src = flat(c, .3).toDataURL('image/jpeg', .84); b?.append(i); }
 }
@@ -108,7 +108,7 @@ const A = {
   ask() { box.clear(); demo = false; roll(); }, roll() { demo = false; sound.open(); roll(); }, demo() { demo = true; sound.open(); roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
   replay: () => { sound.open(); scroll(withSong(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id })), cards, mySong()), cards, { answer() { }, open: share, art, sound, end() { } }); }, one: b => one(+b.dataset.i),
   async verdict(b) { const v = main(); if (!vf) { b.textContent = 'Getting it ready'; await art.ahead([v]); vf = await photo(v, cards.indexOf(v)); } b.textContent = await give([vf]) === null ? 'Ready. Tap again' : LABEL(); },
-  async all(b) { if (!pack) { b.disabled = true; pack = []; const keep = cards.filter(c => !c.tease && !c.own).sort((a, b) => !!b.extra - !!a.extra); for (const c of keep) { await art.ahead([c]); b.textContent = `Preparing ${pack.length + 1} of ${keep.length}`; pack.push(await photo(c, pack.length)); } b.disabled = false; b.textContent = 'Ready. Tap to share'; if (canShare) return; } if (await give(pack) !== null) b.textContent = canShare ? 'Share all photos' : 'Saved'; }
+  async all(b) { if (!pack) { b.disabled = true; pack = []; const keep = cards.filter(c => !c.tease).sort((a, b) => !!b.extra - !!a.extra); for (const c of keep) { await art.ahead([c]); b.textContent = `Preparing ${pack.length + 1} of ${keep.length}`; pack.push(await photo(c, pack.length)); } b.disabled = false; b.textContent = 'Ready. Tap to share'; if (canShare) return; } if (await give(pack) !== null) b.textContent = canShare ? 'Share all photos' : 'Saved'; }
 };
 app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a](b); });
 app.addEventListener('submit', e => { if (e.target.id === 'who') { e.preventDefault(); look($('#u').value, $('#k')?.value || ''); } });
