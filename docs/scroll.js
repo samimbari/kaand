@@ -1,5 +1,5 @@
 // The wrap as one long scroll. Each swipe brings the next screen: its colour comes with the finger, then its words, numbers and pictures arrive one after another.
-import { layers, frame, flat, THEMES } from './cards.js?v=7';
+import { layers, frame, flat, THEMES } from './cards.js?v=8';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* how much of a card's drawing the scroll itself brings in, 0 to 1. The rest plays once the friend has stopped there. y is the card's top, in screens */
 export const arrived = y => Math.min(.22, Math.max(0, (.7 - y) * .4));
@@ -29,7 +29,7 @@ export function scroll(items, cards, { answer, end, open, art }) {
       if (!x.ready) { x.cv.width = 720; x.cv.height = 1280; x.ready = true; x.shown = -1; } const lid = x.card.kind === 'box'; if (!x.L && (x.s < 1 || lid)) x.L = layers(x.card, 2 / 3, true);
       if (calm) x.s = 1; else if (settled(y)) { x.since ||= n; if (x.s < .22 && !art.has(x.card) && n - x.since < 5000) { x.s = Math.max(x.s, arrived(y)); busy = true; } else if (x.s < 1) { x.s = Math.min(1, x.s + dt / seconds(x.L)); busy = true; } } else x.s = Math.max(x.s, arrived(y)); if (x.lift && x.open < 1) { x.open = Math.min(1, x.open + dt * 2.4); busy = true; }
       const shown = x.s + (x.open || 0); if (x.shown !== shown) { const c = x.cv.getContext('2d'); if (x.s >= 1 && !lid) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(flat(x.card, 2 / 3, true), 0, 0); drop(x); } else frame(c, x.L, x.s * seconds(x.L), 1 - (1 - (x.open || 0)) ** 3); x.shown = shown; } });
-    const far = box.scrollHeight - V; line.style.transform = `scaleX(${far > 0 ? Math.min(1, top / far) : 0})`; const here = S[now], end = now >= S.length || Math.abs(top - secs.at(-1).offsetTop) < V * .5; $('.share').hidden = end || !here.card || here.card.tease || here.s < 1; $('.hint').hidden = end || (here.card ? here.s < 1 : !here.it.done); el.style.setProperty('--on', here?.card ? THEMES[here.card.theme][1] : '#190a33'); if (now !== asked) { asked = now; art.ahead(S.slice(now, now + 6).map(x => x.card).filter(Boolean)); } if (busy) wake();
+    const far = box.scrollHeight - V; line.style.transform = `scaleX(${far > 0 ? Math.min(1, top / far) : 0})`; const here = S[now], end = now >= S.length || Math.abs(top - secs.at(-1).offsetTop) < V * .5; $('.share').hidden = end || !here.card || here.card.tease || here.s < 1; $('.hint').hidden = end || (here.card ? here.s < 1 : !here.it.done); el.style.setProperty('--ac', here?.card ? THEMES[here.card.theme][2] : THEMES.dark[2]); if (now !== asked) { asked = now; art.ahead(S.slice(now, now + 6).map(x => x.card).filter(Boolean)); } if (busy) wake();
   }
   const wake = () => { if (!raf) raf = requestAnimationFrame(draw); }, go = i => box.scrollTo({ top: secs[Math.min(secs.length - 1, i)].offsetTop, behavior: calm ? 'auto' : 'smooth' });
   box.addEventListener('scroll', () => { moved = performance.now(); wake(); }, { passive: true }); const ro = new ResizeObserver(measure); ro.observe(box);

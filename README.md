@@ -40,7 +40,7 @@ Where to change things:
 - `docs/stats.js`: the numbers and the questions. Posts about loss, illness or a breakup are never quoted, joked about or asked about (`TENDER`).
 - `docs/songs.js`: the songs.
 
-After changing a file in `docs`, raise the number in every `?v=4`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=8`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
