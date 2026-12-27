@@ -1,21 +1,21 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=187';
-import { SHORT } from './config.js?v=187';
-import { story, facts, withSong, pictured } from './story.js?v=187';
-import { gift } from './gift.js?v=187';
-import { games } from './flags.js?v=187';
-import { PLACES, clean } from './words.js?v=187';
-import { sound } from './sound.js?v=187'; import { buckle } from './buckle.js?v=187';
-import { within, nap, again, called, stock } from './ready.js?v=187';
-import { sample } from './sample.js?v=187';
-import { load } from './objects.js?v=187';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=187';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=187';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=187';
-import * as helper from './connect.js?v=187'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=187';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=188';
+import { SHORT } from './config.js?v=188';
+import { story, facts, withSong, pictured } from './story.js?v=188';
+import { gift } from './gift.js?v=188';
+import { games } from './flags.js?v=188';
+import { PLACES, clean } from './words.js?v=188';
+import { sound } from './sound.js?v=188'; import { buckle } from './buckle.js?v=188';
+import { within, nap, again, called, stock } from './ready.js?v=188';
+import { sample } from './sample.js?v=188';
+import { load } from './objects.js?v=188';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=188';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=188';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=188';
+import * as helper from './connect.js?v=188'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=188';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=187';
-import { play, photo, give, canShare } from './player.js?v=187';
+import { scroll, NOTE } from './scroll.js?v=188';
+import { play, photo, give, canShare } from './player.js?v=188';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
