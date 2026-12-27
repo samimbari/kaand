@@ -1,18 +1,18 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=118';
-import { story, facts, withSong, pictured } from './story.js?v=118';
-import { gift } from './gift.js?v=118';
-import { games } from './flags.js?v=118';
-import { PLACES, clean } from './words.js?v=118';
-import { sound } from './sound.js?v=118';
-import { within, nap, again, called, stock } from './ready.js?v=118';
-import { sample } from './sample.js?v=118';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=118';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=118';
-import * as helper from './connect.js?v=118'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=118';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=119';
+import { story, facts, withSong, pictured } from './story.js?v=119';
+import { gift } from './gift.js?v=119';
+import { games } from './flags.js?v=119';
+import { PLACES, clean } from './words.js?v=119';
+import { sound } from './sound.js?v=119';
+import { within, nap, again, called, stock } from './ready.js?v=119';
+import { sample } from './sample.js?v=119';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=119';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=119';
+import * as helper from './connect.js?v=119'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=119';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=118';
-import { play, photo, give, canShare } from './player.js?v=118';
+import { scroll } from './scroll.js?v=119';
+import { play, photo, give, canShare } from './player.js?v=119';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
