@@ -1,18 +1,18 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=25';
-import { story, facts, withSong, pictured } from './story.js?v=25';
-import { gift } from './gift.js?v=25';
-import { games } from './flags.js?v=25';
-import { PLACES, clean } from './words.js?v=25';
-import { sound } from './sound.js?v=25';
-import { within, nap, again, called, stock } from './ready.js?v=25';
-import { sample } from './sample.js?v=25';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=25';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=25';
-import * as helper from './connect.js?v=25'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=25';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=26';
+import { story, facts, withSong, pictured } from './story.js?v=26';
+import { gift } from './gift.js?v=26';
+import { games } from './flags.js?v=26';
+import { PLACES, clean } from './words.js?v=26';
+import { sound } from './sound.js?v=26';
+import { within, nap, again, called, stock } from './ready.js?v=26';
+import { sample } from './sample.js?v=26';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=26';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=26';
+import * as helper from './connect.js?v=26'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=26';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=25';
-import { play, photo, give, canShare } from './player.js?v=25';
+import { scroll, NOTE } from './scroll.js?v=26';
+import { play, photo, give, canShare } from './player.js?v=26';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -119,7 +119,7 @@ async function gather(me, tell = () => { }) {
   tell(.92, 'last'); if (quiz) { const P = quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])); await within(art.fetch(P, 360), 4000); if (P.every(p => art.of(p))) P.forEach((p, k) => { quiz.opts[k][3] = tiny(art.of(p)); }); }
   const put = (say = (c, line) => { c.alt = c.alt.replace(c.line, () => line); c.line = line; }) => { for (const k in W || {}) { const c = [PLACES[k].card, PLACES[k].or].map(id => id && cards.find(c => c.id === id)).find(Boolean); if (c && typeof c.line === 'string') say(c, W[k]); } };
   let F = null; if (wit) wit.then(w => { W = w; if (F && me === run) put(F.say); }); // late ones still get in, on screens nobody has seen yet
-  await Promise.all([type, tune0, wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000)]); if (left()) return null; put(); tell(1, 'done');
+  await Promise.all([type, tune0, wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; put(); tell(1, 'done');
   return back => { sound.open(); F = scroll(withSong(film, gift(D)), cards, { answer, open: share, shoot, art, sound, from: back, leave: real ? id => spot.set(id) : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } });
     if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
 }
@@ -140,7 +140,7 @@ function pictures(store = null) {
   const next = () => { while (busy < 5 && queue.length) { const [p, max, ok] = queue.shift(); busy++; (async () => { const u = p.img && (store?.of(p) || p.img), c = u ? await grab(u, max) || await new Promise(r => setTimeout(r, 1500)).then(() => grab(p.img, max)) : demo ? scene(k++, [290, 200, 20, 330][k % 4]) : null; const s = c && shrink(c, max); if (!got.get(p.id) || s && s.width > got.get(p.id).width) got.set(p.id, s); busy--; ok(); art.news?.(p); next(); })(); } };
   const one = (p, max) => { const was = asked.get(p.id); if (was && was.max >= max) return was.done; const done = new Promise(ok => queue.unshift([p, max, ok])); asked.set(p.id, { max, done }); return done; };
   const fetch = (L, max) => { const w = Promise.all([...L].reverse().map(p => one(p, max))); next(); return w; }, art = { of: p => p && got.get(p.id) || null, news: null, fetch, has: c => c.needs.every(p => got.has(p.id)), ahead: C => Promise.all([...C].reverse().map(c => { const m = c.main && c.needs.find(p => p.id === c.main), w = fetch(c.needs.filter(p => p !== m), c.px); return m ? Promise.all([w, fetch([m], 1100)]) : w; })), lead: D.s ? null : scene(3, Math.random() * 360 | 0), pic: null, moji: null, artist: null };
-  for (const [key, u] of [['pic', D.s?.me.pic], ['moji', D.moji], ['artist', D.music?.artists?.[0]?.img]]) if (u) picture(u).then(c => { art[key] = c && shrink(c, 800); }).catch(() => { }); return art;
+  const own = [['pic', D.s?.me.pic], ['moji', D.moji], ['artist', D.music?.artists?.[0]?.img]].map(([key, u]) => u && picture(u).then(c => { art[key] = c && shrink(c, 800); }).catch(() => { })); art.face = own[0]; return art;
 }
 
 const main = () => cards.find(c => c.extra) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (cards.some(c => c.extra) ? 'my story card' : 'my verdict');
