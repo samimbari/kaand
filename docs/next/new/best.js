@@ -1,6 +1,6 @@
 // The best 25: what a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file picks the strongest ones, puts them in an order that never lets two of a kind follow each other, and cuts the words down: one big line, and at most one short thing under it.
 // Want a card back? Put its id in KEEP. Want all of them back? Turn SHORT off.
-import { talk } from './engage.js?v=158';
+import { talk } from './engage.js?v=159';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* what is always in when the numbers are there, and what steps in when one of those is missing, the best first */
 export const KEEP = ['hello', 'became1', 'best', 'status', 'audience', 'views', 'talked', 'reel', 'rewind', 'reply', 'besttime', 'brand', 'grew1', 'twist', 'flagreport', 'pat', 'verdict', 'from'];
@@ -15,7 +15,7 @@ const parts = t => String(t || '').match(/[^.!?]+[.!?]+/g)?.map(x => x.trim()) |
 /* what stands over the button of the screen before, so the next one is worth a swipe */
 const CUE = { twist: 'The next one surprised us', verdict: 'Your title is about to open', views: 'A big number is next', brand: 'You against a brand. Ready?', rewind: 'Look at you, next', flagreport: 'The red flags are in' };
 /* something to do on a few cards, never two close together: what is done, and the first of these cards that is there gets it (play.js). under is what the foil hides */
-const PLAY = [['hold', ['audience', 'reel', 'numbers', 'hearts']], ['swipe', ['rewind']], ['scratch', ['twist', 'besttime', 'comeback', 'numbers']]], APART = 4;
+const PLAY = [['hold', ['audience', 'reel', 'numbers', 'hearts']], ['swipe', ['rewind']], ['scratch', ['twist', 'besttime', 'comeback', 'numbers']]], APART = 3;
 export const games = out => { const at = []; for (const [how, ids] of PLAY) { const i = ids.map(id => out.findIndex(c => c.id === id)).find(i => i > 2 && at.every(k => Math.abs(k - i) >= APART) && (how !== 'swipe' || out[i].posts.length > 1)); if (i == null || at.length > 1 && out.length < 12) continue; at.push(i); const c = out[i]; c.play = how; if (how === 'scratch') c.under = [c.hero, c.when].filter(Boolean).join(' '); } return at; };
 /* the short words of each card. kind is what sort of year it was (see shape in story.js) */
 const SAY = {

@@ -1,19 +1,19 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=158';
-import { SHORT } from './config.js?v=158';
-import { story, facts, withSong, pictured } from './story.js?v=158';
-import { gift } from './gift.js?v=158';
-import { games } from './flags.js?v=158';
-import { PLACES, clean } from './words.js?v=158';
-import { sound } from './sound.js?v=158'; import { buckle } from './buckle.js?v=158';
-import { within, nap, again, called, stock } from './ready.js?v=158';
-import { sample } from './sample.js?v=158';
-import { build, plan, scene, flat, fonts, frost, THEMES } from './cards.js?v=158';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=158';
-import * as helper from './connect.js?v=158'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=158';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=159';
+import { SHORT } from './config.js?v=159';
+import { story, facts, withSong, pictured } from './story.js?v=159';
+import { gift } from './gift.js?v=159';
+import { games } from './flags.js?v=159';
+import { PLACES, clean } from './words.js?v=159';
+import { sound } from './sound.js?v=159'; import { buckle } from './buckle.js?v=159';
+import { within, nap, again, called, stock } from './ready.js?v=159';
+import { sample } from './sample.js?v=159';
+import { build, plan, scene, flat, fonts, frost, THEMES } from './cards.js?v=159';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=159';
+import * as helper from './connect.js?v=159'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=159';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=158';
-import { play, photo, give, canShare } from './player.js?v=158';
+import { scroll, NOTE } from './scroll.js?v=159';
+import { play, photo, give, canShare } from './player.js?v=159';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };

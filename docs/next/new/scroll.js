@@ -1,10 +1,10 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=158';
-import { heaven } from './sky.js?v=158';
-import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM, start, tiles } from './cards.js?v=158';
-import { play, clip } from './play.js?v=158';
-import { player, songScreen, songLink } from './spotify.js?v=158';
+import { NAME } from './name.js?v=159';
+import { heaven } from './sky.js?v=159';
+import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM, start, tiles } from './cards.js?v=159';
+import { play, clip } from './play.js?v=159';
+import { player, songScreen, songLink } from './spotify.js?v=159';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 58; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -86,7 +86,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   function ui() { const here = S[now], end = now >= S.length, c = here?.card, u = c && !end && here.came ? post((c.post || c.ref)?.link) : '', see = $('.see'); see.hidden = !u; if (u) { see.href = u; see.dataset.id = c.id; } const can = !end && c && !c.tease && here.came, sh = $('.share'); if (end && finale && shoot) shoot(finale.card); if (can && sh.card !== c) { sh.card = c; sh.lastElementChild.textContent = 'Share'; sh.classList.remove('say'); if (shoot) shootSoon(c); } sh.hidden = !can; { const q = $('.cue'), t = !end && here.came && Z > 599 && c?.cue || ''; if (q.textContent !== t) { q.textContent = t; q.hidden = !t; } } $('.hint').classList.toggle('gone', end); const long = c && here.on && !here.came && here.due > 1900; $('.hint').hidden = end || (c ? !here.came && !long && !here.game : !here.it.done); $('.hint').classList.toggle('skip', !!long); $('.hint span').textContent = long ? 'Tap to skip' : 'Scroll down'; el.style.setProperty('--ac', c ? THEMES[c.theme][2] : THEMES.dark[2]); }
   function draw(n) {
     raf = 0; if (!alive) return; const top = box.scrollTop / V, still = n - moved > 160, i = Math.round(top); let busy = !still;
-    if (i !== now) { S[now]?.clip?.off(); S[now]?.game?.pause(); now = i; S[i]?.game?.wake(); $('.lock')?.classList.toggle('told', i > 0); { const x = S[i], n = secs.length; seen?.(x ? x.card?.id || (x === song ? 'song' : (x.it.kind === 'flag' ? 'flag-' : 'quiz-') + (x.it.no || 1)) : 'last', Math.min(i + 1, n), n); } if (S[i]?.card) leave?.(i > 2 ? S[i].card.id : null); else if (i >= S.length) leave?.(null); ui(); if (dimmed && dimmed !== S[i]) lights(null); sound?.at(i, { own: !!song?.up && i >= S.length - 1 }); art.ahead(S.slice(Math.max(0, now), now + 6).map(x => x.card).filter(Boolean)); S.forEach((x, j) => { if (x.L && (j - now > 3 || now - j > 1)) drop(x); }); if (!shown && i > S.length - 6) showcase(); later(); }
+    if (i !== now) { S[now]?.clip?.off(); S[now]?.game?.pause(); now = i; S[i]?.game?.wake(); $('.lock')?.classList.toggle('told', i > 0); { const k = S.findIndex(x => x.card?.locked); if (k >= 0 && i > k) $('.lock')?.classList.add('open'); } { const x = S[i], n = secs.length; seen?.(x ? x.card?.id || (x === song ? 'song' : (x.it.kind === 'flag' ? 'flag-' : 'quiz-') + (x.it.no || 1)) : 'last', Math.min(i + 1, n), n); } if (S[i]?.card) leave?.(i > 2 ? S[i].card.id : null); else if (i >= S.length) leave?.(null); ui(); if (dimmed && dimmed !== S[i]) lights(null); sound?.at(i, { own: !!song?.up && i >= S.length - 1 }); art.ahead(S.slice(Math.max(0, now), now + 6).map(x => x.card).filter(Boolean)); S.forEach((x, j) => { if (x.L && (j - now > 3 || now - j > 1)) drop(x); }); if (!shown && i > S.length - 6) showcase(); later(); }
     for (const j of new Set([Math.floor(top), Math.ceil(top)])) { const x = S[j]; if (!x?.card || x.on || x.game) continue; if (1 - Math.abs(j - top) > .35) { if (ready(x)) { if (x.card.play && !x.seen && !x.played && !calm) game(x); else start(x); } else { busy = true; if (performance.now() - x.since > 200) { const b = x.el.firstElementChild; b.dataset.k = x.card.intro || x.card.kicker || ''; x.el.classList.add('late'); } } } }
     line.style.transform = `scaleX(${Math.min(1, top / Math.max(1, secs.length - 1))})`; drift(top); if (still) tune(top); else if (song?.near) tune(top);
     for (const l of counts) { const v = Math.min(1, Math.max(0, (performance.now() - l.from) / 1000 / (l.kind === 'roll' ? l.dur : 1.1))); if (l.v !== v) { l.v = v; l.count(l.g, l.kind === 'roll' ? v : ease(v)); } if (v >= 1) counts.delete(l); } if (still) measure(); if (busy || counts.size) wake();
