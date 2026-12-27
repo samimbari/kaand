@@ -1,6 +1,6 @@
 // The one song behind Kaand, named in songs.js. Phones allow no sound before a touch, so it starts with the first touch on the first page, quietly, runs on without a break while the wrap gets ready, and lifts when the wrap opens.
 // It is fetched and unpacked as soon as the page is there, loops without a gap, goes quiet at the song dedicated to the friend, and stops when the wrap is closed or the page is out of sight. Whoever mutes it finds it muted next time.
-import { TRACK } from './songs.js?v=129';
+import { TRACK } from './songs.js?v=130';
 const KEY = 'kaand-mute', LOUD = .5, SOFT = .28; // SOFT on the pages before the wrap, once the song's own quiet beginning is over
 let ctx = null, gain = null, data = null, src = null, old = null, born = 0, fresh = false, on = false, lobby = false, low = false, muted = false; try { muted = localStorage.getItem(KEY) === '1'; } catch { }
 const news = new Set, tell = () => news.forEach(f => f()), running = () => ctx?.state === 'running';
@@ -16,7 +16,7 @@ const ready = () => TRACK && !muted ? load() : Promise.resolve();
 /* a phone call, the keyboard or another app can silence the page. It comes back by itself where the phone allows it, and with the next touch where it doesn't */
 const revive = () => { if (on && !muted && ctx && !running() && !document.hidden) ctx.resume()?.catch?.(() => { }); };
 const make = () => { if (ctx) return true; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); ctx.onstatechange = () => { tell(); if (!running()) setTimeout(revive, 300); }; return true; } catch { ctx = null; return false; } };
-const begin = () => { if (!on || muted || !make()) return; if (!running()) { fresh = true; revive(); } load(); play(); };
+const begin = () => { if (!on || muted) return; const cold = !running(); if (!make()) return; if (cold) { fresh = true; revive(); } load(); play(); }; // some browsers run at once when made inside a touch
 const touched = () => ctx || navigator.userActivation?.hasBeenActive;
 /* the pages before the wrap: from here on, any touch starts it */
 const wait = () => { if (!TRACK) return; const was = on && lobby; on = lobby = true; low = false; if (!was) { if (touched()) begin(); level(1.2); } tell(); };
