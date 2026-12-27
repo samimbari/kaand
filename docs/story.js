@@ -1,15 +1,16 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=43';
-import { NAME } from './name.js?v=43';
-import { SONG } from './songs.js?v=43';
-import { beside } from './brand.js?v=43';
-import { become } from './become.js?v=43';
-import { flags, status, twist } from './flags.js?v=43';
-import { rewind } from './festive.js?v=43';
-import { shares, records } from './share.js?v=43';
-import { rate, reel, besttime, talk, slept } from './engage.js?v=43';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=43';
+import { best25 } from './best.js?v=44';
+import { NAME } from './name.js?v=44';
+import { SONG } from './songs.js?v=44';
+import { beside } from './brand.js?v=44';
+import { become } from './become.js?v=44';
+import { flags, status, twist } from './flags.js?v=44';
+import { rewind } from './festive.js?v=44';
+import { shares, records } from './share.js?v=44';
+import { wish } from './quotes.js?v=44';
+import { rate, reel, besttime, talk, slept } from './engage.js?v=44';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=44';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -212,13 +213,6 @@ function letter(D, any) {
 /* what kind of year it was, and the last words of the wrap, from Kaand. They come from the friend's own year, and friends with the same kind of year don't all read the same line */
 const shape = (s, burst) => s.n === 1 ? 'one' : !s.gapTo && s.gap > 44 ? 'away' : s.gapTo && s.gap > 20 ? 'back' : s.n < 7 ? 'few' : burst >= 0 ? 'burst' : s.openDay > 100 ? 'late' : s.months > 9 ? 'steady' : 'some';
 const season1 = s => { const top = s.seasons.map(g => g.length), m = Math.max(...top); return s.n > 9 && m / s.n > .55 ? top.indexOf(m) : -1; };
-const FEW = ['Keep most of 2027 for yourself too. That’s where the good parts live.', 'You don’t owe anyone a post. What you shared was enough.', 'A full year doesn’t need a full grid. You already knew that.', 'The best parts of your year may not be on here at all. Good.'], LAST = { one: FEW, few: FEW,
-  away: ['2027 can start whenever you do.', 'Wherever you are right now, we hope it’s good there.', 'Come back whenever you like. This year is already yours.', 'No hurry. Your grid will be right here.'],
-  back: ['If you stop again in 2027, don’t worry. You already know how to start.', 'You can always come back. You’ve done it before.', 'A break doesn’t undo anything. Your year is the proof.', 'Take all the breaks you need in 2027. We’ll know it’s an interval.'],
-  burst: ['When 2027 gives you a season like that one, you’ll know what to do.', 'One big season can carry a whole year. Yours did.', 'We hope 2027 has a season as full as that one.'],
-  late: ['If 2027 starts slowly, let it. You know how that story goes.', 'You don’t have to be ready in January. Nobody is.', 'You began late and made it a year anyway. Do it your way again.'],
-  steady: ['You don’t need a big day to turn up. You never did.', 'You kept showing up, even on ordinary days. That was the whole magic.', 'Whatever 2027 asks of you, remember how you showed up for this one.', 'You can skip a few days in 2027. You’ve earned them.'],
-  some: ['Whatever 2027 brings, keep your eye for small things. It’s a good one.', 'You made something out of ordinary days. Do that again.', 'It was a good year, and you were a big part of why.', 'Post it, even when you’re not sure. We were always glad you did.'] };
 const n6 = s => s.n > 6;
 
 const SAME = { chai: 'cafe', food: 'food', sky: 'photo', trip: 'travel', home: 'family', pets: 'pets' }; // the award that a topic belongs to
@@ -250,7 +244,7 @@ export function story(D) {
   if (I) { C.push(...I.quiet); const seen = withPic(pictured(C).filter(p => !tender(p.caption))).sort((a, b) => a.d - b.d), k = [12, 9, 6, 4].find(k => seen.length >= k); // their pictures once more, in order. All of them are here already, so nothing new has to load
     if (k) put('run', 'run', { kicker: 'Some of your 2026 posts, in order', posts: spread(seen, k), theme: 'dark', label: 'Your year in pictures', len: Math.min(9.4, k * .5 + 3.2) });
     put('letter', 'letter', { kicker: me ? `Dear ${me},` : 'Dear you,', rows: letter(D, any), theme: 'paper', label: 'Last page', line: 'See you in 2027.' });
-put('from', 'note', { text: any('last', LAST[shape(s, season1(s))]), line: `From ${NAME}`, theme: 'dawn', label: `From ${NAME}` });
+    put('from', 'wish', { ...wish(D), to: me, play: 'light', intro: `One more thing for you${me ? ', ' + me : ''}.`, by: `From ${NAME}`, button: 'Share this wish', theme: 'dawn', label: '2027 wish' });
     // the first one offered for sharing is what she can be proudest of: a reel that flew, a year that grew, or simply how often she turned up
     const own = s.odd ? s.ranked.filter(p => p.type !== 'reel') : s.ranked, rec = records(s).find(r => r.id === 'views' && r.w >= 7.4), flew = rec && s.posts.find(p => p.views === rec.n && !tender(p.caption)), up = growth(s, D.last), rise = up.sides[0] === '2025' && up.up.filter(u => ['likes', 'views'].includes(u.k) && u.x >= 1.5).sort((a, b) => b.x - a.x)[0];
     const b = flew || withPic(own.filter(p => !tender(p.caption)).slice(0, 5))[0] || own[0] || s.best; /* nothing to share that followers may never have seen */
@@ -261,7 +255,7 @@ put('from', 'note', { text: any('last', LAST[shape(s, season1(s))]), line: `From
   if (s && D.short) best25(C, D, any, shape(s, season1(s)));
   if (s) dream(C, s); if (s && D.short) { const P = [...new Map(C.flatMap(c => [...pictured([c]), ...c.mood || []]).filter(p => p.img && !tender(p.caption)).map(p => [p.id, p])).values()].slice(0, 18); C.forEach(c => { if (c.among && P.length > c.among.length) c.among = P; }); } // the run of posts before a favourite shows every picture the wrap brings anyway
   // each chapter has its own sky, see cards.js
-  const part = new Map(I ? [['fun', I.fun], ['awards', I.awards], ['year', I.year], ['loved', I.loved], ['built', I.built], ['quiet', I.quiet]].flatMap(([k, L]) => L.map(c => [c.id, k])) : []); C.forEach(c => { c.sky = c.sky0 || part.get(c.id) || { hello: 'open', poster: 'open', jury: 'awards', verdict: 'awards', run: 'quiet', letter: 'quiet', from: 'quiet', proud: 'open', creator: 'open', beat: 'awards', credit: 'loved', dare: 'built' }[c.id] || 'fun'; });
+  const part = new Map(I ? [['fun', I.fun], ['awards', I.awards], ['year', I.year], ['loved', I.loved], ['built', I.built], ['quiet', I.quiet]].flatMap(([k, L]) => L.map(c => [c.id, k])) : []); C.forEach(c => { c.sky = c.kind === 'wish' ? 'wish' : c.sky0 || part.get(c.id) || { hello: 'open', poster: 'open', jury: 'awards', verdict: 'awards', run: 'quiet', letter: 'quiet', from: 'quiet', proud: 'open', creator: 'open', beat: 'awards', credit: 'loved', dare: 'built' }[c.id] || 'fun'; });
   C.forEach(c => { if (!c.tease) c.song = SONG[c.id === 'clock' ? s.body.part : c.id.replace(/^post.*|\d+$/, m => m.startsWith('post') && c.id !== 'poster' ? 'moment' : '')] || SONG.poster; const t = [c.rank, c.kicker, c.hero, c.unit, c.when, c.head, c.text, typeof c.line === 'function' ? '' : c.line, c.why, ...(typeof c.rows === 'function' ? c.rows().flatMap(f => [f[0] ? 'Green flag:' : 'Red flag:', f[1] + '.', f[2]]) : (c.rows || []).flat().filter(v => typeof v === 'string'))].filter(Boolean).join(' '); if (c.intro && c.kind === 'twist') c.alt ||= [c.kicker + '.', c.intro, t.slice(c.kicker.length).trim()].join(' '); c.len ||= Math.round(Math.min(9.5, Math.max(4.4, 2.6 + t.split(/\s+/).length * .24 + (/photo|full|duo|days/.test(c.kind) ? .8 : 0))) * 10) / 10; c.alt ||= t; }); return C;
 }
 /* their own photos in the hush of a card, one for each beat. Never one that is about to be revealed as a favourite, never a sad one, and where it fits, one that belongs to the card: a reel for the reels, a post with that emoji. Only photos that the wrap brings anyway, so nothing extra has to load */
@@ -272,7 +266,7 @@ function dream(C, s) {
   for (const c of C) { if (c.kind === 'back') { c.mood = c.months.map(m => m[1]).filter(p => p && all.includes(p)); if (c.mood.length === c.months.length) continue; } const n = c.kind === 'back' ? 3 : MOOD[c.kind]; if (!n || c.extra) continue; const fit = fits[c.id] && pool.filter(fits[c.id]), L = fit?.length >= n ? fit : pool, m = []; if (c.ref && ok(c.ref) && !top.has(c.ref.id)) m.push(c.ref); for (let i = 0; m.length < n && i < L.length; i++) { const p = L[(k * 5 + i) % L.length]; if (!m.includes(p)) m.push(p); } k += n; c.mood = m.reverse(); }
 }
 // the song dedicated to them comes last, after the last words
-export const withSong = (items, song) => song ? [...items, { kind: 'song', song }] : items;
+export const withSong = (items, song) => { if (!song) return items; const i = items.findIndex(x => x.id === 'from'); return i < 0 ? [...items, { kind: 'song', song }] : [...items.slice(0, i), { kind: 'song', song }, ...items.slice(i)]; };
 // every post the cards show, so only those pictures are fetched
 export const pictured = cards => [...new Map(cards.flatMap(c => [c.post, ...(c.kind === 'wall' ? spread(c.posts, 15) : c.posts || c.among || [])]).filter(Boolean).map(p => [p.id, p])).values()];
 export const spread = (a, k) => a.length <= k ? a : Array.from({ length: k }, (_, i) => a[Math.round(i * (a.length - 1) / (k - 1))]);

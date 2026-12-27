@@ -1,9 +1,9 @@
 // The screens a friend does something on: hold, swipe or scratch, and then the card comes. best.js says which cards have one, about one in every six.
 // Nothing here can hold anyone up: scrolling goes on past it, a tap works too, and after a while the answer comes by itself. With "reduce motion" on there are none, and the card just shows.
-import { cv } from './cards.js?v=43';
+import { cv } from './cards.js?v=44';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), EASE = 'cubic-bezier(.16,1,.3,1)', IDLE = 9000;
 const HAND = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V11m0-.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 14.6a1.5 1.5 0 012.4-1.8L9 15.5V11"/></svg>';
-export const WAYS = { hold: 'Press and hold the circle', swipe: 'Swipe them away', scratch: 'Scratch it with your finger' };
+export const WAYS = { hold: 'Press and hold the circle', swipe: 'Swipe them away', scratch: 'Scratch it with your finger', light: 'Tap to open' };
 /* a finger that is busy with the game never moves the page: iPhones look at touchmove, the others at touch-action in style.css. when() says whether this finger is busy */
 const mine = (el, when = () => true) => { let x = 0, y = 0; el.addEventListener('touchstart', e => { [{ clientX: x, clientY: y }] = e.touches; if (when(0, 0, true) === true && e.cancelable) e.preventDefault(); }, { passive: false }); el.addEventListener('touchmove', e => { const t = e.touches[0]; if (e.cancelable && when(t.clientX - x, t.clientY - y)) e.preventDefault(); }, { passive: false }); };
 const buzz = p => { try { navigator.vibrate?.(p); } catch { } };
@@ -35,12 +35,27 @@ const GAMES = {
     x.globalCompositeOperation = 'destination-out'; x.lineWidth = 46; x.lineCap = x.lineJoin = 'round'; const hit = new Set; let at = null, over = false; const spot = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const rub = e => { if (over) return; const [a, b] = spot(e), [a0, b0] = at || [a, b]; x.beginPath(); x.moveTo(a0, b0); x.lineTo(a + .1, b); x.stroke(); at = [a, b]; let part = 0; for (let t = 0; t <= 1; t += .25) for (const d of [-18, 0, 18]) part = cells(hit, a0 + (a - a0) * t, b0 + (b - b0) * t + d, w, h); if (part > .5) { over = true; buzz(20); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: EASE, fill: 'forwards' }); setTimeout(done, 1300); } };
     mine(f); f.addEventListener('pointerdown', e => { at = null; try { f.setPointerCapture(e.pointerId); } catch { } rub(e); }); f.addEventListener('pointermove', e => { if (at) rub(e); }); for (const e of ['pointerup', 'pointercancel']) f.addEventListener(e, () => { at = null; });
+  },
+  /* a small, dark light that breathes. One tap, and it comes apart into sparks, and the sparks become the letters of the quote, line by line. The screen stays dark. The letters themselves are ordinary layers that come in at a set moment (l.at), so on a slow phone a few sparks are missing and never a word */
+  light(stage, { el, done, words, clock }) {
+    stage.innerHTML = '<button class="sun" aria-label="Open it"><i></i><i></i><b></b></button>'; const sun = stage.firstChild; let gone = false, aims = null; const aim = () => aims ||= letters(words(), el), early = setTimeout(aim, 900);
+    const go = () => { if (gone) return; gone = true; clearTimeout(early); buzz(12); const A = aim(), a = sun.querySelector('b').getBoundingClientRect(), p = el.getBoundingClientRect(), R = a.width / 2; el.classList.add('lit'); done('stay'); if (!A.length) return void setTimeout(() => el.remove(), 900);
+      const X = a.left - p.left + R, Y = a.top - p.top + R, w = el.clientWidth, h = el.clientHeight, z = Math.min(1.5, window.devicePixelRatio || 1), c = cv(w * z, h * z), g = c.getContext('2d'); c.className = 'sparks'; el.append(c); g.scale(z, z);
+      const first = Math.min(...A.map(a => a[2])), S = A.map(([x, y, at], i) => { const q = Math.random() * 6.283, r = R * Math.sqrt(Math.random()), k = Math.random(), m = Math.random(); return { a: X + Math.cos(q) * r, b: Y + Math.sin(q) * r, x, y, w: (m - .5) * w * .34, go: .25 + .55 * k + (at - first) * .85, at: at - .4 + .38 * m, on: at, s: .9 + (i % 5) * .22, c: i % 3 }; }), last = Math.max(...S.map(s => s.on)) + 1, at1 = s => s.on + .35, INK = ['#ffe3bd', '#ffbf85', '#fff3e0'];
+      const tick = () => { if (!el.isConnected) return; const t = clock(); if (t > last) return el.remove(); g.clearRect(0, 0, w, h);
+        for (let k = 0; k < 3; k++) { g.fillStyle = INK[k]; let was = -1; for (const s of S) { if (s.c !== k) continue; const e = t < at1(s) ? Math.min(.95, t / .5) : 1 - (t - at1(s)) / .6, o = Math.round(e * 10) / 10; if (!(o > 0)) continue; if (o !== was) g.globalAlpha = was = o; const u = Math.min(1, Math.max(0, (t - s.go) / (s.at - s.go))), m = u * u * (3 - 2 * u), v = u * (1 - u) * 4, D = u ? 0 : Math.sin(t * 3 + s.w) * 1.5; g.fillRect(s.a + (s.x - s.a) * m + s.w * v + D, s.b + (s.y - s.b) * m + (s.w * .4 - 16) * v - s.s / 2, s.s, s.s); } } requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+    sun.addEventListener('click', go); return go;
   }
 };
+/* where the ink of some words is on the screen, as about 1300 points: [x, y, the moment that line comes in] */
+function letters(L, el) {
+  const p = el.getBoundingClientRect(), out = []; for (const l of L) { try { const r = l.c.getBoundingClientRect(), w = 300, h = Math.max(4, Math.round(w * r.height / r.width)), c = cv(w, h), g = c.getContext('2d', { willReadFrequently: true }); if (!r.width) continue; g.drawImage(l.c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 170) out.push([r.left - p.left + (x + .5) * r.width / w, r.top - p.top + (y + .5) * r.height / h, l.at]); c.width = 0; } catch { } }
+  const n = Math.min(1300, out.length); for (let i = 0; i < n; i++) { const k = i + (Math.random() * (out.length - i) | 0); [out[i], out[k]] = [out[k], out[i]]; } out.length = n; return out;
+}
 /* puts the game on a screen. then() runs once, when it is done or when she would rather just see it */
-export function play(card, pin, art, then) {
-  const el = document.createElement('div'); el.className = 'play ' + card.play; el.innerHTML = `<h2>${esc(card.intro || card.kicker)}</h2><div class="stage1"></div><button class="ask way">${HAND}<span>${WAYS[card.play]}</span></button>`; let over = false, t = 0; pin.append(el); const text = el.querySelector('.way span');
-  const done = now => { if (over) return; over = true; clearTimeout(t); const a = el.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.04)' }], { duration: now === true ? 1 : 500, easing: EASE, fill: 'forwards' }); a.onfinish = () => el.remove(); then(); }, idle = () => { clearTimeout(t); t = setTimeout(done, IDLE); };
-  el.querySelector('.way').addEventListener('click', () => done()); for (const e of ['pointerdown', 'pointermove']) el.addEventListener(e, idle, { passive: true }); idle(); GAMES[card.play](el.querySelector('.stage1'), { card, art, done: x => done(x === true), say: s => { text.textContent = s; } });
+export function play(card, pin, art, then, { words, clock } = {}) {
+  const el = document.createElement('div'); el.className = 'play ' + card.play; el.innerHTML = `<h2>${esc(card.intro || card.kicker)}</h2><div class="stage1"></div><button class="${card.play === 'light' ? 'go' : 'ask'} way">${card.play === 'light' ? '' : HAND}<span>${WAYS[card.play]}</span></button>`; let over = false, t = 0; pin.append(el); const text = el.querySelector('.way span');
+  const done = now => { if (over) return; over = true; clearTimeout(t); if (now === 'stay') { el.style.pointerEvents = 'none'; return then(); } const a = el.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.04)' }], { duration: now === true ? 1 : 500, easing: EASE, fill: 'forwards' }); a.onfinish = () => el.remove(); then(); }, idle = () => { clearTimeout(t); t = setTimeout(() => open(), IDLE); };
+  let open = done; el.querySelector('.way').addEventListener('click', () => open()); for (const e of ['pointerdown', 'pointermove']) el.addEventListener(e, idle, { passive: true }); idle(); open = GAMES[card.play](el.querySelector('.stage1'), { el, card, art, words, clock, done: x => done(x === true || x === 'stay' && x), say: s => { text.textContent = s; } }) || done;
   return { pause() { clearTimeout(t); }, wake: idle, off() { over = true; clearTimeout(t); el.remove(); } };
 }
