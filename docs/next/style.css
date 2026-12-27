@@ -2,7 +2,7 @@
 :root{color-scheme:light;--bg:#fff;--ink:#190a33;--lil:#d9ccff;--soft:#f5f2fc;--line:#190a331a;--mut:#665c7c;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color:var(--ink);font:500 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;overflow-wrap:break-word;color:var(--ink);font:500 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;background:var(--bg);-webkit-text-size-adjust:100%}
 h1,h2,h3{font:600 32px/1.12 "Funnel Display",system-ui,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance;outline:0}
 h2{font-size:26px}h3{font-size:20px;letter-spacing:-.01em}
 p{margin:0;text-wrap:pretty}button,input,a{font:inherit;color:inherit}
@@ -33,7 +33,7 @@ details{font-size:14px;color:var(--mut);text-align:center}summary{cursor:pointer
 .still{overflow:hidden}.film{position:fixed;inset:0;z-index:10;background:#0b0418;--on:#fff;animation:in .5s var(--ease)}
 .roll{height:100%;overflow-y:scroll;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:y mandatory;outline:0}.roll::-webkit-scrollbar{display:none}
 .roll section{position:relative;height:var(--v,100vh);scroll-snap-align:start;scroll-snap-stop:always}.roll section.q{background:#faf7f0;color:var(--ink);display:grid}.roll .q .qin{width:min(100%,480px);margin:auto}.roll .last .go{margin-top:16px}
-.pin{height:100%;overflow:hidden;display:grid;place-items:center}.pin canvas{display:block;flex:none;max-width:none}
+.pin{position:relative;height:100%;overflow:hidden}.pin canvas{position:absolute;left:50%;transform:translateX(-50%);max-width:none}
 .read{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .film .line{position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:3px;background:var(--on);transform:scaleX(0);transform-origin:0 0;transition:background .4s}
 .film .x{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;color:var(--on);transition:color .4s}.film .share{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:44px;padding:0 6px;color:var(--on);font-weight:600;font-size:15px;transition:color .4s}.film [hidden]{display:none}

@@ -44,8 +44,9 @@ function recorder(scale, flat) {
   const x = new Proxy({}, { get: (_, k) => k === 'step' ? step : k === 'hold' ? f => { held++; f(); held--; } : k === 'count' ? f => { if (!flat && !held) L.at(-1).count = f; } : typeof g[k] === 'function' ? (...a) => g[k](...a) : g[k], set: (_, k, v) => { g[k] = v; return true; } });
   return { x, L };
 }
-export const layers = (card, scale = 2 / 3) => { const r = recorder(scale, false); card.draw(r.x); return r.L.map(({ g, ...l }) => ({ ...l, c: g.canvas, g })); };
-export const flat = (card, scale = 1) => { const r = recorder(scale, true); card.draw(r.x); return r.L[0].g.canvas; };
+// bare leaves out the address at the bottom, which only a shared card needs
+export const layers = (card, scale = 2 / 3, bare) => { const r = recorder(scale, false); card.draw(r.x, bare); return r.L.map(({ g, ...l }) => ({ ...l, c: g.canvas, g })); };
+export const flat = (card, scale = 1, bare) => { const r = recorder(scale, true); card.draw(r.x, bare); return r.L[0].g.canvas; };
 const back = (t, s = 1.4) => 1 + (s + 1) * (t - 1) ** 3 + s * (t - 1) ** 2, out3 = t => 1 - (1 - t) ** 3;
 export function frame(ctx, L, t, open = 0) { // one moment of the animation. open lifts a lid
   const w = ctx.canvas.width, h = ctx.canvas.height, k = w / W; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(L[0].c, 0, 0, w, h);
@@ -93,5 +94,5 @@ const DRAW = {
 /* D is everything known about this person, art holds the pictures: of(post), lead, pic, moji, artist */
 export const build = (D, art, site = '') => story(D).map(c => {
   const T = THEMES[c.theme]; if (c.kind === 'days') { const a = Date.UTC(2026, 0, 1) / 864e5; c.days = Object.keys(D.s.cal).map(k => k - a); }
-  const needs = pictured([c]); return { ...c, needs, uses: p => needs.some(q => q.id === p.id), draw(x) { x.fillStyle = T[0]; x.fillRect(0, 0, W, H); DRAW[c.kind](x, c, T, art); x.step('up', 540, 1750); x.font = M(30); x.fillStyle = T[1]; x.textAlign = 'center'; x.globalAlpha = .6; x.fillText(site || 'Kaand 2026', 540, 1756); x.globalAlpha = 1; } };
+  const needs = pictured([c]); return { ...c, needs, uses: p => needs.some(q => q.id === p.id), draw(x, bare) { x.fillStyle = T[0]; x.fillRect(0, 0, W, H); DRAW[c.kind](x, c, T, art); if (bare) return; x.step('up', 540, 1750); x.font = M(30); x.fillStyle = T[1]; x.textAlign = 'center'; x.globalAlpha = .6; x.fillText(site || 'Kaand 2026', 540, 1756); x.globalAlpha = 1; } };
 });
