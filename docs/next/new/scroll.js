@@ -1,9 +1,9 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=123';
-import { heaven } from './sky.js?v=123';
-import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM } from './cards.js?v=123';
-import { player, songScreen, songLink } from './spotify.js?v=123';
+import { NAME } from './name.js?v=124';
+import { heaven } from './sky.js?v=124';
+import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM } from './cards.js?v=124';
+import { player, songScreen, songLink } from './spotify.js?v=124';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 56; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -69,7 +69,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   function ui() { const here = S[now], end = now >= S.length, c = here?.card, u = c && !end && here.came ? post((c.post || c.ref)?.link) : '', see = $('.see'); see.hidden = !u; if (u) { see.href = u; see.dataset.id = c.id; } const can = !end && c && !c.tease && here.came, sh = $('.share'); if (can && sh.card !== c) { sh.card = c; sh.textContent = 'Share'; if (shoot) setTimeout(() => { if (alive && S[now]?.card === c) shoot(c); }, 900); } sh.hidden = !can; $('.hint').hidden = end || (c ? !here.came : !here.it.done); el.style.setProperty('--ac', c ? THEMES[c.theme][2] : THEMES.dark[2]); }
   function draw(n) {
     raf = 0; if (!alive) return; const top = box.scrollTop / V, still = n - moved > 160, i = Math.round(top); let busy = !still;
-    if (i !== now) { if (now >= 0) leave?.(null); now = i; ui(); if (dimmed && dimmed !== S[i]) lights(null); sound?.at(i, { own: !!song?.up && i >= S.length - 1 }); art.ahead(S.slice(Math.max(0, now), now + 6).map(x => x.card).filter(Boolean)); S.forEach((x, j) => { if (x.L && Math.abs(j - now) > 2) drop(x); }); later(); }
+    if (i !== now) { now = i; if (S[i]?.card) leave?.(i > 2 ? S[i].card.id : null); else if (i >= S.length) leave?.(null); ui(); if (dimmed && dimmed !== S[i]) lights(null); sound?.at(i, { own: !!song?.up && i >= S.length - 1 }); art.ahead(S.slice(Math.max(0, now), now + 6).map(x => x.card).filter(Boolean)); S.forEach((x, j) => { if (x.L && Math.abs(j - now) > 2) drop(x); }); later(); }
     for (const j of new Set([Math.floor(top), Math.ceil(top)])) { const x = S[j]; if (!x?.card || x.on) continue; if (1 - Math.abs(j - top) > .35) { if (ready(x)) start(x); else busy = true; } }
     line.style.transform = `scaleX(${Math.min(1, top / Math.max(1, secs.length - 1))})`; drift(top); if (still) tune(top); else if (song?.near) tune(top);
     for (const l of counts) { const v = Math.min(1, Math.max(0, (performance.now() - l.from) / 1100)); if (l.v !== v) { l.v = v; l.count(l.g, ease(v)); } if (v >= 1) counts.delete(l); } if (busy || counts.size) wake();
