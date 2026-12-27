@@ -1,7 +1,7 @@
 // One card at a time, for sharing it as a photo or a video. It also asks the tap questions of friends without Instagram.
-import { NAME } from './name.js?v=108';
-import { layers, flat, frame, seconds } from './cards.js?v=108';
-import { question, reveal } from './scroll.js?v=108';
+import { NAME } from './name.js?v=109';
+import { layers, flat, frame, seconds } from './cards.js?v=109';
+import { question, reveal } from './scroll.js?v=109';
 const MP4 = ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
 export const canShare = !!navigator.canShare;
 export const canVideo = !!(MP4 && HTMLCanvasElement.prototype.captureStream);
