@@ -1,9 +1,9 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=110';
-import { heaven } from './sky.js?v=110';
-import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM } from './cards.js?v=110';
-import { player, songScreen } from './spotify.js?v=110';
+import { NAME } from './name.js?v=19';
+import { heaven } from './sky.js?v=19';
+import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM } from './cards.js?v=19';
+import { player, songScreen } from './spotify.js?v=19';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 56; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -19,7 +19,7 @@ export const post = u => /^https:\/\/(www\.)?instagram\.com\/[\w./-]+$/.test(u |
 const NOTE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 9a4 4 0 010 6"/><path class="n" d="M3 3l18 18"/></svg>';
 const screen = (card, i) => `<section data-i="${i}" aria-label="${esc(card.alt)}"><div class="pin"><p class="read">${esc(card.alt)}</p></div></section>`;
 /* where a card's pictures stand, in card units, so that a tap on one opens its post */
-const spots = c => c.kind === 'photo' || c.kind === 'pick' ? [[c.post, 96, 336, 888, 960]] : c.kind === 'duo' ? c.posts.map((p, i) => [p, 96 + i * 456, 336 + i * 110, 432, 690]) : c.kind === 'full' || c.kind === 'reply' || c.kind === 'twist' && c.post ? [[c.post, 96, 300, 888, 1270]] : [];
+const spots = c => c.kind === 'rewind' ? c.posts.length === 1 ? [[c.posts[0], 96, 336, 888, 900]] : c.posts.length === 3 ? [[c.posts[0], 96, 336, 888, 520], [c.posts[1], 96, 926, 434, 470], [c.posts[2], 550, 926, 434, 470]] : c.posts.map((p, i) => [p, 96 + i % 2 * 454, 336 + (i >> 1) * 555, 434, c.posts.length === 2 ? 760 : 485]) : c.kind === 'photo' || c.kind === 'pick' ? [[c.post, 96, 336, 888, 960]] : c.kind === 'duo' ? c.posts.map((p, i) => [p, 96 + i * 456, 336 + i * 110, 432, 690]) : c.kind === 'full' || c.kind === 'reply' || c.kind === 'twist' && c.post ? [[c.post, 96, 300, 888, 1270]] : [];
 
 export const question = it => `<div class="qin"><p>${it.kind === 'guess' ? 'Guess first' : it.kind === 'flag' ? 'Green flag or red flag?' : 'Be honest'}</p><h2 tabindex="-1">${esc(it.q)}</h2><div class="opts ${it.kind}${it.opts[0][3] ? ' pics' : ''}">${it.opts.map((o, j) => `<button data-o="${j}">${o[3] ? `<img src="${o[3]}" alt="">` : ''}<span>${esc(o[0])}</span></button>`).join('')}</div>${it.kind === 'multi' ? '<button class="go" data-p="done">Done</button>' : ''}<div class="tell" role="status"></div></div>`;
 const FLAG = c => `<svg viewBox="0 0 44 56" aria-hidden="true"><path d="M7 4v48" stroke="#fff8f2" stroke-width="4" stroke-linecap="round"/><path d="M9 7c9-5 16 5 30 0v22c-14 5-21-5-30 0z" fill="${c}"/></svg>`;
@@ -60,6 +60,7 @@ export function scroll(items, cards, { answer, end, open, art, sound, from, leav
   function start(x) {
     if (x.on) return; whole(x); x.on = true; const first = !x.seen && !calm; x.seen = true;
     if (!first) { x.L.forEach(l => rest(l, x)); x.came = true; return ui(); }
+    if (x.L.go && sound?.beat) { const more = sound.beat(x.L.go) - x.L.go; if (more > .01 && more < .7) { const go = x.L.go - .02; x.L.forEach(l => { if (l.at >= go) l.at += more; if (l.out >= go - .2) l.out += more; }); x.L.go += more; x.L.land += more; } } // the hush holds its breath a little longer, and the big moment lands on the beat
     x.from = performance.now(); if (x.L.go) { lights(x, x.L); above.swell(x.L.go * 1000 - 120); } x.anims = x.L.filter(l => l.kind !== 'thap').flatMap(l => { const A = moves(l).map(m => l.c.animate(...m)); A[0].onfinish = () => { rest(l, x); A.forEach(a => a.cancel()); }; if (l.count) { l.from = performance.now() + l.at * 1000; l.count(l.g, 0); counts.add(l); } return A; }); if (counts.size) wake();
     const long = seconds(x.L); x.due = (x.L.go ? x.L.land + .6 : Math.min(2, long)) * 1000; x.t = setTimeout(() => came(x), x.due); // long ones don't hold anyone back
   }
