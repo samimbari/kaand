@@ -1,8 +1,8 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and drift a little with the finger.
-import { NAME } from './name.js?v=16';
-import { plan, paint, seconds, sky, grain, cv, ease, EASE, MOVES, THEMES } from './cards.js?v=16';
-import { tube, songScreen } from './tube.js?v=16';
+import { NAME } from './name.js?v=17';
+import { plan, paint, seconds, sky, grain, cv, ease, EASE, MOVES, THEMES } from './cards.js?v=17';
+import { tube, songScreen } from './tube.js?v=17';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 56; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
