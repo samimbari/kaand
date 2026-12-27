@@ -1,9 +1,9 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=134';
-import { CREDIT } from './name.js?v=134';
-import { TRACK } from './songs.js?v=134';
-import { story, spread, pictured } from './story.js?v=134';
+import { MON, tender, said } from './stats.js?v=135';
+import { CREDIT } from './name.js?v=135';
+import { TRACK } from './songs.js?v=135';
+import { story, spread, pictured } from './story.js?v=135';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -233,7 +233,7 @@ const DRAW = {
   /* the flag everybody gets */
   warm(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); const o = { max: 4, lh: 1.08 }, h = 330 + tall(x, c.hero, B, 128, o) + 60 + tall(x, c.line, M, 60, { w: 820, max: 5, lh: 1.3 }); let y = Math.max(380, 930 - h / 2); x.step('pop', X0 + 130, y + 130, { land: 1 }); flag(x, X0, y, 270, true); y = put(x, c.hero, y + 330, B, 128, T[1], { ...o, o: { own: .15 } }); put(x, c.line, y + 60, M, 60, T[2], { w: 820, max: 5, lh: 1.3, o: { own: .5 } }); },
   /* the people who follow: how many, what they like, how much they talk */
-  crowd(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); let y = put(x, c.hero, 540, C, 470, shine(x), { max: 1, lh: .98, count: c.count }); if (c.unit) y = put(x, c.unit, y - 6, B, 84, T[1], { max: 1 }); y += 44; const half = c.rows.length === 2; c.rows.forEach(([a, b], i) => { const X = X0 + (half ? i * 444 : 0), w = half ? 420 : WIDE; let e = y; x.step('up', 540, y + 60); x.hold(() => { put(x, a, y, M, 44, T[1], { alpha: .75, max: 1, X, w }); e = put(x, b, y + 56, B, half && !/^[\d.,KM]+$/.test(b) ? 60 : 72, T[1], { max: 2, lh: 1.08, X, w }) + 40; }); if (!half || i) y = Math.max(y, e); }); y = put(x, c.line, y + 10, M, 50, T[1], { w: 820, lh: 1.28, alpha: .85 }); put(x, c.foot, Math.max(y + 22, 1440), M, 36, T[1], { w: 860, max: 3, lh: 1.3, alpha: .6 }); },
+  crowd(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); let y = put(x, c.hero, 540, C, 470, shine(x), { max: 1, lh: .98, count: c.count }); if (c.unit) y = put(x, c.unit, y + 14, B, 84, T[1], { max: 1 }); y += 44; const half = c.rows.length === 2; c.rows.forEach(([a, b], i) => { const X = X0 + (half ? i * 444 : 0), w = half ? 420 : WIDE; let e = y; x.step('up', 540, y + 60); x.hold(() => { put(x, a, y, M, 44, T[1], { alpha: .75, max: 1, X, w }); e = put(x, b, y + 56, B, half && !/^[\d.,KM]+$/.test(b) ? 60 : 72, T[1], { max: 2, lh: 1.08, X, w }) + 40; }); if (!half || i) y = Math.max(y, e); }); y = put(x, c.line, y + 10, M, 50, T[1], { w: 820, lh: 1.28, alpha: .85 }); put(x, c.foot, Math.max(y + 22, 1440), M, 36, T[1], { w: 860, max: 3, lh: 1.3, alpha: .6 }); },
   /* their top three, the first one biggest */
   ranks(x, c, T) { let y = put(x, c.kicker, 250, F, 48, T[1], SOFT) + 120; c.rows.forEach(([t, n], i) => { const z = [104, 80, 68][i]; x.step('up', 540, y); x.hold(() => { put(x, '#' + (i + 1), y - 18, C, 150, T[2], { max: 1, w: 150, lh: .9 }); const b = put(x, t, y - 6, B, z, i ? T[1] : shine(x), { X: X0 + 150, w: WIDE - 150, max: 1 }); y = put(x, n, b + 4, M, 44, T[1], { X: X0 + 150, w: WIDE - 150, max: 1, alpha: .8 }) + 96; }); }); put(x, c.line, y + 10, M, 54, T[1], { w: 820, lh: 1.28, kind: 'after' }); },
   bars(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); const y0 = put(x, c.hero, 380, B, 210, T[1], { max: 1, lh: 1 }) + 90, mx = c.bars[0][1]; c.bars.forEach(([k, v], i) => { const y = y0 + i * 190; x.step('up', 540, y + 60); x.fillStyle = T[1]; x.font = M(40); x.textAlign = 'left'; x.fillText(k, X0, y); x.textAlign = 'right'; x.fillText(`about ${v.toLocaleString('en-IN')} likes each`, X0 + WIDE, y); box(x, X0, y + 28, WIDE, 60, 30, 'rgba(255,255,255,.12)'); box(x, X0, y + 28, Math.max(60, WIDE * v / mx), 60, 30, i ? 'rgba(255,255,255,.45)' : T[2]); }); put(x, c.line, y0 + c.bars.length * 190 + 30, M, 50, T[1], { w: 840, lh: 1.28 }); },

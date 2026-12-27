@@ -1,9 +1,9 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=134';
-import { heaven } from './sky.js?v=134';
-import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM } from './cards.js?v=134';
-import { player, songScreen, songLink } from './spotify.js?v=134';
+import { NAME } from './name.js?v=135';
+import { heaven } from './sky.js?v=135';
+import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM } from './cards.js?v=135';
+import { player, songScreen, songLink } from './spotify.js?v=135';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 56; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -36,7 +36,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   const S = items.map(it => ({ it, card: it.kind === 'card' ? cards.find(c => c.id === it.id) : null }));
   { const Q = S.filter(x => ['guess', 'flag'].includes(x.it.kind)); Q.forEach((x, i) => { x.it.no = i + 1; x.it.of = Q.length; }); S.forEach((x, i) => { if (x.card && S[i - 1]?.it.kind === 'guess') x.card.hush = Math.min(x.card.hush, .7); }); } // right after a question the answer is known, so its card doesn't wait
   el.innerHTML = `<div class="back" aria-hidden="true"><div class="skies"></div><i class="dim"></i></div><div class="roll" tabindex="0">${S.map(({ it, card }, i) => card ? screen(card, i) : `<section class="q" data-i="${i}">${question(it)}</section>`).join('')}<section class="q last"><div class="qin">${finale ? `<h2>${esc(finale.title)}</h2><button class="case" data-p="best" aria-label="${esc(finale.label)}"></button><button class="go waves" data-p="best" data-t="${esc(finale.label)}">${esc(finale.label)}</button>${finale.swap ? '<button class="go line" data-p="swap"></button>' : ''}<button class="txt" data-p="end">See and share all cards</button>` : `<h2>That was your 2026</h2><button class="go" data-p="end">See and share all cards</button>`}</div></section></div><i class="line" aria-hidden="true"></i><button class="ic x" data-p="close" aria-label="Close">×</button>${sound?.has ? `<button class="ic mute${sound.muted ? ' off' : ''}" data-p="mute" aria-label="Mute the song" aria-pressed="${sound.muted}">${NOTE}</button>` : ''}<div class="foot"><button class="hint" data-p="next"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Scroll down</span></button><a class="see" target="_blank" rel="noopener" hidden>See the post<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7"/></svg></a><button class="share waves" data-p="share">Share</button></div>`;
-  document.body.append(el); document.documentElement.classList.add('still'); const $ = q => el.querySelector(q), box = $('.roll'), line = $('.line'); let secs = [...el.querySelectorAll('section')]; S.forEach((x, i) => { x.el = secs[i]; if (x.it.pics) x.it.fresh = () => { if (!x.it.done) x.el.innerHTML = question(x.it); }; });
+  document.body.append(el); document.documentElement.classList.add('still'); const $ = q => el.querySelector(q), box = $('.roll'), line = $('i.line'); let secs = [...el.querySelectorAll('section')]; S.forEach((x, i) => { x.el = secs[i]; if (x.it.pics) x.it.fresh = () => { if (!x.it.done) x.el.innerHTML = question(x.it); }; });
   let V = 1, X = 1, K = 1, now = -1, raf = 0, moved = 0, alive = true, todo = 0; const counts = new Set;
 
   /* the sky of the chapter you are in shows and moves, the others wait unseen */
