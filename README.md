@@ -22,7 +22,7 @@ The invite link carries a key after the `#`. The page takes it off the address b
 
 **Sharing:** every card has a Share button. It hands a finished 1080 x 1920 picture to the phone's share sheet. Inside another app's browser, where there is none, the picture opens to be held and saved.
 
-**The picture under a shared link:** `docs/preview.jpg`, named in `og:image` in `docs/index.html`. WhatsApp wants the whole address there, so write it in full once the site has its final address. Every other path in `docs` is relative, so the site works from any address the helper allows.
+**The picture under a shared link:** `docs/preview.jpg`, named in `og:image` in `docs/index.html`. WhatsApp wants the whole address there, so change it if the friends' address ever changes. Every other path in `docs` is relative, so the site works from any address the helper allows.
 
 **Counting:** the page tells the helper, in the background, when a wrap is opened, watched to the end, or a card is shared (`count()` in `docs/connect.js`, `/did` on the helper). Each call carries the ticket that came with the wrap, so nobody can count for somebody else. The helper keeps the username, the first and last time, opens, whether they reached the end, and share taps. No address, device, posts or card names. The owner's own username and the test link are marked and don't count. The page never waits for it, and a wrap works the same without it.
 
