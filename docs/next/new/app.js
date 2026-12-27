@@ -1,17 +1,17 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=116';
-import { story, facts, withSong } from './story.js?v=116';
-import { gift } from './gift.js?v=116';
-import { games } from './flags.js?v=116';
-import { PLACES, clean } from './words.js?v=116';
-import { sound } from './sound.js?v=116';
-import { sample } from './sample.js?v=116';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=116';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=116';
-import * as helper from './connect.js?v=116'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=116';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=117';
+import { story, facts, withSong } from './story.js?v=117';
+import { gift } from './gift.js?v=117';
+import { games } from './flags.js?v=117';
+import { PLACES, clean } from './words.js?v=117';
+import { sound } from './sound.js?v=117';
+import { sample } from './sample.js?v=117';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=117';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=117';
+import * as helper from './connect.js?v=117'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=117';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=116';
-import { play, photo, give, canShare } from './player.js?v=116';
+import { scroll } from './scroll.js?v=117';
+import { play, photo, give, canShare } from './player.js?v=117';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -36,8 +36,8 @@ function start() {
 /* after Google: the friend's username and the code from their mail. Only the two of them together, with that Gmail, open the wrap */
 const PRO = 'Works only with creator or business accounts. You can switch in Instagram’s settings and back again anytime, but your profile becomes public.';
 function who(typed = '', plain = false) {
-  if (testing()) return show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1></header><div class="part">${note()}<form id="who" novalidate><label for="u">Your Instagram username</label><div class="at"><span aria-hidden="true">@</span><input id="u" name="u" value="${esc(typed)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="go" maxlength="120" aria-describedby="pro"></div><p class="${plain ? 'note' : 'small'}" id="pro"${plain ? ' role="alert"' : ''}>${plain ? 'Instagram isn’t showing the app this account. ' : ''}${PRO}</p><button class="go all" type="submit">${OPEN}</button></form>${plain || msg ? `<div class="acts">${btn('skip', 'Answer seven questions instead', 'txt')}</div>` : ''}<details><summary>What ${NAME} can see</summary><p>Only what anyone can see on your profile. A few of your captions go to an AI at Cloudflare, which writes some of the lines and doesn’t keep them. The song at the end plays in Spotify’s own player. Nothing is posted anywhere.</p></details>${SMALL}</div></div>`); // an invite link: a username is all it takes
-  const own = box.get('own'); show(`<div class="con"><header><h1 tabindex="-1">${own ? 'Whose year is it?' : 'Now prove it’s you'}</h1><p>${own ? 'Testing as the owner, so no code is needed.' : 'Your username, and the code from the mail you got.'}</p></header><div class="part">${note()}<form id="who" novalidate><label for="u">Instagram username</label><div class="at"><span aria-hidden="true">@</span><input id="u" name="u" value="${esc(typed)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="${own ? 'go' : 'next'}" maxlength="120" aria-describedby="pro"></div><p class="${plain ? 'note' : 'small'}" id="pro"${plain ? ' role="alert"' : ''}>${plain ? 'Instagram isn’t showing the app this account. ' : ''}${PRO}</p>${own ? '' : `<label for="k">Code</label><div class="at"><input id="k" name="k" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"></div>`}<button class="go all" type="submit">${OPEN}</button></form><div class="acts">${btn('skip', 'Skip to the questions', 'txt')}</div></div></div>`);
+  if (testing()) return show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1></header><div class="part">${note()}<form id="who" novalidate><label for="u">Your Instagram username</label><div class="at"><span aria-hidden="true">@</span><input id="u" name="u" value="${esc(typed)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="go" maxlength="120" aria-describedby="pro"></div><p class="${plain ? 'note' : 'small'}" id="pro"${plain ? ' role="alert"' : ''}>${plain ? 'Instagram isn’t showing that account to ${NAME}. Check the spelling first. ' : ''}${PRO}</p><button class="go all" type="submit">${OPEN}</button></form>${plain || msg ? `<div class="acts">${btn('skip', 'Answer seven questions instead', 'txt')}</div>` : ''}<details><summary>What ${NAME} can see</summary><p>Only what anyone can see on your profile. A few of your captions go to an AI at Cloudflare, which writes some of the lines and doesn’t keep them. The song at the end plays in Spotify’s own player. Nothing is posted anywhere.</p></details>${SMALL}</div></div>`); // an invite link: a username is all it takes
+  const own = box.get('own'); show(`<div class="con"><header><h1 tabindex="-1">${own ? 'Whose year is it?' : 'Now prove it’s you'}</h1><p>${own ? 'Testing as the owner, so no code is needed.' : 'Your username, and the code from the mail you got.'}</p></header><div class="part">${note()}<form id="who" novalidate><label for="u">Instagram username</label><div class="at"><span aria-hidden="true">@</span><input id="u" name="u" value="${esc(typed)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="${own ? 'go' : 'next'}" maxlength="120" aria-describedby="pro"></div><p class="${plain ? 'note' : 'small'}" id="pro"${plain ? ' role="alert"' : ''}>${plain ? 'Instagram isn’t showing that account to ${NAME}. Check the spelling first. ' : ''}${PRO}</p>${own ? '' : `<label for="k">Code</label><div class="at"><input id="k" name="k" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"></div>`}<button class="go all" type="submit">${OPEN}</button></form><div class="acts">${btn('skip', 'Skip to the questions', 'txt')}</div></div></div>`);
 }
 async function look(name, code) {
   const me = ++run, bare = name.replace(/^\s*@/, ''), lack = !name.trim() ? ['#u', 'Type your Instagram username first.'] : !code.trim() && !box.get('own') ? ['#k', 'Type the code from your mail too.'] : 0; msg = lack ? lack[1] : ''; if (lack) { who(bare); return $(lack[0])?.focus(); }
