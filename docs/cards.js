@@ -1,10 +1,10 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=34';
-import { CREDIT } from './name.js?v=34';
-import { TRACK } from './songs.js?v=34';
-import { OBJECT, MADE, solid } from './objects.js?v=34';
-import { story, spread, pictured } from './story.js?v=34';
+import { MON, tender, said } from './stats.js?v=35';
+import { CREDIT } from './name.js?v=35';
+import { TRACK } from './songs.js?v=35';
+import { OBJECT, MADE, solid } from './objects.js?v=35';
+import { story, spread, pictured } from './story.js?v=35';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -292,3 +292,12 @@ export const build = (D, art) => story(D).map(c => {
     hush: c.hush || HUSH[c.kind] || (asks ? Math.min(1.25, Math.max(.95, .5 + say.split(/\s+/).length * .09)) : .7), touch: c.kind === 'box' || c.kind === 'pat', tapped: t => c.kind === 'pat' ? Math.min(1, Math.max(0, (t - 3.2) / .9)) : 0, uses: p => needs.some(q => q.id === p.id), dreams: p => !!c.mood?.some(q => q.id === p.id),
     draw(x, bare) { if (!bare) sky(x, card.sky); const own = (c.mood || []).map(art.of).filter(Boolean); if (own.length) x.mood(own, c.kind === 'verdict' ? 'title' : asks ? 'top' : ['tease', 'wall', 'say'].includes(c.kind) ? 'mid' : 'all'); const title = c.rank ? c.rank + '. ' + say : say; brow = asks && !x.flat ? 236 + tall(x, title, B, 116, heading) + 34 : 0; if (asks) x.hush(); DRAW[card.kind](x, card, T, art, bare); if (asks) x.intro(title, T, !own.length && !needs.length && !c.count); if (bare || card.kind === 'proud') return; x.step('up', 540, 1700, { early: 1 }); x.font = M(30); x.fillStyle = T[1]; x.textAlign = 'center'; x.globalAlpha = .75; x.fillText(whose, 540, 1706); x.globalAlpha = 1; } }; return card;
 });
+/* the picture of a twin, made to be shared: both photos, both names and the real reasons. Only for a real match, because both of them said yes to being shown */
+export function twinCard(t, me, they) {
+  const T = THEMES.pink, us = [me, { user: t.twin.user, pic: they }], names = us.map(p => '@' + p.user).join('  ×  ');
+  return { id: 'twin', kind: 'twin', theme: 'pink', sky: 'awards', needs: [], px: 0, main: null, alt: `My Instagram twin: ${names}, ${t.score}% match`, uses: () => false, dreams: () => false, draw(x) {
+    sky(x, 'awards'); x.textAlign = 'center'; x.fillStyle = T[1]; x.font = B(80); (t.state === 'twin' ? ['My Instagram', 'twin'] : ['My closest', 'vibe']).forEach((l, i) => x.fillText(l, 540, 370 + i * 90));
+    us.forEach((p, i) => { const X = i ? 742 : 338, Y = 790; dot(x, X, Y, 250, '#120c0e'); x.save(); x.beginPath(); x.arc(X, Y, 236, 0, 7); x.clip(); if (p.pic) cover(x, p.pic, X - 236, Y - 236, 472, 472); else { const g = x.createLinearGradient(X - 236, Y - 236, X + 236, Y + 236); g.addColorStop(0, i ? '#7c33d4' : '#d92c6e'); g.addColorStop(1, i ? '#d92c6e' : '#d64f1c'); x.fillStyle = g; x.fillRect(X - 236, Y - 236, 472, 472); x.fillStyle = T[1]; x.font = B(200); x.fillText([...p.user][0].toUpperCase(), X, Y + 70); } x.restore(); });
+    x.fillStyle = T[1]; let z = 50; x.font = F(z); while (x.measureText(names).width > WIDE && z > 26) x.font = F(--z); if (x.measureText(names).width > WIDE) us.forEach((p, i) => x.fillText('@' + p.user, 540, 1100 + i * 44)); else x.fillText(names, 540, 1124); x.font = C(330); const g = x.createLinearGradient(380, 0, 700, 0); g.addColorStop(0, '#ffc46b'); g.addColorStop(.5, '#ff8f9a'); g.addColorStop(1, '#d3a6ff'); x.fillStyle = g; x.fillText(t.score + '%', 540, 1452);
+    const says = t.reasons.slice(0, 2).map(r => `${r.e}  ${(r.we || r.text).replace(/\.$/, '')}`); let k = 44; x.font = M(k); while (Math.max(...says.map(s => x.measureText(s).width)) > WIDE && k > 24) x.font = M(--k); x.fillStyle = T[1]; says.forEach((s, i) => x.fillText(s, 540, 1540 + i * 66)); x.globalAlpha = .75; x.font = M(30); x.fillText(CREDIT, 540, 1706); x.globalAlpha = 1; } };
+}

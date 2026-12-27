@@ -1,7 +1,7 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { NAME } from './name.js?v=34';
-import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=34';
-import { when, toText, fromText, blend } from './lines.js?v=34';
+import { NAME } from './name.js?v=35';
+import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=35';
+import { when, toText, fromText, blend } from './lines.js?v=35';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
 const here = location.origin + location.pathname;
@@ -43,6 +43,11 @@ globalThis.document?.addEventListener('visibilitychange', () => { if (document.v
 export function brandNumbers(ms = 1500) { const ig = box.get('ig'); if (!ig?.ticket) return Promise.resolve(null); return Promise.race([fetch(igServer + '/brands', { headers: { 'x-past': ig.ticket } }).then(r => r.ok ? r.json() : {}).then(o => o.brands && typeof o.brands === 'object' ? o.brands : null).catch(() => null), new Promise(r => setTimeout(r, ms, null))]); }
 const claims = t => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt()))); } catch { return {}; } };
 const load = (u, ms = 12000) => new Promise(r => { const i = new Image, t = setTimeout(() => r(null), ms); i.crossOrigin = 'anonymous'; i.onload = () => { clearTimeout(t); r(i); }; i.onerror = () => { clearTimeout(t); r(null); }; i.src = u; });
+/* Instagram twins (README, Instagram twins). look asks where things stand, yes joins, no takes it back. Gives { state, head, line, ... } with the words to show, or null when there is nothing to show, and then the card is left out. The key that comes with a yes stays on this phone, and only it can see the match */
+export async function twin(what = 'look') {
+  const ig = box.get('ig'), name = ig?.me?.username?.toLowerCase(), at = 'kaand-twin-' + name; if (!ig?.ticket || !name || !igServer) return null; let key = ''; try { key = localStorage.getItem(at) || ''; } catch { }
+  try { const r = await fetch(igServer + '/twin', { method: 'POST', body: `${ig.ticket}\n${what}\n${key}`, signal: AbortSignal.timeout(15e3) }), o = await r.json(); if (!r.ok || !o.state || o.state === 'off') return null; try { if (o.key) localStorage.setItem(at, o.key); else if (what === 'no') localStorage.removeItem(at); } catch { } delete o.key; return o; } catch { return null; }
+}
 export async function picture(u) { const i = await load(u); if (!i) return null; const k = Math.min(1, 1300 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(1, i.width * k | 0); c.height = Math.max(1, i.height * k | 0); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; }
 
 // ---- Spotify (PKCE, so no secret is needed) ----
