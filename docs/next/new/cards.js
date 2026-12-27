@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=179';
-import { CREDIT } from './name.js?v=179';
-import { TRACK } from './songs.js?v=179';
-import { OBJECT, MADE, solid } from './objects.js?v=179';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=179';
-import { story, spread, pictured } from './story.js?v=179';
+import { MON, tender, said } from './stats.js?v=180';
+import { CREDIT } from './name.js?v=180';
+import { TRACK } from './songs.js?v=180';
+import { OBJECT, MADE, solid } from './objects.js?v=180';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=180';
+import { story, spread, pictured } from './story.js?v=180';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -44,9 +44,11 @@ function put(x, t, y, font, size, col, { w = WIDE, max = 3, lh = 1.16, X = X0, a
 }
 /* A number that counts, like a good drum roll: it starts softly, slows down and stands still at a round number, takes a new colour and a new word, and goes on. The last climb is the longest and the softest, and what stands in the end is the real number.
    stops gives the round ones below it, three at most. A number under 200 has none and gets one calm count, so it never seems to stop early */
-export const settle = t => 1 - (1 - Math.min(1, Math.max(0, t)) ** 1.35) ** 3;
+/* Three curves for everything that moves: ARRIVE starts fast and lands long (EASE below), TRAVEL is soft at both ends, and this one is for numbers. curve() works out one of them by hand, for what is drawn frame by frame */
+export const curve = (x1, y1, x2, y2) => { const at = (a, b, s) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3; return t => { if (t <= 0) return 0; if (t >= 1) return 1; let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (at(x1, x2, m) < t) lo = m; else hi = m; } return at(y1, y2, (lo + hi) / 2); }; };
+export const TRAVEL = 'cubic-bezier(.2,0,.5,1)', settle = curve(.3, 0, .4, 1);
 export const stops = n => { const L = []; let top = n * .85; while (L.length < 3) { const p = 10 ** Math.floor(Math.log10(Math.max(1, top))), s = top >= 5 * p ? 5 * p : p; if (s < 100 || top < 100) break; L.unshift(s); top = s / 4; } return L; };
-const CLIMB = { up: .85, wait: .28, last: 1.5 }, HUES = ['#ffd2b0', '#ff9a76', '#ff8fb3', '#ffd073'], rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), blend = (a, b, t) => t <= 0 ? a : t >= 1 ? b : `rgb(${rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t))})`;
+const CLIMB = { up: .8, wait: .3, last: 2 }, HUES = ['#ffd2b0', '#ff9a76', '#ff8fb3', '#ffd073'], rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), blend = (a, b, t) => t <= 0 ? a : t >= 1 ? b : `rgb(${rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t))})`;
 export const climb = n => { const k = stops(n).length; return k * (CLIMB.up + CLIMB.wait) + CLIMB.last; }; // how many seconds all of it takes
 /* where a count stands after sec seconds: the value, which climb it is in, and how long that one has been going on */
 export function counted(n, steps, sec) { let from = 0; for (let i = 0; i < steps.length; i++) { if (sec < CLIMB.up + CLIMB.wait) return { v: from + (steps[i] - from) * settle(sec / CLIMB.up), i, t: sec, last: false }; sec -= CLIMB.up + CLIMB.wait; from = steps[i]; } return { v: from + (n - from) * settle(sec / CLIMB.last), i: steps.length, t: sec, last: true, end: sec / CLIMB.last }; }
@@ -149,7 +151,7 @@ export const EASE = 'cubic-bezier(.16,1,.3,1)', ease = t => 1 - (1 - t) ** 4; //
 /* The pace of all of Kaand, in one place, so every card keeps the same rhythm. PACE is a whole: 1.2 makes everything a fifth slower. A kind is [how far it comes from, how large it starts, seconds]. The order is always the same: the slide, the headline, the colours, then the small line (LINE later), and the buttons last. Rows follow each other STEP seconds apart and overlap,
    whatever a card times after its big moment is stretched by SLOW, a big number takes COUNT seconds and slows down at the end, and the photos of the hush change every SWAP */
 export const PACE = 1, STEP = .16 * PACE, LINE = .45 * PACE, SLOW = 1.1 * PACE, COUNT = 2 * PACE, SWAP = 1.5 * BEAT; const slow = v => v > 0 ? v * SLOW : v;
-export const MOVES = { up: [52, 1, 1.1], reveal: [0, 1.06, 1.1], bloom: [0, 1.05, 1.4], pop: [0, .92, 1.1], slam: [0, 1.12, .9], set: [0, 1, .9], halo: [0, .82, 1.8], photo: [52, .985, 1.3], zoom: [0, 1.06, 1.8], grand: [0, 1.25, 1.5], near: [0, 1.18, 1.3], after: [44, 1, 1.1], drift: [0, 1.08, 3], lid: [52, 1, 1.1], hand: [-50, 1, 1.1], thap: [0, 1, 1], ask: [0, 1, 1], still: [0, 1, 1], slide: [0, 1, .7], intro: [70, 1, 1], dot: [0, .4, .5], flip: [40, 1, .3], mood: [0, 1, .45], veil: [0, 1, .45], roll: [0, 1, .45], strip: [0, 1, .45], picked: [0, .385, 1.1], word: [30, 1, .7] }; for (const k in MOVES) MOVES[k][2] *= PACE;
+export const MOVES = { up: [52, 1, .9], reveal: [0, 1.06, 1.1], bloom: [0, 1.05, 1.4], pop: [0, .92, 1.1], slam: [0, 1.12, .9], set: [0, 1, .9], halo: [0, .82, 1.8], photo: [52, .985, 1.3], zoom: [0, 1.06, 1.8], grand: [0, 1.25, 1.5], near: [0, 1.18, 1.3], after: [44, 1, .9], drift: [0, 1.08, 3], lid: [52, 1, 1.1], hand: [-50, 1, 1.1], thap: [0, 1, 1], ask: [0, 1, 1], still: [0, 1, 1], slide: [0, 1, .7], intro: [70, 1, 1], dot: [0, .4, .5], flip: [40, 1, .3], mood: [0, 1, .45], veil: [0, 1, .45], roll: [0, 1, .45], strip: [0, 1, .45], picked: [0, .385, 1.1], word: [30, 1, .7] }; for (const k in MOVES) MOVES[k][2] *= PACE;
 /* the plan of a card: its layers, unpainted, with the moment each one comes in. bare leaves out the background, which the scroll has its own of, and the name at the bottom, which only a shared card needs.
    L.go is when the hush ends, L.land when the last surprise of the card is there. A layer that names its own moment counts from the end of the hush */
 export const plan = (card, bare) => {
