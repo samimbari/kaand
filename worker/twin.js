@@ -84,7 +84,7 @@ export function spark(you, they) {
     const p = peak(you.h), q = peak(they.h), at = h => h ? clock(h) : 'midnight'; if (Math.min(p.x, q.x) >= .33 && apart(p.i, q.i) > 4) return { k: 'hours', v: p.i + ' ' + q.i, e: '🌗', text: `You post around ${at(p.i)}, they post around ${at(q.i)}. One of you is always up.` };
     const f = s => s.f.findIndex(x => x >= .6), g = ['reels', 'carousels', 'photos'], x = f(you), y = f(they); if (x >= 0 && y >= 0 && x !== y) return { k: 'forms', v: g[x] + ' ' + g[y], e: '🎞️', text: `You post ${g[x]}, they post ${g[y]}. Together that’s a whole feed.` };
   }
-  return { k: 'yes', v: '', e: '👋', text: 'You both said yes to meeting somebody new.' };
+  return { k: 'yes', v: '', e: '👋', text: 'We found nothing in common yet. Say hi and prove us wrong.' };
 }
 /* the category somebody falls in, for the owner's page: the topic they post about most, under the name the awards use. '' when nothing stands out. Family is an award too, but nobody is ever sorted by it */
 export const CATS = ['food', 'cafe', 'gym', 'travel', 'fashion', 'makeup', 'dance', 'music', 'books', 'pets', 'photo', 'art', 'sport', 'comedy'], UNDER = { hills: 'travel', sea: 'travel', sky: 'photo' };
@@ -95,7 +95,7 @@ export const SAY = {
   wait: { head: 'Your twin hasn’t arrived yet.', line: 'Check back tomorrow.' },
   twin: { head: 'Your Instagram twin', both: 'You’re their twin too.' },
   vibe: { head: 'Your closest vibe', both: 'You’re theirs too.' },
-  wild: { head: 'Your wildcard', line: 'Picked at random. You both said yes.' },
+  wild: { head: 'Your wildcard', line: 'Picked at random. You both said yes.', added: 'Picked at random from friends of Kaand.' },
   creator: { head: 'A creator who posts like you', line: 'Someone new to follow.' }, // a public account the owner picked. It hasn't joined, so it is never called a twin or a match
   held: { head: 'This name can’t look for a twin here.', line: 'Said yes on another phone or browser? Open Kaand there. Otherwise ask the friend who sent you the link.' }
 };
