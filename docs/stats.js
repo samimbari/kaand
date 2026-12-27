@@ -109,8 +109,12 @@ export function awards(M) {
 const JOBS = [[10, 'Ghost Employee', 'Nobody has seen you online since the interview.'], [30, 'Unpaid Volunteer', 'Pops in, likes one dog, leaves. Suspicious self-control.'], [60, 'Reels Intern', 'Shows promise. Still remembers to blink.'], [120, 'Junior Scroll Analyst', 'Says “one last reel” in every meeting.'], [180, 'Senior Reels Executive', 'Your thumb has a stronger grip than your career.'], [240, 'Regional Head of Reels', 'Sends 40 reels before breakfast. Leads by example.'], [360, 'Vice President, Scrolling', 'Hasn’t seen sunlight. Has seen every dance trend.'], [1e9, 'Basically Owns Instagram', 'The app calls you to ask if it’s okay to sleep.']];
 export const clock = m => m < 60 ? `${m} min` : `${m / 60 | 0}h${m % 60 ? ` ${m % 60}m` : ''}`;
 export const job = m => { if (!(m > 0)) return null; const j = JOBS.find(x => m < x[0]); return { m, title: j[1], line: j[2], days: Math.round(m * 365 / 1440) }; };
-// receipt counts from Gmail; nothing to show if they are all zero
-export const receipts = g => g && ['rides', 'parcels', 'movies', 'trips', 'zomato', 'unread'].some(k => g[k] > 0) ? { rides: 0, parcels: 0, movies: 0, trips: 0, zomato: 0, unread: 0, ...g } : null;
+// Uber receipts found in Gmail. Too few to be a story: nothing to show
+export const ENOUGH = 3;
+export function rides(list) {
+  const L = (list || []).filter(r => r?.d).map(r => ({ a: r.a || 0, d: new Date(+r.d.slice(0, 4), r.d.slice(5, 7) - 1, +r.d.slice(8, 10), +r.d.slice(11, 13), +r.d.slice(14, 16)) })); if (L.length < ENOUGH) return null;
+  const dy = Array(7).fill(0); L.forEach(r => dy[r.d.getDay()]++); const lateness = r => (r.d.getHours() + 19) % 24 * 60 + r.d.getMinutes(); return { n: L.length, spent: Math.round(sum(L.map(r => r.a))), big: Math.max(...L.map(r => r.a)), day: Math.max(...dy) > 1 ? dy.indexOf(Math.max(...dy)) : null, last: [...L].sort((a, b) => lateness(b) - lateness(a))[0].d };
+}
 
 // ---- music and food ----
 const uniq = a => [...new Set(a)];

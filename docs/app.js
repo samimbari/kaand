@@ -1,4 +1,4 @@
-import { analyse, music, orders, food, flow, verdict, receipts, MON } from './stats.js';
+import { analyse, music, orders, food, flow, verdict, rides, ENOUGH, MON } from './stats.js';
 import { sample, sampleMusic, sampleSwiggy } from './sample.js';
 import { build, scene, flat, thumb, fonts, cv } from './cards.js';
 import { box, linked, findIg, picture, canLogin, login, returning } from './connect.js';
@@ -12,16 +12,16 @@ const site = top === self && location.protocol === 'https:' ? (location.host + l
 const show = (h, f = true) => { const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
 const I = { google: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>', ig: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="13" rx="3"/><circle cx="12" cy="12.5" r="3.4"/><path d="M8 6l1.500-2h5L16 6"/></svg>', sp: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.500" cy="17" r="2.500"/><circle cx="17" cy="15" r="2.500"/><path d="M10 17V6l9.500-2v11"/></svg>', sc: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 3c1 4 6 6 6 11a7 7 0 0 1-14 0c0-3 2-4 3-7 1 1 2 2 2 3 2-1 3-4 3-7z"/></svg>' };
 
-const APPS = [['google', 'Google', '#1a56c4', 'Swiggy, rides, shopping and tickets'], ['ig', 'Instagram', '#c2256b', 'Posts, streaks and captions'], ['sp', 'Spotify', '#0a6b4a', 'Your most played artists and songs'], ['sc', 'Snapchat', '#ffe815;color:#15130a', 'Your Bitmoji, on every card that hurts']], INAPP = /Instagram|FBAN|FBAV|Snapchat|\bLine\//.test(navigator.userAgent);
+const APPS = [['google', 'Google', '#1a56c4', 'Swiggy orders and Uber rides'], ['ig', 'Instagram', '#c2256b', 'Posts, streaks and captions'], ['sp', 'Spotify', '#0a6b4a', 'Your most played artists and songs'], ['sc', 'Snapchat', '#ffe815;color:#15130a', 'Your Bitmoji, on every card that hurts']], INAPP = /Instagram|FBAN|FBAV|Snapchat|\bLine\//.test(navigator.userAgent);
 const progress = (f, t) => { if (!busy) return; busy.f = f; busy.t = t; const e = $('#scan'); if (e) { e.textContent = t; $('.load i').style.width = f * 100 + '%'; } };
-const ON = { google: g => { const n = orders(box.get('swiggy') || '').length; return n ? `${n} Swiggy ${n === 1 ? 'order' : 'orders'} and your receipts` : receipts(g) ? 'Receipts counted' : 'Connected, but no receipts there'; }, ig: g => '@' + g.me.username, sp: () => 'Connected', sc: s => s.name || 'Connected' };
+const ON = { google: g => { const n = orders(box.get('swiggy') || '').length, r = g.rides?.length || 0, few = (k, one) => k && `${k} ${one}${k === 1 ? '' : 's'}`; return [few(n, 'Swiggy order'), few(r, 'Uber ride')].filter(Boolean).join(' and ') + (n || r ? ' found' : 'No receipts found, so we’ll skip those cards'); }, ig: g => '@' + g.me.username, sp: () => 'Connected', sc: s => s.name || 'Connected' };
 const LOGINS = ['ig', 'sp', 'google', 'sc'], any = () => LOGINS.some(k => box.get(k)), note = () => msg ? `<p class="note" role="alert">${esc(msg)}</p>` : '';
 const inapp = () => INAPP ? `<p class="note">Open this page in Safari or Chrome first. Logins don’t work inside other apps. ${btn('link', 'Copy the link', 'txt')}</p>` : '';
 const tile = (a, h, p, c = '') => `<button class="tile ${c}" data-a="${a}"><b>${h}</b><span>${p}</span></button>`;
 /* first screen: one Google login that says who this is and reads their receipts, and seven taps for everyone else. Until the helper is set up, the logins that are ready come first. */
 function start() {
   const other = ['sp', 'google', 'sc'].some(canLogin);
-  show(`<div class="con"><header><h1 tabindex="-1">What kaand did you do in 2026?</h1><p>${linked ? 'Your Instagram year, your food and your rides, in funny cards and one harsh verdict.' : 'A few funny cards and one harsh verdict.'}</p></header><div class="part">${note()}${linked ? inapp() + tile('google', 'Continue with Google', 'For friends who got a code by mail.', 'dark') : other ? tile('apps', 'Connect my apps', 'For friends on the list. Judged on your real numbers.', 'dark') : ''}${tile('ask', 'Just ask me', 'Seven quick taps, no login.')}<div class="acts">${btn('demo', 'Watch a sample first', 'txt')}</div>${linked ? '<p class="small">Google will ask to let Kaand read your mail. It opens only Swiggy order emails and counts the other receipts, right here on your phone. You can leave that box empty and still get your Instagram cards.</p>' : ''}<p class="small">Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></div></div>`);
+  show(`<div class="con"><header><h1 tabindex="-1">What kaand did you do in 2026?</h1><p>${linked ? 'Your Instagram year, your food and your rides, in funny cards and one harsh verdict.' : 'A few funny cards and one harsh verdict.'}</p></header><div class="part">${note()}${linked ? inapp() + tile('google', 'Continue with Google', 'For friends who got a code by mail.', 'dark') : other ? tile('apps', 'Connect my apps', 'For friends on the list. Judged on your real numbers.', 'dark') : ''}${tile('ask', 'Just ask me', 'Seven quick taps, no login.')}<div class="acts">${btn('demo', 'Watch a sample first', 'txt')}</div>${linked ? '<p class="small">Google will ask to let Kaand read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards.</p>' : ''}<p class="small">Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></div></div>`);
 }
 /* after Google: the friend's username and the code from their mail. Only the two of them together, with that Gmail, open the wrap */
 const PRO = 'Works only with creator or business accounts. You can switch in Instagram’s settings, and back again anytime, but your profile becomes public.';
@@ -33,7 +33,7 @@ async function look(name, code) {
   show('<div class="mid"><h2 tabindex="-1" role="status">Finding your year</h2><div class="load"><i class="hunt"></i></div></div>'); const r = await findIg(name, code); if (me !== run) return; if (r.ok) return step();
   msg = r.msg; if (r.why === 'login') { box.set('next', null); return start(); } if (r.why === 'personal') { msg = ''; return who(bare, true); } if (['nomatch', 'net', 'slow'].includes(r.why)) return who(bare); done('ig'); step();
 }
-const STEP = { sp: ['Now your music', 'Your most played artists and songs of the year. Kaand only reads them.'], google: ['Now your receipts', 'Google’s screen says “read your email”. Kaand opens only Swiggy order emails and just counts the other receipts.'], sc: ['Now your face', 'Your Bitmoji, on every card that hurts.'] };
+const STEP = { sp: ['Now your music', 'Your most played artists and songs of the year. Kaand only reads them.'], google: ['Now your receipts', 'Google’s screen says “read your email”. Kaand opens only Swiggy order mails, and sees just the first line of your Uber receipts.'], sc: ['Now your face', 'Your Bitmoji, on every card that hurts.'] };
 /* then one page per login this person can use, and the cards */
 function step() {
   if (busy) return show(`<div class="mid"><h2 tabindex="-1" id="scan" role="status">${busy.t}</h2><div class="load"><i style="width:${busy.f * 100}%"></i></div></div>`);
@@ -48,14 +48,14 @@ const say = (s, f) => { const t = $('#lt'); if (t) { t.textContent = s; $('.load
 async function roll() {
   const me = ++run, real = !demo && any(); msg = ''; show('<div class="mid"><h2 tabindex="-1" id="lt" aria-live="polite">Finding your seat</h2><div class="load"><i></i></div></div>');
   let ig = null, sp = null, sw = [], sc = null, gm = null, bad = [];
-  if (demo) { ig = sample(7 + Math.random() * 90 | 0); sp = sampleMusic(); sw = orders(sampleSwiggy()); gm = { rides: 64, parcels: 38, movies: 9, trips: 7, unread: 3127 }; await new Promise(r => setTimeout(r, 500)); }
+  if (demo) { ig = sample(7 + Math.random() * 90 | 0); sp = sampleMusic(); sw = orders(sampleSwiggy()); gm = { rides: Array.from({ length: 41 }, (_, i) => ({ d: `2026-${String(i % 12 + 1).padStart(2, 0)}-${String(i * 7 % 27 + 1).padStart(2, 0)} ${String((i * 5 + 9) % 24).padStart(2, 0)}:${10 + i}`, a: 60 + i * 37 % 340 })) }; await new Promise(r => setTimeout(r, 500)); }
   else {
     ig = box.get('ig') || null;
     sp = box.get('sp') || null; sw = orders(box.get('swiggy') || ''); sc = box.get('sc') || null; gm = box.get('google') || null;
   }
   if (me !== run) return; if (bad.length) { msg = bad.join(' '); return step(); }
-  const s = ig ? analyse(ig) : null, mu = sp && music(sp), fo = food(sw); const empty = real && ig && !s?.n ? `There are no 2026 posts on @${ig.me.username}, so we’ll go by your taps.` : '';
-  D = { empty, name: ig && (ig.me.name || ig.me.username) || box.get('name') || sc?.name || 'You', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, inbox: receipts(gm), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false };
+  const s = ig ? analyse(ig) : null, mu = sp && music(sp), fo = sw.length >= ENOUGH ? food(sw) : null; const empty = real && ig && !s?.n ? `There are no 2026 posts on @${ig.me.username}, so we’ll go by your taps.` : '';
+  D = { empty, name: ig && (ig.me.name || ig.me.username) || box.get('name') || sc?.name || 'You', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false };
   // all the taps come first, because the verdict and the poster depend on them. Guesses about real numbers: two at most
   D.type = verdict(D); say('Drawing your cards', .7); await fonts(); art = await pictures(); if (me !== run) return; let g = 0;
   const Q = flow(D, deck().map(c => c.id)).filter(i => i.kind !== 'card' && (i.kind !== 'guess' || g++ < 2)); say('Rolling', 1);

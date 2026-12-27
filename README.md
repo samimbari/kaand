@@ -16,19 +16,19 @@ On a free GitHub plan the repository must be public for this. Never put a secret
 
 One link for everyone. The first screen has two buttons:
 
-1. **Continue with Google**, for friends on the list. Google says whose Gmail it is, then the friend types their Instagram username and the code they were mailed. All three have to belong together, so nobody can open someone else's wrap. The same login reads Swiggy orders and counts rides, shopping and tickets, unless the friend leaves that box empty. Then Spotify, only for the friends marked for it, and Snapchat.
+1. **Continue with Google**, for friends on the list. Google says whose Gmail it is, then the friend types their Instagram username and the code they were mailed. All three have to belong together, so nobody can open someone else's wrap. The same login finds Swiggy orders and Uber rides in their mail, unless the friend leaves that box empty. Then Spotify, only for the friends marked for it, and Snapchat.
 2. **Just ask me**, for everyone else. Seven taps, no login.
 
-Anything that isn't connected is asked as a tap instead. A login switches itself on when its line in `docs/config.js` is filled in. Until `INSTAGRAM_SERVER` is filled in, the first button says **Connect my apps** and starts with Spotify. To try the new flow before that, open the page with `#try` at the end.
+A login switches itself on when its line in `docs/config.js` is filled in. Until `INSTAGRAM_SERVER` is filled in, the first button says **Connect my apps** and starts with Spotify. To try the new flow before that, open the page with `#try` at the end.
 
 | Service | What the login gives | What you set up once |
 | --- | --- | --- |
-| Google | Swiggy order emails, plus counts of ride, shopping, ticket, travel and Zomato emails | A Google client ID, and each friend's Gmail as a test user. The same login proves who they are |
+| Google | Swiggy orders and Uber rides found in the inbox, never a full-year total | A Google client ID, and each friend's Gmail as a test user. The same login proves who they are |
 | Instagram | A friend's public 2026 posts, captions, likes and number of comments. The account must be creator or business | A Meta app, one connected account of your own, and the helper |
 | Spotify | Top artists and songs | A Spotify app, and each friend under User Management (you and five more) |
 | Snapchat | Name and Bitmoji | A Snap Kit app, and each friend as a demo user (up to 30) |
 
-Three things no app shares are always asked: daily Instagram time, how often they order on Zomato, and their longest Snapchat streak.
+A card appears only when there is something real for it: at least three orders or rides, some posts, a connected Spotify. With Instagram connected, apps a friend doesn't use are left out and never asked about. Without it, the taps fill the story, and a "never" leaves that card out.
 
 The story is short on purpose. `RESTING` in `docs/app.js` lists the cards that are switched off; take a name out and that card and its question come back.
 
