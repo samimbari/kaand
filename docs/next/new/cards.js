@@ -1,9 +1,9 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=147';
-import { CREDIT } from './name.js?v=147';
-import { TRACK } from './songs.js?v=147';
-import { story, spread, pictured } from './story.js?v=147';
+import { MON, tender, said } from './stats.js?v=148';
+import { CREDIT } from './name.js?v=148';
+import { TRACK } from './songs.js?v=148';
+import { story, spread, pictured } from './story.js?v=148';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
