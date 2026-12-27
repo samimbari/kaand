@@ -1,8 +1,8 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { TITLES, SUBJECTS, HEAVY, facts, sample, brief, pick } from '../worker/jokes.js'; import { analyse, verdict, tender } from '../docs/stats.js'; import { story, facts as page } from '../docs/story.js'; import { sample as people } from '../docs/sample.js'; import fs from 'node:fs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { TITLES, SUBJECTS, HEAVY, facts, sample, brief, pick } from '../worker/jokes.js'; import { analyse, verdict, tender, TITLES as ALL } from '../docs/stats.js'; import { story, facts as page } from '../docs/story.js'; import { sample as people } from '../docs/sample.js'; import fs from 'node:fs';
 const read = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8'), posts = L => L.map((c, i) => ({ id: 'p' + i, caption: c, likes: 5 })), LONG = 'we left at four, lost the map at five and found a tea stall at six #trek', F = { title: 'The Night Shift', topic: 'Chai', posts: 12, reels: 3, latest_post_time: '2:30 AM', caption: 'we left at four and lost the map', caption_words: 32 };
 
 test('jokes: the lists of titles, topics and sad words match the cards', () => {
-  const S = read('../docs/stats.js'), t = S.slice(S.indexOf('const TYPES'), S.indexOf('export const kind')); assert.deepEqual([...t.matchAll(/^ {2}\['([^']+)'/gm)].map(m => m[1]), TITLES); const Y = read('../docs/story.js'), o = Y.slice(Y.indexOf('const TOPIC = {')).split('\n').slice(0, 12).join('\n'); assert.deepEqual([...o.matchAll(/\b\w+: \['([^']+)', n =>/g)].map(m => m[1]), SUBJECTS);
+  assert.deepEqual(ALL, TITLES); const Y = read('../docs/story.js'), o = Y.slice(Y.indexOf('const TOPIC = {')).split('\n').slice(0, 12).join('\n'); assert.deepEqual([...o.matchAll(/\b\w+: \['([^']+)', n =>/g)].map(m => m[1]), SUBJECTS);
   for (const c of ['RIP dadu', 'miss you papa', 'we broke up', 'chemo day', 'chai time', 'missed the train']) assert.equal(HEAVY.test(c), tender(c), c);
 });
 test('jokes: the page can choose facts, never words', () => {

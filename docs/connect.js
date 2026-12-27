@@ -1,7 +1,7 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { NAME } from './name.js?v=18';
-import { SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=18';
-import { when, toText, fromText, blend } from './lines.js?v=18';
+import { NAME } from './name.js?v=19';
+import { SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=19';
+import { when, toText, fromText, blend } from './lines.js?v=19';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
 const here = location.origin + location.pathname;
@@ -29,6 +29,8 @@ export async function wittyLines(facts) {
   const go = n => fetch(igServer + '/jokes', { headers: { 'x-past': ig.ticket, 'x-facts': encodeURIComponent(JSON.stringify(F)) } }).then(r => r.ok ? r.json() : {}).then(o => o.wait && n ? new Promise(r => setTimeout(r, 4000)).then(() => go(n - 1)) : o); /* the helper may still be saving the wrap */
   const o = await go(1).catch(() => ({})), now = box.get('ig'), jokes = o.lines && typeof o.lines === 'object' ? o.lines : null; if (box.era === era && now?.ticket === ig.ticket && jokes) box.set('ig', { ...now, jokes }); return jokes;
 }
+/* six known brands' public numbers, for the card that sets a best reel beside a brand's. Null when they aren't there yet, and nobody waits more than a moment for them */
+export function brandNumbers(ms = 1500) { const ig = box.get('ig'); if (!ig?.ticket) return Promise.resolve(null); return Promise.race([fetch(igServer + '/brands', { headers: { 'x-past': ig.ticket } }).then(r => r.ok ? r.json() : {}).then(o => o.brands && typeof o.brands === 'object' ? o.brands : null).catch(() => null), new Promise(r => setTimeout(r, ms, null))]); }
 const claims = t => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt()))); } catch { return {}; } };
 const load = (u, ms = 12000) => new Promise(r => { const i = new Image, t = setTimeout(() => r(null), ms); i.crossOrigin = 'anonymous'; i.onload = () => { clearTimeout(t); r(i); }; i.onerror = () => { clearTimeout(t); r(null); }; i.src = u; });
 export async function picture(u) { const i = await load(u); if (!i) return null; const k = Math.min(1, 1300 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(1, i.width * k | 0); c.height = Math.max(1, i.height * k | 0); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; }
@@ -40,7 +42,7 @@ async function spRead(token) {
   const h = { headers: { Authorization: 'Bearer ' + token } }, A = 'https://api.spotify.com/v1/me/', soft = p => p.catch(e => { if (e.message === 'login') throw e; return { items: [], err: e }; });
   const [a, t, r] = await Promise.all([soft(call(A + 'top/artists?time_range=long_term&limit=10', h)), soft(call(A + 'top/tracks?time_range=long_term&limit=20', h)), soft(call(A + 'player/recently-played?limit=50', h))]);
   if (a.err && t.err) throw a.err;
-  return { artists: (a.items || []).map(x => ({ name: x.name, genres: x.genres || [], img: x.images?.[0]?.url || null })), tracks: (t.items || []).map(x => ({ name: x.name, artists: (x.artists || []).map(y => y.name) })), recent: (r.items || []).map(x => x.played_at) };
+  return { artists: (a.items || []).map(x => ({ name: x.name, genres: x.genres || [], img: x.images?.[0]?.url || null })), tracks: (t.items || []).map(x => ({ id: x.id || null, name: x.name, artists: (x.artists || []).map(y => y.name) })), recent: (r.items || []).map(x => x.played_at) };
 }
 
 // ---- one login flow for every service: go to its own page, approve, come back ----

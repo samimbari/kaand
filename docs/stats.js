@@ -39,21 +39,20 @@ function deeper(s, P) { // the parts of the year that make a story
   s.every = n > 1 ? Math.round((dayNo(P.at(-1).d) - dayNo(P[0].d)) / (n - 1)) : 0; s.seasons = [0, 1, 2, 3].map(k => P.filter(p => season(p.d) === k));
   s.back = s.gapTo ? P.find(p => dayNo(p.d) === s.gapTo) : null; const vs = P.filter(p => p.views != null); s.views = vs.length ? sum(vs.map(p => p.views)) : null;
   // these come only if the helper sends them. Without them the cards are left out
-  s.slides = sum(P.map(p => p.slides || 0)) || null; s.reposted = [...P].filter(p => p.reposts > 0).sort((a, b) => b.reposts - a.reposts)[0] || null;
+  s.slides = sum(P.map(p => p.slides || 0)) || null; s.usualViews = vs.length > 4 ? median(vs.map(p => p.views)) : null; s.reposted = [...P].filter(p => p.reposts > 0).sort((a, b) => b.reposts - a.reposts)[0] || null;
   s.ranked = s.likes > 0 ? [...liked].sort((a, b) => b.likes - a.likes || b.comments - a.comments) : [];
   s.bestX = s.usual >= 5 && n > 4 && s.best.likes != null ? Math.round(s.best.likes / s.usual * 10) / 10 : 0;
   const quiet = P.filter(p => !tender(p.caption)), late = quiet.filter(p => p.d.getHours() < 5), at = p => p.d.getHours() * 60 + p.d.getMinutes(); s.latest = late.sort((a, b) => at(b) - at(a))[0] || null; s.lateN = P.filter(p => p.d.getHours() < 5).length;
   s.double = null; P.forEach((p, i) => { const m = i ? Math.round((p.d - P[i - 1].d) / 6e4) : 1e9; if (m >= 0 && m < 60 && (!s.double || m < s.double.min)) s.double = { min: Math.max(1, m), post: p }; });
   // liked far less than usual, and old enough to have had its chance
-  const old = quiet.filter(p => p.likes != null && dayNo(P.at(-1).d) - dayNo(p.d) > 10).sort((a, b) => a.likes - b.likes)[0]; s.gem = n > 7 && s.usual >= 10 && old && old.likes < s.usual * .6 ? old : null;
+  const shown = quiet.some(p => p.img), old = quiet.filter(p => (p.img || !shown) && p.likes != null && dayNo(P.at(-1).d) - dayNo(p.d) > 10).sort((a, b) => a.likes - b.likes)[0]; s.gem = n > 7 && s.usual >= 10 && old && old.likes < s.usual * .6 ? old : null;
   s.byType = ['photo', 'album', 'reel'].map(t => { const g = liked.filter(p => p.type === t); return { t, n: P.filter(p => p.type === t).length, avg: g.length > 2 ? Math.round(sum(g.map(p => p.likes)) / g.length) : null }; }).filter(x => x.avg != null).sort((a, b) => b.avg - a.avg);
   // words
   const caps = quiet.map(p => ({ p, x: said(p), k: wordsIn(said(p)).length })).filter(c => c.x); s.quotes = caps; s.short = caps.filter(c => c.k > 0).sort((a, b) => a.k - b.k || a.x.length - b.x.length)[0] || null;
-  const once = f => count(P.flatMap(p => [...new Set(f(p))])); s.tag = once(p => (p.caption.match(/#[\p{L}\p{N}_]+/gu) || []).map(t => t.toLowerCase()))[0] || null;
+  const once = f => count(P.flatMap(p => [...new Set(f(p))])); s.tagTop = once(p => (p.caption.match(/#[\p{L}\p{N}_]+/gu) || []).map(t => t.toLowerCase())).slice(0, 3);
   s.mention = count(quiet.flatMap(p => [...new Set((p.caption.match(/@[a-z0-9._]+/gi) || []).map(m => m.toLowerCase().replace(/\.+$/, '')))])).filter(m => m[0].length > 2 && m[0] !== '@' + s.me.username.toLowerCase())[0] || null; if (s.mention) s.mention.push(new Set(quiet.filter(p => p.caption.toLowerCase().includes(s.mention[0])).map(p => p.d.getMonth())).size); // and in how many months
+  s.shared = P.filter(p => (p.caption.match(/@[a-z0-9._]+/gi) || []).some(m => m.length > 2 && m.toLowerCase().replace(/\.+$/, '') !== '@' + s.me.username.toLowerCase())).length; // posts that name somebody else
   s.topic = Object.entries(TOPICS).map(([k, r]) => { const g = caps.filter(c => r.test(c.x)); return [k, g.length, g[0]?.p.d.getMonth(), g.at(-1)?.p.d.getMonth()]; }).sort((a, b) => b[1] - a[1]).filter(t => t[1] > 2)[0] || null;
-  // a poem made of their own short captions, in the order they were posted
-  const seen = new Set(), short = caps.filter(c => { const k = c.x.toLowerCase(); return c.k > 1 && c.k < 9 && c.x.length < 46 && !/https?:|@/.test(c.x) && !seen.has(k) && seen.add(k); }), q = short.length / 4; s.poem = short.length > 3 ? [0, 1, 2, 3].map(i => short[Math.floor(i * q + q / 2)]) : null;
   s.turn = null; if (n > 9) { // the biggest honest change between the two halves
     const a = P.slice(0, n >> 1), b = P.slice(n >> 1), avg = l => Math.round(sum(l.map(p => wordsIn(said(p)).length)) / l.length), pc = (l, f) => Math.round(l.filter(f).length / l.length * 100), wa = avg(a), wb = avg(b), ra = pc(a, p => p.type === 'reel'), rb = pc(b, p => p.type === 'reel'), na = pc(a, p => p.d.getHours() >= 22 || p.d.getHours() < 5), nb = pc(b, p => p.d.getHours() >= 22 || p.d.getHours() < 5), ma = median(a.filter(p => p.likes != null).map(p => p.likes)), mb = median(b.filter(p => p.likes != null).map(p => p.likes));
     const c = [[ma >= 5 && mb / ma >= 1.4 ? mb / ma : 0, { k: 'likes', a: Math.round(ma), b: Math.round(mb) }], [Math.max(wa, wb) > 3 ? Math.max(wa, wb) / Math.max(1, Math.min(wa, wb)) * .9 : 0, { k: 'words', a: wa, b: wb }], [Math.abs(ra - rb) >= 25 ? 1 + Math.abs(ra - rb) / 40 : 0, { k: 'reels', a: ra, b: rb }], [Math.abs(na - nb) >= 25 ? 1 + Math.abs(na - nb) / 40 : 0, { k: 'night', a: na, b: nb }]].sort((x, y) => y[0] - x[0])[0]; if (c[0] >= 1.4) s.turn = c[1]; }
@@ -61,10 +60,10 @@ function deeper(s, P) { // the parts of the year that make a story
 /* what clearly went up. Against 2025 when the helper knows it, up to the same date. Otherwise the start of 2026 against the end. Medians, so one lucky post proves nothing, and without the newest days, whose likes are still coming in.
    Older posts have had longer to collect likes, so a rise is real. A fall may only be age, and is never mentioned */
 export function growth(s, last) {
-  const up = [], see = (k, a, b, ratio, least) => { if (a > 0 && b >= a * ratio && b - a >= least) up.push({ k, a: Math.round(a), b: Math.round(b), x: b / a }); }, P = s.posts.filter(p => s.now - p.d > 5 * 864e5), mid = (L, k) => { const a = L.map(p => p[k]).filter(x => x != null); return a.length > 4 ? median(a) : null; }, reels = L => L.filter(p => p.type === 'reel'), won = (a, b) => { see('likes', a.likes, b.likes, 1.2, 3); see('comments', a.comments, b.comments, 1.4, 2); see('views', a.views, b.views, 1.2, 20); }, of = L => ({ likes: mid(L, 'likes'), comments: mid(L, 'comments'), views: mid(reels(L), 'views') }); let sides = ['2025', '2026'];
-  if (last?.posts > 2) { if (!s.more) { see('posts', last.posts, s.n, 1.2, 3); see('days', last.days, s.daysOn, 1.2, 3); see('reels', last.reels, s.reels, 1.3, 3); } won(last, of(P)); }
-  else { const k = P.length / 3 | 0; sides = ['the first months', 'the last months']; if (k > 4 && P.at(-1).d - P[0].d > 120 * 864e5) won(of(P.slice(0, k)), of(P.slice(-k))); }
-  const best = L => up.filter(u => L.includes(u.k)).sort((a, b) => b.x - a.x); return { sides, up: [...best(['posts', 'days', 'reels']).slice(0, 1), ...best(['likes', 'comments', 'views']).slice(0, 2)] };
+  const up = [], see = (k, a, b, ratio, least) => { if (a > 0 && b >= a * ratio && b - a >= least) up.push({ k, a: Math.round(a), b: Math.round(b), x: b / a }); }, P = s.posts.filter(p => s.now - p.d > 5 * 864e5), mid = (L, k) => { const a = L.map(p => p[k]).filter(x => x != null); return a.length > 4 ? median(a) : null; }, reels = L => L.filter(p => p.type === 'reel'), won = (a, b) => { see('likes', a.likes, b.likes, 1.1, 2); see('comments', a.comments, b.comments, 1.2, 2); see('views', a.views, b.views, 1.1, 20); }, of = L => ({ likes: mid(L, 'likes'), comments: mid(L, 'comments'), views: mid(reels(L), 'views') }); let sides = ['2025', '2026'];
+  if (last?.posts > 2) { if (!s.more) { see('posts', last.posts, s.n, 1.1, 2); see('days', last.days, s.daysOn, 1.1, 2); see('reels', last.reels, s.reels, 1.1, 2); } won(last, of(P)); }
+  if (!up.length) { const k = P.length / 3 | 0; if (k > 4) sides = ['the first months', 'the last months']; if (k > 4 && P.at(-1).d - P[0].d > 120 * 864e5) won(of(P.slice(0, k)), of(P.slice(-k))); }
+  const best = L => up.filter(u => L.includes(u.k)).sort((a, b) => b.x - a.x); return { sides, up: [...best(['posts', 'reels']), ...(up.some(u => u.k === 'posts') ? [] : best(['days'])), ...best(['likes', 'comments', 'views'])].slice(0, 5).filter((u, i, L) => L.length < 5 || u.k !== 'comments') };
 }
 const wordsIn = c => c.toLowerCase().replace(/@[a-z0-9._]+/g, ' ').match(/[\p{L}\p{M}'’]+/gu) || [];
 export function analyse(data, now = new Date()) {
@@ -107,19 +106,40 @@ export function analyse(data, now = new Date()) {
   deeper(s, P); s.type = kind(s); return s;
 }
 
+/* The titles. Each one has a score for how much this year stands out in that way: about .5 is a usual year, 1.2 is rare. The highest score wins, so the title comes from what is most unusual about a friend, not from how much they posted.
+   Every title also says why, with the number that won it. name, film, genre and line can hang on the year too. Only what Instagram really gives */
+const hint = (v, usual, rare, most = 1.7) => v == null || !(v > 0) ? 0 : Math.min(most, Math.max(0, .5 + (v - usual) / (rare - usual) * .7)), few = s => s.n < 9;
+const mine = (k, s) => k === s.n && !s.more ? `All ${s.n.toLocaleString('en-IN')} of your posts` : `${k.toLocaleString('en-IN')} of your ${s.more ? 'latest ' : ''}${s.n.toLocaleString('en-IN')} posts`, short = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n.toLocaleString('en-IN'), times = x => x >= 10 ? Math.round(x) : Math.round(x * 10) / 10;
+const PARTS = [['The Winter Special', 'Fog and Filters', 'the winter'], ['The Summer Special', 'Forty Degrees', 'the summer'], ['The Monsoon Special', 'Wet Shoes', 'the monsoon'], ['The Year-End Special', 'The Last Reel', 'the last three months']];
+const burst = s => { const c = s.seasons.map(g => g.length), k = c.indexOf(Math.max(...c)); return [k, c[k]]; }, star = (s, G) => G?.up.filter(u => u.k === 'likes' || u.k === 'views').sort((a, b) => b.x - a.x)[0], early = s => s.posts.filter(p => p.d.getHours() >= 4 && p.d.getHours() < 9).length, night = s => sum(s.byHour.filter((_, h) => h >= 22 || h < 5));
 const TYPES = [
-  ['The Beautiful Ghost', 'Last Seen Recently', 'Mystery', 'You post rarely, so every post is an event. People gasp a little.', s => s.n < 9 ? 1.1 : s.every / 24],
-  ['The Comeback Kid', 'The Second Half', 'Drama', 'You took your time, and you came back as yourself. Best entry of the year.', s => s.gapTo ? s.gap / 65 : 0],
-  ['The Photo Dumper', 'Swipe for More', 'Epic in ten slides', 'You have never met a moment that fits in one picture, and we are glad.', s => s.albums / s.n / .5],
-  ['The Director', 'Reel Life', 'Musical', 'Life gives you footage and you give it a soundtrack. The rest of us just live here.', s => s.reels / s.n / .5],
-  ['The Night Shift', 'After Dark', 'After-hours drama', 'Your best ideas arrive when everyone sensible is asleep.', s => s.late / 42],
-  ['The Novelist', 'Caption Continues', 'Literary drama', 'Other people write captions. You write chapters, and we read them.', s => s.words / 26],
-  ['The Quiet One', 'No Caption Needed', 'Silent film', 'You explain nothing. It somehow makes everything cooler.', s => s.n > 5 ? (s.blank / s.n) / .5 : 0],
-  ['The Main Character', 'Another One', 'Franchise', 'You showed up all year, and the feed was better for it.', s => s.n / 85],
-  ['The Comment Magnet', 'Comments Section', 'Ensemble comedy', 'People don’t just like your posts. They pull up a chair.', s => s.comments / s.n / 18],
-  ['The Emoji Poet', 'Lost in Translation, Found in Emoji', 'Experimental', 'You say in one tiny face what others need a paragraph for.', s => s.emojiTotal / s.n / 3.2],
-  ['The Natural', 'Unscripted', 'Slice of life', 'No gimmicks, no strategy. Just you, and it worked all year.', () => .8]];
-export const kind = s => { const t = TYPES.map(t => [t[4](s), t]).sort((a, b) => b[0] - a[0])[0][1]; return { name: t[0], film: t[1], genre: t[2], line: t[3] }; };
+  { name: 'The Beautiful Ghost', film: 'Last Seen Recently', genre: 'Mystery', line: 'You post rarely, so every post is an event. People gasp a little.', of: s => few(s) ? 1.9 : hint(s.every, 8, 20), why: s => few(s) ? `${s.n === 1 ? 'One post' : s.n + ' posts'} in the whole of 2026.` : `One post about every ${s.every} days.` },
+  { name: 'The Comeback Kid', film: 'The Second Half', genre: 'Drama', line: 'You took your time, and you came back as yourself. Best entry of the year.', of: s => s.gapTo ? hint(s.gap, Math.max(24, s.every * 6), Math.max(64, s.every * 14)) : 0, why: s => `You were away for ${s.gap} days, and then you came back.` },
+  { name: 'The Photo Dumper', film: 'Swipe for More', genre: 'Epic in ten slides', line: 'You have never met a moment that fits in one picture, and we are glad.', of: s => hint(s.albums / s.n, .4, .75), why: s => `${mine(s.albums, s)} were carousels.` },
+  { name: 'The Director', film: 'Reel Life', genre: 'Musical', line: 'Life gives you footage and you give it a soundtrack. The rest of us just live here.', of: s => hint(s.reels / s.n, .5, .85), why: s => `${mine(s.reels, s)} were reels.` },
+  { name: 'The Night Shift', film: 'After Dark', genre: 'After-hours drama', line: 'Your best ideas arrive when everyone sensible is asleep.', of: s => hint(night(s) / s.n, .25, .5), why: s => `${mine(night(s), s)} went up between 10 PM and 5 AM.` },
+  { name: 'The Novelist', film: 'Caption Continues', genre: 'Literary drama', line: 'Other people write captions. You write chapters, and we read them.', of: s => hint(s.words, 12, 34), why: s => `Your captions run to about ${Math.round(s.words)} words each.` },
+  { name: 'The Quiet One', film: 'No Caption Needed', genre: 'Silent film', line: 'You explain nothing. It somehow makes everything cooler.', of: s => hint(s.blank / s.n, .2, .5), why: s => `${mine(s.blank, s)} had no caption at all.` },
+  { name: 'The Main Character', film: 'Another One', genre: 'Franchise', line: 'You showed up all year, and the feed was better for it.', of: s => hint(s.n, 70, 330, 1.02), why: s => { const w = s.n / Math.max(1, (Math.min(s.now, +new Date(2026, 11, 31)) - new Date(2026, 0, 1)) / 6048e5); return `You posted ${s.more ? 'more than ' : ''}${s.n.toLocaleString('en-IN')} times in 2026${w >= 1.5 && !s.more ? `, about ${Math.round(w)} times a week` : ''}.`; } },
+  { name: 'The Comment Magnet', film: 'Comments Section', genre: 'Ensemble comedy', line: 'People don’t just like your posts. They pull up a chair.', of: s => s.comments / s.n < 4 ? 0 : s.usual > 0 ? hint(s.comments / s.likes, .05, .13) : hint(s.comments / s.n, 8, 26, 1.3), why: s => s.usual > 0 ? `One comment for every ${Math.max(1, Math.round(s.likes / s.comments))} likes. People stay to talk.` : `About ${Math.round(s.comments / s.n)} comments on every post.` },
+  { name: 'The Emoji Poet', film: 'Lost in Translation, Found in Emoji', genre: 'Experimental', line: 'You say in one tiny face what others need a paragraph for.', of: s => hint(s.emojiTotal / s.n, 1.4, 3.4), why: s => `${s.emojiTotal.toLocaleString('en-IN')} emoji in ${s.n.toLocaleString('en-IN')} posts.` },
+  { name: 'The Rising Star', film: 'Part One', genre: 'Success story', line: 'Same you, bigger room. Remember us when you need a bigger one.', of: (s, G) => few(s) ? 0 : hint(star(s, G)?.x, 1.6, 2.8, 1.5), why: (s, G) => { const u = star(s, G), [a, b] = G.sides; return `${u.k === 'likes' ? 'A usual post' : 'A usual reel'} went from ${short(u.a)} ${u.k} in ${a} to ${short(u.b)} in ${b}.`; } },
+  { name: 'The Showstopper', film: 'House Full', genre: 'Blockbuster', line: 'One post walked in, and the whole room turned around. You made that.', of: s => s.bestX >= 5 ? hint(s.bestX, 7, 16, 1.5) : 0, why: s => `One post got ${times(s.bestX)} times your usual likes.` },
+  { name: 'The Crowd Favourite', film: 'Everybody Knows You', genre: 'Feel-good film', line: 'People don’t scroll past you. They stop, smile and tap.', of: s => s.me.followers >= 300 && s.usual > 0 ? hint(s.usual / s.me.followers, .07, .17) : 0, why: s => { const k = Math.round(s.me.followers / s.usual); return k > 1 ? `A usual post gets ${short(Math.round(s.usual))} likes. That’s one for every ${k} followers.` : `A usual post gets ${short(Math.round(s.usual))} likes, about as many as you have followers.`; } },
+  { name: 'The Crowd Puller', film: 'Now Showing Everywhere', genre: 'Mass entertainer', line: 'Strangers stopped for you. Some of them are still watching.', of: s => s.me.followers >= 300 && s.usualViews ? hint(s.usualViews / s.me.followers, 1.6, 5) : 0, why: s => `A usual reel gets ${short(Math.round(s.usualViews))} views, ${times(s.usualViews / s.me.followers)} times your followers.` },
+  { name: 'The Early Bird', film: 'Before the Milk', genre: 'Morning show', line: 'The rest of us were on snooze. You had already posted.', of: s => hint(early(s) / s.n, .1, .28), why: s => `${mine(early(s), s)} went up before 9 AM.` },
+  { name: 'The Unstoppable', film: 'No Interval', genre: 'Action', line: 'Some people plan to start. You just kept going.', of: s => { const luck = Math.log(365) / -Math.log(Math.min(.97, s.daysOn / 365)), usual = Math.max(6, luck * 1.4); return hint(s.streak, usual, usual * 2.4); }, why: s => `You posted ${s.streak} days in a row.` },
+  { name: 'The Clockwork', film: 'Every Single Week', genre: 'Long-running serial', line: 'The trains should learn from you. You were never late.', of: s => hint(s.weeks, 24, 50, 1.05), why: s => `You posted every single week for ${s.weeks} weeks in a row.` },
+  { name: 'The Team Player', film: 'With Special Thanks To', genre: 'Buddy film', line: 'You never take a bow alone. That’s why people keep turning up for you.', of: s => hint(s.shared / s.n, .18, .42), why: s => `You named someone else in ${mine(s.shared, s).replace(/^All/, 'all')}.` },
+  { name: 'The Shapeshifter', film: 'A Bit of Everything', genre: 'Masala', line: 'Photos, reels, carousels. Nobody ever knows what’s next, and we like it.', of: s => s.n > 11 ? hint(Math.min(s.photos, s.reels, s.albums) / s.n, .2, .33, 1.2) : 0, why: s => `${s.photos} photos, ${s.reels} reels and ${s.albums} carousels. Almost a tie.` },
+  { name: 'The Grand Entry', film: 'Worth the Wait', genre: 'Drama', line: 'Everyone else had already used up their best ideas. You had saved yours.', of: s => hint(s.openDay, 80, 160), why: s => `Your first post of 2026 came on ${s.posts[0].d.getDate()} ${MON[s.posts[0].d.getMonth()]}.` },
+  { name: s => PARTS[burst(s)[0]][0], film: s => PARTS[burst(s)[0]][1], genre: 'Limited series', line: 'Some years have one big season, and you gave yours everything.', of: s => s.n > 9 ? hint(burst(s)[1] / s.n, .48, .75) : 0, why: s => `${mine(burst(s)[1], s)} came in ${PARTS[burst(s)[0]][2]}.` },
+  { name: s => `The ${DAY[s.peakDay]} Release`, film: s => `See You on ${DAY[s.peakDay]}`, genre: 'Weekly show', line: 'Films have their big day of the week. So do you.', of: s => s.n > 11 ? hint(s.byDay[s.peakDay] / s.n, .22, .36) : 0, why: s => `${mine(s.byDay[s.peakDay], s)} came out on a ${DAY[s.peakDay]}.` },
+  { name: 'The Natural', film: 'Unscripted', genre: 'Slice of life', line: 'No gimmicks, no strategy. Just you, and it worked all year.', of: () => .72, why: s => `${s.n} posts, and no single habit took over.` }];
+const say = (x, s) => typeof x === 'function' ? x(s) : x;
+export const kind = (s, last) => { const G = growth(s, last), [, t] = TYPES.map(t => [t.of(s, G) || 0, t]).sort((a, b) => b[0] - a[0])[0]; return { name: say(t.name, s), film: say(t.film, s), genre: say(t.genre, s), line: say(t.line, s), why: t.why(s, G) }; };
+export const TAP_TITLES = ['The Landlord', 'The Regular', 'The Streak Keeper', 'The Loop', 'The Sad Hero', 'The Baraat', 'The Fifteen-Second Fan', 'The Professor'];
+export const TITLES = [...TYPES.map(t => t.name).filter(n => typeof n === 'string'), ...PARTS.map(p => p[0]), ...DAY.map(d => `The ${d} Release`)];
 
 const mix = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const time = d => (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, 0) + (d.getHours() < 12 ? ' AM' : ' PM');
@@ -132,7 +152,7 @@ export function quiz(s, r = Math.random) {
   const P = s.posts, liked = [...P].filter(p => p.likes != null).sort((a, b) => b.likes - a.likes), days = new Set, own = liked.filter(p => { const k = date(p.d); return !days.has(k) && days.add(k); });
   if (own.length > 3 && own[0].likes > own[1].likes) { const top = s.ranked.slice(0, 3), rest = own.slice(1).filter(p => p.likes < own[0].likes * .85), others = rest.filter(p => !top.includes(p)), wrong = mix(others.length > 1 ? others : rest, r).slice(0, 2); if (wrong.length === 2) add('best', 'Which one did people like the most?', mix([own[0], ...wrong], r).map(p => [date(p.d), p === own[0], p.id]), `${date(own[0].d)}, with ${own[0].likes.toLocaleString('en-IN')} likes.`, { pics: true }); }
   const cut = c => { const w = c.x.split(' '), k = Math.ceil(w.length / 2); return [w.slice(0, k).join(' '), w.slice(k).join(' ')]; }, whole = [], ends = new Set; s.quotes.filter(c => c.k > 3 && c.x.length < 70 && !/[@"“]|https?:/.test(c.x)).forEach(c => { const [a, b] = cut(c); if (b && !ends.has(b.toLowerCase())) { ends.add(b.toLowerCase()); whole.push([a, b]); } });
-  if (whole.length > 2) { const [c, x, y] = mix(whole, r); add('poem', `Finish your own caption: “${c[0]}…”`, mix([[c[1], true], [x[1], false], [y[1], false]], r), `“${c[0]} ${c[1]}”`); }
+  if (whole.length > 2) { const [c, x, y] = mix(whole, r); add('reply', `Finish your own caption: “${c[0]}…”`, mix([[c[1], true], [x[1], false], [y[1], false]], r), `“${c[0]} ${c[1]}”`); }
   if (s.n > 7) { const m = s.byMonth, b = m[s.peakMonth], rest = [...Array(12).keys()].filter(i => m[i] < b); if (rest.length === 11) add('year', 'Which month did you post the most?', mix([s.peakMonth, ...mix(rest, r).slice(0, 2)], r).map(i => [MON[i], i === s.peakMonth]), `${MON[s.peakMonth]}, with ${b} posts.`); }
   if (s.n > 2) add('numbers', 'How many times did you post in 2026?', near(s.n, x => x.toLocaleString('en-IN') + (x === 1 ? ' post' : ' posts')), `It was ${s.n.toLocaleString('en-IN')}.`);
   if (s.emoji.length > 2 && s.emoji[0][1] > s.emoji[1][1]) add('emoji', 'Which emoji carried your captions?', mix(s.emoji.slice(0, 3).map(([e, c]) => [e, c === s.emoji[0][1]]), r), `${s.emoji[0][0]}, used ${s.emoji[0][1]} times.`);
@@ -223,7 +243,7 @@ export const BINGO = ['Cancelled a plan last minute', 'Cried to one song', 'Orde
 export const RAPID = [['Chai', 'Coffee'], ['Call', 'Text only'], ['Has a plan', 'Will figure it out'], ['Leaves early', 'Last one to go']];
 export function flow(D, ids, r = Math.random) {
   const Q = {}, has = id => ids.includes(id), three = (list, i = 0) => mix(list.slice(0, 3).map((x, k) => [x, k === i]), r);
-  if (D.s?.n) quiz(D.s, r).forEach(q => { Q[q.at] = q; });
+  if (D.s?.n) quiz(D.s, r).forEach(q => { Q[q.at] = q; }); if (Q.reply && !has('reply')) { const k = ['topic', 'mention', 'thennow', 'work'].find(k => has(k) && !Q[k]); if (k) Q[k] = { ...Q.reply, at: k }; }
   if (D.music?.artists.length > 2) Q.music = { at: 'music', q: 'Who was your number one artist?', opts: three(D.music.artists.map(a => a.name)), tell: `${D.music.artists[0].name}. As if you didn’t know.` };
   const g = D.swiggy;
   if (g?.dishes.length > 2 && g.dishes[0][1] > g.dishes[1][1]) Q.swiggy = { at: 'swiggy', q: 'What do you order on Swiggy without even thinking?', opts: three(g.dishes.map(p => p[0])), tell: `${g.dishes[0][0]}, ${g.dishes[0][1]} times.` };
@@ -233,28 +253,30 @@ export function flow(D, ids, r = Math.random) {
   return out;
 }
 /* the whole story for someone with Instagram: the cards, with a few questions about real facts in between, each right before its answer and never two close together */
-const FIRST = ['best', 'poem', 'numbers', 'year', 'emoji', 'clock', 'late', 'missing', 'music', 'open', 'swiggy', 'long', 'fans'];
-export function factual(D, ids, r = Math.random) {
-  const F = flow(D, ids, r).filter(x => x.kind === 'card' || x.kind === 'guess'), n = D.s.n, most = n === 1 ? 1 : n < 7 ? 3 : 6, at = [], pos = q => ids.indexOf(q.at);
+const FIRST = ['best', 'reply', 'numbers', 'year', 'emoji', 'clock', 'late', 'missing', 'music', 'open', 'swiggy', 'long', 'fans'];
+export function factual(D, ids, r = Math.random, games = []) {
+  const F = flow(D, ids, r).filter(x => x.kind === 'card' || x.kind === 'guess'), n = D.s.n, most = n === 1 ? 1 : n < 7 ? 2 : 4, at = [], pos = q => ids.indexOf(q.at);
   F.filter(x => x.kind === 'guess').sort((a, b) => FIRST.indexOf(a.at) - FIRST.indexOf(b.at)).forEach(q => { if (at.length < most && at.every(k => Math.abs(pos(k) - pos(q)) > 2)) at.push(q); });
-  return F.filter(x => x.kind === 'card' || at.includes(x));
+  // and the flag games, away from the other questions and from each other, all of them before the flag report
+  const play = [...games], end = ids.indexOf('flagreport'), spots = []; if (end > 0) for (const id of ['status', 'pivot', 'wall', 'work', 'reply', 'became1', 'box', 'monsoon', 'talked', 'thennow', 'tags', 'open', 'winter', 'finale', 'summer', 'year', 'best', 'hearts', 'numbers']) { const p = ids.indexOf(id); if (play.length > spots.length && p > 1 && p < end - 1 && [...at.map(pos), ...spots].every(k => Math.abs(k - p) > 2)) spots.push(p); }
+  spots.sort((a, b) => a - b); return F.filter(x => x.kind === 'card' || at.includes(x)).flatMap(x => { const k = x.kind === 'card' ? spots.indexOf(ids.indexOf(x.id)) : -1; return k < 0 ? [x] : [play[k], x]; });
 }
 // verdicts for people who only tapped: the strongest answer wins
-const TAPPED = [
-  [A => tapped('time', A)[1] > 300 && 6, ['The Landlord', 'Reel Estate', 'Saga', 'Instagram is your house. The rest of us are just renting.']],
-  [A => Math.max(tapped('zomato', A)[1], A.swiggytap ? tapped('swiggytap', A)[1] : 0) > 300 && 5.5, ['The Regular', 'Table for One, Again', 'Culinary drama', 'Every delivery rider in the city knows your gate. That is a kind of fame.']],
-  [A => tapped('streak', A)[1] > 300 && 5.2, ['The Streak Keeper', 'Photo of a Ceiling', 'Survival drama', 'You never miss a day. You also never say anything.']],
-  [A => A.tune === TAPS.tune[2][0][0] && 5, ['The Loop', 'From the Top', 'Musical', 'You found one good song and saw no reason to keep looking.']],
-  [A => A.tune === TAPS.tune[2][1][0] && 5, ['The Sad Hero', 'Rain, Window, Repeat', 'Romance', 'Nobody broke your heart. You keep it ready, just in case.']],
-  [A => A.tune === TAPS.tune[2][2][0] && 4, ['The Baraat', 'Volume Is a Lifestyle', 'Action musical', 'Wherever you go, a wedding seems to be starting.']],
-  [A => A.tune === TAPS.tune[2][3][0] && 3, ['The Fifteen-Second Fan', 'Chorus Only', 'Trailer', 'You love music. You have never heard the second half of it.']],
-  [A => A.tune === TAPS.tune[2][4][0] && 3, ['The Professor', 'As I Was Saying', 'Documentary', 'You have facts. You will share them. Nobody asked.']]];
+const TAPPED = [ // score, the title, and the answer that won it
+  [A => tapped('time', A)[1] > 300 && 6, ['The Landlord', 'Reel Estate', 'Saga', 'Instagram is your house. The rest of us are just renting.'], A => `Your own answer about Instagram: “${A.scroll}”.`],
+  [A => Math.max(tapped('zomato', A)[1], A.swiggytap ? tapped('swiggytap', A)[1] : 0) > 300 && 5.5, ['The Regular', 'Table for One, Again', 'Culinary drama', 'Every delivery rider in the city knows your gate. That is a kind of fame.'], A => tapped('zomato', A)[1] > 300 ? `Your own answer about Zomato: “${A.zomato}”.` : `Your own answer about Swiggy: “${A.swiggytap}”.`],
+  [A => tapped('streak', A)[1] > 300 && 5.2, ['The Streak Keeper', 'Photo of a Ceiling', 'Survival drama', 'You never miss a day. You also never say anything.'], A => `Your own answer about Snapchat streaks: “${A.streak}”.`],
+  [A => A.tune === TAPS.tune[2][0][0] && 5, ['The Loop', 'From the Top', 'Musical', 'You found one good song and saw no reason to keep looking.'], A => `Your own answer about music: “${A.tune}”.`],
+  [A => A.tune === TAPS.tune[2][1][0] && 5, ['The Sad Hero', 'Rain, Window, Repeat', 'Romance', 'Nobody broke your heart. You keep it ready, just in case.'], A => `Your own answer about music: “${A.tune}”.`],
+  [A => A.tune === TAPS.tune[2][2][0] && 4, ['The Baraat', 'Volume Is a Lifestyle', 'Action musical', 'Wherever you go, a wedding seems to be starting.'], A => `Your own answer about music: “${A.tune}”.`],
+  [A => A.tune === TAPS.tune[2][3][0] && 3, ['The Fifteen-Second Fan', 'Chorus Only', 'Trailer', 'You love music. You have never heard the second half of it.'], A => `Your own answer about music: “${A.tune}”.`],
+  [A => A.tune === TAPS.tune[2][4][0] && 3, ['The Professor', 'As I Was Saying', 'Documentary', 'You have facts. You will share them. Nobody asked.'], A => `Your own answer about music: “${A.tune}”.`]];
 export function verdict(D) {
-  if (D.s?.n) return D.s.type;
-  if (D.food && (!D.music || D.food.n > 60)) return { name: 'The Regular', film: 'Table for One, Again', genre: 'Culinary drama', line: 'Every delivery rider in the city knows your gate. That is a kind of fame.' };
-  if (D.music) return { name: 'The Soundtrack', film: 'On Repeat', genre: 'Musical', line: 'You didn’t live through 2026. You scored it.' };
-  if (D.answers?.scroll) { const w = TAPPED.map(([f, v]) => [f(D.answers) || 0, v]).sort((a, b) => b[0] - a[0])[0]; if (w[0]) return { name: w[1][0], film: w[1][1], genre: w[1][2], line: w[1][3] }; }
-  return { name: 'The Natural', film: 'Unscripted', genre: 'Slice of life', line: 'No gimmicks, no strategy. Just you, and it worked all year.' };
+  if (D.s?.n) return kind(D.s, D.last);
+  if (D.food && (!D.music || D.food.n > 60)) return { name: 'The Regular', film: 'Table for One, Again', genre: 'Culinary drama', line: 'Every delivery rider in the city knows your gate. That is a kind of fame.', why: `We found ${D.food.n} food orders in your inbox.` };
+  if (D.music) return { name: 'The Soundtrack', film: 'On Repeat', genre: 'Musical', line: 'You didn’t live through 2026. You scored it.', why: D.music.artists[0] ? `Spotify says ${D.music.artists[0].name} was your number one.` : 'Spotify told us what you played.' };
+  if (D.answers?.scroll) { const w = TAPPED.map(([f, v, y]) => [f(D.answers) || 0, v, y]).sort((a, b) => b[0] - a[0])[0]; if (w[0]) return { name: w[1][0], film: w[1][1], genre: w[1][2], line: w[1][3], why: w[2](D.answers) }; }
+  return { name: 'The Natural', film: 'Unscripted', genre: 'Slice of life', line: 'No gimmicks, no strategy. Just you, and it worked all year.', why: 'None of your answers went to an extreme.' };
 }
 
 // ---- circle codes: friends swap one line of text, no server needed ----

@@ -38,10 +38,12 @@ Where to change things:
 - `docs/cards.js`: how the cards look.
 - `docs/scroll.js`: how the wrap scrolls. `docs/player.js` shows one card for sharing.
 - `docs/stats.js`: the numbers and the questions. Posts about loss, illness or a breakup are never quoted, joked about or asked about (`TENDER`).
-- `docs/songs.js`: the songs.
+- `docs/songs.js`: the song behind the scroll, and one to suggest with each card. `docs/gift.js`: the song dedicated to each friend at the end.
+- `docs/flags.js`: the little flag games, the flag report, the plot twist. `docs/become.js`: who they became this year. `docs/brand.js`: their best reel beside a brand's.
+- `docs/sky.js`: how the background moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=18`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=19`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
@@ -62,9 +64,9 @@ One account connects, once. Meta's **Business Discovery** then lets it read the 
 5. Run `npx wrangler login` once, then `npm run deploy-login -- --token`. It asks for the token and hands it straight to Cloudflare. Later deploys don't need `--token`.
 6. Put the worker's address in `docs/config.js` as `INSTAGRAM_SERVER`.
 
-**What the helper sends the page.** About the person: `username`, `name`, `pic`, `followers`, `following`, `posts` (all time), `bio`, `site`. For each 2026 post: `t`, `type`, `caption`, `img`, `likes`, `comments`, and the extras `views`, `reposts`, `allLikes`, `allComments`, `slides`, `clips` (an album's slides, and how many are videos) and `link`. With them come `note` and a `ticket` for `/past`, which gives `last` (both are described at the end). An extra is `null` when Instagram doesn't say, which is not the same as zero. Meta can refuse an extra, and then only that one goes missing. `more` is true when some posts weren't read (over 1,500, or Instagram gave no list). The helper asks for the newest fifty and a bare list of the year at the same time, then reads the rest in slices, six at once. Meta allows about 200 questions an hour: a quiet year takes two, and 1,000 posts take twelve. A finished read is kept for twelve hours, and handed out only after the same login checks. Instagram refuses shares, saves, audio type and alt text for other people's accounts.
+**What the helper sends the page.** About the person: `username`, `name`, `pic`, `followers`, `following`, `posts` (all time), `bio`, `site`. For each 2026 post: `t`, `type`, `caption`, `img`, `likes`, `comments`, and the extras `views`, `reposts`, `allLikes`, `allComments`, `slides`, `clips` (an album's slides, and how many are videos) and `link`. With them comes a `ticket` for `/past`, which gives `last` (both are described at the end). An extra is `null` when Instagram doesn't say, which is not the same as zero. Meta can refuse an extra, and then only that one goes missing. `more` is true when some posts weren't read (over 1,500, or Instagram gave no list). The helper asks for the newest fifty and a bare list of the year at the same time, then reads the rest in slices, six at once. Meta allows about 200 questions an hour: a quiet year takes two, and 1,000 posts take twelve. A finished read is kept for twelve hours, and handed out only after the same login checks. Instagram refuses shares, saves, audio type and alt text for other people's accounts.
 
-**Add a friend:** run `node dev/add-friend.js name@gmail.com their.username`, with `spotify` after it for the few who get the Spotify page, and then your own line for their last screen, in quotes. It prints their code, for their mail only, and one row for the store `WRAPS` on Cloudflare. Add their Gmail as a test user at Google too. To remove a friend, delete the row.
+**Add a friend:** run `node dev/add-friend.js name@gmail.com their.username`, with `spotify` after it for the few who get the Spotify page. It prints their code, for their mail only, and one row for the store `WRAPS` on Cloudflare. Add their Gmail as a test user at Google too. To remove a friend, delete the row.
 
 **Try it as the owner, without codes:** on Cloudflare give the helper a secret `OWNER` (your Gmail) and a variable `CODE_CHECK` set to `off`. Then only that Gmail gets in, it can type any creator or business username, and every friend is turned away. Open the page with `#try` at the end. Change `CODE_CHECK` to `on` before you share the link: friends then need their own Gmail, username and code. Anything but the exact word `off` counts as on.
 
@@ -102,7 +104,9 @@ What keeps it safe:
 
 ## Music
 
-One song can play behind the scroll. It is named as `TRACK` in `docs/songs.js`, next to its file, and it has to be a recording whose licence allows it here. Famous recordings need a paid licence, so a famous song has a screen of its own instead: `VIDEO` in `docs/songs.js` names its official video, which plays in YouTube's own player when the friend presses play. `docs/tube.js` keeps to YouTube's rules: in plain view, at least 200 by 200 pixels, nothing over it, and paused as soon as the friend scrolls on. If the video can't play, the screen is left out. The song starts with the tap that opens the wrap, and `docs/sound.js` holds how it fades, loops, mutes and stops. `docs/songs.js` also names a song for each card, to add with Instagram's music sticker.
+One song can play behind the scroll. It is named as `TRACK` in `docs/songs.js`, next to its file, and it has to be a recording whose licence allows it here. It starts with the tap that opens the film, goes quiet on the song screen, and has a button to mute it.
+
+At the very end, after the last words, each friend gets one famous song dedicated to them, in Spotify's own small player (`docs/spotify.js`), on their tap. `docs/gift.js` picks it to fit their year and says why, and the same friend always gets the same one. It keeps playing on the page with all the cards, and the song behind the scroll stays quiet meanwhile. If the player can't load, the screen is left out. Someone who isn't signed in to Spotify in that browser may hear only a short part.
 
 ## Run it on a computer
 
@@ -116,7 +120,7 @@ Logins stay in the browser tab, and the Google and Snapchat logins are dropped a
 
 Both are optional, and the wrap is whole without them.
 
-- `note`, next to `me` and `media` in the helper's answer: Sam's line for that friend, plain text. It becomes the last screen, and it is never among the cards to share.
+- `brands`, from `/brands`: the public numbers of six known brands, for the card that sets a friend's best reel beside a brand's (`docs/brand.js`). The card shows only when the friend wins or comes close, per follower.
 - `last`, the same friend's 2025 up to today's date: `{ posts, reels, days, likes, comments, views }`. The first three are counts. The others are medians for one post, `views` over reels only, and `null` when there are fewer than 5 to go by. It can come in the same answer, or later from `lastYear()` in `docs/connect.js`, a promise for that object or `null`. The screens about growth then show 2025 against 2026, and only what went up. Without it they show the start of 2026 against the end.
 
 ## Free AI lines

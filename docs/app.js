@@ -1,20 +1,21 @@
-import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=18';
-import { story, facts, withSong } from './story.js?v=18';
-import { VIDEO } from './songs.js?v=18';
-import { PLACES, clean } from './words.js?v=18';
-import { sound } from './sound.js?v=18';
-import { sample } from './sample.js?v=18';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=18';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=18';
-import * as helper from './connect.js?v=18'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=18';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=19';
+import { story, facts, withSong } from './story.js?v=19';
+import { gift } from './gift.js?v=19';
+import { games } from './flags.js?v=19';
+import { PLACES, clean } from './words.js?v=19';
+import { sound } from './sound.js?v=19';
+import { sample } from './sample.js?v=19';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=19';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=19';
+import * as helper from './connect.js?v=19'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=19';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=18';
-import { play, photo, give, canShare } from './player.js?v=18';
+import { scroll } from './scroll.js?v=19';
+import { play, photo, give, canShare } from './player.js?v=19';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
-const show = (h, f = true) => { const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
+const show = (h, f = true) => { hush(); const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
 
 const APPS = [['google', 'Google'], ['ig', 'Instagram'], ['sp', 'Spotify'], ['sc', 'Snapchat']], INAPP = /Instagram|FBAN|FBAV|Snapchat|\bLine\//.test(navigator.userAgent);
 const progress = (f, t) => { if (!busy) return; busy.f = f; busy.t = t; const e = $('#scan'); if (e) { e.textContent = t; $('.load i').style.width = f * 100 + '%'; } };
@@ -25,7 +26,7 @@ const inapp = () => INAPP ? `<p class="note">Open this page in Safari or Chrome 
 function start() {
   if (testing()) { box.set('own', true); box.set('next', ['ig']); return who(); }
   const other = ['sp', 'google', 'sc'].some(canLogin);
-  show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? `<details><summary>What ${NAME} can see</summary><p>Google will ask to let ${NAME} read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. A few of your captions go to an AI at Cloudflare, which writes some of the lines and doesn’t keep them. One screen shows a song video from YouTube, under <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube’s terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>` : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}<p class="small by">${CREDIT}, for friends. Not made by Instagram.</p></div></div>`);
+  show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? `<details><summary>What ${NAME} can see</summary><p>Google will ask to let ${NAME} read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. A few of your captions go to an AI at Cloudflare, which writes some of the lines and doesn’t keep them. One screen plays a song, from Spotify, under <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube’s terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>` : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}<p class="small by">${NAME}, for friends. Not made by Instagram.</p></div></div>`);
 }
 /* after Google: the friend's username and the code from their mail. Only the two of them together, with that Gmail, open the wrap */
 const PRO = 'Works only with creator or business accounts. You can switch in Instagram’s settings and back again anytime, but your profile becomes public.';
@@ -56,44 +57,46 @@ function step() {
 function ready() {
   const ig = !!box.get('ig'); show(`<div class="con"><header><h1 tabindex="-1">Your film is ready</h1><p>${ig ? 'Scroll, and your year comes in.' : 'A few quick taps, then the cards.'}</p></header><div class="part">${note()}<ul class="src">${APPS.filter(([k]) => box.get(k)).map(([k, n]) => `<li><div><h3>${n}</h3><p>${esc(ON[k](box.get(k)))}</p></div><button class="b" data-a="src" data-k="${k}" aria-label="Switch ${n} account">Switch</button></li>`).join('')}</ul><div class="acts">${btn('roll', SHOW)}</div><div class="acts">${btn('clear', 'Disconnect everything', 'txt')}</div></div></div>`);
 }
-async function roll() {
+let tune = null; const hush = () => { tune?.(); tune = null; }; // the dedicated song, when it is still playing after the film
+async function roll(back) {
   const me = ++run, real = !demo && any(); msg = ''; wait('Finding your seat');
   let ig = null, sp = null, sw = [], sc = null, gm = null, bad = [];
   if (demo) { ig = sample(7 + Math.random() * 90 | 0); ig.media.forEach(m => { m.list = []; }); /* Instagram gives friends no comment texts, so the sample has none either */  }
   else {
-    ig = box.get('ig') || null; if (ig) ig = { ...ig, last: await lastYear() }; // 2025, or null
+    ig = box.get('ig') || null; if (ig) { const [last, brands] = await Promise.all([lastYear(), brandNumbers()]); ig = { ...ig, last, brands }; } // 2025 and the brands, or null
     sp = box.get('sp') || null; sw = orders(box.get('swiggy') || ''); sc = box.get('sc') || null; gm = box.get('google') || null;
   }
   if (me !== run) return; if (bad.length) { msg = bad.join(' '); return step(); }
   const s = ig ? analyse(ig) : null, mu = sp && music(sp), fo = sw.length >= ENOUGH ? food(sw) : null; const empty = real && ig && !s?.n ? `There are no 2026 posts on @${ig.me.username}, so we’ll go by your taps.` : '';
-  D = { empty, name: ig && (ig.me.name || ig.me.username) || box.get('name') || sc?.name || 'You', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, note: ig?.note || '' };
+  D = { empty, name: ig && (ig.me.name || ig.me.username) || box.get('name') || sc?.name || 'You', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, brands: ig?.brands || null };
   D.type = verdict(D); await fonts(); if (me !== run) return;
   // with Instagram there is nothing to tap in: the story plays, with a few questions about real facts on the way. Without it, the taps come first, because the cards are made of them
   const wit = real && D.s && Promise.resolve(helper.wittyLines?.(facts(D))).then(a => clean(a, facts(D))).catch(() => ({})); // free AI lines, asked for early. The written ones stand until they come
-  if (D.s) { const film = factual(D, story(D).filter(c => !c.extra).map(c => c.id)); art = pictures(); cards = build(D, art); const quiz = film.find(i => i.pics); if (quiz) art.fetch(quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])), 360).then(() => { if (quiz.opts.every(o => art.of({ id: o[2] }))) quiz.opts.forEach(o => { o[3] = tiny(art.of({ id: o[2] })); }); quiz.fresh?.(); }); await Promise.race([art.ahead(cards.slice(0, 4)), new Promise(r => setTimeout(r, 1500))]); if (me !== run) return; const F = scroll(withSong(film, cards, VIDEO), cards, { answer, open: share, art, sound, end: () => { if (me === run) results(); } });
-    if (wit) wit.then(W => { if (me === run) for (const k in W) { const c = cards.find(c => c.id === PLACES[k].card); if (c && typeof c.line === 'string') F.say(c, W[k]); } });
+  if (D.s) { const film = factual(D, story(D).filter(c => !c.extra).map(c => c.id), Math.random, games(D.s, (k, a) => a[[...(D.handle + k)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % a.length])); art = pictures(); cards = build(D, art); const quiz = film.find(i => i.pics); if (quiz) art.fetch(quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])), 360).then(() => { if (quiz.opts.every(o => art.of({ id: o[2] }))) quiz.opts.forEach(o => { o[3] = tiny(art.of({ id: o[2] })); }); quiz.fresh?.(); }); await Promise.race([art.ahead(cards.slice(0, 4)), new Promise(r => setTimeout(r, 1500))]); if (me !== run) return; const F = scroll(withSong(film, gift(D)), cards, { answer, open: share, art, sound, from: back, leave: real ? id => { if ((box.get('at') || null) !== id) box.set('at', id); } : null, end: (done, stop) => { if (me === run) results(stop); else stop?.(); } });
+    if (wit) wit.then(W => { if (me === run) for (const k in W) { const c = [PLACES[k].card, PLACES[k].or].map(id => id && cards.find(c => c.id === id)).find(Boolean); if (c && typeof c.line === 'string') F.say(c, W[k]); } });
     if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); return; } // 2025 came late: its screens still get in, if the friend isn't there yet
   art = pictures(); let g = 0; const Q = flow(D, story(D).map(c => c.id)).filter(i => i.kind !== 'card' && (i.kind !== 'guess' || g++ < 2));
-  play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); scroll(withSong(cards.map(c => ({ kind: 'card', id: c.id })), cards, VIDEO), cards, { answer() { }, open: share, art, sound, end: () => results() }); } });
+  play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); scroll(withSong(cards.map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, art, sound, end: (done, stop) => results(stop) }); } });
 }
 const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || any() ? step() : start(); };
-function answer(it, v, right) { if (it.kind === 'guess') { if (!it.counted) { it.counted = 1; D.asked++; if (right) D.score++; } } else D.answers[it.key] = v; }
+function answer(it, v, right) { if (it.kind === 'flag') (D.flags ||= {})[it.key] = it.out[it.opts.findIndex(o => o[0] === v)]; else if (it.kind === 'guess') { if (!it.counted) { it.counted = 1; D.asked++; if (right) D.score++; } } else D.answers[it.key] = v; }
 const tiny = c => { const s = document.createElement('canvas'); s.width = 240; s.height = 300; const k = Math.max(240 / c.width, 300 / c.height); s.getContext('2d').drawImage(c, (240 - c.width * k) / 2, (300 - c.height * k) * .4, c.width * k, c.height * k); return s.toDataURL('image/jpeg', .8); };
 // the phone unpacks the photo beside the scroll, not in the middle of it, and it is made small once
 const grab = async (u, max) => { const i = new Image; i.crossOrigin = 'anonymous'; i.src = u; try { await Promise.race([i.decode(), new Promise((_, no) => setTimeout(no, 12e3))]); const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, i.naturalWidth * k | 0); c.height = Math.max(1, i.naturalHeight * k | 0); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; } catch { return null; } };
 /* pictures come a few screens ahead of the scroll, never all at once, and no bigger than a card shows them. One that doesn't come stays empty, and its card shows the date instead */
 function pictures() {
   const got = new Map, asked = new Map, queue = []; let busy = 0, k = 0; const shrink = (c, max) => { const m = Math.max(c.width, c.height); if (m <= max) return c; const s = document.createElement('canvas'); s.width = c.width * max / m | 0; s.height = c.height * max / m | 0; s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); c.width = 0; return s; };
-  const next = () => { while (busy < 5 && queue.length) { const [p, max, ok] = queue.shift(); busy++; (async () => { const c = p.img ? await grab(p.img, max) : demo ? scene(k++, [290, 200, 20, 330][k % 4]) : null; const s = c && shrink(c, max); if (!got.get(p.id) || s && s.width > got.get(p.id).width) got.set(p.id, s); busy--; ok(); art.news?.(p); next(); })(); } };
+  const next = () => { while (busy < 5 && queue.length) { const [p, max, ok] = queue.shift(); busy++; (async () => { const c = p.img ? await grab(p.img, max) || await new Promise(r => setTimeout(r, 1500)).then(() => grab(p.img, max)) : demo ? scene(k++, [290, 200, 20, 330][k % 4]) : null; const s = c && shrink(c, max); if (!got.get(p.id) || s && s.width > got.get(p.id).width) got.set(p.id, s); busy--; ok(); art.news?.(p); next(); })(); } };
   const one = (p, max) => { const was = asked.get(p.id); if (was && was.max >= max) return was.done; const done = new Promise(ok => queue.unshift([p, max, ok])); asked.set(p.id, { max, done }); return done; };
-  const fetch = (L, max) => { const w = Promise.all([...L].reverse().map(p => one(p, max))); next(); return w; }, art = { of: p => p && got.get(p.id) || null, news: null, fetch, has: c => c.needs.every(p => got.has(p.id)), ahead: C => Promise.all([...C].reverse().map(c => fetch(c.needs, c.px))), lead: D.s ? null : scene(3, Math.random() * 360 | 0), pic: null, moji: null, artist: null };
+  const fetch = (L, max) => { const w = Promise.all([...L].reverse().map(p => one(p, max))); next(); return w; }, art = { of: p => p && got.get(p.id) || null, news: null, fetch, has: c => c.needs.every(p => got.has(p.id)), ahead: C => Promise.all([...C].reverse().map(c => { const m = c.main && c.needs.find(p => p.id === c.main), w = fetch(c.needs.filter(p => p !== m), c.px); return m ? Promise.all([w, fetch([m], 1100)]) : w; })), lead: D.s ? null : scene(3, Math.random() * 360 | 0), pic: null, moji: null, artist: null };
   for (const [key, u] of [['pic', D.s?.me.pic], ['moji', D.moji], ['artist', D.music?.artists?.[0]?.img]]) if (u) picture(u).then(c => { art[key] = c && shrink(c, 800); }).catch(() => { }); return art;
 }
 
 const main = () => cards.find(c => c.extra) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (cards.some(c => c.extra) ? 'my story card' : 'my verdict');
-async function results() {
-  const me = ++run, keep = cards.filter(c => !c.tease && !c.own).sort((a, b) => !!b.extra - !!a.extra); pack = vf = null;
-  show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p></header><div class="part"><div class="acts">${btn('verdict', LABEL())}${btn('replay', 'Play again', 'txt')}</div></div></div><div class="part"><h3>All ${keep.length} cards</h3><p class="small">Tap one to share it as a photo or a short video. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${keep.map(c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`).join('')}</div><div class="acts">${btn('all', canShare ? 'Share all photos' : 'Save all photos', 'txt')}${btn('home', 'Back to start', 'txt')}</div><p class="small by">${CREDIT}, for friends. Not made by Instagram.</p></div>`);
+async function results(stop) {
+  const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => !!b.extra - !!a.extra); pack = vf = null;
+  show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p>${D.type.why ? `<p class="small">Why this title? ${esc(D.type.why)}</p>` : ''}${testing() && D.s ? `<p class="small">Test link only. ${D.last ? growth(D.s, D.last).sides[0] === '2025' ? '2025 came, and it is on a card.' : (D.last.posts > 2 ? '2025 came, but nothing went up against it.' : 'There were almost no posts in 2025 to compare with.') : '2025 didn’t come from Instagram this time.'}</p>` : ''}</header><div class="part"><div class="acts">${btn('verdict', LABEL())}${btn('replay', 'Play again', 'txt')}</div></div></div><div class="part"><h3>All ${keep.length} cards</h3><p class="small">Tap one to share it as a photo or a short video. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${keep.map(c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`).join('')}</div><div class="acts">${btn('all', canShare ? 'Share all photos' : 'Save all photos', 'txt')}${btn('home', 'Back to start', 'txt')}</div><p class="small by">${NAME}, for friends. Not made by Instagram.</p></div>`);
+  tune = stop;
   const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (me === run) vf = f; }); // ready before the tap, or iPhones refuse to share
   for (const c of keep) { await art.ahead([c]); await new Promise(r => setTimeout(r)); if (me !== run) return; const b = $(`[data-a="one"][data-i="${cards.indexOf(c)}"]`), i = new Image; i.alt = ''; i.src = flat(c, .3).toDataURL('image/jpeg', .84); b?.append(i); }
 }
@@ -104,11 +107,12 @@ const go = k => login(k).catch(() => { msg = 'Logins need the https address. Ope
 const A = {
   google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; if (testing() && !any()) return A.ask(); step(); }, src: b => testing() ? (box.clear(), start()) : go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
   ask() { box.clear(); demo = false; roll(); }, roll() { demo = false; sound.open(); roll(); }, demo() { demo = true; sound.open(); roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
-  replay: () => { sound.open(); scroll(withSong(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id })), cards, VIDEO), cards, { answer() { }, open: share, art, sound, end() { } }); }, one: b => one(+b.dataset.i),
+  replay: () => { hush(); sound.open(); scroll(withSong(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, art, sound, end(done, stop) { tune = stop; } }); }, one: b => one(+b.dataset.i),
   async verdict(b) { const v = main(); if (!vf) { b.textContent = 'Getting it ready'; await art.ahead([v]); vf = await photo(v, cards.indexOf(v)); } b.textContent = await give([vf]) === null ? 'Ready. Tap again' : LABEL(); },
-  async all(b) { if (!pack) { b.disabled = true; pack = []; const keep = cards.filter(c => !c.tease && !c.own).sort((a, b) => !!b.extra - !!a.extra); for (const c of keep) { await art.ahead([c]); b.textContent = `Preparing ${pack.length + 1} of ${keep.length}`; pack.push(await photo(c, pack.length)); } b.disabled = false; b.textContent = 'Ready. Tap to share'; if (canShare) return; } if (await give(pack) !== null) b.textContent = canShare ? 'Share all photos' : 'Saved'; }
+  async all(b) { if (!pack) { b.disabled = true; pack = []; const keep = cards.filter(c => !c.tease).sort((a, b) => !!b.extra - !!a.extra); for (const c of keep) { await art.ahead([c]); b.textContent = `Preparing ${pack.length + 1} of ${keep.length}`; pack.push(await photo(c, pack.length)); } b.disabled = false; b.textContent = 'Ready. Tap to share'; if (canShare) return; } if (await give(pack) !== null) b.textContent = canShare ? 'Share all photos' : 'Saved'; }
 };
 app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a](b); });
 app.addEventListener('submit', e => { if (e.target.id === 'who') { e.preventDefault(); look($('#u').value, $('#k')?.value || ''); } });
 if (testing() || /access_token=|[?&]code=/.test(location.search + location.hash)) busy = { f: 0, t: linked ? 'Finding your year' : 'Finishing the login' };
-step(); returning((f, n) => progress(f, n ? `Read ${n} Swiggy ${n === 1 ? 'order' : 'orders'} so far` : 'Finding your receipts')).then(r => { const was = busy; busy = null; if (r) { msg = r.msg; if (r.ok || r.shut) done(r.k); } if (r || was) step(); });
+const left = box.get('at'); if (left && box.get('ig') && !busy) { box.set('at', null); roll(left); } else { box.set('at', null); step(); }
+if (!left || busy) returning((f, n) => progress(f, n ? `Read ${n} Swiggy ${n === 1 ? 'order' : 'orders'} so far` : 'Finding your receipts')).then(r => { const was = busy; busy = null; if (r) { msg = r.msg; if (r.ok || r.shut) done(r.k); } if (r || was) step(); });
