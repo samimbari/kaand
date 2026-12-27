@@ -7,8 +7,12 @@
 // KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then a space and "spotify" for the few who also get the Spotify page; dev/add-friend.js makes both), plus copies, locks and the daily count. No username or code is readable there.
 const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, WRONG = 10, memory = new Map(), tries = new Map(), nope = new Map(), wrong = new Map(), certs = { at: 0, keys: [] }, going = new Map(), count = { day: '', n: 0 };
 const same = (a, b) => { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !!b && !d; };
-const hmac = async (key, text) => [...new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), new TextEncoder().encode(text)))].map(x => x.toString(16).padStart(2, 0)).join('');
+const lastKey = {}, hkey = key => { if (lastKey.is !== key) Object.assign(lastKey, { is: key, k: crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']) }); return lastKey.k; };
+const hmac = async (key, text) => [...new Uint8Array(await crypto.subtle.sign('HMAC', await hkey(key), new TextEncoder().encode(text)))].map(x => x.toString(16).padStart(2, 0)).join('');
 const FIELDS = ['id', 'timestamp', 'media_type', 'like_count', 'comments_count', 'caption', 'media_url', 'thumbnail_url', 'media_product_type'];
+// extras, asked for on top. If Meta refuses one, the wrap goes on without it. Shares, saves and video plays are never public, so they aren't asked for
+const MORE = ['view_count', 'reposts_count', 'total_like_count', 'total_comments_count', 'media_audio_type', 'children{media_type}', 'permalink', 'alt_text'], ABOUT = ['followers_count', 'follows_count', 'biography', 'website'], PAGES = 24, SHOWN = 300;
+const nobody = e => e.code === 110 || e.sub === 2207013 || /cannot find user|invalid user/i.test(e.message), stop = e => nobody(e) || [190, 4, 17, 32, 613].includes(e.code); // no such account, a dead token or a full quota: asking for less won't help
 async function ask(env, name, fields) {
   const q = new URLSearchParams({ fields: `business_discovery.username(${name}){${fields}}` }); if (env.APP_SECRET) q.set('appsecret_proof', await hmac(env.APP_SECRET, env.IG_TOKEN));
   const r = await fetch(`${API}${env.IG_ID}?${q}`, { headers: { Authorization: 'Bearer ' + env.IG_TOKEN }, redirect: 'manual' }), o = await r.json().catch(() => ({}));
@@ -16,14 +20,21 @@ async function ask(env, name, fields) {
 }
 export async function read(env, name) {
   if (username(name) !== name) throw fail('typo');
-  let after = '', me, media = [], F = FIELDS;
-  for (let p = 0; p < 12; p++) {
-    const page = () => ask(env, name, `${p ? '' : 'username,name,profile_picture_url,media_count,'}media.limit(50)${after ? `.after(${after})` : ''}{${F.join(',')}}`); let b;
-    try { b = await page(); } catch (e) { if (e.code !== 100 || F.length < 9 || /user|username/i.test(e.message)) throw e; F = FIELDS.filter(f => f !== 'caption' && f !== 'media_product_type'); b = await page(); } // Meta's pages disagree on who may read these two
-    me ||= b; const got = b.media?.data || []; media.push(...got); after = String(b.media?.paging?.cursors?.after || ''); if (!/^[\w=.-]*$/.test(after)) after = ''; if (!after || !got.length || got.at(-1).timestamp < '2025-12-31') break;
+  let after = '', me, media = [], F = FIELDS, X = MORE, A = ABOUT, all = false;
+  for (let p = 0; p < PAGES && !all; p++) {
+    const page = () => ask(env, name, `${p ? '' : [...'username,name,profile_picture_url,media_count'.split(','), ...A].join(',') + ','}media.limit(50)${after ? `.after(${after})` : ''}{${[...F, ...X].join(',')}}`); let b;
+    while (!b) try { b = await page(); } catch (e) {
+      if (stop(e)) throw e; const less = () => F = FIELDS.filter(f => f !== 'caption' && f !== 'media_product_type'), had = F.includes('caption'); if (had && e.code === 100 && /\b(caption|media_product_type)\b/.test(e.message)) { less(); continue; } /* Meta's pages disagree on who may read these two */ const left = l => l.filter(f => !e.message.includes(f.split('{')[0])), x = left(X), a = p ? A : left(A);
+      if (X.length + (p ? 0 : A.length)) { if (x.length + a.length < X.length + A.length && e.code === 100) { X = x; A = a; } else X = A = []; } // without the one Meta names, or else without any
+      else if (had && e.code === 100) less(); else throw e;
+    }
+    me ||= b; const got = b.media?.data || []; media.push(...got); after = String(b.media?.paging?.cursors?.after || ''); if (!/^[\w=.-]*$/.test(after)) after = ''; all = !after || !got.length || got.at(-1).timestamp < '2025-12-31';
   }
-  return { me: { username: me.username || name, name: me.name || name, pic: me.profile_picture_url || null }, commentsOk: true, media: media.filter(m => m.timestamp > '2025-12-31' && m.timestamp < '2027-01-02').map(m => ({ id: m.id, caption: m.caption || '', type: m.media_product_type === 'REELS' || m.media_type === 'VIDEO' ? 'reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'album' : 'photo', img: (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url || m.thumbnail_url) || null, t: m.timestamp, likes: m.like_count ?? null, comments: m.comments_count || 0, list: [] })) };
+  const num = x => Number.isFinite(x) ? x : null, link = (x, re) => { try { const u = new URL(x); return u.protocol === 'https:' && re.test(u.hostname) ? u.href : null; } catch { return null; } };
+  return { me: { username: me.username || name, name: me.name || name, pic: me.profile_picture_url || null, followers: num(me.followers_count), following: num(me.follows_count), posts: num(me.media_count), bio: String(me.biography || '').slice(0, 300), site: String(me.website || '').slice(0, 200) }, commentsOk: true, more: !all, media: media.filter(m => m.timestamp > '2025-12-31' && m.timestamp < '2027-01-02').map(m => ({ id: m.id, caption: m.caption || '', type: m.media_product_type === 'REELS' || m.media_type === 'VIDEO' ? 'reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'album' : 'photo', img: (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url || m.thumbnail_url) || null, t: m.timestamp, likes: m.like_count ?? null, comments: m.comments_count || 0, views: num(m.view_count), reposts: num(m.reposts_count), allLikes: num(m.total_like_count), allComments: num(m.total_comments_count), slides: m.children?.data?.length || null, clips: m.children?.data ? m.children.data.filter(c => c.media_type === 'VIDEO').length : null, audio: /^[A-Z_]{1,40}$/.test(m.media_audio_type) ? m.media_audio_type : null, link: link(m.permalink, /^(www\.)?instagram\.com$/), alt: !!m.alt_text, list: [] })) };
 }
+// signing a picture costs time the free plan is short of, so past 300 posts only these get theirs: the top ones by each number, and the rest spread over the year
+const shown = L => { if (L.length <= SHOWN) return new Set(L); const S = new Set([L[0], L.at(-1)]); for (const k of ['likes', 'comments', 'views', 'reposts', 'allLikes', 'allComments', 'slides']) [...L].sort((a, b) => (b[k] || 0) - (a[k] || 0)).slice(0, 12).forEach(m => S.add(m)); const step = L.length / (SHOWN - S.size); for (let i = 0; i < L.length; i += step) S.add(L[i | 0]); return S; };
 const fail = why => Object.assign(Error(why), { why });
 const HOUR = 36e5, spot = ip => ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip, bytes = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), json = x => JSON.parse(new TextDecoder().decode(bytes(x)));
 async function googleKey(kid) { // Google's public keys, asked for again when a new one shows up, once a minute at most
@@ -57,9 +68,9 @@ async function allow(env, ip) {
   const day = 'd:' + new Date(now).toISOString().slice(0, 10), kept = +(await env.WRAPS?.get(day).catch(() => 0)) || 0; if (count.day !== day) Object.assign(count, { day, n: 0 }); count.n = Math.max(count.n, kept); if (count.n >= (+env.DAILY || 200)) throw fail('full'); const n = ++count.n; await env.WRAPS?.put(day, String(n), { expirationTtl: 2 * 86400 }).catch(() => { });
 }
 async function wrap(env, name, ip) { // a copy up to twelve hours old will do, and an older one beats an error
-  const key = 'w:' + name, old = memory.get(key) || await env.WRAPS?.get(key, 'json').catch(() => null) || null; if (old && Date.now() - old.at < FRESH) return old.data; if (Date.now() - nope.get(name) < 6e5) throw fail('personal');
+  const key = 'w2:' + name, old = memory.get(key) || await env.WRAPS?.get(key, 'json').catch(() => null) || null; if (old && Date.now() - old.at < FRESH) return old.data; if (Date.now() - nope.get(name) < 6e5) throw fail('personal');
   try { await allow(env, ip); const w = { at: Date.now(), data: await read(env, name) }; if (memory.size > 200) memory.clear(); memory.set(key, w); await env.WRAPS?.put(key, JSON.stringify(w), { expirationTtl: 7 * 86400 }).catch(() => { }); return w.data; }
-  catch (e) { if (old) return old.data; const why = e.why || (e.code === 190 ? 'token' : [4, 17, 32, 613].includes(e.code) ? 'full' : e.code === 110 || e.sub === 2207013 || /cannot find user|invalid user/i.test(e.message) ? 'personal' : 'instagram'); if (nope.size > 5000) nope.clear(); if (why === 'personal') nope.set(name, Date.now()); if (!e.why) console.log('lookup failed', +e.code || 0, +e.sub || 0); /* numbers only: Meta's messages can repeat the token */ throw fail(why); }
+  catch (e) { if (old) return old.data; const why = e.why || (e.code === 190 ? 'token' : [4, 17, 32, 613].includes(e.code) ? 'full' : nobody(e) ? 'personal' : 'instagram'); if (nope.size > 5000) nope.clear(); if (why === 'personal') nope.set(name, Date.now()); if (!e.why) console.log('lookup failed', +e.code || 0, +e.sub || 0); /* numbers only: Meta's messages can repeat the token */ throw fail(why); }
 }
 export const username = x => { const m = String(x || '').trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?#].*$/, ''); return /^(?!.*\.\.|\.|.*\.$)[a-z0-9._]{1,30}$/.test(m) ? m : ''; };
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'", 'Referrer-Policy': 'no-referrer' };
@@ -73,7 +84,7 @@ async function answer(req, env) {
     const ip = req.headers.get('CF-Connecting-IP') || '?';
     try {
       if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('token'); const { name, sp } = await friend(env, req.headers.get('x-login'), req.headers.get('x-name'), req.headers.get('x-code'), ip); if (!going.has(name)) going.set(name, wrap(env, name, ip).finally(() => going.delete(name))); const data = await going.get(name), sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
-      return say({ me: { ...data.me, pic: await sign(data.me.pic) }, commentsOk: data.commentsOk, media: await Promise.all(data.media.map(async m => ({ ...m, img: await sign(m.img) }))), sp });
+      const seen = shown(data.media); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async m => ({ ...m, img: seen.has(m) ? await sign(m.img) : null }))), sp });
     } catch (e) { return say({ error: e.why || 'instagram' }, { login: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429 }[e.why] || 502); }
   }
   // pictures: only addresses signed above, only from Instagram's picture servers, only images
