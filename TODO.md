@@ -11,6 +11,9 @@ What Kaand doesn't do yet, as of 27 December 2026. Nothing here is needed for th
 - **The Instagram key stops around 25 February 2027:** make a new one at Meta before then and put it in Cloudflare, or no new wraps can be made.
 - **Change the account that reads Instagram:** it is samimbari now. README says how to swap it without changing the friends' link.
 
+- **Posts that don't show on a profile:** Instagram can hand over more posts than the profile shows, maybe trial reels, and doesn’t mark them. A wrap could count one of those.
+- **Personal accounts:** Instagram lets no app read them, so those friends get the seven questions. They aren't counted on the private page either.
+
 ## Ideas for later
 
 - **Sharper jokes from a paid AI:** OpenRouter, with a monthly spending cap. The free one from Cloudflare writes them now.
