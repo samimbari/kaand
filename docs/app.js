@@ -1,18 +1,18 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=23';
-import { story, facts, withSong, pictured } from './story.js?v=23';
-import { gift } from './gift.js?v=23';
-import { games } from './flags.js?v=23';
-import { PLACES, clean } from './words.js?v=23';
-import { sound } from './sound.js?v=23';
-import { within, nap, again, called, stock } from './ready.js?v=23';
-import { sample } from './sample.js?v=23';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=23';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=23';
-import * as helper from './connect.js?v=23'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=23';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=24';
+import { story, facts, withSong, pictured } from './story.js?v=24';
+import { gift } from './gift.js?v=24';
+import { games } from './flags.js?v=24';
+import { PLACES, clean } from './words.js?v=24';
+import { sound } from './sound.js?v=24';
+import { within, nap, again, called, stock } from './ready.js?v=24';
+import { sample } from './sample.js?v=24';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=24';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=24';
+import * as helper from './connect.js?v=24'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=24';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=23';
-import { play, photo, give, canShare } from './player.js?v=23';
+import { scroll } from './scroll.js?v=24';
+import { play, photo, give, canShare } from './player.js?v=24';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 /* where she is in the wrap, kept by itself so that writing it down costs nothing */
@@ -61,7 +61,7 @@ async function meet(name) {
     const r = await again(() => within(findIg(bare), 13e4, { why: 'net' }), r => me === run && ['net', 'x', 'instagram', 'store'].includes(r.why), [1500, 4000]); if (me !== run) return; if (!r.ok) { over(); if (r.why === 'key') { box.set('next', null); msg = r.msg; return start(); } if (r.why === 'personal') return switchOver(bare); if (r.why === 'busy' && r.at) return queue(bare, '', r.at); return sorry(bare, r.why, r.msg); }
   }
   const ig = box.get('ig'), who1 = called(ig.me), first = who1 === ig.me.username ? '@' + who1 : who1.split(' ')[0]; $('h1').textContent = `Buckle up, ${first}.`; $('#hi').textContent = back ? 'Your 2026 is where you left it.' : '2026 is about to come back.'; $('.face span').textContent = [...first.replace('@', '')][0].toUpperCase();
-  if (ig.me.pic) { const i = new Image; i.alt = ''; i.onload = () => { if (me === run) $('.face')?.append(i); }; i.src = ig.me.pic; }
+  if (ig.me.pic) { const i = new Image; i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => { if (me === run) $('.face')?.append(i); }; i.src = ig.me.pic; }
   let open = null; try { open = await gather(me, (f, s, n, all) => { if (me !== run) return; if (s in FUN && s !== stage) { stage = s; k++; line(); } tally = s === 'photos' ? ` ${n} of ${all} photos.` : ''; if (s === 'photos') line(); bar(.3 + .7 * f); }); } catch (e) { console.error(e); if (me === run) { over(); box.set('ig', null); return sorry(bare, 'x'); } }
   if (!open || me !== run) return; over(); bar(1); openIt = () => { sound.open(); open(back); count('open'); }; if (D.empty) { $('h1').textContent = `Hello, ${first}.`; $('#hi').textContent = D.empty; } $('#say').textContent = D.empty ? '' : 'All set. Best with the sound on.'; $('.load').style.opacity = 0; b.disabled = false; b.hidden = false; b.textContent = D.empty ? 'Answer seven questions' : back ? 'Carry on' : OPEN; b.focus({ preventScroll: true });
 }
