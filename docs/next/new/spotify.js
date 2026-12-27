@@ -5,7 +5,7 @@ const HOME = 'https://open.spotify.com', esc = s => String(s).replace(/[&<>"]/g,
 export const songScreen = v => `<div class="gift"><h2 tabindex="-1">Someone picked<br>a song for you.</h2><button class="sleeve" data-p="gift" aria-label="Open your song"><i class="disc"><canvas width="240" height="240"></canvas></i><i class="cover"></i></button><button class="go" data-p="gift">Tap to open</button></div><div class="qin song shut"><p>A song, dedicated to you</p><h2 tabindex="-1">This one’s for you${v.to ? ', ' + esc(v.to) : ''}.</h2><div class="vid"></div><p class="why">${esc(v.why).replace('. So ', '.<br>So ')}</p><p class="by" role="status"></p></div>`;
 /* what stands under the player: nothing while the song starts by itself, or what to do when this phone wants a tap on the player first */
 const PRESS = 'Press play, and keep scrolling.', ON = 'It keeps playing while you scroll.';
-export const heard = (box, on) => { box.querySelector('.vid')?.classList.toggle('ask', !on); const p = box.querySelector('.by'); if (p) p.textContent = on ? ON : PRESS; };
+export const heard = (box, on) => { box.querySelector('.vid')?.classList.toggle('press', !on); const p = box.querySelector('.by'); if (p) p.textContent = on ? ON : PRESS; };
 /* the label of the record */
 export function label(box, pic) { const c = box.querySelector('.disc canvas'), g = c.getContext('2d'); if (pic) { const k = 240 / Math.min(pic.width, pic.height); g.drawImage(pic, (240 - pic.width * k) / 2, (240 - pic.height * k) * .4, pic.width * k, pic.height * k); } else { const q = g.createLinearGradient(0, 0, 240, 240); q.addColorStop(0, '#d92c6e'); q.addColorStop(1, '#d64f1c'); g.fillStyle = q; g.fillRect(0, 0, 240, 240); } }
 /* the player didn't come: the song's own page, one tap away */
