@@ -1,14 +1,14 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=142';
-import { heaven } from './sky.js?v=142';
-import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM, start, tiles } from './cards.js?v=142';
-import { player, songScreen, songLink } from './spotify.js?v=142';
+import { NAME } from './name.js?v=143';
+import { heaven } from './sky.js?v=143';
+import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM, start, tiles } from './cards.js?v=143';
+import { player, songScreen, songLink } from './spotify.js?v=143';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 58; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
-export const size = (w, h) => Math.min(Math.max(w / 1080, h / 1920), (h - BAR) / 1440, w / 984);
-export const lift = (h, k) => Math.max(Math.min(0, h - 1920 * k), Math.min(Math.max(0, (h - 1920 * k) / 2), (h - BAR) / 2 - 880 * k)); // where the card's top goes, so the words sit in the middle of what is left above the buttons
+export const size = (w, h) => Math.min(Math.max(w / 1080, h / 1920), (h - BAR) / 1440, (h - BAR - 40) / 1334, w / 984);
+export const lift = (h, k) => Math.max(Math.min(0, h - 1920 * k), Math.min(Math.max(0, (h - 1920 * k) / 2), (h - BAR) / 2 - 880 * k), 40 - 236 * k); // where the card's top goes, so the words sit in the middle of what is left above the buttons
 /* where a layer stands on its card, in percent, and how it comes in. All of it is position, size and strength, nothing a browser has to lay out again */
 /* on a short, wide screen the card is a little narrower than the phone. What fills the whole card, like a full photo, is made as wide as the phone, so no edge shows at the sides */
 export const place = l => `${l.x < 1 && l.w > 1079 ? 'left:calc(50% - var(--wide,100%)/2);width:var(--wide,100%)' : `left:${l.x / 10.8}%;width:${l.w / 10.8}%`};top:${l.y / 19.2}%;height:${l.h / 19.2}%;transform-origin:${(l.cx - l.x) / l.w * 100}% ${(l.cy - l.y) / l.h * 100}%`;
