@@ -1,2 +1,9 @@
+# A chat app may read the page once, to draw the little preview of the link. Nobody else, so it stays out of search
+User-agent: WhatsApp
+User-agent: facebookexternalhit
+User-agent: TelegramBot
+User-agent: Twitterbot
+Allow: /
+
 User-agent: *
 Disallow: /

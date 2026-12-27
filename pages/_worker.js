@@ -1,0 +1,13 @@
+// Kaand's public address, kaand2026.pages.dev. It shows the page that GitHub publishes from main, so it is never behind and never needs an upload of its own. If GitHub doesn't answer, it falls back to the copy uploaded beside this file. Upload it again only after changing this file: README, "The friends' address"
+const FROM = 'https://samimbari.github.io/kaand', KEEP = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified'], HIDE = /^\/next(\/|$)|^\/_|%2f|%5c|\.\./i;
+const plain = (text, status) => new Response(`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Kaand 2026</title><style>html{background:#120c0e;color:#fff8f2;font:600 18px/1.5 system-ui,sans-serif}body{display:grid;place-content:center;min-height:90vh;padding:20px;text-align:center}a{color:#ffb38a}</style>${text}`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+export default { async fetch(req, env) {
+  const u = new URL(req.url); if (!/^(GET|HEAD)$/.test(req.method)) return plain('Not here.', 405); if (HIDE.test(u.pathname)) return plain('There is nothing here. <a href="/">Open Kaand</a>', 404);
+  const range = req.headers.get('Range'), ask = () => fetch(FROM + u.pathname + u.search, { method: req.method, redirect: 'manual', headers: range ? { Range: range } : {}, signal: AbortSignal.timeout(6000), cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 60, '300-599': 0 } } }); let r = null;
+  for (let k = 0; k < 2 && !(r && r.status < 500); k++) r = await ask().catch(() => null);
+  if (!r || r.status >= 500 || r.status === 429) return env.ASSETS.fetch(req); // GitHub is down: the uploaded copy
+  if (r.status >= 300 && r.status < 400 && r.status !== 304) { const to = r.headers.get('Location') || ''; return to.startsWith(FROM + '/') ? new Response(null, { status: 301, headers: { Location: to.slice(FROM.length) } }) : plain('There is nothing here. <a href="/">Open Kaand</a>', 404); }
+  if (r.status === 404) return plain('There is nothing here. <a href="/">Open Kaand</a>', 404);
+  const H = new Headers(); for (const k of KEEP) if (r.headers.has(k)) H.set(k, r.headers.get(k)); if (r.headers.has('content-encoding')) H.delete('content-length'); H.set('Cache-Control', /\?v=/.test(u.search + '') ? 'public, max-age=3600' : 'public, max-age=60'); H.set('X-Content-Type-Options', 'nosniff'); H.set('Referrer-Policy', 'no-referrer'); H.set('X-Robots-Tag', 'noindex');
+  return new Response(r.body, { status: r.status, headers: H }); // nothing that names the other address goes along
+} };
