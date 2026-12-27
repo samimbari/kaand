@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>song test</title><body style="background:#222;color:#fff;font:16px sans-serif"><button id="b">Open</button> <button id="p">Pause</button><button id="l">Play in 8 s</button><style>iframe{width:100%;height:100%;border:0}</style><div id="v" style="height:352px;margin:20px 0"></div><pre id="o"></pre><script type="module">
+import { player } from './spotify.js?v=210'; const o = document.getElementById('o'), t0 = performance.now(), log = s => { o.textContent += Math.round(performance.now() - t0) + ' ' + s + '\n'; document.title = s; };
+addEventListener('message', e => log('msg ' + JSON.stringify(e.data).slice(0, 160)));
+const P = player(document.getElementById('v'), { id: '2r1CHpKRDdzHGJScn5UqjX', name: 'Dil Chahta Hai', by: 'Shankar Mahadevan' }, () => log('up'), () => log('never'), p => log('playing ' + p));
+document.getElementById('b').onclick = () => { log('tap, talks ' + P.talks); P.play().then(r => log('play() ' + r)); }; document.getElementById('l').onclick = () => { log('touched'); setTimeout(() => { log('no tap, active ' + navigator.userActivation?.isActive); P.play().then(r => log('play() ' + r)); }, 8000); }; document.getElementById('p').onclick = () => P.pause();
+</script>
