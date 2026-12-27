@@ -1,8 +1,8 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=131';
-import { CREDIT } from './name.js?v=131';
-import { story, spread, pictured } from './story.js?v=131';
+import { MON, tender, said } from './stats.js?v=132';
+import { CREDIT } from './name.js?v=132';
+import { story, spread, pictured } from './story.js?v=132';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -221,7 +221,7 @@ const DRAW = {
   /* their top three, the first one biggest */
   ranks(x, c, T) { let y = put(x, c.kicker, 250, F, 48, T[1], SOFT) + 120; c.rows.forEach(([t, n], i) => { const z = [104, 80, 68][i]; x.step('up', 540, y); x.hold(() => { put(x, '#' + (i + 1), y - 18, C, 150, T[2], { max: 1, w: 150, lh: .9 }); const b = put(x, t, y - 6, B, z, i ? T[1] : shine(x), { X: X0 + 150, w: WIDE - 150, max: 1 }); y = put(x, n, b + 4, M, 44, T[1], { X: X0 + 150, w: WIDE - 150, max: 1, alpha: .8 }) + 96; }); }); put(x, c.line, y + 10, M, 54, T[1], { w: 820, lh: 1.28, kind: 'after' }); },
   bars(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); const y0 = put(x, c.hero, 380, B, 210, T[1], { max: 1, lh: 1 }) + 90, mx = c.bars[0][1]; c.bars.forEach(([k, v], i) => { const y = y0 + i * 190; x.step('up', 540, y + 60); x.fillStyle = T[1]; x.font = M(40); x.textAlign = 'left'; x.fillText(k, X0, y); x.textAlign = 'right'; x.fillText(`about ${v.toLocaleString('en-IN')} likes each`, X0 + WIDE, y); box(x, X0, y + 28, WIDE, 60, 30, 'rgba(255,255,255,.12)'); box(x, X0, y + 28, Math.max(60, WIDE * v / mx), 60, 30, i ? 'rgba(255,255,255,.45)' : T[2]); }); put(x, c.line, y0 + c.bars.length * 190 + 30, M, 50, T[1], { w: 840, lh: 1.28 }); },
-  badge(x, c, T, art) { put(x, c.kicker, 250, F, 48, T[1], SOFT); medal(x, X0 + 190, 680, 190, c.e, T, art.pic); const y = put(x, c.hero, 980, B, 150, T[1], { max: 2, lh: 1 }); put(x, c.line, y + 34, M, 54, T[1], { w: 820, lh: 1.28 }); },
+  badge(x, c, T, art) { put(x, c.kicker, 250, F, 48, T[1], SOFT); medal(x, X0 + (art.pic ? 216 : 190), 680, 190, c.e, T, art.pic); const y = put(x, c.hero, 980, B, 150, T[1], { max: 2, lh: 1 }); put(x, c.line, y + 34, M, 54, T[1], { w: 820, lh: 1.28 }); },
   /* the award for what they became: the trophy lands, then the name, then the proof */
   award(x, c, T, art) { put(x, c.kicker, 250, F, 48, T[1], SOFT); x.step('bloom', 540, 620); const g = x.createRadialGradient(540, 620, 0, 540, 620, 430); g.addColorStop(0, T[2] + '66'); g.addColorStop(1, T[2] + '00'); x.fillStyle = g; x.fillRect(110, 190, 860, 860); medal(x, 540, 620, 200, c.e, T, art.pic);
     let y = put(x, c.hero, 930, B, 150, T[1], { max: 3, lh: 1.04, kind: 'slam', o: { own: .7, land: 1 } }) + 36; y = put(x, c.why, y, F, 56, T[2], { w: 860, max: 2, lh: 1.24, o: { own: 1.5 } }) + 18; put(x, c.line, y, M, 50, T[1], { w: 840, max: 3, lh: 1.28, alpha: .85, o: { own: 1.9 } }); },
