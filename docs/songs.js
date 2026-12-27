@@ -2,6 +2,8 @@
 // TRACK is the one song that plays behind the wrap: a recording whose licence allows it, as a file next to this one. To swap it, change this line and the file. null means no sound.
 // It looks like { name: 'The song', by: 'Who made it', file: 'song.m4a' }. How it starts, fades and stops is in sound.js.
 export const TRACK = null;
+// VIDEO is the song of the year on a screen of its own, in YouTube's own player. To swap it, change this line: id is what stands after watch?v= in the video's address, and its owner has to allow it on other sites. null leaves the screen out.
+export const VIDEO = null; // { id: 'thloo07BXns', name: 'Dooron Dooron', by: 'Paresh Pahuja' };
 // SONG names one that suits each card, to add with Instagram's own music sticker when sharing it: this year's reels hits, and a few old favourites where they fit better.
 // No break-up songs on the proud or the warm ones.
 export const SONG = {

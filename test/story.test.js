@@ -46,3 +46,12 @@ test('a few lines of courage, tied to their own year, and no pressure on someone
 test('the story card: one for everyone, with their own picture and something to be proud of, and never in the scroll', () => { for (const [k, m] of Object.entries(YEARS)) { const L = story(who(m)).filter(c => c.extra); assert.equal(L.length, 1, k); assert.ok(L[0].post && L[0].hero && L[0].line, k); assert.doesNotMatch(text(L[0]), /^.*\b(1|2|3) posts/, k); } assert.ok(!story({ name: 'You', handle: 'you', s: null, answers: {}, type: verdict({ answers: {} }) }).some(c => c.extra)); });
 test('the name stands in one file, and the pages say nothing that claims to be Instagram', () => { const dir = new URL('../docs/', import.meta.url); for (const f of fs.readdirSync(dir).filter(f => /\.(js|html|webmanifest)$/.test(f) && f !== 'name.js')) { const t = fs.readFileSync(new URL(f, dir), 'utf8').replace(/<meta name="claude:search"[^>]*>/, '').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[^]*?\*\//g, '').replace(/ \/\/ .*$/gm, ''); assert.doesNotMatch(t, /\bKaand\b/, f); } });
 test('very big accounts: short numbers that fit', () => { const D = who(YEARS.lots.map((p, i) => ({ ...p, likes: 48e4 + i * 900, comments: 3200, views: p.type === 'reel' ? 21e5 : null }))); for (const c of story(D)) for (const x of [c.hero, c.from]) if (/^[\d,.]+[KMB]?$/.test(x || '')) assert.ok(x.length < 7, `${c.id} ${x}`); });
+
+test('the song of the year stands once, where the story turns warm', async () => {
+  const { withSong } = await import('../docs/story.js'), V = { id: 'x', name: 'a', by: 'b' }, card = (id, sky) => ({ id, sky }), I = c => c.map(x => ({ kind: 'card', id: x.id }));
+  const back = [card('numbers', 'fun'), card('strong', 'year'), card('post9', 'year'), card('gem', 'loved'), card('verdict', 'awards')];
+  assert.equal(withSong(I(back), back, V).findIndex(i => i.kind === 'song'), 2);
+  const none = back.filter(c => c.id !== 'strong'); assert.equal(withSong(I(none), none, V).findIndex(i => i.kind === 'song'), 2);
+  const taps = [card('time', 'fun'), card('verdict', 'awards')]; assert.equal(withSong(I(taps), taps, V).findIndex(i => i.kind === 'song'), 1);
+  assert.equal(withSong(I(back), back, null).length, back.length);
+});

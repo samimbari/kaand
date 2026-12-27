@@ -41,7 +41,7 @@ Where to change things:
 - `docs/songs.js`: the songs.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=14`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=15`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
@@ -102,7 +102,7 @@ What keeps it safe:
 
 ## Music
 
-One song can play behind the scroll. It is named as `TRACK` in `docs/songs.js`, next to its file, and it has to be a recording whose licence allows it here. Famous recordings need a paid licence, and Spotify, YouTube and Apple don't allow their free players behind a story like this one. The song starts with the tap that opens the wrap, and `docs/sound.js` holds how it fades, loops, mutes and stops. `docs/songs.js` also names a song for each card, to add with Instagram's music sticker.
+One song can play behind the scroll. It is named as `TRACK` in `docs/songs.js`, next to its file, and it has to be a recording whose licence allows it here. Famous recordings need a paid licence, so a famous song has a screen of its own instead: `VIDEO` in `docs/songs.js` names its official video, which plays in YouTube's own player when the friend presses play. `docs/tube.js` keeps to YouTube's rules: in plain view, at least 200 by 200 pixels, nothing over it, and paused as soon as the friend scrolls on. If the video can't play, the screen is left out. The song starts with the tap that opens the wrap, and `docs/sound.js` holds how it fades, loops, mutes and stops. `docs/songs.js` also names a song for each card, to add with Instagram's music sticker.
 
 ## Run it on a computer
 
