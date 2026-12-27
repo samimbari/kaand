@@ -1,7 +1,7 @@
 // One card at a time, for sharing it as a photo or a video. It also asks the tap questions of friends without Instagram.
-import { NAME } from './name.js?v=161';
-import { layers, flat, frame, seconds } from './cards.js?v=161';
-import { question, reveal } from './scroll.js?v=161';
+import { NAME } from './name.js?v=162';
+import { layers, flat, frame, seconds } from './cards.js?v=162';
+import { question, reveal } from './scroll.js?v=162';
 const MOVES = false; // true brings back the Video button. It has never been tried on a real phone, see TODO.md
 const MP4 = MOVES && ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
 export const canShare = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
