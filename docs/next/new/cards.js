@@ -1,9 +1,9 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=151';
-import { CREDIT } from './name.js?v=151';
-import { TRACK } from './songs.js?v=151';
-import { story, spread, pictured } from './story.js?v=151';
+import { MON, tender, said } from './stats.js?v=152';
+import { CREDIT } from './name.js?v=152';
+import { TRACK } from './songs.js?v=152';
+import { story, spread, pictured } from './story.js?v=152';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -123,7 +123,7 @@ function mood(x, P, where = 'top') { const n = P.length; P.forEach((p, i) => { i
 const MELT = 170;
 function melted(p, h, s = .8, dark = 0) { const c = cv(W * s, h * s), g = c.getContext('2d'), a = c.height - MELT * s, m = g.createLinearGradient(0, a, 0, c.height); cover(g, p, 0, 0, c.width, c.height, .3); if (dark) { g.fillStyle = `rgba(18,12,14,${dark})`; g.fillRect(0, 0, c.width, c.height); } for (let i = 0; i <= 10; i++) { const t = i / 10; m.addColorStop(t, `rgba(0,0,0,${t * t * (3 - 2 * t)})`); } g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, a, c.width, MELT * s + 1); return c; }
 /* live, the photo first has the whole screen, and then makes room for the words */
-function above(x, p, y, still) { if (!p) return; const h = Math.round(Math.min(1320, Math.max(380, y - 24))); if (!x.flat && x.hushed) [4, 2].forEach((k, i) => { const c = melted(frost(p, W, h, k), h, .25, .5), g = c.getContext('2d'), end = brow * .25 + 30, m = g.createLinearGradient(0, 0, 0, Math.max(1, end)); if (brow) { m.addColorStop(0, 'rgba(18,12,14,.8)'); m.addColorStop(.75, 'rgba(18,12,14,.66)'); m.addColorStop(1, 'rgba(18,12,14,0)'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = m; g.fillRect(0, 0, c.width, end); } x.step('veil', 540, h, { mood: 2 - i }); x.drawImage(c, 0, 0, W, h); }); x.step(still ? 'drift' : 'grand', 540, still ? h : 0); x.drawImage(melted(p, h), 0, 0, W, h); }
+function above(x, p, y, still) { if (!p) return; const h = Math.round(Math.min(1320, Math.max(380, y - 24))); if (!x.flat && x.hushed) [4, 2].forEach((k, i) => { const all = Math.max(h, brow && brow + 620), c = melted(frost(p, W, all, k), all, .25, .5), g = c.getContext('2d'), end = brow * .25 + 30, m = g.createLinearGradient(0, 0, 0, Math.max(1, end)); if (brow) { m.addColorStop(0, 'rgba(18,12,14,.8)'); m.addColorStop(.75, 'rgba(18,12,14,.66)'); m.addColorStop(1, 'rgba(18,12,14,0)'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = m; g.fillRect(0, 0, c.width, end); } x.step('veil', 540, all, { mood: 2 - i }); x.drawImage(c, 0, 0, W, all); }); x.step(still ? 'drift' : 'grand', 540, still ? h : 0); x.drawImage(melted(p, h), 0, 0, W, h); }
 /* where the pictures start: below the heading, however many lines it takes */
 /* and in the hush the heading stands larger, so what is still hidden begins below it too */
 let brow = 0; const heading = { max: 4, lh: 1.08 };
