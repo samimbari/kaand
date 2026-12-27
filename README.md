@@ -69,7 +69,8 @@ Where to change things:
 - `docs/twin.js`: the Instagram twin's screen, just before the last words. It only looks up where things stand, and sends nothing to be kept before a yes. When there is no answer from the helper, the screen is left out. In a long wrap it takes the place of the average reel, so there are never more than 25 screens. "See a sample" shows a made-up match.
 - **The pace** of all animations is set in one place, above `MOVES` in `docs/cards.js`: `PACE` 1.2 makes everything a fifth slower. The big numbers use `C` near the top of that file, today the headline's letter. All other words go through one size scale, `sized`, in the same file. `CLIMB` and `HUES` set how a big number climbs and its colours, and `CHEERS` holds the words at its stops.
 - **Opening:** `docs/app.js` builds the wrap behind the Buckle up page (`wait: true` in `docs/scroll.js`), so the button only has to fade it in.
-- `docs/play.js`: the cards where a friend does something first: hold, swipe or scratch. `PLAY` in `docs/best.js` says which cards, never two close together. Scrolling past always works, a tap works too, and after nine seconds the answer comes by itself. The same file plays the first four seconds of a top reel, silent, when Instagram gave the helper one (`clip`), and drops it at once on a slow or data-saving connection. One title, the verdict, stays behind a small lock until its card.
+- `docs/play.js`: the cards where a friend does something first: hold, swipe or scratch. `PLAY` in `docs/best.js` says which cards, never two close together. Scrolling past always works, a tap works too, and after nine seconds the answer comes by itself.
+- `docs/reel.js`: a card whose post is a reel plays it, with its own sound. The best ones have the whole screen for two seconds (`REEL`), then slide up and make room for the words and “Share this reel again”. The song sinks away for it and comes back with the next card. Without a video from Instagram the cover makes the same moves.
 - Pictures: all of them are on the phone before the wrap opens. What is still hidden is shown through `frost()` in `docs/cards.js`, a smooth blur made once, never a tiny picture stretched. A picture that a slow phone is still unpacking leaves its title and a soft moving light (`.late` in `docs/style.css`). `DEEP` sets how dark the backgrounds are, and every emoji goes through `art3()`, so other artwork can take its place.
 - `docs/cards.js`: how the cards look. A card says large what it shows, their own photos change on the beat behind it, and after about a second the answer lands. `HUSH` sets how long.
 - `docs/scroll.js`: how the wrap scrolls. `docs/player.js` shows one card for sharing.
@@ -81,7 +82,7 @@ Where to change things:
 - `docs/sky.js`: how that light moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=38`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=39`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 

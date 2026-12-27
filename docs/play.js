@@ -1,6 +1,6 @@
 // The screens a friend does something on: hold, swipe or scratch, and then the card comes. best.js says which cards have one, about one in every six.
 // Nothing here can hold anyone up: scrolling goes on past it, a tap works too, and after a while the answer comes by itself. With "reduce motion" on there are none, and the card just shows.
-import { cv } from './cards.js?v=38';
+import { cv } from './cards.js?v=39';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), EASE = 'cubic-bezier(.16,1,.3,1)', IDLE = 9000;
 const HAND = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V11m0-.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 14.6a1.5 1.5 0 012.4-1.8L9 15.5V11"/></svg>';
 export const WAYS = { hold: 'Press and hold the circle', swipe: 'Swipe them away', scratch: 'Scratch it with your finger' };
@@ -43,12 +43,4 @@ export function play(card, pin, art, then) {
   const done = now => { if (over) return; over = true; clearTimeout(t); const a = el.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(1.04)' }], { duration: now === true ? 1 : 500, easing: EASE, fill: 'forwards' }); a.onfinish = () => el.remove(); then(); }, idle = () => { clearTimeout(t); t = setTimeout(done, IDLE); };
   el.querySelector('.way').addEventListener('click', () => done()); for (const e of ['pointerdown', 'pointermove']) el.addEventListener(e, idle, { passive: true }); idle(); GAMES[card.play](el.querySelector('.stage1'), { card, art, done: x => done(x === true), say: s => { text.textContent = s; } });
   return { pause() { clearTimeout(t); }, wake: idle, off() { over = true; clearTimeout(t); el.remove(); } };
-}
-
-/* the first seconds of a reel, silent, over its own still. Only on a good connection, only while its card is there, and never waited for */
-export function clip(card, body, [, X, Y, w, h], round) {
-  const u = card.clip, net = navigator.connection; if (!/^https:\/\/[\w.-]+\.(cdninstagram\.com|fbcdn\.net)\//.test(u || '') || net?.saveData || /2g|3g/.test(net?.effectiveType || '')) return null;
-  const v = document.createElement('video'); let up = false, seen = false, over = false; Object.assign(v, { muted: true, defaultMuted: true, playsInline: true, preload: 'auto', disableRemotePlayback: true }); v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.className = 'clip'; v.style.cssText = `left:${X / 10.8}%;top:${Y / 19.2}%;width:${w / 10.8}%;height:${h / 19.2}%;border-radius:${round}px`;
-  const off = () => { if (over) return; over = true; clearTimeout(t); v.style.opacity = 0; setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }, 450); }, show = () => { if (up && seen && !over) { v.style.opacity = 1; try { v.currentTime = 0; } catch { } } }, t = setTimeout(() => { if (!up) off(); }, 6000);
-  v.onplaying = () => { if (up) return; up = true; show(); }; v.ontimeupdate = () => { if (v.currentTime > 4) off(); }; v.onended = v.onerror = off; v.src = u + '#t=0,4'; body.append(v); v.play().catch(off); return { el: v, get up() { return up && !over; }, show() { seen = true; show(); }, off };
 }
