@@ -1,17 +1,17 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=115';
-import { story, facts, withSong } from './story.js?v=115';
-import { gift } from './gift.js?v=115';
-import { games } from './flags.js?v=115';
-import { PLACES, clean } from './words.js?v=115';
-import { sound } from './sound.js?v=115';
-import { sample } from './sample.js?v=115';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=115';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=115';
-import * as helper from './connect.js?v=115'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=115';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=116';
+import { story, facts, withSong } from './story.js?v=116';
+import { gift } from './gift.js?v=116';
+import { games } from './flags.js?v=116';
+import { PLACES, clean } from './words.js?v=116';
+import { sound } from './sound.js?v=116';
+import { sample } from './sample.js?v=116';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=116';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=116';
+import * as helper from './connect.js?v=116'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=116';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=115';
-import { play, photo, give, canShare } from './player.js?v=115';
+import { scroll } from './scroll.js?v=116';
+import { play, photo, give, canShare } from './player.js?v=116';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
