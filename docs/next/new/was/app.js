@@ -1,18 +1,18 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=26';
-import { story, facts, withSong, pictured } from './story.js?v=26';
-import { gift } from './gift.js?v=26';
-import { games } from './flags.js?v=26';
-import { PLACES, clean } from './words.js?v=26';
-import { sound } from './sound.js?v=26';
-import { within, nap, again, called, stock } from './ready.js?v=26';
-import { sample } from './sample.js?v=26';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=26';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=26';
-import * as helper from './connect.js?v=26'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=26';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=28';
+import { story, facts, withSong, pictured } from './story.js?v=28';
+import { gift } from './gift.js?v=28';
+import { games } from './flags.js?v=28';
+import { PLACES, clean } from './words.js?v=28';
+import { sound } from './sound.js?v=28';
+import { within, nap, again, called, stock } from './ready.js?v=28';
+import { sample } from './sample.js?v=28';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=28';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=28';
+import * as helper from './connect.js?v=28'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=28';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=26';
-import { play, photo, give, canShare } from './player.js?v=26';
+import { scroll, NOTE } from './scroll.js?v=28';
+import { play, photo, give, canShare } from './player.js?v=28';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -112,7 +112,7 @@ async function gather(me, tell = () => { }) {
   const pickOf = (k, a) => a[[...(D.handle + k)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % a.length], store = stock(); let film, quiz, W = null;
   const wit = real && Promise.resolve(helper.wittyLines?.(facts(D))).then(a => clean(a, facts(D))).catch(() => null); // free AI lines, asked for early. The written ones stand unless they come
   const make = () => { art?.shut?.(); art = pictures(store); try { cards = build(D, art); } catch (e) { console.error(e); D.brands = D.last = null; cards = build(D, art); } cards = cards.filter(whole); const has = new Set(cards.map(c => c.id)); film = factual(D, cards.filter(c => !c.extra).map(c => c.id), Math.random, games(D.s, pickOf)).filter(i => i.kind !== 'card' || has.has(i.id)); quiz = film.find(i => i.pics); };
-  const photos = () => { const Q = quiz ? quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])) : []; return [...new Map([...Q, ...pictured(cards)].filter(p => p?.img).map(p => [p.id, p])).values()]; };
+  const photos = () => { const Q = quiz ? quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])) : []; return [...new Map([...Q, ...pictured(cards), ...cards.flatMap(c => c.mood || [])].filter(p => p?.img).map(p => [p.id, p])).values()]; };
   make(); if (!demo) { // a picture that can't be had: another post takes its place, twice at most
     const end = Date.now() + 5e4; for (let go = 0; go < 3; go++) { await within(store.fill(photos(), (k, n) => { if (!left() && n) tell(.25 + .65 * k / n, 'photos', k, n); }), Math.max(3000, end - Date.now())); if (left()) return null; const gone = D.s.posts.filter(p => store.lost.has(p.id) && p.img); if (!gone.length || go > 1) break; const down = gone.length > 5 && gone.length > photos().length * .8; (down ? D.s.posts : gone).forEach(p => { p.img = null; }); make(); if (down) break; }
   }
@@ -120,13 +120,13 @@ async function gather(me, tell = () => { }) {
   const put = (say = (c, line) => { c.alt = c.alt.replace(c.line, () => line); c.line = line; }) => { for (const k in W || {}) { const c = [PLACES[k].card, PLACES[k].or].map(id => id && cards.find(c => c.id === id)).find(Boolean); if (c && typeof c.line === 'string') say(c, W[k]); } };
   let F = null; if (wit) wit.then(w => { W = w; if (F && me === run) put(F.say); }); // late ones still get in, on screens nobody has seen yet
   await Promise.all([type, tune0, wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; put(); tell(1, 'done');
-  return back => { sound.open(); F = scroll(withSong(film, gift(D)), cards, { answer, open: share, shoot, art, sound, from: back, leave: real ? id => spot.set(id) : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } });
+  return back => { sound.open(); F = scroll(withSong(film, gift(D)), cards, { answer, open: share, shoot, art, sound, finale: finale(), from: back, leave: real ? id => spot.set(id) : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } });
     if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
 }
 const whole = c => { try { return plan(c, true).length > 0; } catch (e) { console.error(c.id, e); return false; } }; // draws it once, unseen
 function taps(me) {
   art = pictures(); let g = 0; const Q = flow(D, story(D).map(c => c.id)).filter(i => i.kind !== 'card' && (i.kind !== 'guess' || g++ < 2));
-  play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); sound.open(); scroll(withSong(cards.map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, shoot, art, sound, end: (done, stop) => results(stop) }); } });
+  play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); sound.open(); scroll(withSong(cards.map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), end: (done, stop) => results(stop) }); } });
 }
 async function roll(back) { const me = ++run; msg = ''; wait('Finding your seat'); const open = await gather(me); if (open) open(back); }
 const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || any() ? step() : start(); };
@@ -139,21 +139,23 @@ function pictures(store = null) {
   const got = new Map, asked = new Map, queue = []; let busy = 0, k = 0; const shrink = (c, max) => { const m = Math.max(c.width, c.height); if (m <= max) return c; const s = document.createElement('canvas'); s.width = c.width * max / m | 0; s.height = c.height * max / m | 0; s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); c.width = 0; return s; };
   const next = () => { while (busy < 5 && queue.length) { const [p, max, ok] = queue.shift(); busy++; (async () => { const u = p.img && (store?.of(p) || p.img), c = u ? await grab(u, max) || await new Promise(r => setTimeout(r, 1500)).then(() => grab(p.img, max)) : demo ? scene(k++, [290, 200, 20, 330][k % 4]) : null; const s = c && shrink(c, max); if (!got.get(p.id) || s && s.width > got.get(p.id).width) got.set(p.id, s); busy--; ok(); art.news?.(p); next(); })(); } };
   const one = (p, max) => { const was = asked.get(p.id); if (was && was.max >= max) return was.done; const done = new Promise(ok => queue.unshift([p, max, ok])); asked.set(p.id, { max, done }); return done; };
-  const fetch = (L, max) => { const w = Promise.all([...L].reverse().map(p => one(p, max))); next(); return w; }, art = { of: p => p && got.get(p.id) || null, news: null, fetch, has: c => c.needs.every(p => got.has(p.id)), ahead: C => Promise.all([...C].reverse().map(c => { const m = c.main && c.needs.find(p => p.id === c.main), w = fetch(c.needs.filter(p => p !== m), c.px); return m ? Promise.all([w, fetch([m], 1100)]) : w; })), lead: D.s ? null : scene(3, Math.random() * 360 | 0), pic: null, moji: null, artist: null };
+  const fetch = (L, max) => { const w = Promise.all([...L].reverse().map(p => one(p, max))); next(); return w; }, art = { of: p => p && got.get(p.id) || null, news: null, fetch, has: c => c.needs.every(p => got.has(p.id)), moody: c => !c.mood || c.mood.every(p => got.has(p.id)), ahead: C => Promise.all([fetch([...new Set(C.flatMap(c => c.mood || []))], 520), ...[...C].reverse().map(c => { const m = c.main && c.needs.find(p => p.id === c.main), w = fetch(c.needs.filter(p => p !== m), c.px); return m ? Promise.all([w, fetch([m], 1100)]) : w; })]), lead: D.s ? null : scene(3, Math.random() * 360 | 0), pic: null, moji: null, artist: null };
   const own = [['pic', D.s?.me.pic], ['moji', D.moji], ['artist', D.music?.artists?.[0]?.img]].map(([key, u]) => u && picture(u).then(c => { art[key] = c && shrink(c, 800); }).catch(() => { })); art.face = own[0]; return art;
 }
 
-const main = () => cards.find(c => c.extra) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (cards.some(c => c.extra) ? 'my story card' : 'my verdict');
+const pitch = () => cards.find(c => c.id === 'creator'), main = () => pitch() || cards.find(c => c.extra) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (pitch() ? 'my creator card' : cards.some(c => c.extra) ? 'my story card' : 'my verdict');
 /* a card's picture is made while she looks at it, so it is there when she taps: iPhones refuse to share something that takes long after the tap */
 const shelf = new Map; const shoot = c => { if (!shelf.has(c)) { if (shelf.size > 7) shelf.delete(shelf.keys().next().value); const o = { file: null }; o.job = art.ahead([c]).then(() => photo(c, cards.indexOf(c))).then(f => o.file = f); o.job.catch(() => shelf.delete(c)); shelf.set(c, o); } return shelf.get(c); };
-async function share(c, b) { const o = shoot(c), was = 'Share'; if (!o.file) { b.textContent = 'One moment'; try { await o.job; } catch { b.textContent = was; return; } } const r = await give([o.file]); if (r) count('share', c.id); b.textContent = r === null ? 'Ready. Tap again' : was; }
-const BEST = () => `${canShare ? 'Share' : 'Save'} my best ${best().length}`, best = () => ['proud', 'verdict', 'became1', 'beat', 'rewind', 'best'].map(id => cards.find(c => c.id === id)).filter(Boolean).slice(0, 5);
+async function share(c, b) { const o = shoot(c), round = b.querySelector('span'), t = round || b, was = b.dataset.t || 'Share'; if (!o.file) { t.textContent = round ? 'Wait' : 'One moment'; try { await o.job; } catch { t.textContent = was; return; } } const r = await give([o.file]); if (r) count('share', c.id); t.textContent = r === null ? round ? 'Tap again' : 'Ready. Tap again' : was; }
+/* the last screen of the wrap: the card to show around, ready to share. A creator card can say "Open to collabs", and only she switches that on */
+const swap = c => { c.on = !c.on; shelf.delete(c); if (c === main()) vf = null; c.changed?.(); }, finale = () => { const c = main(); return c && { card: c, title: pitch() ? 'Your numbers, on one card. Show them off.' : 'That was your 2026. Show it off.', label: LABEL(), swap: c.swap && (() => swap(c)), picture: async () => { await art.ahead([c]); const x = flat(c, .5); x.setAttribute('aria-hidden', 'true'); return x; } }; };
+const BEST = () => `${canShare ? 'Share' : 'Save'} my best ${best().length}`, best = () => ['creator', 'proud', 'verdict', 'became1', 'beat', 'rewind', 'best'].map(id => cards.find(c => c.id === id)).filter(Boolean).slice(0, 5);
 async function results(stop) {
-  const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => !!b.extra - !!a.extra), gifts = keep.filter(c => c.extra), rest = keep.filter(c => !c.extra), tile = c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`; pack = vf = null;
-  show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p>${D.type.why ? `<p class="small">Why this title? ${esc(D.type.why)}</p>` : ''}</header><div class="part"><div class="acts">${btn('verdict', LABEL())}${best().length > 2 ? btn('all', BEST(), 'go line') : ''}${btn('replay', 'Play again', 'txt')}</div></div></div>${gifts.length ? `<div class="part"><h3>Made for your story</h3><p class="small">Each one gives your followers something to do.</p><div class="cards lead">${gifts.map(c => `<div>${tile(c)}<p aria-hidden="true">${esc(c.label)}</p></div>`).join('')}</div></div>` : ''}<div class="part"><h3>All ${rest.length} cards</h3><p class="small">Tap one to share it. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${rest.map(tile).join('')}</div><div class="acts">${btn('home', 'Back to start', 'txt')}</div><p class="small by">${NAME}, for friends. Not made by Instagram.</p></div>`);
+  const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => (b === pitch()) - (a === pitch()) || !!b.extra - !!a.extra), star = pitch(), gifts = keep.filter(c => c.extra && c !== star), rest = keep.filter(c => !c.extra), tile = c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`; pack = vf = null;
+  show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p>${D.type.why ? `<p class="small">Why this title? ${esc(D.type.why)}</p>` : ''}</header>${star ? `<div class="part star"><p class="small">For brands: your real numbers on one card. Put it on your story, or send it to a brand you like.</p><div class="cards one"><div>${tile(star)}</div></div><div class="acts">${btn('pitch', LABEL(), 'go waves')}${btn('collab', star.swap[+!!star.on], 'go line')}</div></div>` : ''}<div class="part"><div class="acts">${star ? '' : btn('verdict', LABEL(), 'go waves')}${best().length > 2 ? btn('all', BEST(), 'go line') : ''}${btn('replay', 'Play again', 'txt')}</div></div></div>${gifts.length ? `<div class="part"><h3>Made for your story</h3><p class="small">Each one gives your followers something to do.</p><div class="cards lead">${gifts.map(c => `<div>${tile(c)}<p aria-hidden="true">${esc(c.label)}</p></div>`).join('')}</div></div>` : ''}<div class="part"><h3>All ${rest.length} cards</h3><p class="small">Tap one to share it. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${rest.map(tile).join('')}</div><div class="acts">${btn('home', 'Back to start', 'txt')}</div><p class="small by">${NAME}, for friends. Not made by Instagram.</p></div>`);
   tune = stop;
   const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (me === run) vf = f; }); // ready before the tap, or iPhones refuse to share
-  for (const c of keep) { await art.ahead([c]); await new Promise(r => setTimeout(r)); if (me !== run) return; const b = $(`[data-a="one"][data-i="${cards.indexOf(c)}"]`), i = new Image, size = c.extra ? .45 : .3; i.alt = ''; i.src = flat(c, size).toDataURL('image/jpeg', .84); b?.append(i); if (c.swap) c.changed = () => { i.src = flat(c, size).toDataURL('image/jpeg', .84); }; }
+  for (const c of keep) { await art.ahead([c]); await new Promise(r => setTimeout(r)); if (me !== run) return; const b = $(`[data-a="one"][data-i="${cards.indexOf(c)}"]`), i = new Image, size = c === star ? .6 : c.extra ? .45 : .3; i.alt = ''; i.src = flat(c, size).toDataURL('image/jpeg', .84); b?.append(i); if (c.swap) c.changed = () => { i.src = flat(c, size).toDataURL('image/jpeg', .84); const b = $('[data-a=collab]'); if (b) b.textContent = c.swap[+!!c.on]; shelf.delete(c); vf = pack = null; }; }
   const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); if (me !== run) return; } pack = P;
 }
 const look1 = async c => { await art.ahead([c]); play([{ kind: 'card', id: c.id }], cards, { answer() { }, end() { }, single: true, gave: c => count('share', c.id) }); }, one = i => look1(cards[i]);
@@ -164,7 +166,7 @@ const A = {
   start: () => openIt?.(), notme() { run++; box.set('ig', null); spot.set(null); openIt = null; msg = ''; who(); },
   google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; if (testing() && !any()) return A.ask(); step(); }, src: b => testing() ? (box.clear(), start()) : go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
   ask() { box.clear(); spot.set(null); demo = false; roll(); }, roll() { demo = false; roll(); }, demo() { demo = true; roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
-  replay: () => { hush(); sound.open(); scroll(withSong(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, shoot, art, sound, end(done, stop) { tune = stop; } }); }, one: b => one(+b.dataset.i),
+  replay: () => { hush(); sound.open(); scroll(withSong(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), end(done, stop) { tune = stop; } }); }, one: b => one(+b.dataset.i), pitch: b => A.verdict(b), collab() { swap(pitch()); const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (v === main()) vf = f; }); },
   async verdict(b) { const v = main(); if (!vf) { b.textContent = 'Getting it ready'; await art.ahead([v]); vf = await photo(v, cards.indexOf(v)); } const r = await give([vf]); if (r) count('share', v.id); b.textContent = r === null ? 'Ready. Tap again' : LABEL(); },
   async all(b) { if (!pack) { b.textContent = 'Getting them ready'; const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); } pack = P; } const r = await give(pack); if (r) count('share', 'best'); b.textContent = r === null ? 'Ready. Tap again' : BEST(); }
 };

@@ -1,18 +1,18 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=144';
-import { story, facts, withSong, pictured } from './story.js?v=144';
-import { gift } from './gift.js?v=144';
-import { games } from './flags.js?v=144';
-import { PLACES, clean } from './words.js?v=144';
-import { sound } from './sound.js?v=144'; import { buckle } from './buckle.js?v=144';
-import { within, nap, again, called, stock } from './ready.js?v=144';
-import { sample } from './sample.js?v=144';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=144';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=144';
-import * as helper from './connect.js?v=144'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=144';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=145';
+import { story, facts, withSong, pictured } from './story.js?v=145';
+import { gift } from './gift.js?v=145';
+import { games } from './flags.js?v=145';
+import { PLACES, clean } from './words.js?v=145';
+import { sound } from './sound.js?v=145'; import { buckle } from './buckle.js?v=145';
+import { within, nap, again, called, stock } from './ready.js?v=145';
+import { sample } from './sample.js?v=145';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=145';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=145';
+import * as helper from './connect.js?v=145'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=145';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=144';
-import { play, photo, give, canShare } from './player.js?v=144';
+import { scroll, NOTE } from './scroll.js?v=145';
+import { play, photo, give, canShare } from './player.js?v=145';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -65,10 +65,10 @@ async function meet(name) {
   if (!saved) {
     const r = await again(() => within(findIg(bare), 13e4, { why: 'net' }), r => me === run && ['net', 'x', 'instagram', 'store'].includes(r.why), [1500, 4000]); if (me !== run) return; if (!r.ok) { over(); if (r.why === 'key') { box.set('next', null); msg = r.msg; return start(); } if (r.why === 'personal') return switchOver(bare); if (r.why === 'busy' && r.at) return queue(bare, '', r.at); return sorry(bare, r.why, r.msg); }
   }
-  const ig = box.get('ig'), who1 = called(ig.me), first = who1 === ig.me.username ? '@' + who1 : who1.split(' ')[0]; $('h1').textContent = `Rewinding your 2026, ${first}.`; $('#hi').textContent = back ? 'It’s where you left it.' : 'One post at a time.'; $('.face span').textContent = [...first.replace('@', '')][0].toUpperCase();
+  const ig = box.get('ig'), who1 = called(ig.me), first = who1 === ig.me.username ? '@' + who1 : who1.split(' ')[0]; $('h1').textContent = `Hi, ${first}.`; $('#hi').textContent = back ? 'Finding where you left it.' : 'Rewinding your 2026.'; $('.face span').textContent = [...first.replace('@', '')][0].toUpperCase();
   if (ig.me.pic) { const i = new Image; i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => { if (me === run) $('.face')?.append(i); }; i.src = ig.me.pic; }
   let open = null; try { open = await gather(me, (f, s, n, all, u) => { if (me !== run) return; if (u) show1.photo(u); if (s in FUN && s !== stage) { stage = s; k++; line(); } tally = s === 'photos' ? ` ${n} of ${all} photos.` : ''; if (s === 'photos') line(); bar(.3 + .7 * f); }); } catch (e) { console.error(e); if (me === run) { over(); box.set('ig', null); return sorry(bare, 'x'); } }
-  if (!open || me !== run) return; over(); bar(1); openIt = () => { show1.stop(); open(back); count('open'); }; $('h1').textContent = `Buckle up, ${first}.`; $('#hi').textContent = back ? 'Your 2026 is where you left it.' : '2026 is about to come back.'; show1.snap($('h1')); if (D.empty) { $('h1').textContent = `Hello, ${first}.`; $('#hi').textContent = D.empty; } $('#say').textContent = D.empty ? '' : 'All set. Best with the sound on.'; $('.load').style.opacity = 0; b.disabled = false; b.hidden = false; b.textContent = D.empty ? 'Answer seven questions' : back ? 'Carry on' : OPEN; b.focus({ preventScroll: true });
+  if (!open || me !== run) return; over(); bar(1); openIt = () => { show1.stop(); open(back); count('open'); }; $('h1').textContent = `Buckle\u00a0up, ${first}.`; $('#hi').textContent = back ? 'Your 2026 is where you left it.' : '2026 is about to come back.'; show1.snap($('h1')); if (D.empty) { $('h1').textContent = `Hello, ${first}.`; $('#hi').textContent = D.empty; } $('#say').textContent = D.empty ? '' : 'All set. Best with the sound on.'; $('.load').style.opacity = 0; b.disabled = false; b.hidden = false; b.textContent = D.empty ? 'Answer seven questions' : back ? 'Carry on' : OPEN; b.focus({ preventScroll: true });
 }
 /* Instagram gives one and the same answer for a name that doesn't exist and for a personal account. The steps are the ones on Instagram's own help page, seen on 27 December 2026 */
 const field = (typed, label, go) => `<form id="who" novalidate><label for="u">${label}</label><div class="at"><span aria-hidden="true">@</span><input id="u" name="u" value="${esc(typed)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="go" maxlength="120"></div><button class="go all" type="submit">${go}</button></form>`;
@@ -133,11 +133,11 @@ const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || a
 function answer(it, v, right) { if (it.kind === 'flag') (D.flags ||= {})[it.key] = it.out[it.opts.findIndex(o => o[0] === v)]; else if (it.kind === 'guess') { if (!it.counted) { it.counted = 1; D.asked++; if (right) D.score++; } } else D.answers[it.key] = v; }
 const tiny = c => { const s = document.createElement('canvas'); s.width = 240; s.height = 300; const k = Math.max(240 / c.width, 300 / c.height); s.getContext('2d').drawImage(c, (240 - c.width * k) / 2, (300 - c.height * k) * .4, c.width * k, c.height * k); return s.toDataURL('image/jpeg', .8); };
 // the phone unpacks the photo beside the scroll, not in the middle of it, and it is made small once
-const grab = async (u, max) => { const i = new Image; i.crossOrigin = 'anonymous'; i.src = u; try { await Promise.race([i.decode(), new Promise((_, no) => setTimeout(no, 12e3))]); const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, i.naturalWidth * k | 0); c.height = Math.max(1, i.naturalHeight * k | 0); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; } catch { return null; } };
+const grab = async (u, max, file) => { if (file && window.createImageBitmap) try { const b = await createImageBitmap(file), k = Math.min(1, max / Math.max(b.width, b.height)); if (k > .95) return b; const s = await createImageBitmap(b, { resizeWidth: Math.max(1, b.width * k | 0), resizeHeight: Math.max(1, b.height * k | 0), resizeQuality: 'medium' }); b.close?.(); return s; } catch { /* the older way below */ } const i = new Image; i.crossOrigin = 'anonymous'; i.src = u; try { await Promise.race([i.decode(), new Promise((_, no) => setTimeout(no, 12e3))]); const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, i.naturalWidth * k | 0); c.height = Math.max(1, i.naturalHeight * k | 0); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; } catch { return null; } };
 /* pictures come a few screens ahead of the scroll, never all at once, and no bigger than a card shows them. One that doesn't come stays empty, and its card shows the date instead */
 function pictures(store = null) {
-  const got = new Map, asked = new Map, queue = []; let busy = 0, k = 0; const shrink = (c, max) => { const m = Math.max(c.width, c.height); if (m <= max) return c; const s = document.createElement('canvas'); s.width = c.width * max / m | 0; s.height = c.height * max / m | 0; s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); c.width = 0; return s; };
-  const next = () => { while (busy < 5 && queue.length) { const [p, max, ok] = queue.shift(); busy++; (async () => { const u = p.img && (store?.of(p) || p.img), c = u ? await grab(u, max) || await new Promise(r => setTimeout(r, 1500)).then(() => grab(p.img, max)) : demo ? scene(k++, [290, 200, 20, 330][k % 4]) : null; const s = c && shrink(c, max); if (!got.get(p.id) || s && s.width > got.get(p.id).width) got.set(p.id, s); busy--; ok(); art.news?.(p); next(); })(); } };
+  const got = new Map, asked = new Map, queue = []; let busy = 0, k = 0; const shrink = (c, max) => { const m = Math.max(c.width, c.height); if (m <= max) return c; const s = document.createElement('canvas'); s.width = c.width * max / m | 0; s.height = c.height * max / m | 0; s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); if (c.close) c.close(); else c.width = 0; return s; };
+  const next = () => { while (busy < 5 && queue.length) { const [p, max, ok] = queue.shift(); busy++; (async () => { const u = p.img && (store?.of(p) || p.img), c = u ? await grab(u, max, store?.file?.(p)) || await new Promise(r => setTimeout(r, 1500)).then(() => grab(p.img, max)) : demo ? scene(k++, [290, 200, 20, 330][k % 4]) : null; const s = c && shrink(c, max); if (!got.get(p.id) || s && s.width > got.get(p.id).width) got.set(p.id, s); busy--; ok(); art.news?.(p); next(); })(); } };
   const one = (p, max) => { const was = asked.get(p.id); if (was && was.max >= max) return was.done; const done = new Promise(ok => queue.unshift([p, max, ok])); asked.set(p.id, { max, done }); return done; };
   const fetch = (L, max) => { const w = Promise.all([...L].reverse().map(p => one(p, max))); next(); return w; }, art = { of: p => p && got.get(p.id) || null, news: null, fetch, has: c => c.needs.every(p => got.has(p.id)), moody: c => !c.mood || c.mood.every(p => got.has(p.id)), ahead: C => Promise.all([fetch([...new Set(C.flatMap(c => c.mood || []))], 520), ...[...C].reverse().map(c => { const m = c.main && c.needs.find(p => p.id === c.main), w = fetch(c.needs.filter(p => p !== m), c.px); return m ? Promise.all([w, fetch([m], 1100)]) : w; })]), lead: D.s ? null : scene(3, Math.random() * 360 | 0), pic: null, moji: null, artist: null };
   const own = [['pic', D.s?.me.pic], ['moji', D.moji], ['artist', D.music?.artists?.[0]?.img]].map(([key, u]) => u && picture(u).then(c => { art[key] = c && shrink(c, 800); }).catch(() => { })); art.face = own[0]; return art;

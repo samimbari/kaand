@@ -1,9 +1,9 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=144';
-import { CREDIT } from './name.js?v=144';
-import { TRACK } from './songs.js?v=144';
-import { story, spread, pictured } from './story.js?v=144';
+import { MON, tender, said } from './stats.js?v=145';
+import { CREDIT } from './name.js?v=145';
+import { TRACK } from './songs.js?v=145';
+import { story, spread, pictured } from './story.js?v=145';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -128,7 +128,7 @@ export const plan = (card, bare) => {
   L.forEach(l => { const [x0, y0, x1, y1] = l.b, wide = l.kind === 'strip'; l.at ??= 0; l.x = Math.max(0, Math.floor(x0)); l.y = wide ? Math.floor(y0) : Math.max(0, Math.floor(y0)); l.w = Math.max(2, Math.min(W, Math.ceil(x1)) - l.x); l.h = Math.max(2, (wide ? Math.ceil(y1) : Math.min(H, Math.ceil(y1))) - l.y); }); L.go = r.late ? go : 0; L.land = go + extra; return L;
 };
 export function paint(l, scale) { // gives a layer its picture
-  if (l.kind === 'slide') scale = Math.min(scale, .7); if (l.kind === 'strip') scale = Math.min(scale, .5); if (l.mood != null) scale = Math.min(scale, .42); const c = cv(Math.ceil(l.w * scale), Math.ceil(l.h * scale)), g = c.getContext('2d'); g.setTransform(scale, 0, 0, scale, -l.x * scale, -l.y * scale); STATE.forEach((k, i) => { g[k] = l.st[i]; }); for (const [k, a, v] of l.ops) if (a) g[k](...a); else g[k] = v; l.c = c; l.g = g; l.ops = l.st = null; return l;
+  if (l.kind === 'slide') scale = Math.min(scale, .7); if (l.kind === 'strip') scale = Math.min(scale, .5); if (l.mood != null) scale = Math.min(scale, .42); if (l.kind === 'drift' || l.kind === 'photo' || l.kind === 'bloom' || l.kind === 'picked') scale = Math.min(scale, .8); /* photos are no sharper than this anyway */ const c = cv(Math.ceil(l.w * scale), Math.ceil(l.h * scale)), g = c.getContext('2d'); g.setTransform(scale, 0, 0, scale, -l.x * scale, -l.y * scale); STATE.forEach((k, i) => { g[k] = l.st[i]; }); for (const [k, a, v] of l.ops) if (a) g[k](...a); else g[k] = v; l.c = c; l.g = g; l.ops = l.st = null; return l;
 }
 export const layers = (card, scale = 2 / 3, bare) => { const L = plan(card, bare); L.forEach(l => paint(l, scale)); return L; };
 export const seconds = L => Math.max(1.2, ...L.map(l => l.kind === 'bg' ? 0 : l.at + Math.max(l.dur || 0, l.count ? 1.15 : 0, l.dur ? 0 : (MOVES[l.kind] || MOVES.still)[2])));

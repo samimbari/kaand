@@ -1,7 +1,7 @@
 // The festival rewind: the friend's own festival posts of the year, one flowing card with a compliment for each. Friends without any get their best looks instead, and nothing is said about festivals.
 // A festival counts only when a caption or hashtag names it, in the days around it. The date alone is never enough, and nothing here says what anybody believes.
 // The app can't see what is in a picture, so every line has to read well for one person, a group, a pandal or a plate of food. Style, colour and festive mood only: nothing about bodies, and no guessing who is a girl or a boy.
-import { tender, date } from './stats.js?v=26';
+import { tender, date } from './stats.js?v=28';
 // name, [from, to] as month.day in 2026, words that name it, compliments. The days: West Bengal's holiday list and a festival calendar for 2026, with room on both sides
 const FEST = [
   ['New Year', [[1.01, 1.05], [12.30, 12.31]], 'new year|hello 2026|welcome 2026|bye 2025|goodbye 2025|hello 2027', ['First look of the year, and it set the bar.', 'The year had just started. Your style hadn’t waited.', 'January didn’t stand a chance.']],

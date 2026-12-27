@@ -1,16 +1,16 @@
 // The screen while everything loads: the friend's photo beats with the song, rings of light spread from it, and their own 2026 pictures fly past behind it as they arrive. When all is there, everything snaps back into the photo.
 // It only watches the loading and never holds it up. Only transform and opacity move, a handful of small pictures at a time. With "reduce motion" on it stands still.
-import { TRACK } from './songs.js?v=144';
-const BEAT = TRACK?.bpm ? 60 / TRACK.bpm : .48, MOST = 9, W = 116, H = 148, GLOW = ['#ffc46b', '#ff8f9a', '#d3a6ff'];
+import { TRACK } from './songs.js?v=145';
+const BEAT = TRACK?.bpm ? 60 / TRACK.bpm : .48, MOST = 10, W = 116, H = 148, GLOW = ['#ffc46b', '#ff8f9a', '#d3a6ff'];
 /* where the k-th thing flies to: always another way than the ones before, and out over the edge. [x, y, turn] */
 export const way = (k, w, h) => { const a = k * 2.399 + .6, far = Math.hypot(w, h) * .62; return [Math.cos(a) * far, Math.sin(a) * far * .8, Math.sin(k * 1.7) * 16]; };
 export function buckle(box, sound, calm = matchMedia('(prefers-reduced-motion:reduce)').matches) {
   const sky = document.createElement('div'), face = box.querySelector('.face'); sky.className = 'fly'; box.prepend(sky); let k = 0, t = 0, over = false, ready = false, next = 0, got = 0; const pics = [], live = new Set;
   /* something leaves from behind the photo and comes towards you */
-  const send = (el, ms, big) => { const [x, y, turn] = way(k++, box.clientWidth, box.clientHeight); el.className = big ? 'shot1' : 'spark'; sky.append(el); live.add(el); const a = el.animate([{ transform: 'translate3d(0,0,0) scale(.1)', opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .8 }, { transform: `translate3d(${x}px,${y}px,0) rotate(${turn}deg) scale(${big ? 1.5 : 1})`, opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.45,.05,.8,.6)', fill: 'both' }); a.onfinish = () => { live.delete(el); el.remove(); }; };
+  const send = (el, ms, big) => { const [x, y, turn] = way(k++, box.clientWidth, box.clientHeight); el.className = big ? 'shot1' : 'spark'; sky.append(el); live.add(el); const a = el.animate([{ transform: 'translate3d(0,0,0) scale(.1)', opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .8 }, { transform: `translate3d(${x}px,${y}px,0) rotate(${turn}deg) scale(${big ? 1.5 : 1})`, opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.35,.08,.75,.7)', fill: 'both' }); a.onfinish = () => { live.delete(el); el.remove(); }; };
   const spark = () => { const i = document.createElement('i'); i.style.background = GLOW[k % 3]; send(i, 1500); }, ring = () => { const i = document.createElement('i'); i.className = 'ring'; box.append(i); i.animate([{ transform: 'scale(1)', opacity: .8 }, { transform: 'scale(2.9)', opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = () => i.remove(); };
   const hit = () => {
-    if (over || !box.isConnected) return stop(); if (!document.hidden) { face.animate([{ transform: 'scale(1.075)' }, { transform: 'scale(1)' }], { duration: BEAT * 900, easing: 'cubic-bezier(.2,.7,.3,1)' }); if (next % 2 === 0) ring(); if (live.size < MOST) { if (pics.length && (!ready || next % 2)) { const p = pics[got++ % pics.length]; if (!p.isConnected) send(p, 2300, true); } else spark(); } if (!pics.length) spark(); }
+    if (over || !box.isConnected) return stop(); if (!document.hidden) { face.animate([{ transform: 'scale(1.075)' }, { transform: 'scale(1)' }], { duration: BEAT * 900, easing: 'cubic-bezier(.2,.7,.3,1)' }); if (next % 2 === 0) ring(); if (live.size < MOST) { if (pics.length && (!ready || next % 2)) { for (let n = ready ? 1 : 2; n--;) { const p = pics[got++ % pics.length]; if (!p.isConnected) send(p, 2200, true); } } else spark(); } if (!pics.length) spark(); }
     next++; const d = sound?.beat?.(.3); t = setTimeout(hit, 1000 * (sound?.heard && d < 1 ? d : BEAT));
   };
   const stop = () => { over = true; clearTimeout(t); };
