@@ -1,6 +1,6 @@
 // The screens a friend does something on: hold, swipe or scratch, and then the card comes. best.js says which cards have one, about one in every six.
 // Nothing here can hold anyone up: scrolling goes on past it, a tap works too, and after a while the answer comes by itself. With "reduce motion" on there are none, and the card just shows.
-import { cv } from './cards.js?v=189';
+import { cv } from './cards.js?v=190';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), EASE = 'cubic-bezier(.16,1,.3,1)', IDLE = 9000;
 const HAND = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V11m0-.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 14.6a1.5 1.5 0 012.4-1.8L9 15.5V11"/></svg>';
 export const WAYS = { hold: 'Press and hold the circle', swipe: 'Swipe them away', scratch: 'Scratch it with your finger' };
