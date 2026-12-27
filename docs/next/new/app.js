@@ -1,17 +1,17 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=104';
-import { story, facts, withSong } from './story.js?v=104';
-import { DEDICATED } from './songs.js?v=104';
-import { games } from './flags.js?v=104';
-import { PLACES, clean } from './words.js?v=104';
-import { sound } from './sound.js?v=104';
-import { sample } from './sample.js?v=104';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=104';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=104';
-import * as helper from './connect.js?v=104'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=104';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=105';
+import { story, facts, withSong } from './story.js?v=105';
+import { DEDICATED } from './songs.js?v=105';
+import { games } from './flags.js?v=105';
+import { PLACES, clean } from './words.js?v=105';
+import { sound } from './sound.js?v=105';
+import { sample } from './sample.js?v=105';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=105';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=105';
+import * as helper from './connect.js?v=105'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=105';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=104';
-import { play, photo, give, canShare } from './player.js?v=104';
+import { scroll } from './scroll.js?v=105';
+import { play, photo, give, canShare } from './player.js?v=105';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -63,7 +63,7 @@ async function roll(back) {
   let ig = null, sp = null, sw = [], sc = null, gm = null, bad = [];
   if (demo) { ig = sample(7 + Math.random() * 90 | 0); ig.media.forEach(m => { m.list = []; }); /* Instagram gives friends no comment texts, so the sample has none either */  }
   else {
-    ig = box.get('ig') || null; if (ig) ig = { ...ig, last: await lastYear() }; // 2025, or null
+    ig = box.get('ig') || null; if (ig) { const [last, brands] = await Promise.all([lastYear(), brandNumbers()]); ig = { ...ig, last, brands }; } // 2025 and the brands, or null
     sp = box.get('sp') || null; sw = orders(box.get('swiggy') || ''); sc = box.get('sc') || null; gm = box.get('google') || null;
   }
   if (me !== run) return; if (bad.length) { msg = bad.join(' '); return step(); }
