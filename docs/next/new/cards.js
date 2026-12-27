@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=184';
-import { CREDIT } from './name.js?v=184';
-import { TRACK } from './songs.js?v=184';
-import { OBJECT, MADE, solid } from './objects.js?v=184';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=184';
-import { story, spread, pictured } from './story.js?v=184';
+import { MON, tender, said } from './stats.js?v=185';
+import { CREDIT } from './name.js?v=185';
+import { TRACK } from './songs.js?v=185';
+import { OBJECT, MADE, solid } from './objects.js?v=185';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=185';
+import { story, spread, pictured } from './story.js?v=185';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -295,9 +295,9 @@ const DRAW = {
   badge(x, c, T, art) { put(x, c.kicker, 250, F, 48, T[1], SOFT); medal(x, X0 + (art.pic ? 216 : 190), 680, 190, c.e, T, art.pic); const y = put(x, c.hero, 980, B, 150, T[1], { max: 2, lh: 1 }); put(x, c.line, y + 34, M, 54, T[1], { w: 820, lh: 1.28 }); },
   /* the award for what they became: the trophy lands, then the name, then the proof */
   /* first a question, and six objects shoot out from behind it, their own among them. Then the others drift off, and theirs flies to its place on the award */
-  award(x, c, T, art) { const own = OBJECT[c.e], six = !x.flat && x.hushed && c.burst?.every(id => solid(id)) ? c.burst : null; if (six) { const face = !!art.pic, at = -c.hush + .1; six.forEach((id, i) => { const [X, Y, w, r] = AROUND[i], mine = id === own; x.step('burst', X, Y, { own: at / SLOW, end: mine ? .5 : .1, gone: mine ? .25 : .55, fly: { dx: 540 - X, dy: 880 - Y, turn: r, dur: 1.05 + i % 3 * .14, to: mine ? [540 + (face ? 163 : 0) - X, 620 + (face ? 163 : 0) - Y, (face ? 124 : 210) * 1.62 / w] : [(X - 540) * .5, (Y - 880) * .5, .8], mine } }); thing(x, id, X, Y, w); });
-      x.step('band', 540, 880, { own: at / SLOW, end: 0, gone: .4 }); x.save(); x.translate(540, 880); x.scale(1, .34); { const g = x.createRadialGradient(0, 0, 0, 0, 0, 760); g.addColorStop(0, clear(.94)); g.addColorStop(.55, clear(.86)); g.addColorStop(1, clear(0)); x.fillStyle = g; } x.fillRect(-760, -760, 1520, 1520); x.restore(); put(x, 'So who did you become?', 800, B, 150, T[1], { max: 2, lh: 1.08, kind: 'ask1', o: { own: (at + .25) / SLOW, end: -.05, gone: .3 } }); }
-    put(x, c.kicker, 250, F, 48, T[1], SOFT); x.step('bloom', 540, 620); const g = x.createRadialGradient(540, 620, 0, 540, 620, 430); g.addColorStop(0, T[2] + '66'); g.addColorStop(1, T[2] + '00'); x.fillStyle = g; x.fillRect(110, 190, 860, 860); medal(x, 540, 620, 200, c.e, T, art.pic);
+  award(x, c, T, art) { const own = OBJECT[c.e], six = !x.flat && x.hushed && c.burst?.every(id => solid(id)) ? c.burst : null; if (six) { const face = !!art.pic, at = -c.hush + .1; six.forEach((id, i) => { const [X, Y, w, r] = AROUND[i], mine = id === own; x.step('burst', X, Y, { own: at / SLOW, end: mine ? .55 : -.3, gone: mine ? .3 : .5, fly: { dx: 540 - X, dy: 880 - Y, turn: r, dur: 1.05 + i % 3 * .14, to: mine ? [540 + (face ? 163 : 0) - X, 620 + (face ? 163 : 0) - Y, (face ? 124 : 210) * 1.62 / w] : [(X - 540) * .5, (Y - 880) * .5, .8], mine } }); thing(x, id, X, Y, w); });
+      x.step('band', 540, 880, { own: at / SLOW, end: -.2, gone: .4 }); x.save(); x.translate(540, 880); x.scale(1, .34); { const g = x.createRadialGradient(0, 0, 0, 0, 0, 760); g.addColorStop(0, clear(.94)); g.addColorStop(.55, clear(.86)); g.addColorStop(1, clear(0)); x.fillStyle = g; } x.fillRect(-760, -760, 1520, 1520); x.restore(); put(x, 'So who did you become?', 800, B, 150, T[1], { max: 2, lh: 1.08, kind: 'ask1', o: { own: (at + .25) / SLOW, end: -.3, gone: .3 } }); }
+    put(x, c.kicker, 250, F, 48, T[1], six ? { ...SOFT, o: { own: .15 } } : SOFT); x.step('bloom', 540, 620); const g = x.createRadialGradient(540, 620, 0, 540, 620, 430); g.addColorStop(0, T[2] + '66'); g.addColorStop(1, T[2] + '00'); x.fillStyle = g; x.fillRect(110, 190, 860, 860); medal(x, 540, 620, 200, c.e, T, art.pic);
     let y = put(x, c.hero, 930, B, 150, T[1], { max: 3, lh: 1.04, beat: .75 }) + 36; const e = after(c.hero, .75); y = put(x, c.why, y, F, 56, T[2], { w: 860, max: 2, lh: 1.24, o: { own: e } }) + 18; put(x, c.line, y, M, 50, T[1], { w: 840, max: 3, lh: 1.28, alpha: .85, o: { own: e + .5 } }); },
   list(x, c, T) { let y = put(x, c.kicker, 250, F, 48, T[1], SOFT) + 70; const g = Math.min(150, 1060 / c.rows.length); c.rows.forEach(([e, n]) => { x.step('up', 540, y); x.fillStyle = T[1]; x.textAlign = 'left'; x.font = E(60); x.fillText(e, X0, y + 66); x.hold(() => put(x, n, y + 8, B, 68, T[1], { X: X0 + 120, w: WIDE - 120, max: 1 })); y += g; }); put(x, c.line, Math.max(1480, y + 20), M, 46, T[1], { lh: 1.28, alpha: .82 }); },
   rows(x, c, T) { const gap = Math.min(210, 1000 / c.rows.length); let y = put(x, c.kicker, 250, F, 48, T[1], SOFT) + 110; c.rows.forEach(([a, b]) => { x.step('up', 540, y); x.fillStyle = T[1]; x.textAlign = 'left'; x.font = M(56); x.fillText(a, X0, y + 60); x.textAlign = 'right'; x.font = B(62); x.fillText(b, X0 + WIDE, y + 60); y += gap; }); put(x, c.line, y + 50, M, 50, T[1], { lh: 1.28, alpha: .82 }); },
