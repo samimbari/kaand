@@ -1,6 +1,6 @@
 // The one song behind Kaand, named in songs.js. Phones allow no sound before a touch, so it starts with the first touch on the first page, quietly, runs on without a break while the wrap gets ready, and lifts when the wrap opens.
 // It is fetched and unpacked as soon as the page is there, loops without a gap, goes quiet at the song dedicated to the friend, and stops when the wrap is closed or the page is out of sight. Whoever mutes it finds it muted next time.
-import { TRACK } from './songs.js?v=141';
+import { TRACK } from './songs.js?v=142';
 const KEY = 'kaand-mute', LOUD = .5, SOFT = .28; // SOFT on the pages before the wrap, once the song's own quiet beginning is over
 let ctx = null, gain = null, data = null, src = null, old = null, born = 0, fresh = false, on = false, lobby = false, low = false, muted = false; try { muted = localStorage.getItem(KEY) === '1'; } catch { }
 const news = new Set, tell = () => news.forEach(f => f()), running = () => ctx?.state === 'running';
