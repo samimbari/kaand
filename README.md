@@ -1,6 +1,6 @@
 # Kaand
 
-Show me your kaand. A year wrap for a small circle of friends. Log in with Google, prove which Instagram is yours, and scroll through your year, or just answer seven taps. Every card can be shared to an Instagram story as a photo or a video with music.
+Show me your kaand. A year wrap for a small circle of friends. Open your invite link, type your Instagram username, and scroll through your year, or just answer seven taps. Every card can be shared to an Instagram story as a photo or a video with music.
 
 The site is the `docs` folder: plain files, no build step.
 
@@ -14,7 +14,21 @@ On a free GitHub plan the repository must be public for this. Never put a secret
 
 ## How friends connect
 
-One link for everyone. The first screen has two buttons:
+Friends open the invite link and type their Instagram username. That's all: the wrap starts on that same tap. It works for creator and business accounts, and everyone else gets the seven taps. Whoever opens the page without an invite link sees a sample and the seven taps.
+
+The invite link carries a key after the `#`. The page takes it off the address bar at once, keeps it in that tab only, and sends it to the helper with the username. In the page's code `testing()` in `docs/connect.js` says whether there is a key. Never put a link with its key in this repository.
+
+**What a friend sees:** the username, then "Buckle up" with their photo and name while everything loads (`meet()` in `docs/app.js`, `docs/ready.js`), then one button. Only their posts are a must. The 2025 numbers, brand numbers, AI lines, single pictures, the song behind it and Spotify's player each have a time limit, and the wrap opens without them. A card that can't be drawn is skipped. After that the wrap needs no signal, except for Spotify's player. A reload carries on where they were, as long as the tab stays open.
+
+**Sharing:** every card has a Share button. It hands a finished 1080 x 1920 picture to the phone's share sheet. Inside another app's browser, where there is none, the picture opens to be held and saved.
+
+**Counting:** the page tells the helper, in the background, when a wrap is opened (`/seen?e=open`), watched to the end (`e=end`), or a card is shared (`e=share&c=` and the card's id, or `best` for a set). Each call carries the ticket that came with the wrap, in `x-past`. The page never waits for it.
+
+What isn't done yet is in [TODO.md](TODO.md).
+
+### The other way in, switched off for now
+
+`GOOGLE_LOGIN` in `docs/config.js` is `false`. Made `true`, the first screen has two buttons again:
 
 1. **Continue with Google**, for friends on the list. Google says whose Gmail it is, then the friend types their Instagram username and the code they were mailed. All three have to belong together, so nobody can open someone else's wrap. The same login finds Swiggy orders and Uber rides in their mail, unless the friend leaves that box empty. Then Spotify, only for the friends marked for it, and Snapchat.
 2. **Just ask me**, for everyone else. Seven taps, no login.
@@ -40,10 +54,11 @@ Where to change things:
 - `docs/stats.js`: the numbers and the questions. Posts about loss, illness or a breakup are never quoted, joked about or asked about (`TENDER`).
 - `docs/songs.js`: the song behind the scroll, and one to suggest with each card. `docs/gift.js`: the song dedicated to each friend at the end.
 - `docs/flags.js`: the little flag games, the flag report, the plot twist. `docs/become.js`: who they became this year. `docs/brand.js`: their best reel beside a brand's.
+- `docs/festive.js`: the festival rewind, only from festivals the friend's own captions name, or their best looks of the year. `docs/share.js`: the cards made for sharing, on the last page.
 - `docs/sky.js`: how the background moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=20`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=21`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
@@ -89,6 +104,8 @@ What keeps it safe:
 - Captions and names are drawn as plain text, and the page runs only its own scripts.
 
 ### Spotify
+
+This login is switched off for now: `SPOTIFY_LOGIN` in `docs/config.js` is `false`, so its page, its button and its cards are left out for everyone. Make it `true` to bring them back. The song at the end needs no login and stays.
 
 1. At developer.spotify.com/dashboard, create an app for the Web API. The owner needs Spotify Premium.
 2. Add the redirect address exactly: `https://samimbari.github.io/kaand/`

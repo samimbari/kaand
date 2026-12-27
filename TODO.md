@@ -1,0 +1,23 @@
+# To do
+
+What Kaand doesn't do yet, as of 27 December 2026. Nothing here is needed for the version friends get now.
+
+## Not done yet
+
+- **Try it on a real iPhone:** everything was checked in a computer's browser at iPhone size, with made-up accounts. Sound, the share button and the song at the end are worth a look on a real phone.
+- **Connect Spotify:** built and switched off. Set `SPOTIFY_LOGIN` to `true` in `docs/config.js`, then add each of the five friends at Spotify's developer page.
+- **Swiggy and ride cards:** built and switched off with the Google login, because they read receipts from Gmail. `GOOGLE_LOGIN` in `docs/config.js` brings them back.
+- **Login with a mailed code and a friends' list:** built and switched off. Until it's back, anyone with the invite link can make a wrap of any public creator or business account.
+- **The Instagram key stops around 25 February 2027:** make a new one at Meta before then and put it in Cloudflare, or no new wraps can be made.
+- **Change the account that reads Instagram:** it is samimbari now. README says how to swap it without changing the friends' link.
+
+## Ideas for later
+
+- **Sharper jokes from a paid AI:** OpenRouter, with a monthly spending cap. The free one from Cloudflare writes them now.
+- **Friends' age and gender numbers:** Instagram gives these only to the account's owner, so each friend would have to connect their own account to a Meta app.
+- **Trending hashtags and songs from Meta:** needs Meta to look at the app and approve it first.
+- **Snapchat:** name and Bitmoji only. The login is written, and needs an app at Snapchat.
+- **More festivals and places:** the list in `docs/festive.js` has the big Indian ones, with the 2026 dates.
+- **More brands for "best reel vs a brand":** six are read once a day now.
+- **A moving video version of a card:** the code is in `docs/player.js`, switched off (`MOVES`), and has never been tried on a phone.
+- **2027:** the year is written into the cards, so a new year needs its own pass over the words and the dates.
