@@ -1,18 +1,18 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=124';
-import { story, facts, withSong, pictured } from './story.js?v=124';
-import { gift } from './gift.js?v=124';
-import { games } from './flags.js?v=124';
-import { PLACES, clean } from './words.js?v=124';
-import { sound } from './sound.js?v=124';
-import { within, nap, again, called, stock } from './ready.js?v=124';
-import { sample } from './sample.js?v=124';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=124';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=124';
-import * as helper from './connect.js?v=124'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=124';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=125';
+import { story, facts, withSong, pictured } from './story.js?v=125';
+import { gift } from './gift.js?v=125';
+import { games } from './flags.js?v=125';
+import { PLACES, clean } from './words.js?v=125';
+import { sound } from './sound.js?v=125';
+import { within, nap, again, called, stock } from './ready.js?v=125';
+import { sample } from './sample.js?v=125';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=125';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=125';
+import * as helper from './connect.js?v=125'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=125';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=124';
-import { play, photo, give, canShare } from './player.js?v=124';
+import { scroll } from './scroll.js?v=125';
+import { play, photo, give, canShare } from './player.js?v=125';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 /* where she is in the wrap, kept by itself so that writing it down costs nothing */

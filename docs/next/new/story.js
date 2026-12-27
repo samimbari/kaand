@@ -1,13 +1,13 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { NAME } from './name.js?v=124';
-import { SONG } from './songs.js?v=124';
-import { beside } from './brand.js?v=124';
-import { become } from './become.js?v=124';
-import { flags, status, twist } from './flags.js?v=124';
-import { rewind } from './festive.js?v=124';
-import { shares, records } from './share.js?v=124';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=124';
+import { NAME } from './name.js?v=125';
+import { SONG } from './songs.js?v=125';
+import { beside } from './brand.js?v=125';
+import { become } from './become.js?v=125';
+import { flags, status, twist } from './flags.js?v=125';
+import { rewind } from './festive.js?v=125';
+import { shares, records } from './share.js?v=125';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=125';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -159,7 +159,7 @@ function insta(D, me, any) {
 
   // ---- 3. the ones people stopped for
   const loved = []; { const put = adder(loved), tease = teaser(loved), R = ranks;
-    if (n < 40 && s.talked.comments > 2 && !R.includes(s.talked) && s.talked !== s.best) put('talked', 'photo', { kicker: 'Your post with the most comments', post: use(s.talked), head: many(s.talked.comments, 'comment'), theme: 'mint', label: 'Most talked about', line: any('t', ['Instagram won’t tell us what they said. You remember.', 'More chatter than the family group.']) });
+    if (s.talked.comments > 2 && !R.includes(s.talked) && s.talked !== s.best) put('talked', 'photo', { kicker: 'Your post with the most comments', post: use(s.talked), head: many(s.talked.comments, 'comment'), theme: 'mint', label: 'Most talked about', line: any('t', ['Instagram won’t tell us what they said. You remember.', 'More chatter than the family group.']) });
     if (s.reposted && s.reposted !== s.talked && !R.includes(s.reposted) && s.reposted !== s.best) put('reposted', 'photo', { kicker: 'Your most reposted post', post: use(s.reposted), head: many(s.reposted.reposts, 'repost'), theme: 'lilac', label: 'Most reposted', line: any('rp', ['You posted it. Others wished they had.', 'Good enough to borrow.']) });
     const g = s.gem; if (g && n < 40 && g !== back && !used.has(g.id)) put('gem', 'photo', { kicker: 'Our own favourite of the year', post: use(g), head: words(g, 46) || date(g.d), theme: 'paper', label: 'Our favourite', line: any('g', [`${date(g.d)}. We didn’t look at the likes. We just liked it.`, `${date(g.d)}. If it were up to us, this one would be on a poster.`]) });
     if (R.length) { tease('wall', s.odd ? 'A whole year of posts. Three stood out.' : `${nice(n)} posts. Three stood out.`, any('wl', ['A drumroll. Or a dhol, if you have one.', 'From third to first. No skipping.']), 'night', { kind: 'wall', posts: withPic(P) }); const among = spread(withPic(P), 16); [[2, 'third', 'Your third most liked post', 'monsoon', '#3'], [1, 'second', 'Your second most liked post', 'summer', '#2']].forEach(([i, id, k, theme, rank]) => put(id, 'pick', { kicker: k, rank, among, spin: 1.9, post: use(R[i]), head: likes(R[i]), line: `${date(R[i].d)}.${x(R[i]) >= 1.3 ? ` ${x(R[i])} times your usual.` : ''}`, theme, label: k })); }
