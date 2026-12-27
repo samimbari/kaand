@@ -1,18 +1,18 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=119';
-import { story, facts, withSong, pictured } from './story.js?v=119';
-import { gift } from './gift.js?v=119';
-import { games } from './flags.js?v=119';
-import { PLACES, clean } from './words.js?v=119';
-import { sound } from './sound.js?v=119';
-import { within, nap, again, called, stock } from './ready.js?v=119';
-import { sample } from './sample.js?v=119';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=119';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=119';
-import * as helper from './connect.js?v=119'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=119';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=120';
+import { story, facts, withSong, pictured } from './story.js?v=120';
+import { gift } from './gift.js?v=120';
+import { games } from './flags.js?v=120';
+import { PLACES, clean } from './words.js?v=120';
+import { sound } from './sound.js?v=120';
+import { within, nap, again, called, stock } from './ready.js?v=120';
+import { sample } from './sample.js?v=120';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=120';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=120';
+import * as helper from './connect.js?v=120'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=120';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=119';
-import { play, photo, give, canShare } from './player.js?v=119';
+import { scroll } from './scroll.js?v=120';
+import { play, photo, give, canShare } from './player.js?v=120';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -106,7 +106,7 @@ async function gather(me, tell = () => { }) {
   const make = () => { art?.shut?.(); art = pictures(store); try { cards = build(D, art); } catch (e) { console.error(e); D.brands = D.last = null; cards = build(D, art); } cards = cards.filter(whole); const has = new Set(cards.map(c => c.id)); film = factual(D, cards.filter(c => !c.extra).map(c => c.id), Math.random, games(D.s, pickOf)).filter(i => i.kind !== 'card' || has.has(i.id)); quiz = film.find(i => i.pics); };
   const photos = () => { const Q = quiz ? quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])) : []; return [...new Map([...Q, ...pictured(cards)].filter(p => p?.img).map(p => [p.id, p])).values()]; };
   make(); if (!demo) { // a picture that can't be had: another post takes its place, twice at most
-    const end = Date.now() + 5e4; for (let go = 0; go < 3; go++) { await within(store.fill(photos(), (k, n) => { if (!left() && n) tell(.25 + .65 * k / n, 'photos', k, n); }), Math.max(3000, end - Date.now())); if (left()) return null; const gone = D.s.posts.filter(p => store.lost.has(p.id) && p.img); if (!gone.length || go > 1) break; gone.forEach(p => { p.img = null; }); make(); }
+    const end = Date.now() + 5e4; for (let go = 0; go < 3; go++) { await within(store.fill(photos(), (k, n) => { if (!left() && n) tell(.25 + .65 * k / n, 'photos', k, n); }), Math.max(3000, end - Date.now())); if (left()) return null; const gone = D.s.posts.filter(p => store.lost.has(p.id) && p.img); if (!gone.length || go > 1) break; const down = gone.length > 5 && gone.length > photos().length * .8; (down ? D.s.posts : gone).forEach(p => { p.img = null; }); make(); if (down) break; }
   }
   tell(.92, 'last'); if (quiz) { const P = quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])); await within(art.fetch(P, 360), 4000); if (P.every(p => art.of(p))) P.forEach((p, k) => { quiz.opts[k][3] = tiny(art.of(p)); }); }
   const put = (say = (c, line) => { c.alt = c.alt.replace(c.line, () => line); c.line = line; }) => { for (const k in W || {}) { const c = [PLACES[k].card, PLACES[k].or].map(id => id && cards.find(c => c.id === id)).find(Boolean); if (c && typeof c.line === 'string') say(c, W[k]); } };
@@ -162,6 +162,6 @@ const A = {
 };
 app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a](b); });
 app.addEventListener('submit', e => { if (e.target.id === 'who') { e.preventDefault(); look($('#u').value, $('#k')?.value || ''); } });
-if (testing() || /access_token=|[?&]code=/.test(location.search + location.hash)) busy = { f: 0, t: linked ? 'Finding your year' : 'Finishing the login' };
-const left = box.get('at'); if (testing() && box.get('ig')) { busy = null; meet(box.get('ig').me.username); } else if (left && box.get('ig') && !busy) { box.set('at', null); roll(left); } else { box.set('at', null); step(); }
-if (!(testing() && box.get('ig')) && (!left || busy)) returning((f, n) => progress(f, n ? `Read ${n} Swiggy ${n === 1 ? 'order' : 'orders'} so far` : 'Finding your receipts')).then(r => { const was = busy; busy = null; if (r) { msg = r.msg; if (r.ok || r.shut) done(r.k); } if (r || was) step(); });
+if (/access_token=|[?&]code=/.test(location.search + location.hash)) busy = { f: 0, t: linked ? 'Finding your year' : 'Finishing the login' };
+const left = box.get('at'); if (testing()) { box.set('own', true); step(); } /* no knock at the helper first: the box is there at once, and a link that has run out says so after the name */ else if (left && box.get('ig') && !busy) { box.set('at', null); roll(left); } else { box.set('at', null); step(); }
+if (!testing() && (!left || busy)) returning((f, n) => progress(f, n ? `Read ${n} Swiggy ${n === 1 ? 'order' : 'orders'} so far` : 'Finding your receipts')).then(r => { const was = busy; busy = null; if (r) { msg = r.msg; if (r.ok || r.shut) done(r.k); } if (r || was) step(); });
