@@ -1,10 +1,11 @@
 name = "kaand-login"
 main = "index.js"
 compatibility_date = "2026-11-01"
-# The account number, the Spotify list, the token and the link's ending are set on Cloudflare, never here.
+# The account number and the token are set on Cloudflare, and the friends' list lives in the store below. Never here.
 keep_vars = true
 [vars]
 SITE = "https://samimbari.github.io/kaand/"
-# keeps copies and the daily count. Wrangler makes this free store on the first deploy
+GOOGLE_CLIENT_ID = "1097975767539-b5us4rf5r7d9m4e1u82g6bhc96c0mqpf.apps.googleusercontent.com"
+# keeps the friends' list, copies and the daily count. Wrangler makes this free store on the first deploy
 [[kv_namespaces]]
 binding = "WRAPS"
