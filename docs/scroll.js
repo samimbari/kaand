@@ -1,13 +1,13 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=39';
-import { heaven } from './sky.js?v=39';
-import { grain } from './light.js?v=39';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=39';
-import { play } from './play.js?v=39';
-import { stage, wakeUp } from './reel.js?v=39';
-import { draw as object, turns } from './objects.js?v=39';
-import { player, songScreen, songLink } from './spotify.js?v=39';
+import { NAME } from './name.js?v=40';
+import { heaven } from './sky.js?v=40';
+import { grain } from './light.js?v=40';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=40';
+import { play } from './play.js?v=40';
+import { stage, wakeUp } from './reel.js?v=40';
+import { draw as object, turns } from './objects.js?v=40';
+import { player, songScreen, songLink } from './spotify.js?v=40';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 58; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -19,7 +19,10 @@ export const place = l => `${l.x < 1 && l.w > 1079 ? 'left:calc(50% - var(--wide
 const shift = (l, dy, s = 1, r = 0) => `translate3d(0,${dy / l.h * 100}%,0) rotate(${r}rad) scale(${s})`;
 export function entrance(l) { const [dy, s, dur] = MOVES[l.kind] || MOVES.still, d = l.kind === 'slide' ? l.dur : dur; if (l.out) { const end = l.out + l.gone, at = t => (t - l.at) / (end - l.at); return [[{ opacity: 0, transform: shift(l, dy, s), easing: l.kind === 'intro' ? 'cubic-bezier(.1,.7,.2,1)' : 'ease-out' }, { opacity: 1, transform: shift(l, 0), offset: Math.min(1, at(l.at + d)) }, { opacity: 1, transform: shift(l, 0), offset: Math.min(1, Math.max(at(l.at + d), at(l.out))), easing: 'ease-in-out' }, { opacity: l.to || 0, transform: shift(l, 0) }], { duration: (end - l.at) * 1000, delay: l.at * 1000, fill: 'both' }]; } return [[{ opacity: 0, easing: 'ease-out', offset: 0 }, { transform: shift(l, dy, s), easing: EASE, offset: 0 }, { opacity: 1, offset: SHOWN }, { opacity: 1, transform: shift(l, 0), offset: 1 }], { duration: d * 1000, delay: l.at * 1000, fill: 'both' }]; }
 /* all the movements of a layer. A strip of posts has two, it runs past while it fades in and out, and so has a photo of the hush, which slowly settles */
-export const moves = l => l.kind === 'mood' ? [[[{ transform: shift(l, 0, 1.14) }, { transform: shift(l, 0) }], { duration: (l.out + 1.2 - l.at) * 1000, delay: l.at * 1000, easing: 'ease-out', fill: 'both' }], [entrance(l)[0].map(({ transform, ...f }) => f), entrance(l)[1]]] : l.kind === 'strip' ? [[[{ transform: shift(l, l.far) }, { transform: shift(l, 0) }], { duration: l.dur * 1000, delay: l.at * 1000, easing: EASE, fill: 'both' }], [entrance(l)[0].map(({ transform, ...f }) => f), entrance(l)[1]]] : [entrance(l)];
+/* the objects that shoot out from behind the question: at full speed at once, a long landing, then they float and turn a little, and in the end they drift off. Theirs flies to its place */
+const flight = l => { const { dx, dy, turn, dur, to, mine } = l.fly, all = l.out + l.gone - l.at, k = t => Math.min(1, t / all), at = (x, y, s, r) => `translate3d(${x / l.w * 100}%,${y / l.h * 100}%,0) rotate(${r}rad) scale(${s})`, o = { duration: all * 1000, delay: l.at * 1000, fill: 'both' };
+  return [[[{ transform: at(dx, dy, .1, -turn), easing: EASE }, { transform: at(0, 0, 1, 0), offset: k(dur), easing: 'ease-in-out' }, { transform: at(dx * -.03, dy * -.03, 1.03, turn * .3), offset: k(l.out - l.at - (mine ? .45 : 0)), easing: mine ? 'cubic-bezier(.45,0,.2,1)' : 'ease-in' }, ...(mine ? [{ transform: at(...to, 0), offset: k(l.out - l.at + .05) }] : []), { transform: at(...to, mine ? 0 : turn) }], o], [[{ opacity: 0 }, { opacity: 1, offset: k(.12) }, { opacity: 1, offset: k(l.out - l.at) }, { opacity: 0 }], o]]; };
+export const moves = l => l.kind === 'burst' ? flight(l) : l.kind === 'mood' ? [[[{ transform: shift(l, 0, 1.14) }, { transform: shift(l, 0) }], { duration: (l.out + 1.2 - l.at) * 1000, delay: l.at * 1000, easing: 'ease-out', fill: 'both' }], [entrance(l)[0].map(({ transform, ...f }) => f), entrance(l)[1]]] : l.kind === 'strip' ? [[[{ transform: shift(l, l.far) }, { transform: shift(l, 0) }], { duration: l.dur * 1000, delay: l.at * 1000, easing: EASE, fill: 'both' }], [entrance(l)[0].map(({ transform, ...f }) => f), entrance(l)[1]]] : [entrance(l)];
 export const post = u => /^https:\/\/(www\.)?instagram\.com\/[\w./-]+$/.test(u || '') ? u : ''; // only a real Instagram address is ever opened
 export const NOTE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 9a4 4 0 010 6"/><path class="n" d="M3 3l18 18"/></svg>';
 export const UP = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M6.5 11H5.5v9.5h13V11h-1"/></svg>';
