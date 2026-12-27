@@ -1,13 +1,13 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=41';
-import { heaven } from './sky.js?v=41';
-import { grain } from './light.js?v=41';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=41';
-import { play } from './play.js?v=41';
-import { stage, wakeUp } from './reel.js?v=41';
-import { draw as object, turns } from './objects.js?v=41';
-import { player, songScreen, songLink, heard, label } from './spotify.js?v=41';
+import { NAME } from './name.js?v=42';
+import { heaven } from './sky.js?v=42';
+import { grain } from './light.js?v=42';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=42';
+import { play } from './play.js?v=42';
+import { stage, wakeUp } from './reel.js?v=42';
+import { draw as object, turns } from './objects.js?v=42';
+import { player, songScreen, songLink, heard, unfold } from './spotify.js?v=42';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 58; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -138,9 +138,9 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   /* the song dedicated to them, last of all: its player is fetched a few screens ahead, while nothing moves, and its screen joins the others only once the player is there. No player, or a friend who is faster: no screen. Going on from it keeps the song, going back up stops it, because the music from before returns there */
   let vid = null; const last = el.querySelector('.last'); function tune(top) {
     if (!song || vid === false) return; if (song.up) { const near = top > S.length - 1.45; if (song.near && !near) { song.back = vid.playing; vid.pause(); } else if (!song.near && near && song.back) vid.play(); song.near = near; return; } if (vid || now < S.length - 7) return; if (now >= S.length) { vid = false; return; }
-    const d = document.createElement('section'); d.className = 'q wait'; d.innerHTML = songScreen(song.it.song); d.style.setProperty('--grain', `url(${grain().toDataURL()})`); label(d, art.pic); song.el = d; last.before(d); vid = player(d.querySelector('.vid'), song.it.song, () => { if (!alive || now >= S.length) { vid.off(); d.remove(); vid = false; return; } d.classList.remove('wait'); S.push(song); song.up = true; number(); }, () => { vid = false; if (!alive || now >= S.length) return d.remove(); d.querySelector('.vid').outerHTML = songLink(song.it.song); d.querySelector('.gift').remove(); d.querySelector('.song').classList.remove('shut'); d.querySelector('.by').textContent = `by ${song.it.song.by}. It opens in Spotify.`; d.classList.remove('wait'); S.push(song); song.up = true; number(); }, on => { if (on || !vid) heard(d, on); }); }
+    const d = document.createElement('section'); d.className = 'q wait'; d.innerHTML = songScreen(song.it.song); song.el = d; last.before(d); vid = player(d.querySelector('.vid'), song.it.song, () => { if (!alive || now >= S.length) { vid.off(); d.remove(); vid = false; return; } d.classList.remove('wait'); S.push(song); song.up = true; number(); }, () => { vid = false; if (!alive || now >= S.length) return d.remove(); d.querySelector('.frame').outerHTML = songLink(song.it.song); d.querySelector('.gift').remove(); d.querySelector('.song').classList.remove('shut'); d.querySelector('.song').inert = false; d.querySelector('.by').textContent = `by ${song.it.song.by}. It opens in Spotify.`; d.classList.remove('wait'); S.push(song); song.up = true; number(); }, on => { if (on || !vid) heard(d, on); }); }
   /* the present is opened. The song is asked to play inside this very tap, because phones allow sound only then */
-  function unwrap() { const d = song?.el, g = d?.querySelector('.gift'); if (!g || g.classList.contains('open')) return; const go = vid ? vid.play() : Promise.resolve(false); g.classList.add('open'); setTimeout(() => { if (!alive) return; d.querySelector('.song').classList.remove('shut'); d.querySelector('.song h2').focus({ preventScroll: true }); }, calm ? 0 : 1150); setTimeout(() => g.remove(), calm ? 0 : 1700); go.then(on => { if (alive) heard(d, on); }); }
+  function unwrap() { const d = song?.el, g = d?.querySelector('.gift'); if (!g || g.classList.contains('open')) return; const go = vid ? vid.play() : Promise.resolve(false); const q = d.querySelector('.song'); if (!calm) unfold(d); g.classList.add('open'); q.classList.remove('shut'); setTimeout(() => { if (!alive) return; q.inert = false; g.remove(); q.querySelector('h2').focus({ preventScroll: true }); }, calm ? 400 : 1900); go.then(on => { if (alive) heard(d, on); }); }
   /* a better line for a screen nobody has seen yet. Too late: the written one stays */
   const say = (card, line) => { const x = S.find(x => x.card === card); if (!alive || !x || S.indexOf(x) <= now || x.on || x.seen) return false; card.alt = card.alt.replace(card.line, () => line); card.line = line; drop(x); x.el.setAttribute('aria-label', card.alt); x.el.querySelector('.read').textContent = card.alt; later(); return true; };
   S.forEach(x => { if (x.it.kind === 'twin') x.it.mount(x.el, () => { if (alive) ui(); }, () => { if (alive) go(S.indexOf(x) + 1); }); });
