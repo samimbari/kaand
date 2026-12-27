@@ -110,16 +110,6 @@ export function analyse(data, now = new Date()) {
    Every title also says why, with the number that won it. name, film, genre and line can hang on the year too. Only what Instagram really gives */
 const hint = (v, usual, rare, most = 1.7) => v == null || !(v > 0) ? 0 : Math.min(most, Math.max(0, .5 + (v - usual) / (rare - usual) * .7)), few = s => s.n < 9;
 const mine = (k, s) => k === s.n && !s.more ? `All ${s.n.toLocaleString('en-IN')} of your posts` : `${k.toLocaleString('en-IN')} of your ${s.more ? 'latest ' : ''}${s.n.toLocaleString('en-IN')} posts`, short = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n.toLocaleString('en-IN'), times = x => x >= 10 ? Math.round(x) : Math.round(x * 10) / 10;
-const about = { // what they wrote about most: title, film, genre, line
-  chai: ['The Chai Minister', 'One More Cup', 'Slow drama', 'No meeting starts without you. No evening ends without another cup.', 'chai or coffee'],
-  food: ['The Taste Tester', 'The Camera Eats First', 'Culinary drama', 'Everyone else’s food got cold too. We forgive you, it looked great.', 'food'],
-  sky: ['The Sky Watcher', 'Golden Hour', 'Romance', 'Other people saw the traffic. You looked up and told us about it.', 'the sky'],
-  trip: ['The Window Seat', 'Out of Office', 'Road movie', 'You were always half packed. We travelled with you, for free.', 'going away'],
-  rain: ['The Rain Romantic', 'Pakoda Weather', 'Romance', 'Everyone ran for cover. You went out and wrote about it.', 'the rain'],
-  gang: ['The Group Admin', 'Everyone Is Invited', 'Ensemble comedy', 'Your year had a big cast, and you made sure everyone got a scene.', 'your people'],
-  home: ['The Homebird', 'Back by Dinner', 'Family drama', 'You could go anywhere, and you kept writing about home.', 'home'],
-  pets: ['The Pet Parent', 'The Furry Lead', 'Family film', 'You run the account. We all know who the star is.', 'the furry one']
-};
 const PARTS = [['The Winter Special', 'Fog and Filters', 'the winter'], ['The Summer Special', 'Forty Degrees', 'the summer'], ['The Monsoon Special', 'Wet Shoes', 'the monsoon'], ['The Year-End Special', 'The Last Reel', 'the last three months']];
 const burst = s => { const c = s.seasons.map(g => g.length), k = c.indexOf(Math.max(...c)); return [k, c[k]]; }, star = (s, G) => G?.up.filter(u => u.k === 'likes' || u.k === 'views').sort((a, b) => b.x - a.x)[0], early = s => s.posts.filter(p => p.d.getHours() >= 4 && p.d.getHours() < 9).length, night = s => sum(s.byHour.filter((_, h) => h >= 22 || h < 5));
 const TYPES = [
@@ -145,12 +135,11 @@ const TYPES = [
   { name: 'The Grand Entry', film: 'Worth the Wait', genre: 'Drama', line: 'Everyone else had already used up their best ideas. You had saved yours.', of: s => hint(s.openDay, 80, 160), why: s => `Your first post of 2026 came on ${s.posts[0].d.getDate()} ${MON[s.posts[0].d.getMonth()]}.` },
   { name: s => PARTS[burst(s)[0]][0], film: s => PARTS[burst(s)[0]][1], genre: 'Limited series', line: 'Some years have one big season, and you gave yours everything.', of: s => s.n > 9 ? hint(burst(s)[1] / s.n, .48, .75) : 0, why: s => `${mine(burst(s)[1], s)} came in ${PARTS[burst(s)[0]][2]}.` },
   { name: s => `The ${DAY[s.peakDay]} Release`, film: s => `See You on ${DAY[s.peakDay]}`, genre: 'Weekly show', line: 'Films have their big day of the week. So do you.', of: s => s.n > 11 ? hint(s.byDay[s.peakDay] / s.n, .22, .36) : 0, why: s => `${mine(s.byDay[s.peakDay], s)} came out on a ${DAY[s.peakDay]}.` },
-  { name: s => about[s.topic[0]][0], film: s => about[s.topic[0]][1], genre: s => about[s.topic[0]][2], line: s => about[s.topic[0]][3], of: s => about[s.topic?.[0]] && s.topic[1] > 3 ? hint(s.topic[1] / s.n, .1, .28) : 0, why: s => `${s.topic[1]} of your captions were about ${about[s.topic[0]][4]}.` },
   { name: 'The Natural', film: 'Unscripted', genre: 'Slice of life', line: 'No gimmicks, no strategy. Just you, and it worked all year.', of: () => .72, why: s => `${s.n} posts, and no single habit took over.` }];
 const say = (x, s) => typeof x === 'function' ? x(s) : x;
 export const kind = (s, last) => { const G = growth(s, last), [, t] = TYPES.map(t => [t.of(s, G) || 0, t]).sort((a, b) => b[0] - a[0])[0]; return { name: say(t.name, s), film: say(t.film, s), genre: say(t.genre, s), line: say(t.line, s), why: t.why(s, G) }; };
 export const TAP_TITLES = ['The Landlord', 'The Regular', 'The Streak Keeper', 'The Loop', 'The Sad Hero', 'The Baraat', 'The Fifteen-Second Fan', 'The Professor'];
-export const TITLES = [...TYPES.map(t => t.name).filter(n => typeof n === 'string'), ...PARTS.map(p => p[0]), ...DAY.map(d => `The ${d} Release`), ...Object.values(about).map(a => a[0])];
+export const TITLES = [...TYPES.map(t => t.name).filter(n => typeof n === 'string'), ...PARTS.map(p => p[0]), ...DAY.map(d => `The ${d} Release`)];
 
 const mix = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const time = d => (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, 0) + (d.getHours() < 12 ? ' AM' : ' PM');
@@ -265,10 +254,12 @@ export function flow(D, ids, r = Math.random) {
 }
 /* the whole story for someone with Instagram: the cards, with a few questions about real facts in between, each right before its answer and never two close together */
 const FIRST = ['best', 'reply', 'numbers', 'year', 'emoji', 'clock', 'late', 'missing', 'music', 'open', 'swiggy', 'long', 'fans'];
-export function factual(D, ids, r = Math.random) {
-  const F = flow(D, ids, r).filter(x => x.kind === 'card' || x.kind === 'guess'), n = D.s.n, most = n === 1 ? 1 : n < 7 ? 3 : 6, at = [], pos = q => ids.indexOf(q.at);
+export function factual(D, ids, r = Math.random, games = []) {
+  const F = flow(D, ids, r).filter(x => x.kind === 'card' || x.kind === 'guess'), n = D.s.n, most = n === 1 ? 1 : n < 7 ? 2 : 4, at = [], pos = q => ids.indexOf(q.at);
   F.filter(x => x.kind === 'guess').sort((a, b) => FIRST.indexOf(a.at) - FIRST.indexOf(b.at)).forEach(q => { if (at.length < most && at.every(k => Math.abs(pos(k) - pos(q)) > 2)) at.push(q); });
-  return F.filter(x => x.kind === 'card' || at.includes(x));
+  // and the flag games, away from the other questions and from each other, all of them before the flag report
+  const play = [...games], end = ids.indexOf('flagreport'), spots = []; if (end > 0) for (const id of ['status', 'pivot', 'wall', 'work', 'reply', 'became1', 'box', 'monsoon', 'talked', 'thennow', 'tags', 'open', 'winter', 'finale', 'summer', 'year', 'best', 'hearts', 'numbers']) { const p = ids.indexOf(id); if (play.length > spots.length && p > 1 && p < end - 1 && [...at.map(pos), ...spots].every(k => Math.abs(k - p) > 2)) spots.push(p); }
+  spots.sort((a, b) => a - b); return F.filter(x => x.kind === 'card' || at.includes(x)).flatMap(x => { const k = x.kind === 'card' ? spots.indexOf(ids.indexOf(x.id)) : -1; return k < 0 ? [x] : [play[k], x]; });
 }
 // verdicts for people who only tapped: the strongest answer wins
 const TAPPED = [ // score, the title, and the answer that won it

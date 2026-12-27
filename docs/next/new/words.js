@@ -6,7 +6,7 @@ export const PLACES = {
   caption: { card: 'reply', or: 'long', max: 90, needs: ['caption'], ask: 'A quick, funny reply to this caption, the way a close friend would answer it. It has to fit what the caption says. If it is a very long one, the joke can be how long it goes on. Laugh with them, never at their writing.' },
   night: { card: 'late', max: 90, needs: ['latest_post_time'], ask: 'A tease about posting at that hour. The habit is funny, the person is not.' },
   emoji: { card: 'emoji', max: 80, needs: ['top_emoji'], ask: 'A joke about how much work this one emoji does for them.' },
-  topic: { card: 'topic', max: 90, needs: ['topic'], ask: 'A soft line about the thing they kept coming back to all year.' },
+  topic: { card: 'topic', or: 'became1', max: 90, needs: ['topic'], ask: 'A soft line about the thing they kept coming back to all year.' },
   pat: { card: 'pat', max: 100, needs: ['posts'], ask: 'A pat on the back for the work behind their posts: planning, shooting, editing, writing captions, turning up. Praise the effort, never the likes.' },
   verdict: { card: 'verdict', max: 100, needs: ['title'], ask: 'One line that explains why they earned this title. Funny first, kind by the end.' }
 };
