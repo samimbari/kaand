@@ -3,8 +3,8 @@
  "short_name": "My 2026",
  "start_url": ".",
  "display": "standalone",
- "background_color": "#120c0e",
- "theme_color": "#120c0e",
+ "background_color": "#1a1617",
+ "theme_color": "#1a1617",
  "icons": [
   {
    "src": "icon-192.png",

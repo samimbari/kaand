@@ -1,7 +1,7 @@
 // The Instagram twin: one screen near the end of the wrap. It asks first, and nothing is sent or kept before the friend says yes. All words come from the helper (worker/twin.js), so nobody says yes to something else than what happens.
 // twinItem() gives an item for the scroll (kind 'twin'). It draws its own screen, takes its own taps, and has a picture to share only when there is a real match.
-import { twinCard } from './cards.js?v=37';
-import { within, nap } from './ready.js?v=37';
+import { twinCard } from './cards.js?v=38';
+import { within, nap } from './ready.js?v=38';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), profile = u => /^https:\/\/www\.instagram\.com\/[\w.]+\/$/.test(u || '') ? u : '';
 export const STATES = ['ask', 'twin', 'vibe', 'wild', 'creator', 'wait', 'held'], real = T => T?.state === 'twin' || T?.state === 'vibe';
 const FAIL = 'That didn’t work. Try again in a bit.', letter = u => esc([...String(u || '?')][0].toUpperCase()), WAIT = 2400;
@@ -20,7 +20,7 @@ const busy = `<div class="qin tw hunt1">${pair({})}<h2 tabindex="-1" role="statu
 /* first: what the helper said when the wrap opened. call('yes' or 'no') asks it again. me: { user, pic } with pic a canvas or nothing. picture fetches the other one's photo */
 export function twinItem(first, call, me, picture) {
   const it = { kind: 'twin', done: false, card: null, link: '', word: '', get html() { return '<div class="tw0"></div>'; } }; let T = first, box = null, change = () => { }, next = () => { }, work = false, turn = 0;
-  const put = (el, c) => { if (!el || !c) return; const s = document.createElement('canvas'), k = Math.min(c.width, c.height); s.width = s.height = 320; s.getContext('2d').drawImage(c, (c.width - k) / 2, (c.height - k) * .4, k, k, 0, 0, 320, 320); el.querySelector('canvas')?.remove(); el.append(s); el.style.background = '#120c0e'; }, faces = they => { put(box.querySelector('.me'), typeof me.pic === 'function' ? me.pic() : me.pic); put(box.querySelector('.they'), they); if (!box.querySelector('.me canvas') && box.querySelector('.me')) box.querySelector('.me').innerHTML = `<b>${letter(me.user)}</b>`; };
+  const put = (el, c) => { if (!el || !c) return; const s = document.createElement('canvas'), k = Math.min(c.width, c.height); s.width = s.height = 320; s.getContext('2d').drawImage(c, (c.width - k) / 2, (c.height - k) * .4, k, k, 0, 0, 320, 320); el.querySelector('canvas')?.remove(); el.append(s); el.style.background = '#1a1617'; }, faces = they => { put(box.querySelector('.me'), typeof me.pic === 'function' ? me.pic() : me.pic); put(box.querySelector('.they'), they); if (!box.querySelector('.me canvas') && box.querySelector('.me')) box.querySelector('.me').innerHTML = `<b>${letter(me.user)}</b>`; };
   const photo = async S => { const p = (S.state === 'creator' ? S.creator : S.twin)?.pic; return p ? within(picture(p), 6000).catch(() => null) : null; };
   function show(S, they, note, focus) {
     T = S; box.innerHTML = screen(S, note); faces(they); const who = S.state === 'creator' ? S.creator : S.twin; it.link = profile(who?.link); it.word = S.state === 'creator' ? 'Open profile' : 'Say hi'; it.done = S.state !== 'ask'; it.card = real(S) ? twinCard(S, { user: me.user, pic: typeof me.pic === 'function' ? me.pic() : me.pic }, they) : null; if (focus) box.querySelector('h2')?.focus({ preventScroll: true }); change();

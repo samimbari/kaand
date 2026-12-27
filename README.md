@@ -67,7 +67,7 @@ Where to change things:
 - `docs/best.js`: the best 25. `SHORT` in `docs/config.js` is on, so a friend sees at most 25 screens, questions included, with few words on each. `story.js` still writes every card: put an id in `KEEP` to bring one back, or make `SHORT` `false` for all of them.
 - `docs/3d/` and `docs/objects.js`: the 3D objects in place of emojis. `MADE` lists the ones that exist, and each file name is in lower case: `ID-s` on a badge, `ID` large, `ID-turn` and `ID-turn-l` the slow turn. A friend loads only the ones on their own cards, and a missing one shows the emoji. The film grain is added in the browser, so the files stay small.
 - `docs/twin.js`: the Instagram twin's screen, just before the last words. It only looks up where things stand, and sends nothing to be kept before a yes. When there is no answer from the helper, the screen is left out. In a long wrap it takes the place of the average reel, so there are never more than 25 screens. "See a sample" shows a made-up match.
-- **The pace** of all animations is set in one place, above `MOVES` in `docs/cards.js`: `PACE` 1.2 makes everything a fifth slower. The big numbers use `C` near the top of that file, today the headline's letter.
+- **The pace** of all animations is set in one place, above `MOVES` in `docs/cards.js`: `PACE` 1.2 makes everything a fifth slower. The big numbers use `C` near the top of that file, today the headline's letter. All other words go through one size scale, `sized`, in the same file. `CLIMB` and `HUES` set how a big number climbs and its colours, and `CHEERS` holds the words at its stops.
 - **Opening:** `docs/app.js` builds the wrap behind the Buckle up page (`wait: true` in `docs/scroll.js`), so the button only has to fade it in.
 - `docs/play.js`: the cards where a friend does something first: hold, swipe or scratch. `PLAY` in `docs/best.js` says which cards, never two close together. Scrolling past always works, a tap works too, and after nine seconds the answer comes by itself. The same file plays the first four seconds of a top reel, silent, when Instagram gave the helper one (`clip`), and drops it at once on a slow or data-saving connection. One title, the verdict, stays behind a small lock until its card.
 - Pictures: all of them are on the phone before the wrap opens. What is still hidden is shown through `frost()` in `docs/cards.js`, a smooth blur made once, never a tiny picture stretched. A picture that a slow phone is still unpacking leaves its title and a soft moving light (`.late` in `docs/style.css`). `DEEP` sets how dark the backgrounds are, and every emoji goes through `art3()`, so other artwork can take its place.
@@ -77,10 +77,11 @@ Where to change things:
 - `docs/songs.js`: the song behind the scroll, and one to suggest with each card. `docs/gift.js`: the song dedicated to each friend at the end.
 - `docs/flags.js`: the little flag games, the flag report, the plot twist. `docs/become.js`: who they became this year. `docs/brand.js`: their best reel beside a brand's.
 - `docs/festive.js`: the festival rewind, only from festivals the friend's own captions name, or their best looks of the year. `docs/share.js`: the cards made for sharing, on the last page.
-- `docs/sky.js`: how the background moves.
+- `docs/light.js`: the light at the edges of every card and shared picture. `LIGHTS` gives each chapter its two lights, and their strength. A test checks that the words stay readable.
+- `docs/sky.js`: how that light moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=37`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=38`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 

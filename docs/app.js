@@ -1,21 +1,21 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=37';
-import { SHORT } from './config.js?v=37';
-import { story, facts, withSong, pictured } from './story.js?v=37';
-import { gift } from './gift.js?v=37';
-import { games } from './flags.js?v=37';
-import { PLACES, clean } from './words.js?v=37';
-import { sound } from './sound.js?v=37'; import { buckle } from './buckle.js?v=37';
-import { within, nap, again, called, stock } from './ready.js?v=37';
-import { sample } from './sample.js?v=37';
-import { load } from './objects.js?v=37';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=37';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=37';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=37';
-import * as helper from './connect.js?v=37'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=37';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=38';
+import { SHORT } from './config.js?v=38';
+import { story, facts, withSong, pictured } from './story.js?v=38';
+import { gift } from './gift.js?v=38';
+import { games } from './flags.js?v=38';
+import { PLACES, clean } from './words.js?v=38';
+import { sound } from './sound.js?v=38'; import { buckle } from './buckle.js?v=38';
+import { within, nap, again, called, stock } from './ready.js?v=38';
+import { sample } from './sample.js?v=38';
+import { load } from './objects.js?v=38';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=38';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=38';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=38';
+import * as helper from './connect.js?v=38'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=38';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=37';
-import { play, photo, give, canShare } from './player.js?v=37';
+import { scroll, NOTE } from './scroll.js?v=38';
+import { play, photo, give, canShare } from './player.js?v=38';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
