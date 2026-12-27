@@ -16,15 +16,24 @@ export function funny(c) {
   return laughs(c.x) * 1.2 + replies * 3 + c.l * 1.5 + (n > 14 && n < 100 ? 2 : 0) + (/[?!]{2,}/.test(c.x) ? 1 : 0) + (c.x.replace(/[^A-Z]/g, '').length > n * .6 ? 1.5 : 0);
 }
 
+// Meta writes +0000, and some iPhones only read +00:00. From here on every hour is in the phone's own time zone
+export const when = t => new Date(String(t).replace(/([+-]\d\d)(\d\d)$/, '$1:$2'));
+// the three hours in a row with the most posts, and which part of the day they fall in. Nothing when the posts are few or spread all over
+const PART = h => h >= 22 || h < 5 ? 'night' : h < 10 ? 'morning' : h < 18 ? 'work' : 'evening', working = p => p.d.getDay() % 6 > 0;
+export function bodyClock(P) {
+  const n = P.length, by = Array(24).fill(0); P.forEach(p => by[p.d.getHours()]++); const near = h => by[(h + 23) % 24] + by[h] + by[(h + 1) % 24], mid = by.map((_, h) => h).sort((a, b) => near(b) - near(a) || by[b] - by[a])[0]; if (n < 8 || near(mid) < 4 || near(mid) / n < .25) return null;
+  const hour = [mid, (mid + 23) % 24, (mid + 1) % 24].sort((a, b) => by[b] - by[a])[0], share = f => Math.round(P.filter(f).length / n * 100); let part = PART(hour); const mine = P.filter(p => PART(p.d.getHours()) === 'work'); if (part === 'work' && mine.filter(working).length / mine.length < .6) part = 'weekend'; // nobody's boss minds a Sunday
+  return { hour, part, share: share(part === 'weekend' ? p => !working(p) : part === 'work' ? p => working(p) && PART(p.d.getHours()) === 'work' : p => PART(p.d.getHours()) === part) };
+}
 export function analyse(data, now = new Date()) {
   const me = data.me.username.toLowerCase();
-  const P = data.media.map(m => ({ ...m, d: new Date(m.t) })).filter(m => m.d.getFullYear() === 2026).sort((a, b) => a.d - b.d);
+  const P = data.media.map(m => ({ ...m, d: when(m.t) })).filter(m => m.d.getFullYear() === 2026).sort((a, b) => a.d - b.d);
   const n = P.length, s = { me: data.me, posts: P, n, commentsOk: data.commentsOk !== false };
   if (!n) return s;
   s.byMonth = Array(12).fill(0); s.byDay = Array(7).fill(0); s.byHour = Array(24).fill(0); s.cal = {};
   P.forEach(p => { s.byMonth[p.d.getMonth()]++; s.byDay[p.d.getDay()]++; s.byHour[p.d.getHours()]++; const k = dayNo(p.d); s.cal[k] = (s.cal[k] || 0) + 1; });
   const top = a => a.indexOf(Math.max(...a));
-  s.peakMonth = top(s.byMonth); s.peakDay = top(s.byDay); s.peakHour = top(s.byHour);
+  s.peakMonth = top(s.byMonth); s.peakDay = top(s.byDay); s.body = bodyClock(P);
   s.late = Math.round(sum(s.byHour.filter((_, h) => h >= 22 || h < 5)) / n * 100);
   const days = Object.keys(s.cal).map(Number).sort((a, b) => a - b);
   let run = 1; s.streak = 1; days.forEach((d, i) => { run = i && d === days[i - 1] + 1 ? run + 1 : 1; s.streak = Math.max(s.streak, run); });
@@ -51,7 +60,7 @@ export function analyse(data, now = new Date()) {
   const seen = new Set(); s.funniest = others.map(c => ({ ...c, f: funny(c) })).filter(c => c.f > 3).sort((a, b) => b.f - a.f).filter(c => !seen.has(c.u) && seen.add(c.u)).slice(0, 5);
   s.loudest = others.filter(c => c.x.length > 7 && c.x.replace(/[^A-Z]/g, '').length > c.x.length * .6).sort((a, b) => b.x.length - a.x.length)[0] || null;
   s.replies = sum(all.map(c => c.r.filter(r => r.u.toLowerCase() === me).length)); s.replyRate = others.length ? Math.round(others.filter(c => c.r.some(r => r.u.toLowerCase() === me)).length / others.length * 100) : 0;
-  const first = {}; P.forEach(p => { const f = p.list.filter(c => c.u && c.u.toLowerCase() !== me).sort((a, b) => new Date(a.t) - new Date(b.t))[0]; if (f) (first[f.u] ||= []).push((new Date(f.t) - p.d) / 6e4); });
+  const first = {}; P.forEach(p => { const f = p.list.filter(c => c.u && c.u.toLowerCase() !== me).sort((a, b) => when(a.t) - when(b.t))[0]; if (f) (first[f.u] ||= []).push((when(f.t) - p.d) / 6e4); });
   const ff = Object.entries(first).sort((a, b) => b[1].length - a[1].length)[0]; s.first = ff && ff[1].length > 1 ? { u: ff[0], n: ff[1].length, min: Math.max(1, Math.round(ff[1].sort((a, b) => a - b)[ff[1].length >> 1])) } : null;
   s.type = kind(s); return s;
 }

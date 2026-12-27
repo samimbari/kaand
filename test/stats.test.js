@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { orders, food, music, flow, verdict, encode, decode, clean, analyse, quiz, awards, summary, rides, job, clock, tapped, TAPS, emojis, laughs } from '../docs/stats.js'; import { sample, sampleSwiggy, sampleMusic } from '../docs/sample.js';
+import { orders, food, music, flow, verdict, encode, decode, clean, analyse, quiz, awards, summary, rides, job, clock, tapped, TAPS, emojis, laughs, bodyClock, when } from '../docs/stats.js'; import { sample, sampleSwiggy, sampleMusic } from '../docs/sample.js';
 const post = (d, o = {}) => ({ id: d + '', caption: '', type: 'photo', img: null, t: new Date(2026, 0, d, 12).toISOString(), likes: 1, comments: 0, list: [], ...o }), D = m => ({ me: { username: 'me', name: 'Me' }, media: m }), end = new Date(2026, 11, 31, 12);
 test('streak, gap and weeks', () => { const s = analyse(D([1, 2, 3, 20, 21, 80].map(d => post(d))), new Date(2026, 2, 25, 12)); assert.equal(s.streak, 3); assert.equal(s.gap, 59); assert.ok(s.gapTo); });
 test('still missing at year end', () => { const s = analyse(D([post(1), post(5)]), end); assert.equal(s.gap, 360); assert.equal(s.gapTo, null); });
@@ -28,3 +28,11 @@ test('rides: real receipts count, offers and cancellations do not, and a few are
   for (const x of ['50% off your next 3 rides, till Mar 7, 2026 9:15 pm', 'Mar 7, 2025 9:15 pm Total ₹200.50', 'Your trip was cancelled Mar 7, 2026 9:15 pm Total ₹25', 'Total ₹50', '']) assert.equal(uberRide(x), null, x);
   const r = (d, a) => ({ d: '2026-' + d, a }); assert.equal(rides([]), null); assert.equal(rides(undefined), null); assert.equal(rides([r('01-01 10:00', 5), r('01-02 10:00', 5)]), null); const x = rides([r('02-11 18:00', 40), r('05-02 01:25', 60), r('07-19 23:50', 100)]); assert.equal(x.n, 3); assert.equal(x.spent, 200); assert.equal(x.last.getHours(), 1); assert.equal(x.big, 100);
 });
+
+test('body clock: each part of the day, in the phone\'s own time, or nothing', () => {
+  const at = (hours, days = [5, 6, 7, 8, 9]) => Array.from({ length: 12 }, (_, i) => ({ d: new Date(2026, 0, days[i % days.length] + 7 * (i / days.length | 0), hours[i % hours.length], 30) })), part = (...a) => bodyClock(at(...a))?.part;
+  assert.equal(part([2]), 'night'); assert.equal(part([22, 23]), 'night'); assert.equal(part([0]), 'night'); assert.equal(part([5]), 'morning'); assert.equal(part([9]), 'morning'); assert.equal(part([10]), 'work'); assert.equal(part([14, 15]), 'work'); assert.equal(part([17]), 'work'); assert.equal(part([14], [3, 4]), 'weekend'); assert.equal(part([18]), 'evening'); assert.equal(part([21]), 'evening'); assert.equal(part([20], [3, 4]), 'evening');
+  assert.deepEqual(bodyClock(at([20])), { hour: 20, part: 'evening', share: 100 }); assert.equal(bodyClock(at([20, 20, 20, 9])).share, 75); assert.equal(bodyClock(at([23, 0, 1])).hour % 23, 0);
+  assert.equal(bodyClock([]), null); assert.equal(bodyClock(at([20]).slice(0, 1)), null); assert.equal(bodyClock(at([20]).slice(0, 7)), null); assert.equal(bodyClock(at([1, 5, 9, 13, 17, 21])), null);
+});
+test('Instagram dates read the same on every phone', () => { assert.equal(+when('2026-03-01T20:30:00+0000'), Date.UTC(2026, 2, 1, 20, 30)); assert.equal(+when('2026-03-01T20:30:00+00:00'), Date.UTC(2026, 2, 1, 20, 30)); assert.equal(+when('2026-03-01T20:30:00.000Z'), Date.UTC(2026, 2, 1, 20, 30)); assert.equal(+when('2026-03-01T20:30:00+0530'), Date.UTC(2026, 2, 1, 15)); });
