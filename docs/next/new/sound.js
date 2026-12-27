@@ -1,0 +1,38 @@
+// The one song behind Kaand, named in songs.js. Phones allow no sound before a touch, so it starts with the first touch on the first page, quietly, runs on without a break while the wrap gets ready, and lifts when the wrap opens.
+// It is fetched and unpacked as soon as the page is there, loops without a gap, goes quiet at the song dedicated to the friend, and stops when the wrap is closed or the page is out of sight. Whoever mutes it finds it muted next time.
+import { TRACK } from './songs.js?v=126';
+const KEY = 'kaand-mute', LOUD = .5, SOFT = .24; // SOFT on the pages before the wrap
+let ctx = null, gain = null, data = null, src = null, old = null, born = 0, woke = -1e9, on = false, lobby = false, low = false, muted = false; try { muted = localStorage.getItem(KEY) === '1'; } catch { }
+const news = new Set, tell = () => news.forEach(f => f()), running = () => ctx?.state === 'running';
+const level = s => { if (!ctx) return; const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(on && !muted && !low ? lobby ? SOFT : LOUD : 0, t + s); };
+const quit = s => { try { s?.stop(); } catch { } };
+const play = () => { if (!on || src || !data || !ctx) return; quit(old); old = null; src = ctx.createBufferSource(); src.buffer = data; src.loop = true; src.loopStart = TRACK.from || 0; src.loopEnd = TRACK.long ? src.loopStart + TRACK.long : data.duration; src.connect(gain); born = ctx.currentTime + .05; src.start(born, src.loopStart); level(1.2); };
+/* the file, then the sound in it. Unpacking needs no touch, so the first touch finds it done */
+let file = null, job = null;
+const bring = () => file ||= fetch(TRACK.file).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).catch(() => { file = null; });
+const unpack = b => new Promise((ok, no) => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = ctx || new O(2, 1, 44100); c.decodeAudioData(b.slice(0), ok, no); });
+const load = () => job ||= bring().then(b => b ? unpack(b).catch(() => ctx ? unpack(b) : Promise.reject()) : Promise.reject()).then(d => { data = d; play(); }).catch(() => { job = null; });
+const ready = () => TRACK && !muted ? load() : Promise.resolve();
+/* a phone call, the keyboard or another app can silence the page. It comes back by itself where the phone allows it, and with the next touch where it doesn't */
+const revive = () => { if (on && !muted && ctx && !running() && !document.hidden) ctx.resume()?.catch?.(() => { }); };
+const make = () => { if (ctx) return true; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); ctx.onstatechange = () => { tell(); if (!running()) setTimeout(revive, 300); }; return true; } catch { ctx = null; return false; } };
+const begin = () => { if (!on || muted || !make()) return; if (!running()) { woke = performance.now(); revive(); } load(); play(); };
+const touched = () => ctx || navigator.userActivation?.hasBeenActive;
+/* the pages before the wrap: from here on, any touch starts it */
+const wait = () => { if (!TRACK) return; const was = on && lobby; on = lobby = true; low = false; if (!was) { if (touched()) begin(); level(1.2); } tell(); };
+/* the wrap */
+const open = () => { if (!TRACK) return; on = true; lobby = low = false; if (touched()) begin(); level(1.6); tell(); };
+const close = () => { if (!on) return; on = lobby = false; level(.8); const s = old = src; src = null; setTimeout(() => { quit(s); if (!on) ctx?.suspend(); }, 900); tell(); };
+/* the screen the friend is on */
+const at = (i, card) => { if (!on || !ctx) return; const q = !!card?.own; if (q !== low) { low = q; level(q ? 1.2 : 2); } };
+/* how many seconds until the first beat that is at least t seconds away, so a big moment can land on it. t itself when there is no beat to hear */
+export const onBeat = (t, now, bpm, first = 0) => { const b = 60 / bpm, k = Math.ceil((now + t - first) / b - 1e-6); return first + k * b - now; };
+const beat = t => TRACK?.bpm && src && running() && !muted && !low ? onBeat(t, ctx.currentTime - born - (ctx.outputLatency || 0), TRACK.bpm) : t;
+/* the touch that starts the song may be on the sound button itself: then it has done its work */
+const mute = () => { if (!muted && performance.now() - woke < 700) return muted; muted = !muted; try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch { } if (!muted) begin(); woke = -1e9; level(.4); tell(); return muted; };
+if (TRACK && globalThis.document) {
+  for (const e of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(e, begin, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else revive(); });
+  for (const e of ['focus', 'pageshow']) window.addEventListener(e, revive); window.visualViewport?.addEventListener('resize', revive);
+}
+export const sound = { has: !!TRACK, ready, wait, open, close, at, beat, mute, watch: f => news.add(f), get muted() { return muted; }, get lobby() { return on && lobby; }, get heard() { return on && !muted && running(); } };
