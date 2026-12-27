@@ -1,18 +1,18 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=28';
-import { story, facts, withSong, pictured } from './story.js?v=28';
-import { gift } from './gift.js?v=28';
-import { games } from './flags.js?v=28';
-import { PLACES, clean } from './words.js?v=28';
-import { sound } from './sound.js?v=28';
-import { within, nap, again, called, stock } from './ready.js?v=28';
-import { sample } from './sample.js?v=28';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=28';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=28';
-import * as helper from './connect.js?v=28'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=28';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=29';
+import { story, facts, withSong, pictured } from './story.js?v=29';
+import { gift } from './gift.js?v=29';
+import { games } from './flags.js?v=29';
+import { PLACES, clean } from './words.js?v=29';
+import { sound } from './sound.js?v=29';
+import { within, nap, again, called, stock } from './ready.js?v=29';
+import { sample } from './sample.js?v=29';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=29';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=29';
+import * as helper from './connect.js?v=29'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=29';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=28';
-import { play, photo, give, canShare } from './player.js?v=28';
+import { scroll, NOTE } from './scroll.js?v=29';
+import { play, photo, give, canShare } from './player.js?v=29';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -146,7 +146,7 @@ function pictures(store = null) {
 const pitch = () => cards.find(c => c.id === 'creator'), main = () => pitch() || cards.find(c => c.extra) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (pitch() ? 'my creator card' : cards.some(c => c.extra) ? 'my story card' : 'my verdict');
 /* a card's picture is made while she looks at it, so it is there when she taps: iPhones refuse to share something that takes long after the tap */
 const shelf = new Map; const shoot = c => { if (!shelf.has(c)) { if (shelf.size > 7) shelf.delete(shelf.keys().next().value); const o = { file: null }; o.job = art.ahead([c]).then(() => photo(c, cards.indexOf(c))).then(f => o.file = f); o.job.catch(() => shelf.delete(c)); shelf.set(c, o); } return shelf.get(c); };
-async function share(c, b) { const o = shoot(c), round = b.querySelector('span'), t = round || b, was = b.dataset.t || 'Share'; if (!o.file) { t.textContent = round ? 'Wait' : 'One moment'; try { await o.job; } catch { t.textContent = was; return; } } const r = await give([o.file]); if (r) count('share', c.id); t.textContent = r === null ? round ? 'Tap again' : 'Ready. Tap again' : was; }
+async function share(c, b) { const o = shoot(c), round = b.querySelector('span'), t = round || b, was = b.dataset.t || 'Share', tell = w => { t.textContent = w; if (round) b.classList.toggle('say', w !== was); }; if (!o.file) { tell('One moment'); try { await o.job; } catch { tell(was); return; } } const r = await give([o.file]); if (r) count('share', c.id); tell(r === null ? 'Ready. Tap again' : was); }
 /* the last screen of the wrap: the card to show around, ready to share. A creator card can say "Open to collabs", and only she switches that on */
 const swap = c => { c.on = !c.on; shelf.delete(c); if (c === main()) vf = null; c.changed?.(); }, finale = () => { const c = main(); return c && { card: c, title: pitch() ? 'Your numbers, on one card. Show them off.' : 'That was your 2026. Show it off.', label: LABEL(), swap: c.swap && (() => swap(c)), picture: async () => { await art.ahead([c]); const x = flat(c, .5); x.setAttribute('aria-hidden', 'true'); return x; } }; };
 const BEST = () => `${canShare ? 'Share' : 'Save'} my best ${best().length}`, best = () => ['creator', 'proud', 'verdict', 'became1', 'beat', 'rewind', 'best'].map(id => cards.find(c => c.id === id)).filter(Boolean).slice(0, 5);

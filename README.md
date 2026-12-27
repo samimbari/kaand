@@ -60,6 +60,9 @@ Where to change things:
 
 - `docs/story.js`: every line on every card, the awards, and the order. Lines come in several versions, picked by the friend's numbers and username.
 - `docs/engage.js`: the engagement rate, what a usual reel gets, and the best time to post, in Indian time. Each one hides when it is weak, rests on too few posts, or could be luck. Hidden likes are left out, never counted as zero.
+- A post's picture and the card's words never share the same place: `above()` in `docs/cards.js` puts the photo on top and the words below it, because covers often have words of their own. `under()` starts pictures below the heading.
+- The phone's browser bars: `measure()` in `docs/scroll.js`. Screens are as tall as the phone without the bars, words fit the room with them.
+- iPhone on silent: `voice()` in `docs/sound.js`.
 - `docs/cards.js`: how the cards look. A card says large what it shows, their own photos change on the beat behind it, and after about a second the answer lands. `HUSH` sets how long.
 - `docs/scroll.js`: how the wrap scrolls. `docs/player.js` shows one card for sharing.
 - `docs/stats.js`: the numbers and the questions. Posts about loss, illness or a breakup are never quoted, joked about or asked about (`TENDER`).
@@ -69,7 +72,7 @@ Where to change things:
 - `docs/sky.js`: how the background moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=28`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=29`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 

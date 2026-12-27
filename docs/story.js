@@ -1,14 +1,14 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { NAME } from './name.js?v=28';
-import { SONG } from './songs.js?v=28';
-import { beside } from './brand.js?v=28';
-import { become } from './become.js?v=28';
-import { flags, status, twist } from './flags.js?v=28';
-import { rewind } from './festive.js?v=28';
-import { shares, records } from './share.js?v=28';
-import { rate, reel, besttime, talk } from './engage.js?v=28';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=28';
+import { NAME } from './name.js?v=29';
+import { SONG } from './songs.js?v=29';
+import { beside } from './brand.js?v=29';
+import { become } from './become.js?v=29';
+import { flags, status, twist } from './flags.js?v=29';
+import { rewind } from './festive.js?v=29';
+import { shares, records } from './share.js?v=29';
+import { rate, reel, besttime, talk } from './engage.js?v=29';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=29';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -255,7 +255,7 @@ put('from', 'note', { text: any('last', LAST[shape(s, season1(s))]), line: `From
     const [hero, line] = flew ? [`${nice(rec.n)} views`, 'One reel did that. I’m still not over it.'] : rise ? [`${Math.floor(rise.x * 10) / 10}x the ${rise.k}`, `On a usual ${rise.k === 'views' ? 'reel' : 'post'}, against my 2025. Same me, better year.`] : s.odd ? s.weeks > 7 ? [`${s.weeks} weeks`, 'In a row, with something new in every one.'] : [T.name, 'My 2026, in a few good moments.'] : s.reels > 11 ? [`${s.reels} reels`, 'And not one of them edited itself.'] : s.daysOn > 19 ? [`${s.daysOn} days`, 'That’s how often I showed up in 2026.'] : s.gapTo && s.gap > 30 ? ['I came back', `After ${s.gap} days. Best decision of my 2026.`] : n6(s) ? [`${s.n} posts`, 'Every one of them made by me.'] : [T.name, 'My 2026, in a few good moments.'];
     put('proud', 'proud', { kicker: `${first === 'You' ? 'My' : first + '’s'} 2026`, post: b, hero, line, theme: 'dark', label: 'Your story card', tip: 'Tag a friend from your year with Instagram’s mention sticker.', extra: true });
     for (const [id, c] of shares(D, any, flew ? 'views' : rise ? '' : /reels$/.test(hero) ? 'reels' : /days$/.test(hero) ? 'days' : /weeks$/.test(hero) ? 'weeks' : '')) put(id, c.kind, { ...c, extra: true }); }
-  if (s?.more) { const out = new Set(['numbers', 'hearts', 'views', 'open', 'thennow', 'missing', 'comeback', 'again', 'year', 'work', 'late', 'reel', 'besttime', 'chapter0', 'chapter1', 'chapter2', 'chapter3']); for (let i = C.length; i--;) if (out.has(C[i].id) || /^(grew|post)/.test(C[i].id) && C[i].id !== 'poster' && /^Your (most|second|third)/.test(C[i].kicker || '')) C.splice(i, 1); C.forEach(c => { if (/^Your .*(of|in) 2026$/.test(c.kicker || '')) c.kicker = c.kicker.replace(/ (of|in) 2026$/, ', of the ones we could read'); }); C[0].line = `Instagram handed over your latest ${nice(s.n)} posts. Here they come.`; const w = C.find(c => c.id === 'letter'); if (w) w.rows = w.rows.filter(t => !/began|quiet|of the 12|here in/.test(t)); } // only a part of the year came, so nothing here speaks for all of it
+  if (s?.more) { const out = new Set(['numbers', 'hearts', 'views', 'open', 'thennow', 'missing', 'comeback', 'again', 'year', 'work', 'late', 'reel', 'besttime', 'chapter0', 'chapter1', 'chapter2', 'chapter3']); for (let i = C.length; i--;) if (out.has(C[i].id) || /^(grew|post)/.test(C[i].id) && C[i].id !== 'poster' && /^Your (most|second|third)/.test(C[i].kicker || '')) C.splice(i, 1); C.forEach(c => { if (c.kind !== 'rewind' && /^Your .*(of|in) 2026$/.test(c.kicker || '')) c.kicker = c.kicker.replace(/ (of|in) 2026$/, ', in your latest posts'); }); C[0].line = `Instagram handed over your latest ${nice(s.n)} posts. Here they come.`; const w = C.find(c => c.id === 'letter'); if (w) w.rows = w.rows.filter(t => !/began|quiet|of the 12|here in/.test(t)); } // only a part of the year came, so nothing here speaks for all of it
   if (s) dream(C, s);
   // each chapter has its own sky, see cards.js
   const part = new Map(I ? [['fun', I.fun], ['awards', I.awards], ['year', I.year], ['loved', I.loved], ['built', I.built], ['quiet', I.quiet]].flatMap(([k, L]) => L.map(c => [c.id, k])) : []); C.forEach(c => { c.sky = part.get(c.id) || { hello: 'open', poster: 'open', jury: 'awards', verdict: 'awards', run: 'quiet', letter: 'quiet', from: 'quiet', proud: 'open', creator: 'open', beat: 'awards', credit: 'loved', dare: 'built' }[c.id] || 'fun'; });

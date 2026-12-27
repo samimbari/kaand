@@ -6,14 +6,15 @@ let allowed = false, ctx, starts = 0, stops = 0; const wait = ms => new Promise(
 class Ctx { constructor() { ctx = this; this.state = allowed ? 'running' : 'suspended'; this.currentTime = 0; } createGain() { const g = { value: 0, cancelScheduledValues() { }, setValueAtTime() { }, linearRampToValueAtTime: v => { g.value = v; } }; this.vol = g; return { gain: g, connect() { } }; } createBufferSource() { return { connect() { }, start() { starts++; }, stop() { stops++; } }; } decodeAudioData(b, ok) { ok({ duration: 122 }); } go(s) { if (this.state !== s) { this.state = s; this.onstatechange?.(); } } async resume() { if (allowed) this.go('running'); } async suspend() { this.go('suspended'); } }
 Object.assign(globalThis, { window: listen({ AudioContext: Ctx, OfflineAudioContext: Ctx }), document: listen({ hidden: false }), fetch: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }) });
 const { sound } = await import('../docs/sound.js');
+globalThis.navigator ||= {}; Object.defineProperty(globalThis.navigator, 'audioSession', { value: { type: 'auto' }, configurable: true }); // what an iPhone goes by when it is on silent
 test('the song starts with the first touch on the first page, runs on into the wrap and comes back after a break', async () => {
   await sound.ready(); sound.wait(); assert.ok(sound.lobby && !sound.heard); assert.equal(starts, 0, 'silent until a touch');
-  allowed = true; touch(); await wait(5); assert.ok(sound.heard); assert.equal(starts, 1); const soft = ctx.vol.value; assert.ok(soft > 0);
+  allowed = true; touch(); await wait(5); assert.ok(sound.heard); assert.equal(starts, 1); assert.equal(navigator.audioSession.type, 'playback', 'heard on a silent iPhone too'); const soft = ctx.vol.value; assert.ok(soft > 0);
   assert.equal(sound.mute(), false, 'the touch that starts it never mutes it as well');
   sound.wait(); sound.open(); touch(); assert.equal(starts, 1, 'no second start'); assert.equal(stops, 0); assert.ok(ctx.vol.value > soft, 'louder in the wrap'); assert.ok(!sound.lobby);
   allowed = false; ctx.go('interrupted'); await wait(350); assert.ok(!sound.heard); allowed = true; touch(); await wait(5); assert.ok(sound.heard, 'back with the next touch'); assert.equal(starts, 1);
   allowed = false; ctx.go('interrupted'); allowed = true; await wait(350); assert.ok(sound.heard, 'or by itself');
   sound.at(9, { own: true }); assert.equal(ctx.vol.value, 0, 'quiet for the dedicated song'); sound.at(8, {}); assert.ok(ctx.vol.value > soft);
   touch(); assert.equal(sound.mute(), true); assert.equal(ctx.vol.value, 0); touch(); assert.equal(sound.mute(), false); assert.equal(starts, 1);
-  sound.close(); touch(); await wait(950); assert.equal(starts, 1, 'over is over'); assert.equal(stops, 1); assert.ok(!sound.heard);
+  sound.close(); touch(); await wait(950); assert.equal(starts, 1, 'over is over'); assert.equal(stops, 1); assert.ok(!sound.heard); assert.equal(navigator.audioSession.type, 'auto', 'and then lets go');
 });
