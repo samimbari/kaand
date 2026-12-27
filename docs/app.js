@@ -1,15 +1,15 @@
-import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=13';
-import { story, facts } from './story.js?v=13';
-import { PLACES, clean } from './words.js?v=13';
-import { sound } from './sound.js?v=13';
-import { sample } from './sample.js?v=13';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=13';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=13';
-import * as helper from './connect.js?v=13'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=13';
+import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=14';
+import { story, facts } from './story.js?v=14';
+import { PLACES, clean } from './words.js?v=14';
+import { sound } from './sound.js?v=14';
+import { sample } from './sample.js?v=14';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=14';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=14';
+import * as helper from './connect.js?v=14'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=14';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=13';
-import { play, photo, give, canShare } from './player.js?v=13';
+import { scroll } from './scroll.js?v=14';
+import { play, photo, give, canShare } from './player.js?v=14';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
