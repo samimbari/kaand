@@ -1,10 +1,10 @@
 // The one song behind Kaand, named in songs.js. Phones allow no sound before a touch, so it starts with the first touch on the first page, quietly, runs on without a break while the wrap gets ready, and lifts when the wrap opens.
 // It is fetched and unpacked as soon as the page is there, loops without a gap, goes quiet at the song dedicated to the friend, and stops when the wrap is closed or the page is out of sight. Whoever mutes it finds it muted next time.
-import { TRACK } from './songs.js?v=126';
-const KEY = 'kaand-mute', LOUD = .5, SOFT = .24; // SOFT on the pages before the wrap
+import { TRACK } from './songs.js?v=127';
+const KEY = 'kaand-mute', LOUD = .5, SOFT = .28; // SOFT on the pages before the wrap, once the song's own quiet beginning is over
 let ctx = null, gain = null, data = null, src = null, old = null, born = 0, woke = -1e9, on = false, lobby = false, low = false, muted = false; try { muted = localStorage.getItem(KEY) === '1'; } catch { }
 const news = new Set, tell = () => news.forEach(f => f()), running = () => ctx?.state === 'running';
-const level = s => { if (!ctx) return; const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(on && !muted && !low ? lobby ? SOFT : LOUD : 0, t + s); };
+const level = s => { if (!ctx) return; const t = ctx.currentTime, g = gain.gain, left = src && TRACK.intro ? born + TRACK.intro - t : 0, all = on && !muted && !low; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(!all ? 0 : lobby && left < s + .1 ? SOFT : LOUD, t + s); if (all && lobby && left >= s + .1) { g.setValueAtTime(LOUD, t + left - .1); g.linearRampToValueAtTime(SOFT, t + left); } };
 const quit = s => { try { s?.stop(); } catch { } };
 const play = () => { if (!on || src || !data || !ctx) return; quit(old); old = null; src = ctx.createBufferSource(); src.buffer = data; src.loop = true; src.loopStart = TRACK.from || 0; src.loopEnd = TRACK.long ? src.loopStart + TRACK.long : data.duration; src.connect(gain); born = ctx.currentTime + .05; src.start(born, src.loopStart); level(1.2); };
 /* the file, then the sound in it. Unpacking needs no touch, so the first touch finds it done */
