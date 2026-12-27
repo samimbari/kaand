@@ -1,8 +1,8 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=109';
-import { CREDIT } from './name.js?v=109';
-import { story, spread, pictured } from './story.js?v=109';
+import { MON, tender, said } from './stats.js?v=110';
+import { CREDIT } from './name.js?v=110';
+import { story, spread, pictured } from './story.js?v=110';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -143,7 +143,7 @@ const DRAW = {
   full(x, c, T, art) { const p = art.of(c.post); if (!p) return DRAW.photo(x, c, T, art); x.step('drift', 540, 800); cover(x, p, 0, 0, W, H); x.step('still'); const g = x.createLinearGradient(0, 760, 0, 1500); g.addColorStop(0, 'rgba(18,12,14,0)'); g.addColorStop(1, 'rgba(18,12,14,.92)'); x.fillStyle = g; x.fillRect(0, 760, W, 740); x.fillStyle = 'rgba(18,12,14,.92)'; x.fillRect(0, 1499, W, 421); const o = { max: 4, lh: 1.1 }, q = { max: 3, lh: 1.28 }, h = 74 + tall(x, c.head, B, 92, o) + 22 + tall(x, c.line, M, 48, q); let y = put(x, c.kicker, 1570 - h, F, 46, T[1], { alpha: .85 }); y = put(x, c.head, 1570 - h + 74, B, 92, T[1], o); put(x, c.line, y + 22, M, 48, T[1], { ...q, alpha: .85, kind: 'after' }); },
   /* two years side by side. The old numbers stand there first, and then the new ones come in, one after another */
   versus(x, c, T, art, page) {
-    const X1 = X0 + 420, n = c.rows.length, u = Math.min(300, 910 / n), z = n > 3 ? 148 : 210; put(x, c.kicker, 250, F, 48, T[1], SOFT); x.step('up', 540, 400); x.hold(() => { put(x, c.sides[0], 372, B, 66, T[1], { w: 400, max: 1, alpha: .55 }); put(x, c.sides[1], 372, B, 66, T[2], { X: X1, w: 440, max: 1 }); }); let y = 500;
+    const X1 = X0 + 420, n = c.rows.length, u = Math.min(300, 910 / n), z = n > 3 ? 122 : 200; put(x, c.kicker, 250, F, 48, T[1], SOFT); x.step('up', 540, 400); x.hold(() => { put(x, c.sides[0], 372, B, 66, T[1], { w: 400, max: 1, alpha: .55 }); put(x, c.sides[1], 372, B, 66, T[2], { X: X1, w: 440, max: 1 }); }); let y = 500;
     c.rows.forEach(([k, a, b, v], i) => { const Y = y + i * u; x.step('up', 540, Y + 100, { own: .3 + i * .1 }); x.hold(() => { put(x, k, Y, M, 42, T[1], { alpha: .8, max: 1 }); put(x, a, Y + 64, C, z, T[1], { w: 380, max: 1, lh: 1, alpha: .5 }); }); put(x, b, Y + 64, C, z, shine(x, 900), { X: X1, w: 460, max: 1, lh: 1, kind: 'slam', count: [v, q => q >= v ? b : short(Math.round(q))], o: { own: 1 + i * .5, land: 1 } }); });
     y = put(x, c.line, y + n * u + 20, M, 54, T[1], { w: 840, max: 2, lh: 1.28, o: { own: 1 + n * .5 + .3 } }); put(x, c.foot, y + 18, M, 38, T[1], { max: 2, alpha: .6, o: { own: 1 + n * .5 + .3 } }); if (page && c.tag) put(x, `Share this and tag @${c.tag}. They might just notice you.`, 1400, F, 54, T[2], { w: 840, max: 3, lh: 1.24, o: { own: 1 + n * .5 + 1.1 } }); /* only on the page, never on what is shared */
   },
