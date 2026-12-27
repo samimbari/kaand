@@ -3,5 +3,6 @@
 export const GOOGLE_CLIENT_ID = '1097975767539-b5us4rf5r7d9m4e1u82g6bhc96c0mqpf.apps.googleusercontent.com'; // console.cloud.google.com
 export const TRY_SERVER = 'https://kaand-login.kaand-app.workers.dev'; // the same helper, used only by a page opened with #try at the end
 export const INSTAGRAM_SERVER = '';    // address of the Instagram helper in /worker
+export const SPOTIFY_LOGIN = false; // true brings back the Connect Spotify page and its cards. The song at the end plays either way
 export const SPOTIFY_CLIENT_ID = '0a3a3b398a9e40cea5985cad4aaeaaf1'; // developer.spotify.com/dashboard
 export const SNAPCHAT_CLIENT_ID = '';  // developers.snap.com, the public OAuth client ID

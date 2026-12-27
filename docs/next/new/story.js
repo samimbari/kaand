@@ -1,12 +1,13 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { NAME } from './name.js?v=113';
-import { SONG } from './songs.js?v=113';
-import { beside } from './brand.js?v=113';
-import { become } from './become.js?v=113';
-import { flags, status, twist } from './flags.js?v=113';
-import { rewind } from './festive.js?v=113';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=113';
+import { NAME } from './name.js?v=114';
+import { SONG } from './songs.js?v=114';
+import { beside } from './brand.js?v=114';
+import { become } from './become.js?v=114';
+import { flags, status, twist } from './flags.js?v=114';
+import { rewind } from './festive.js?v=114';
+import { shares, records } from './share.js?v=114';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=114';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -244,10 +245,14 @@ export function story(D) {
     if (k) put('run', 'run', { kicker: 'Some of your 2026 posts, in order', posts: spread(seen, k), theme: 'dark', label: 'Your year in pictures', len: Math.min(9.4, k * .5 + 3.2) });
     put('letter', 'letter', { kicker: me ? `Dear ${me},` : 'Dear you,', rows: letter(D, any), theme: 'paper', label: 'Last page', line: 'See you in 2027.' });
 put('from', 'note', { text: any('last', LAST[shape(s, season1(s))]), line: `From ${NAME}`, theme: 'dawn', label: `From ${NAME}` });
-    const own = s.odd ? s.ranked.filter(p => p.type !== 'reel') : s.ranked, b = withPic(own.filter(p => !tender(p.caption)).slice(0, 5))[0] || own[0] || s.best, /* nothing to share that followers may never have seen */ [hero, line] = s.odd ? [`${s.daysOn} days`, 'That’s how often I showed up in 2026.'] : s.reels > 11 ? [`${s.reels} reels`, 'And not one of them edited itself.'] : s.daysOn > 19 ? [`${s.daysOn} days`, 'That’s how often I showed up in 2026.'] : s.gapTo && s.gap > 30 ? ['I came back', `After ${s.gap} days. Best decision of my 2026.`] : n6(s) ? [`${s.n} posts`, 'Every one of them made by me.'] : [T.name, 'My 2026, in a few good moments.'];
-    put('proud', 'proud', { kicker: `${first === 'You' ? 'My' : first + '’s'} 2026`, post: b, hero, line, theme: 'dark', label: 'Your story card', extra: true }); }
+    // the first one offered for sharing is what she can be proudest of: a reel that flew, a year that grew, or simply how often she turned up
+    const own = s.odd ? s.ranked.filter(p => p.type !== 'reel') : s.ranked, rec = records(s).find(r => r.id === 'views' && r.w >= 7.4), flew = rec && s.posts.find(p => p.views === rec.n && !tender(p.caption)), up = growth(s, D.last), rise = up.sides[0] === '2025' && up.up.filter(u => ['likes', 'views'].includes(u.k) && u.x >= 1.5).sort((a, b) => b.x - a.x)[0];
+    const b = flew || withPic(own.filter(p => !tender(p.caption)).slice(0, 5))[0] || own[0] || s.best; /* nothing to share that followers may never have seen */
+    const [hero, line] = flew ? [`${nice(rec.n)} views`, 'One reel did that. I’m still not over it.'] : rise ? [`${Math.floor(rise.x * 10) / 10}x the ${rise.k}`, `On a usual ${rise.k === 'views' ? 'reel' : 'post'}, against my 2025. Same me, better year.`] : s.odd ? [`${s.daysOn} days`, 'That’s how often I showed up in 2026.'] : s.reels > 11 ? [`${s.reels} reels`, 'And not one of them edited itself.'] : s.daysOn > 19 ? [`${s.daysOn} days`, 'That’s how often I showed up in 2026.'] : s.gapTo && s.gap > 30 ? ['I came back', `After ${s.gap} days. Best decision of my 2026.`] : n6(s) ? [`${s.n} posts`, 'Every one of them made by me.'] : [T.name, 'My 2026, in a few good moments.'];
+    put('proud', 'proud', { kicker: `${first === 'You' ? 'My' : first + '’s'} 2026`, post: b, hero, line, theme: 'dark', label: 'Your story card', tip: 'Tag a friend from your year with Instagram’s mention sticker.', extra: true });
+    for (const [id, c] of shares(D, any, flew ? 'views' : rise ? '' : /reels$/.test(hero) ? 'reels' : /days$/.test(hero) ? 'days' : '')) put(id, c.kind, { ...c, extra: true }); }
   // each chapter has its own sky, see cards.js
-  const part = new Map(I ? [['fun', I.fun], ['awards', I.awards], ['year', I.year], ['loved', I.loved], ['built', I.built], ['quiet', I.quiet]].flatMap(([k, L]) => L.map(c => [c.id, k])) : []); C.forEach(c => { c.sky = part.get(c.id) || { hello: 'open', poster: 'open', jury: 'awards', verdict: 'awards', run: 'quiet', letter: 'quiet', from: 'quiet', proud: 'open' }[c.id] || 'fun'; });
+  const part = new Map(I ? [['fun', I.fun], ['awards', I.awards], ['year', I.year], ['loved', I.loved], ['built', I.built], ['quiet', I.quiet]].flatMap(([k, L]) => L.map(c => [c.id, k])) : []); C.forEach(c => { c.sky = part.get(c.id) || { hello: 'open', poster: 'open', jury: 'awards', verdict: 'awards', run: 'quiet', letter: 'quiet', from: 'quiet', proud: 'open', creator: 'open', beat: 'awards', credit: 'loved', dare: 'built' }[c.id] || 'fun'; });
   C.forEach(c => { if (!c.tease) c.song = SONG[c.id === 'clock' ? s.body.part : c.id.replace(/^post.*|\d+$/, m => m.startsWith('post') && c.id !== 'poster' ? 'moment' : '')] || SONG.poster; const t = [c.rank, c.kicker, c.hero, c.head, c.text, typeof c.line === 'function' ? '' : c.line, c.why, ...(typeof c.rows === 'function' ? c.rows().flatMap(f => [f[0] ? 'Green flag:' : 'Red flag:', f[1] + '.', f[2]]) : (c.rows || []).flat())].filter(Boolean).join(' '); if (c.intro && c.kind === 'twist') c.alt ||= [c.kicker + '.', c.intro, t.slice(c.kicker.length).trim()].join(' '); c.len ||= Math.round(Math.min(9.5, Math.max(4.4, 2.6 + t.split(/\s+/).length * .24 + (/photo|full|duo|days/.test(c.kind) ? .8 : 0))) * 10) / 10; c.alt ||= t; }); return C;
 }
 // the song dedicated to them comes last, after the last words

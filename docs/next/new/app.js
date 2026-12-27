@@ -1,17 +1,17 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=113';
-import { story, facts, withSong } from './story.js?v=113';
-import { gift } from './gift.js?v=113';
-import { games } from './flags.js?v=113';
-import { PLACES, clean } from './words.js?v=113';
-import { sound } from './sound.js?v=113';
-import { sample } from './sample.js?v=113';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=113';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=113';
-import * as helper from './connect.js?v=113'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=113';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=114';
+import { story, facts, withSong } from './story.js?v=114';
+import { gift } from './gift.js?v=114';
+import { games } from './flags.js?v=114';
+import { PLACES, clean } from './words.js?v=114';
+import { sound } from './sound.js?v=114';
+import { sample } from './sample.js?v=114';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=114';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=114';
+import * as helper from './connect.js?v=114'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=114';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=113';
-import { play, photo, give, canShare } from './player.js?v=113';
+import { scroll } from './scroll.js?v=114';
+import { play, photo, give, canShare } from './player.js?v=114';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -20,13 +20,14 @@ const show = (h, f = true) => { hush(); const on = document.activeElement, k = a
 const APPS = [['google', 'Google'], ['ig', 'Instagram'], ['sp', 'Spotify'], ['sc', 'Snapchat']], INAPP = /Instagram|FBAN|FBAV|Snapchat|\bLine\//.test(navigator.userAgent);
 const progress = (f, t) => { if (!busy) return; busy.f = f; busy.t = t; const e = $('#scan'); if (e) { e.textContent = t; $('.load i').style.width = f * 100 + '%'; } };
 const ON = { google: g => { const n = orders(box.get('swiggy') || '').length, r = g.rides?.length || 0, few = (k, one) => k && `${k} ${one}${k === 1 ? '' : 's'}`; return [few(n, 'Swiggy order'), few(r, 'Uber ride')].filter(Boolean).join(' and ') + (n || r ? ' found' : 'No receipts found, so we’ll skip those cards'); }, ig: g => '@' + g.me.username, sp: () => 'Connected', sc: s => s.name || 'Connected' };
+if (!canLogin('sp')) { box.set('sp', null); box.set('next', (box.get('next') || []).filter(k => k !== 'sp')); } // switched off in config.js: nothing left over from an older visit
 const LOGINS = ['ig', 'sp', 'google', 'sc'], any = () => LOGINS.some(k => box.get(k)), note = () => msg ? `<p class="note" role="alert">${esc(msg)}</p>` : '';
 const inapp = () => INAPP ? `<p class="note">Open this page in Safari or Chrome first. Logins don’t work inside other apps. ${btn('link', 'Copy the link', 'txt')}</p>` : '';
 /* first screen: one main button, and seven taps for everyone else. Until the helper is set up, the logins that are ready come first. */
 function start() {
   if (testing()) { box.set('own', true); box.set('next', ['ig']); return who(); }
   const other = ['sp', 'google', 'sc'].some(canLogin);
-  show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? `<details><summary>What ${NAME} can see</summary><p>Google will ask to let ${NAME} read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. A few of your captions go to an AI at Cloudflare, which writes some of the lines and doesn’t keep them. One screen plays a song, from Spotify, under <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube’s terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>` : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}<p class="small by">${NAME}, for friends. Not made by Instagram.</p></div></div>`);
+  show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? `<details><summary>What ${NAME} can see</summary><p>Google will ask to let ${NAME} read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. A few of your captions go to an AI at Cloudflare, which writes some of the lines and doesn’t keep them. The last screen plays a song in Spotify’s own player, which comes straight from Spotify and needs no login. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>` : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}<p class="small by">${NAME}, for friends. Not made by Instagram.</p></div></div>`);
 }
 /* after Google: the friend's username and the code from their mail. Only the two of them together, with that Gmail, open the wrap */
 const PRO = 'Works only with creator or business accounts. You can switch in Instagram’s settings and back again anytime, but your profile becomes public.';
@@ -64,7 +65,7 @@ async function roll(back) {
   if (demo) { ig = sample(7 + Math.random() * 90 | 0); ig.media.forEach(m => { m.list = []; }); /* Instagram gives friends no comment texts, so the sample has none either */  }
   else {
     ig = box.get('ig') || null; if (ig) { const [last, brands] = await Promise.all([lastYear(), brandNumbers()]); ig = { ...ig, last, brands }; } // 2025 and the brands, or null
-    sp = box.get('sp') || null; sw = orders(box.get('swiggy') || ''); sc = box.get('sc') || null; gm = box.get('google') || null;
+    sp = canLogin('sp') && box.get('sp') || null; sw = orders(box.get('swiggy') || ''); sc = box.get('sc') || null; gm = box.get('google') || null;
   }
   if (me !== run) return; if (bad.length) { msg = bad.join(' '); return step(); }
   const s = ig ? analyse(ig) : null, mu = sp && music(sp), fo = sw.length >= ENOUGH ? food(sw) : null; const empty = real && ig && !s?.n ? `There are no 2026 posts on @${ig.me.username}, so we’ll go by your taps.` : '';
@@ -94,11 +95,11 @@ function pictures() {
 
 const main = () => cards.find(c => c.extra) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (cards.some(c => c.extra) ? 'my story card' : 'my verdict');
 async function results(stop) {
-  const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => !!b.extra - !!a.extra); pack = vf = null;
-  show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p>${D.type.why ? `<p class="small">Why this title? ${esc(D.type.why)}</p>` : ''}${testing() && D.s ? `<p class="small">Test link only. ${D.last ? growth(D.s, D.last).sides[0] === '2025' ? '2025 came, and it is on a card.' : (D.last.posts > 2 ? '2025 came, but nothing went up against it.' : 'There were almost no posts in 2025 to compare with.') : '2025 didn’t come from Instagram this time.'}</p>` : ''}</header><div class="part"><div class="acts">${btn('verdict', LABEL())}${btn('replay', 'Play again', 'txt')}</div></div></div><div class="part"><h3>All ${keep.length} cards</h3><p class="small">Tap one to share it as a photo or a short video. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${keep.map(c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`).join('')}</div><div class="acts">${btn('all', canShare ? 'Share all photos' : 'Save all photos', 'txt')}${btn('home', 'Back to start', 'txt')}</div><p class="small by">${NAME}, for friends. Not made by Instagram.</p></div>`);
+  const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => !!b.extra - !!a.extra), gifts = keep.filter(c => c.extra), rest = keep.filter(c => !c.extra), tile = c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`; pack = vf = null;
+  show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p>${D.type.why ? `<p class="small">Why this title? ${esc(D.type.why)}</p>` : ''}${testing() && D.s ? `<p class="small">Test link only. ${D.last ? growth(D.s, D.last).sides[0] === '2025' ? '2025 came, and it is on a card.' : (D.last.posts > 2 ? '2025 came, but nothing went up against it.' : 'There were almost no posts in 2025 to compare with.') : '2025 didn’t come from Instagram this time.'}</p>` : ''}</header><div class="part"><div class="acts">${btn('verdict', LABEL())}${btn('replay', 'Play again', 'txt')}</div></div></div>${gifts.length ? `<div class="part"><h3>Made for your story</h3><p class="small">Each one gives your followers something to do.</p><div class="cards lead">${gifts.map(c => `<div>${tile(c)}<p aria-hidden="true">${esc(c.label)}</p></div>`).join('')}</div></div>` : ''}<div class="part"><h3>All ${rest.length} cards</h3><p class="small">Tap one to share it as a photo or a short video. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${rest.map(tile).join('')}</div><div class="acts">${btn('all', canShare ? 'Share all photos' : 'Save all photos', 'txt')}${btn('home', 'Back to start', 'txt')}</div><p class="small by">${NAME}, for friends. Not made by Instagram.</p></div>`);
   tune = stop;
   const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (me === run) vf = f; }); // ready before the tap, or iPhones refuse to share
-  for (const c of keep) { await art.ahead([c]); await new Promise(r => setTimeout(r)); if (me !== run) return; const b = $(`[data-a="one"][data-i="${cards.indexOf(c)}"]`), i = new Image; i.alt = ''; i.src = flat(c, .3).toDataURL('image/jpeg', .84); b?.append(i); }
+  for (const c of keep) { await art.ahead([c]); await new Promise(r => setTimeout(r)); if (me !== run) return; const b = $(`[data-a="one"][data-i="${cards.indexOf(c)}"]`), i = new Image, size = c.extra ? .45 : .3; i.alt = ''; i.src = flat(c, size).toDataURL('image/jpeg', .84); b?.append(i); if (c.swap) c.changed = () => { i.src = flat(c, size).toDataURL('image/jpeg', .84); pack = null; }; }
 }
 const share = async c => { await art.ahead([c]); play([{ kind: 'card', id: c.id }], cards, { answer() { }, end() { }, single: true }); }, one = i => share(cards[i]);
 async function copy(t, b, done = 'Copied') { try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } b.textContent = done; }
