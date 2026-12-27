@@ -1,10 +1,10 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=160';
-import { CREDIT } from './name.js?v=160';
-import { TRACK } from './songs.js?v=160';
-import { OBJECT, MADE, solid } from './objects.js?v=160';
-import { story, spread, pictured } from './story.js?v=160';
+import { MON, tender, said } from './stats.js?v=161';
+import { CREDIT } from './name.js?v=161';
+import { TRACK } from './songs.js?v=161';
+import { OBJECT, MADE, solid } from './objects.js?v=161';
+import { story, spread, pictured } from './story.js?v=161';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -121,7 +121,7 @@ const ICE = new WeakMap; export function frost(p, w = 1, h = 1, soft = 3) {
     for (let q = 0; q < 3; q++) { run(M1, N, 1, N); run(N, M1, N, 1); } for (let i = 0; i < N * M1; i++) { const z = Math.random() - .5; for (let k = 0; k < 3; k++) d[i * 4 + k] = a[i * 3 + k] + z; d[i * 4 + 3] = 255; } g.putImageData(D, 0, 0);
   } catch { for (const q of [48, 24, 12, 24, 48, 96]) { const s = cv(q, Math.max(2, Math.round(q * h / w))); s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); c = s; } } // no pixels to be had: halved and doubled a few times, which is nearly as smooth
   had.set(key, c); ICE.set(p, had); return c; }
-const DARK = { top: [[0, .97], [.33, .95], [.44, .55], [.6, .4], [.76, .55], [1, .88]], mid: [[0, .6], [.2, .5], [.31, .94], [.66, .94], [.78, .5], [1, .88]], all: [[0, .92], [1, .92]] };
+const DARK = { top: [[0, .97], [.33, .95], [.44, .55], [.6, .4], [.76, .55], [1, .88]], mid: [[0, .6], [.2, .5], [.31, .94], [.66, .94], [.78, .5], [1, .88]], all: [[0, .92], [1, .92]], title: [[0, .97], [.33, .95], [.62, .92], [.78, .6], [1, .88]] };
 function mood(x, P, where = 'top') { const n = P.length; P.forEach((p, i) => { if (x.flat) { if (i < n - 1) return; x.globalAlpha = .3; p = frost(p, W, H, 4); } else x.step('mood', 540, 860, { mood: n - i }); cover(x, p, 0, 0, W, H); const g = x.createLinearGradient(0, 0, 0, H); DARK[where].forEach(([t, a]) => g.addColorStop(t, `rgba(18,12,14,${a})`)); x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }); }
 /* a photo on top and the words below it, never on it: covers often have words of their own, and the two would run into each other. The photo ends in a soft fade just above y, where the words begin */
 const MELT = 170;
@@ -290,5 +290,5 @@ export const build = (D, art) => story(D).map(c => {
   const T = THEMES[c.theme]; if (c.kind === 'days') { const a = Date.UTC(2026, 0, 1) / 864e5; c.days = Object.keys(D.s.cal).map(k => k - a); }
   const needs = pictured([c]), say = c.intro || c.kicker, asks = say && !c.play && !['poster', 'letter', 'proud', 'note', 'creator', 'credit', 'dare'].includes(c.kind), whose = (D.s ? '@' + D.handle + ' in ' : '') + CREDIT, card = { ...c, needs, main: c.kind === 'pick' ? c.post.id : null, px: c.kind === 'run' || c.kind === 'rewind' ? 760 : needs.length > 2 ? 480 : 1100,
     hush: c.hush || HUSH[c.kind] || (asks ? Math.min(1.25, Math.max(.95, .5 + say.split(/\s+/).length * .09)) : .7), touch: c.kind === 'box' || c.kind === 'pat', tapped: t => c.kind === 'pat' ? Math.min(1, Math.max(0, (t - 3.2) / .9)) : 0, uses: p => needs.some(q => q.id === p.id), dreams: p => !!c.mood?.some(q => q.id === p.id),
-    draw(x, bare) { if (!bare) sky(x, card.sky); const own = (c.mood || []).map(art.of).filter(Boolean); if (own.length) x.mood(own, asks ? 'top' : ['tease', 'wall', 'say'].includes(c.kind) ? 'mid' : 'all'); const title = c.rank ? c.rank + '. ' + say : say; brow = asks && !x.flat ? 236 + tall(x, title, B, 116, heading) + 34 : 0; if (asks) x.hush(); DRAW[card.kind](x, card, T, art, bare); if (asks) x.intro(title, T, !own.length && !needs.length && !c.count); if (bare || card.kind === 'proud') return; x.step('up', 540, 1700, { early: 1 }); x.font = M(30); x.fillStyle = T[1]; x.textAlign = 'center'; x.globalAlpha = .75; x.fillText(whose, 540, 1706); x.globalAlpha = 1; } }; return card;
+    draw(x, bare) { if (!bare) sky(x, card.sky); const own = (c.mood || []).map(art.of).filter(Boolean); if (own.length) x.mood(own, c.kind === 'verdict' ? 'title' : asks ? 'top' : ['tease', 'wall', 'say'].includes(c.kind) ? 'mid' : 'all'); const title = c.rank ? c.rank + '. ' + say : say; brow = asks && !x.flat ? 236 + tall(x, title, B, 116, heading) + 34 : 0; if (asks) x.hush(); DRAW[card.kind](x, card, T, art, bare); if (asks) x.intro(title, T, !own.length && !needs.length && !c.count); if (bare || card.kind === 'proud') return; x.step('up', 540, 1700, { early: 1 }); x.font = M(30); x.fillStyle = T[1]; x.textAlign = 'center'; x.globalAlpha = .75; x.fillText(whose, 540, 1706); x.globalAlpha = 1; } }; return card;
 });
