@@ -1,6 +1,6 @@
 // The screen while everything loads: the friend's photo beats with the song, rings of light spread from it, and their own 2026 pictures fly past behind it as they arrive. When all is there, everything snaps back into the photo.
 // It only watches the loading and never holds it up. Only transform and opacity move, a handful of small pictures at a time. With "reduce motion" on it stands still.
-import { TRACK } from './songs.js?v=146';
+import { TRACK } from './songs.js?v=147';
 const BEAT = TRACK?.bpm ? 60 / TRACK.bpm : .48, MOST = 10, W = 116, H = 148, GLOW = ['#ffc46b', '#ff8f9a', '#d3a6ff'];
 /* where the k-th thing flies to: always another way than the ones before, and out over the edge. [x, y, turn] */
 export const way = (k, w, h) => { const a = k * 2.399 + .6, far = Math.hypot(w, h) * .62; return [Math.cos(a) * far, Math.sin(a) * far * .8, Math.sin(k * 1.7) * 16]; };
