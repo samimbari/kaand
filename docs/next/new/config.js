@@ -1,5 +1,6 @@
 // The only file you need to edit. Nothing secret belongs here, because everyone can read it.
 // Each login switches itself on when its line is filled in.
+export const GOOGLE_LOGIN = false; // true brings back Continue with Google, the mailed code, and the Swiggy and ride cards. While it is false, friends open their invite link and type only a username
 export const GOOGLE_CLIENT_ID = '1097975767539-b5us4rf5r7d9m4e1u82g6bhc96c0mqpf.apps.googleusercontent.com'; // console.cloud.google.com
 export const TRY_SERVER = 'https://kaand-login.kaand-app.workers.dev'; // the same helper, used only by a page opened with #try at the end
 export const INSTAGRAM_SERVER = '';    // address of the Instagram helper in /worker

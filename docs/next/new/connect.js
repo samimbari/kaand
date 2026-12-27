@@ -1,7 +1,7 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { NAME } from './name.js?v=114';
-import { SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=114';
-import { when, toText, fromText, blend } from './lines.js?v=114';
+import { NAME } from './name.js?v=115';
+import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=115';
+import { when, toText, fromText, blend } from './lines.js?v=115';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
 const here = location.origin + location.pathname;
@@ -11,7 +11,7 @@ async function call(url, opt) { let r; try { r = await fetch(url, opt); } catch 
 const TRY = 'kaand-try', KEYED = 'kaand-test', hush = () => history.replaceState(null, '', location.pathname); try { if (/^#t(ry$|est=)/.test(location.hash)) { const k = location.hash.slice(6); hush(); box.clear(); sessionStorage.removeItem(KEYED); sessionStorage.setItem(TRY, '1'); if (k) sessionStorage.setItem(KEYED, k); } } catch { } const testKey = () => { try { return sessionStorage.getItem(KEYED) || ''; } catch { return ''; } }; /* the owner's private test link: a key in place of Google, kept in this tab only */ export const testing = () => linked && !!testKey(); globalThis.addEventListener?.('hashchange', () => { if (/^#t(ry$|est=)/.test(location.hash)) location.reload(); }); // typed into a page that is already open, it doesn't load by itself. #try uses the helper before it is switched on for everyone
 const igServer = (INSTAGRAM_SERVER || ((() => { try { return sessionStorage.getItem(TRY); } catch { } })() ? TRY_SERVER : '')).replace(/\/$/, '');
 export const linked = !!igServer && !!GOOGLE_CLIENT_ID;
-const WHY = { key: 'That test link has run out.', nomatch: 'That username, code and Gmail don’t go together. Check the mail you got, and try again.', locked: 'Too many wrong tries. Wait an hour, then try again.', stranger: 'This Gmail isn’t on the friends’ list, so we’ll go by your taps.', personal: `Instagram shows ${NAME} only creator and business accounts, so we’ll go by your taps.`, login: 'That Google login has run out. Please connect again.', slow: 'Too many tries from here. Wait an hour, then try again.', busy: 'A lot of friends are here right now.', full: `${NAME} is full for today, so we’ll go by your taps.`, net: `Couldn’t reach ${NAME}’s helper. Check your connection and try again.`, x: 'Instagram isn’t answering right now, so we’ll go by your taps.' };
+const WHY = { key: 'This invite link has run out. Ask the friend who sent it for a new one.', nomatch: 'That username, code and Gmail don’t go together. Check the mail you got, and try again.', locked: 'Too many wrong tries. Wait an hour, then try again.', stranger: 'This Gmail isn’t on the friends’ list, so we’ll go by your taps.', personal: `Instagram shows ${NAME} only creator and business accounts, so we’ll go by your taps.`, login: 'That Google login has run out. Please connect again.', slow: 'Too many tries from here. Wait an hour, then try again.', busy: 'A lot of friends are here right now.', full: `${NAME} is full for today, so we’ll go by your taps.`, net: `Couldn’t reach ${NAME}’s helper. Check your connection and try again.`, x: 'Instagram isn’t answering right now, so we’ll go by your taps.' };
 /* asks the helper. With no name and code it only says whether this Gmail is on the list ('code'), or the owner's own while the code check is off ('name'), so nobody else is asked to type anything */
 export async function findIg(name = '', code = '') {
   const clean = x => String(x).trim().slice(0, 120).replace(/[^\x21-\x7e]/g, ''); let r; try { r = await fetch(igServer + '/wrap', { headers: { ...(testKey() ? { 'x-test': clean(testKey()) } : { 'x-login': box.get('proof') || '' }), ...(name && { 'x-name': clean(name), 'x-code': clean(code) }) } }); } catch { return { why: 'net', msg: WHY.net }; }
@@ -50,7 +50,7 @@ const random = n => b64(crypto.getRandomValues(new Uint8Array(n))), GMAIL = 'htt
 const AUTH = {
   sp: { name: 'Spotify', on: () => !!spId(), url: async (st, v) => 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: spId(), response_type: 'code', redirect_uri: here, scope: 'user-top-read user-read-recently-played', state: st, code_challenge_method: 'S256', code_challenge: b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))) }) },
   sc: { name: 'Snapchat', on: () => !!SNAPCHAT_CLIENT_ID, url: st => 'https://accounts.snapchat.com/accounts/oauth2/auth?' + new URLSearchParams({ client_id: SNAPCHAT_CLIENT_ID, response_type: 'token', redirect_uri: here, scope: ['display_name', 'bitmoji.avatar', 'external_id'].map(x => 'https://auth.snapchat.com/oauth2/api/user.' + x).join(' '), state: st }) },
-  google: { name: 'Google', on: () => !!GOOGLE_CLIENT_ID, url: (st, v) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, response_type: linked ? 'token id_token' : 'token', redirect_uri: here, scope: `openid ${linked ? 'email ' : ''}profile ` + GMAIL, state: st, prompt: 'select_account', ...(linked && { nonce: v }) }) }
+  google: { name: 'Google', on: () => GOOGLE_LOGIN && !!GOOGLE_CLIENT_ID, url: (st, v) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, response_type: linked ? 'token id_token' : 'token', redirect_uri: here, scope: `openid ${linked ? 'email ' : ''}profile ` + GMAIL, state: st, prompt: 'select_account', ...(linked && { nonce: v }) }) }
 };
 export const canLogin = k => !!AUTH[k]?.on();
 export async function login(k) { const v = random(48), st = random(16); box.set('auth', { k, v, st }); location.href = await AUTH[k].url(st, v); }
@@ -63,7 +63,7 @@ function readMail(token, tick) {
 }
 /* coming back: finishes the login and says which one, whether it worked, and what to tell the person */
 export async function returning(tick) {
-  if (testing()) { const r = await findIg(); if (r.why === 'name') return { k: 'test', ok: true, msg: '' }; if (r.why === 'key') try { sessionStorage.removeItem(KEYED); } catch { } return { k: 'test', ok: false, msg: r.why === 'key' ? 'That test link has run out.' : r.msg }; }
+  if (testing()) { const r = await findIg(); if (r.why === 'name') return { k: 'test', ok: true, msg: '' }; if (r.why === 'key') try { sessionStorage.removeItem(KEYED); } catch { } return { k: 'test', ok: false, msg: r.why === 'key' ? 'This invite link has run out. Ask the friend who sent it for a new one.' : r.msg }; }
   const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), has = k => q.get(k) || h.get(k); if (!['code', 'error', 'access_token'].some(has)) return null; history.replaceState(null, '', location.pathname);
   const era = box.era, a = box.get('auth') || {}, gone = () => new Promise(() => { }), notes = []; let shut = false; const name = AUTH[a.k]?.name || 'That'; box.set('auth', null);
   try {
