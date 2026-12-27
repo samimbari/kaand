@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=178';
-import { CREDIT } from './name.js?v=178';
-import { TRACK } from './songs.js?v=178';
-import { OBJECT, MADE, solid } from './objects.js?v=178';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=178';
-import { story, spread, pictured } from './story.js?v=178';
+import { MON, tender, said } from './stats.js?v=179';
+import { CREDIT } from './name.js?v=179';
+import { TRACK } from './songs.js?v=179';
+import { OBJECT, MADE, solid } from './objects.js?v=179';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=179';
+import { story, spread, pictured } from './story.js?v=179';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -131,7 +131,7 @@ const ICE = new WeakMap; export function frost(p, w = 1, h = 1, soft = 3) {
   } catch { for (const q of [48, 24, 12, 24, 48, 96]) { const s = cv(q, Math.max(2, Math.round(q * h / w))); s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); c = s; } } // no pixels to be had: halved and doubled a few times, which is nearly as smooth
   had.set(key, c); ICE.set(p, had); return c; }
 const DARK = { top: [[0, .97], [.33, .95], [.44, .55], [.6, .4], [.76, .55], [1, .88]], mid: [[0, .6], [.2, .5], [.31, .94], [.66, .94], [.78, .5], [1, .88]], all: [[0, .92], [1, .92]], title: [[0, .97], [.33, .95], [.62, .92], [.78, .6], [1, .88]] };
-function mood(x, P, where = 'top') { const n = P.length; P.forEach((p, i) => { if (x.flat) return; /* a picture to share is the plain background, with nothing left over from the photos before */ x.step('mood', 540, 860, { mood: n - i }); cover(x, p, 0, 0, W, H); const g = x.createLinearGradient(0, 0, 0, H); DARK[where].forEach(([t, a]) => g.addColorStop(t, clear(a))); x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }); }
+function mood(x, P, where = 'top') { const n = P.length; P.forEach((p, i) => { if (x.flat) return; /* a picture to share is the plain background, with nothing left over from the photos before */ x.step('mood', 540, 860, { mood: n - i }); x.drawImage(frost(p, W, H, 3), 0, 0, W, H); /* only its colours: a cover often has words of its own, and here ours stand on it */ const g = x.createLinearGradient(0, 0, 0, H); DARK[where].forEach(([t, a]) => g.addColorStop(t, clear(a))); x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }); }
 /* a photo on top and the words below it, never on it: covers often have words of their own, and the two would run into each other. The photo ends in a soft fade just above y, where the words begin */
 const MELT = 170;
 function melted(p, h, s = .8, dark = 0) { const c = cv(W * s, h * s), g = c.getContext('2d'), a = c.height - MELT * s, m = g.createLinearGradient(0, a, 0, c.height); cover(g, p, 0, 0, c.width, c.height, .3); if (dark) { g.fillStyle = clear(dark); g.fillRect(0, 0, c.width, c.height); } for (let i = 0; i <= 10; i++) { const t = i / 10; m.addColorStop(t, `rgba(0,0,0,${t * t * (3 - 2 * t)})`); } g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, a, c.width, MELT * s + 1); return c; }
