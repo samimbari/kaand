@@ -19,7 +19,8 @@ export const LIGHTS = {
   year: { low: ['leak', 'dusk', 4.6, .78], high: ['burn', 'sun', 2, .62] },
   loved: { low: ['leak', 'ember', 2.2, .7], high: ['burn', 'sun', 4.2, .62] },
   built: { low: ['sun', 'ember', 5.2, .82], high: ['burn', 'dusk', .9, .62] },
-  quiet: { low: ['sun', 'night', 2.9, .6], high: ['sun', 'dusk', 5, .42] }
+  quiet: { low: ['sun', 'night', 2.9, .6], high: ['sun', 'dusk', 5, .42] },
+  wish: { low: ['sun', 'ember', 5.2, .5], high: ['leak', 'dusk', 2, .3] } // the last card, darker than the others, because its words are made of light
 };
 export const UNDER = .3; // the one along the bottom goes on this far below the screen, for a phone that hides its bars and suddenly shows more
 export const DEEP = .72; // how high a light reaches, in widths of its own picture

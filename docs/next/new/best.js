@@ -1,6 +1,6 @@
 // The best 25: what a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file picks the strongest ones, puts them in an order that never lets two of a kind follow each other, and cuts the words down: one big line, and at most one short thing under it.
 // Want a card back? Put its id in KEEP. Want all of them back? Turn SHORT off.
-import { talk } from './engage.js?v=205';
+import { talk } from './engage.js?v=206';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* what is always in when the numbers are there, and what steps in when one of those is missing, the best first */
 export const KEEP = ['hello', 'became1', 'best', 'status', 'audience', 'views', 'talked', 'reel', 'rewind', 'reply', 'besttime', 'brand', 'grew1', 'slept', 'twist', 'flagreport', 'pat', 'verdict', 'from'];
@@ -11,7 +11,6 @@ const ORDER = ['hello', 'became1', 'best', 'status', 'audience', 'late', 'views'
 const SKY = ['open', 'awards', 'loved', 'fun', 'fun', 'fun', 'year', 'year', 'year', 'loved', 'loved', 'built', 'built', 'built', 'awards', 'awards', 'quiet', 'open', 'quiet'];
 export const room = n => n < 3 ? 9 : n < 7 ? 11 : n < 20 ? 14 : n < 60 ? 16 : 18; // cards, without the questions, the song and the last screen
 const STATUS = { 'Married': 'It knows how you take chai.', 'Inseparable': 'The friends have noticed.', 'A weekend thing': 'Mostly Saturdays and Sundays.', 'Going steady': 'Your families have met.', 'Seeing each other': 'Regular, but you have a life.', 'Just good friends': 'No labels, no drama.', 'Taking some space': 'No pressure from its side.' };
-const LAST = { one: ['What you shared was enough.', 'You kept the best for yourself.'], away: ['2027 can wait for you.', 'Your grid will be right here.'], back: ['You came back. That counts.', 'Breaks don’t undo anything.'], burst: ['One big season. What a season.', 'One season carried the year.'], late: ['Late start. Still a whole year.', 'You don’t need to be early.'], steady: ['You kept showing up. That’s everything.', 'Ordinary days, and you still came.'], some: ['It was good because of you.', 'Post it, even when unsure.'] }; LAST.few = LAST.one;
 const parts = t => String(t || '').match(/[^.!?]+[.!?]+/g)?.map(x => x.trim()) || [String(t || '')], tail = t => parts(t).at(-1), head = t => parts(t)[0];
 /* what stands over the button of the screen before, so the next one is worth a swipe */
 const CUE = { twist: 'The next one surprised us', slept: 'Instagram missed this one', verdict: 'Your title is about to open', views: 'A big number is next', brand: 'You against a brand. Ready?', rewind: 'Look at you, next', flagreport: 'The red flags are in' };
@@ -41,7 +40,6 @@ const SAY = {
   flagreport: c => ({ intro: 'Your red and green flags', rows: (all => () => { const R = all(); return [...R.filter(r => !r[0]).slice(0, 1), ...R.filter(r => r[0]).slice(0, 2)]; })(c.rows) }),
   pat: (c, { me }) => ({ hero: `You did good${me ? ', ' + me : ''}.`, line: /edited itself/.test(c.line) ? 'Not one reel edited itself.' : /nobody else/.test(c.line) ? 'Made by you, and nobody else.' : 'Not one post wrote itself.' }),
   verdict: () => ({ intro: 'Your title for 2026', line: '' }),
-  from: (c, { kind, any }) => ({ text: any('last', LAST[kind]) }),
   late: c => ({ kicker: 'Your latest post at night', line: head(c.line.replace(/ You wrote:.*/, '')) }),
   comeback: () => ({ kicker: 'Your first post back' }), emoji: () => ({ kicker: 'Your favourite emoji' }), run: () => ({ kicker: 'Your 2026, in order' }), slides: c => ({ kicker: 'Pictures in your carousels', line: tail(c.line) }), tags: () => ({ kicker: 'Your top hashtags' }), word: () => ({ kicker: 'Your favourite word' }),
   slept: c => ({ line: /(\d[\d.]*) times/.exec(c.line)[1] + ' times your usual love.' }),
