@@ -137,6 +137,33 @@ This login is switched off for now: `SPOTIFY_LOGIN` in `docs/config.js` is `fals
 3. Add each friend's Snapchat username as a demo user. No review is needed for them.
 4. Put the public OAuth client ID in `docs/config.js` as `SNAPCHAT_CLIENT_ID`. It isn't a secret.
 
+## Instagram twins
+
+Two people who post alike find each other. `worker/twin.js` holds the lists, the score and the words, and `twins()` in `worker/index.js` does the rest.
+
+- **Who:** only people who said yes in Kaand, and friends the owner added who told them it's fine. The page asks first, with the words in `SAY.ask`. A no deletes the row at once.
+- **The score, out of 100:** topics 50, posting hours 14 and days 5, reels, carousels or photos 10 and how often 4, caption length 5, shared emoji 5, shared hashtags 3, places 4. `TWIN` (72) and a shared topic make a twin, `VIBE` (48) a closest vibe. Under that nobody is called a match: the person gets a wildcard, somebody else who said yes, picked by chance among those shown least, and it says so.
+- **What is kept:** the username, shares (hours, days, formats, topics), and names from the lists in `twin.js`. No caption, photo, post or date. Anything that isn't on those lists is thrown away, so faith, festivals, health, love, family and politics can't be matched on or named. A place counts only as an old, short trip, never a home city, the bio, or the last two weeks.
+- **Creators:** public accounts the owner picked, with 30,000 followers at most, shown as "A creator who posts like you" when there is no twin. They haven't joined, so they are never called a twin or a match. Their names stay in the database, never in this repository.
+- **No login, so:** a yes gives that phone a random key, and only that key sees the match. Whoever else types the name gets the question again. Anybody can take a name out, nobody can take it over within a week. One name at a time, three new ones a day at most, twelve yeses an hour from one address, `TWINS` (60) a day in all.
+- **What that can't stop:** somebody with the invite link can still say yes for another person first. The owner's page shows every name, with a button to take it out for good.
+
+`POST /twin`, as text: the wrap's ticket, then `look`, `yes` or `no`, then the phone's key, each on its own line. The answer has a `state` and the words to show:
+
+| `state` | When | Comes with |
+| --- | --- | --- |
+| `ask` | not said yes, or on another phone | `head`, `line`, `small`, `yes`, `no` |
+| `twin`, `vibe` | a real match | `head`, `twin: { user, pic, link }`, `score`, two `reasons` (a vibe can have one), `both`, `better`, and `line` when it is mutual |
+| `wild` | nobody close | `head`, `line`, `twin`, one reason, `both`, `better`. No score |
+| `creator` | nobody has said yes yet | `head`, `line`, and `creator: { user, pic, link, head, line, reasons }` |
+| `wait` | nobody at all yet | `head`, `line` |
+| `held` | this name is taken on another phone, or taken out | `head`, `line` |
+| `off` | no database, or past the last day | leave the card out |
+
+A `vibe` or `wild` can also carry `creator`, or `null`. A reason is `{ k, v, e, text }`: `e` is an emoji, `text` the line, and for a real match `we` is the same line for a shared picture. `pic` can be `null`, then show the first letter. A first yes also brings `key`, for `localStorage`. Any error, or an older helper, means no card. A friend's name goes on a shared picture only when `state` is `twin` or `vibe`.
+
+`POST /pool`, for the owner's page: the owner's key, then `friend:name name`, `creator:name`, `big:name`, `out:name` or `back:name`. `GET /seen` has the list as `twins: { list, empty }`. `yes` is 1 in, 0 taken back, -1 taken out, -2 can't be read, -3 too many followers, -4 too few posts. Names are read by the clock, one or two each ten minutes, when friends leave room.
+
 ## Music
 
 One song can play behind the scroll. It is named as `TRACK` in `docs/songs.js`, next to its file, and it has to be a recording whose licence allows it here. It is fetched as soon as the page opens and starts, softly, with the first touch on the first page, because phones allow no sound before one. It runs on into the film without a break, gets louder there, goes quiet on the song screen, and has a button to mute it. `docs/sound.js` also brings it back after the keyboard, a call or another app.
