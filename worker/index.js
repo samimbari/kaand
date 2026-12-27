@@ -2,7 +2,8 @@
 // Posts come from Meta's Business Discovery through one connected account. It works for creator and business accounts, and gives posts and counts, never comments or messages.
 // There are two routes, /wrap (a Google login in, that friend's public fields out) and /img (pictures this helper handed out itself). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
 // Settings: SITE (e.g. https://name.github.io/kaand/), GOOGLE_CLIENT_ID, IG_ID (the connected Instagram account's number), DAILY (new lookups a day, 200 if left out).
-// Secrets: IG_TOKEN (the connected account's access token) and, if wanted, APP_SECRET (then Meta refuses the token without it).
+// CODE_CHECK: leave it out, and friends need their code. Only the exact word off turns the check off, and then only OWNER's Gmail gets in.
+// Secrets: OWNER (the owner's Gmail, for those tests), IG_TOKEN (the connected account's access token) and, if wanted, APP_SECRET (then Meta refuses the token without it).
 // KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then a space and "spotify" for the few who also get the Spotify page; dev/add-friend.js makes both), plus copies, locks and the daily count. No username or code is readable there.
 const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, WRONG = 10, memory = new Map(), tries = new Map(), nope = new Map(), wrong = new Map(), certs = { at: 0, keys: [] }, going = new Map(), count = { day: '', n: 0 };
 const same = (a, b) => { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !!b && !d; };
@@ -42,7 +43,11 @@ export const print = async (mail, name, code) => [...new Uint8Array(await crypto
 // all three have to belong together: Google's word for the Gmail, the username, and that friend's code. A wrong username and a wrong code get the same answer
 async function friend(env, proof, typed, code, ip) {
   const now = Date.now(), fresh = k => (wrong.get(k) || []).filter(t => now - t < HOUR), miss = k => { if (wrong.size > 5000) wrong.clear(); wrong.set(k, [...fresh(k), now]); return wrong.get(k).length; }, v = 'v:' + spot(ip); if (fresh(v).length >= HOURLY) throw fail('locked');
-  const mail = gmail(await whoIs(env, proof)); if (!mail) { miss(v); throw fail('login'); } const [mark, extra] = String(await env.WRAPS.get('friend:' + mail) || '').trim().split(/\s+/); if (!/^[0-9a-f]{64}$/.test(mark)) { miss(v); throw fail('stranger'); }
+  const mail = gmail(await whoIs(env, proof)); if (!mail) { miss(v); throw fail('login'); }
+  if (env.CODE_CHECK === 'off') { // for the owner's own tests. Only the owner's Gmail gets in, for any username and without a code, and the friends' list opens nothing
+    if (!same(mail, gmail(String(env.OWNER || '').trim().toLowerCase()))) { miss(v); throw fail('stranger'); } if (!typed) throw fail('name'); const name = username(typed); if (!name) throw fail('personal'); return { name, sp: true };
+  }
+  const [mark, extra] = String(await env.WRAPS.get('friend:' + mail) || '').trim().split(/\s+/); if (!/^[0-9a-f]{64}$/.test(mark)) { miss(v); throw fail('stranger'); }
   if (fresh('m:' + mail).length >= WRONG || await env.WRAPS.get('lock:' + mail)) throw fail('locked'); if (!typed && !code) throw fail('code'); // on the list: the page now asks for the username and the code
   const name = username(typed); if (name && plain(code).length > 7 && same(await print(mail, name, code), mark)) return { name, sp: /^spotify$/i.test(extra || '') }; miss(v); if (miss('m:' + mail) >= WRONG) await env.WRAPS.put('lock:' + mail, '1', { expirationTtl: 3600 }).catch(() => { }); throw fail('nomatch');
 }
@@ -69,7 +74,7 @@ async function answer(req, env) {
     try {
       if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('token'); const { name, sp } = await friend(env, req.headers.get('x-login'), req.headers.get('x-name'), req.headers.get('x-code'), ip); if (!going.has(name)) going.set(name, wrap(env, name, ip).finally(() => going.delete(name))); const data = await going.get(name), sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
       return say({ me: { ...data.me, pic: await sign(data.me.pic) }, commentsOk: data.commentsOk, media: await Promise.all(data.media.map(async m => ({ ...m, img: await sign(m.img) }))), sp });
-    } catch (e) { return say({ error: e.why || 'instagram' }, { login: 401, code: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429 }[e.why] || 502); }
+    } catch (e) { return say({ error: e.why || 'instagram' }, { login: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429 }[e.why] || 502); }
   }
   // pictures: only addresses signed above, only from Instagram's picture servers, only images
   const link = u.searchParams.get('u') || ''; if (!env.IG_TOKEN || !same(u.searchParams.get('s'), await hmac('img' + env.IG_TOKEN, link))) return say({ error: 'no' }, 403);

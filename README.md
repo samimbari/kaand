@@ -53,6 +53,8 @@ One account connects, once. Meta's **Business Discovery** then lets it read the 
 
 **Add a friend:** run `node dev/add-friend.js name@gmail.com their.username`, with `spotify` at the end for the few who get the Spotify page. It prints their code, for their mail only, and one row for the store `WRAPS` on Cloudflare. Add their Gmail as a test user at Google too. To remove a friend, delete the row.
 
+**Try it as the owner, without codes:** on Cloudflare give the helper a secret `OWNER` (your Gmail) and a variable `CODE_CHECK` set to `off`. Then only that Gmail gets in, it can type any creator or business username, and every friend is turned away. Open the page with `#try` at the end. Change `CODE_CHECK` to `on` before you share the link: friends then need their own Gmail, username and code. Anything but the exact word `off` counts as on.
+
 **Change the connected account later:** the page, the friends' link and the codes stay the same.
 
 1. Add the new account to the portfolio, give the system user that account in place of the old one, and make a new token.
