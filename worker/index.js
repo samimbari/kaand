@@ -1,12 +1,12 @@
 // Kaand's helper, a small Cloudflare Worker. A friend logs in with Google. This checks that login with Google's own keys, and opens a wrap only when the Gmail, the Instagram username they type and the code they were mailed all match one friend on the owner's list. Then it returns that one person's public 2026 posts.
 // Posts come from Meta's Business Discovery through one connected account. It works for creator and business accounts, and gives posts and counts, never comments or messages.
-// There are two routes, /wrap (a Google login in, that friend's public fields out) and /img (pictures this helper handed out itself). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
+// There are three routes: /wrap (a Google login in, that friend's public fields out), /past (a ticket from /wrap in, that friend's 2025 in six numbers out) and /img (pictures this helper handed out itself). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
 // Settings: SITE (e.g. https://name.github.io/kaand/), GOOGLE_CLIENT_ID, IG_ID (the connected Instagram account's number), DAILY (new lookups a day, 200 if left out).
 // CODE_CHECK: leave it out, and friends need their code. Only the exact word off turns the check off, and then only OWNER's Gmail gets in.
 // A test link, for the owner alone: a row called test in the store holds a key's fingerprint and the time it dies. Whoever has the key gets in without Google, for TESTS wraps an hour, and only while CODE_CHECK is off. Delete the row, or switch the check on, and the link is dead.
 // Secrets: OWNER (the owner's Gmail, for those tests), IG_TOKEN (the connected account's access token) and, if wanted, APP_SECRET (then Meta refuses the token without it).
 // ROOM: how much of Meta's hourly allowance to use (150 if left out).
-// KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then a space and "spotify" for the few who also get the Spotify page; dev/add-friend.js makes both), plus copies (key: w2:username, public posts only, gone after two days), locks, and use: the last hour's lookups, for pacing. No code is readable there, and no Gmail stands beside a username.
+// KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then " spotify" for the few who also get the Spotify page, then " | " and the owner's line for them; dev/add-friend.js makes all of it), plus copies (key: w2:username, public posts only, gone after two days), locks, and use: the last hour's lookups, for pacing. No code is readable there, and no Gmail stands beside a username.
 const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, WRONG = 10, TESTS = 10, memory = new Map(), tries = new Map(), nope = new Map(), wrong = new Map(), book = { log: {}, until: 0, used: 0 }, certs = { at: 0, keys: [] }, going = new Map();
 const same = (a, b) => { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !!b && !d; };
 const lastKey = {}, hkey = key => { if (lastKey.is !== key) Object.assign(lastKey, { is: key, k: crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']) }); return lastKey.k; };
@@ -69,6 +69,8 @@ async function tester(env, key, typed, ip) {
   const used = Object.entries(await env.WRAPS.get('tests', 'json').catch(() => null) || {}).filter(([, t]) => now - t < HOUR); if (!used.some(([n]) => n === name) && used.length >= TESTS) throw Object.assign(fail('busy'), { at: clear(Math.min(...used.map(u => u[1])) + HOUR) });
   await env.WRAPS.put('tests', JSON.stringify({ ...Object.fromEntries(used), [name]: now }), { expirationTtl: 7200 }).catch(() => { }); return { name, sp: false };
 }
+/* the owner's line for a friend: plain text, 140 characters at most */
+export const line = x => [...String(x || '').replace(/[\p{C}\s]+/gu, c => /\u200d/.test(c) ? c : ' ').trim()].slice(0, 140).join('').trim();
 // all three have to belong together: Google's word for the Gmail, the username, and that friend's code. A wrong username and a wrong code get the same answer
 async function friend(env, proof, typed, code, ip) {
   const now = Date.now(), fresh = k => (wrong.get(k) || []).filter(t => now - t < HOUR), miss = k => { if (wrong.size > 5000) wrong.clear(); wrong.set(k, [...fresh(k), now]); return wrong.get(k).length; }, v = 'v:' + spot(ip); if (fresh(v).length >= HOURLY) throw fail('locked');
@@ -76,19 +78,23 @@ async function friend(env, proof, typed, code, ip) {
   if (env.CODE_CHECK === 'off') { // for the owner's own tests. Only the owner's Gmail gets in, for any username and without a code, and the friends' list opens nothing
     if (!same(mail, gmail(String(env.OWNER || '').trim().toLowerCase()))) { miss(v); throw fail('stranger'); } if (!typed) throw fail('name'); const name = username(typed); if (!name) throw fail('personal'); return { name, sp: true };
   }
-  const [mark, extra] = String(await env.WRAPS.get('friend:' + mail) || '').trim().split(/\s+/); if (!/^[0-9a-f]{64}$/.test(mark)) { miss(v); throw fail('stranger'); }
+  const [front, ...said] = String(await env.WRAPS.get('friend:' + mail) || '').split('|'), [mark, extra] = front.trim().split(/\s+/); if (!/^[0-9a-f]{64}$/.test(mark)) { miss(v); throw fail('stranger'); }
   if (fresh('m:' + mail).length >= WRONG || await env.WRAPS.get('lock:' + mail)) throw fail('locked'); if (!typed && !code) throw fail('code'); // on the list: the page now asks for the username and the code
-  const name = username(typed); if (name && plain(code).length > 7 && same(await print(mail, name, code), mark)) return { name, sp: /^spotify$/i.test(extra || '') }; miss(v); if (miss('m:' + mail) >= WRONG) await env.WRAPS.put('lock:' + mail, '1', { expirationTtl: 3600 }).catch(() => { }); throw fail('nomatch');
+  const name = username(typed); if (name && plain(code).length > 7 && same(await print(mail, name, code), mark)) return { name, sp: /^spotify$/i.test(extra || ''), note: line(said.join('|')) }; miss(v); if (miss('m:' + mail) >= WRONG) await env.WRAPS.put('lock:' + mail, '1', { expirationTtl: 3600 }).catch(() => { }); throw fail('nomatch');
 }
 // new lookups only: copies are free. A few an hour for each visitor, a daily total for everyone, and never more than Meta allows in an hour. When the hour is full, a friend gets a time and keeps that place: the book holds it under a fingerprint of the username
 const GUESS = 4, clear = at => Math.ceil(at / 6e4) * 6e4;
-async function place(env, name, ip) {
-  const now = Date.now(), who = spot(ip), room = +env.ROOM || 150, id = (await print('', name, '')).slice(0, 12), kept = await env.WRAPS?.get('use', 'json').catch(() => null);
+async function reread(env) { // the book as another of Cloudflare's machines left it
+  const now = Date.now(), kept = await env.WRAPS?.get('use', 'json').catch(() => null);
   if (kept) { for (const [x, [t, c, w]] of Object.entries(kept.log || {})) if (!book.log[x] || t > book.log[x][0]) book.log[x] = [t, c, w]; book.until = Math.max(book.until, kept.until || 0); }
   for (const x in book.log) if (book.log[x][0] < now - 864e5) delete book.log[x];
+}
+async function place(env, name, ip) {
+  const now = Date.now(), who = spot(ip), room = +env.ROOM || 150, id = (await print('', name, '')).slice(0, 12);
+  await reread(env);
   const all = Object.entries(book.log).filter(([x]) => x !== id).map(x => x[1]), mine = book.log[id]; if (mine?.[2] && mine[0] > now) throw Object.assign(fail('busy'), { at: mine[0] });
   if (!mine?.[2] || mine[0] < now - HOUR) { // not someone whose turn has come
-    const seen = (tries.get(who) || []).filter(t => now - t < HOUR); if (seen.length >= HOURLY) throw fail('slow'); if (tries.size > 5000) tries.clear(); tries.set(who, [...seen, now]); if (all.filter(([t]) => t > now - 864e5).length >= (+env.DAILY || 200)) throw fail('full');
+    const seen = (tries.get(who) || []).filter(t => now - t < HOUR); if (seen.length >= HOURLY) throw fail('slow'); if (tries.size > 5000) tries.clear(); tries.set(who, [...seen, now]); if (all.filter(([t, , w]) => t > now - 864e5 && w !== 2).length >= (+env.DAILY || 200)) throw fail('full');
     const full = at => all.reduce((n, [t, c]) => n + (t > at - HOUR && t <= at ? c : 0), GUESS) > room, start = Math.max(now, book.until), at = [start, ...all.map(([t]) => t + HOUR + 1)].filter(t => t >= start).sort((a, b) => a - b).find(at => !full(at) && !all.some(([t]) => t > at && t < at + HOUR && full(t))) || start + HOUR;
     if (at > now) { const t = clear(at); book.log[id] = [t, GUESS, 1]; throw Object.assign(fail('busy'), { at: t, book: 1 }); }
   } else if (book.until > now) { const t = clear(book.until); book.log[id] = [t, GUESS, 1]; throw Object.assign(fail('busy'), { at: t, book: 1 }); }
@@ -102,21 +108,38 @@ async function wrap(env, name, ip, later) { // a copy up to twelve hours old wil
     if (why === 'busy' && !at) { at = book.until = clear(Date.now() + 9e5); book.log[id] = [at, GUESS, 1]; } /* Meta said stop: leave it alone for a quarter of an hour */ else if (id && !wrote) book.log[id] = [Date.now(), 2]; if (!wrote && (id || e.book)) note(); throw Object.assign(fail(why), { at });
   }
 }
+// last year, for comparing: only counts and medians, up to the same day. It never takes room that this year's wraps may need: with the hour half full, or anyone waiting, it is left out
+const mid = L => { const a = L.filter(Number.isFinite).sort((x, y) => x - y), n = a.length; return n < 5 ? null : n % 2 ? a[n >> 1] : (a[n / 2 - 1] + a[n / 2]) / 2; }; // too few to go by: nothing
+async function past(env, name, zone, later) {
+  const now = Date.now(), key = 'p1:' + name, off = zone * 6e4, start = Date.UTC(2025, 0, 1) - off, end = Date.UTC(2026, 0, 1) - off, today = new Date(Math.min(now, Date.UTC(2027, 0, 1) - off - 1) + off), same = Date.UTC(2025, today.getUTCMonth(), today.getUTCDate() + 1) - off, old = await env.WRAPS.get(key, 'json').catch(() => null); if (old) return old;
+  await reread(env); const L = Object.values(book.log), used = L.reduce((n, [t, c]) => n + (t > now - HOUR && t <= now ? c : 0), 0); if (used > (+env.ROOM || 150) / 2 || book.used > 50 || book.until > now || L.some(([t, , w]) => w === 1 && t > now)) return null;
+  const P = []; let next = '', calls = 0; try { do { const b = await ask(env, name, `media.since(${start / 1000}).until(${end / 1000}).limit(500)${next ? `.after(${next})` : ''}{timestamp,media_type,media_product_type,like_count,comments_count,view_count}`), got = b.media?.data || []; calls++; P.push(...got); next = got.length ? String(b.media?.paging?.cursors?.after || '') : ''; if (!/^[\w=.-]*$/.test(next)) next = ''; } while (next && calls < 3); }
+  catch (e) { if ([4, 17, 32, 613].includes(e.code)) book.until = clear(now + 9e5); console.log('last year failed', +e.code || 0, +e.sub || 0); return null; }
+  book.log['p' + (await print('', name, '')).slice(0, 11)] = [now, Math.max(calls, Math.ceil(P.length / 100)), 2]; if (next) return null; // more than 1,500 posts: half a year would be a wrong comparison
+  const S = P.map(m => ({ ...m, t: Date.parse(String(m.timestamp).replace(/([+-]\d\d)(\d\d)$/, '$1:$2')), reel: m.media_product_type === 'REELS' || m.media_type === 'VIDEO' })).filter(m => m.t >= start && m.t < Math.min(end, same)), R = S.filter(m => m.reel);
+  const o = { posts: S.length, reels: R.length, days: new Set(S.map(m => new Date(m.t + off).toISOString().slice(0, 10))).size, likes: mid(S.map(m => m.like_count)), comments: mid(S.map(m => m.comments_count)), views: mid(R.map(m => m.view_count)) };
+  later(env.WRAPS.put(key, JSON.stringify(o), { expirationTtl: 43200 })); later(env.WRAPS.put('use', JSON.stringify({ log: book.log, until: book.until, used: book.used }), { expirationTtl: 2 * 86400 })); return o;
+}
+const ticket = async (env, name, end) => `${end}.${await hmac('past' + env.IG_TOKEN, end + '|' + name)}.${name}`;
 export const username = x => { const m = String(x || '').trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?#].*$/, ''); return /^(?!.*\.\.|\.|.*\.$)[a-z0-9._]{1,30}$/.test(m) ? m : ''; };
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'", 'Referrer-Policy': 'no-referrer' };
 async function answer(req, env, ctx) {
   const later = p => { p = Promise.resolve(p).catch(() => { }); ctx?.waitUntil?.(p); }; // the store is written after the answer has gone
   const u = new URL(req.url), site = new URL(env.SITE).origin, H = { ...SAFE, 'Access-Control-Allow-Origin': site, Vary: 'Origin' }, say = (o, status = 200) => Response.json(o, { status, headers: { ...H, 'Cache-Control': 'no-store' } });
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test', 'Access-Control-Max-Age': '86400' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test, x-past, x-zone', 'Access-Control-Max-Age': '86400' } });
   if (req.method !== 'GET') return say({ error: 'no' }, 405);
-  if (!['/wrap', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
+  if (!['/wrap', '/past', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
   if (req.headers.get('Origin') !== site) return say({ error: 'no' }, 403); // stops other websites. Scripts can fake this, but they still need a friend's Google login
   if (u.pathname === '/wrap') {
     const ip = req.headers.get('CF-Connecting-IP') || '?';
     try {
-      if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('token'); const { name, sp } = await (req.headers.get('x-test') ? tester(env, req.headers.get('x-test'), req.headers.get('x-name'), ip) : friend(env, req.headers.get('x-login'), req.headers.get('x-name'), req.headers.get('x-code'), ip)); if (!going.has(name)) going.set(name, wrap(env, name, ip, later).finally(() => going.delete(name))); const data = await going.get(name), sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
-      const seen = shown(data.media); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async m => ({ ...m, img: seen.has(m) ? await sign(m.img) : null }))), sp });
+      if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('token'); const { name, sp, note } = await (req.headers.get('x-test') ? tester(env, req.headers.get('x-test'), req.headers.get('x-name'), ip) : friend(env, req.headers.get('x-login'), req.headers.get('x-name'), req.headers.get('x-code'), ip)); if (!going.has(name)) going.set(name, wrap(env, name, ip, later).finally(() => going.delete(name))); const data = await going.get(name), sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
+      const seen = shown(data.media); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async m => ({ ...m, img: seen.has(m) ? await sign(m.img) : null }))), sp, ...(note && { note }), ticket: await ticket(env, name, Date.now() + HOUR) });
     } catch (e) { return say({ error: e.why || 'instagram', ...(e.at && { at: e.at }) }, { login: 401, key: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429 }[e.why] || 502); }
+  }
+  if (u.pathname === '/past') { // the ticket names the friend, and only this helper can write one
+    const [, end, , who] = String(req.headers.get('x-past') || '').match(/^(\d{13})\.([0-9a-f]{64})\.([a-z0-9._]{1,30})$/) || [], z = Number(req.headers.get('x-zone') || 0), zone = Number.isInteger(z) && Math.abs(z) <= 840 ? z : 0; if (!env.IG_TOKEN || !env.WRAPS || !end || !same(req.headers.get('x-past'), await ticket(env, who, end)) || +end < Date.now()) return say({ error: 'no' }, 403);
+    const k = 'past ' + who; if (!going.has(k)) going.set(k, past(env, who, zone, later).finally(() => going.delete(k))); return say({ last: await going.get(k) });
   }
   // pictures: only addresses signed above, only from Instagram's picture servers, only images
   const link = u.searchParams.get('u') || ''; if (!env.IG_TOKEN || !same(u.searchParams.get('s'), await hmac('img' + env.IG_TOKEN, link))) return say({ error: 'no' }, 403);

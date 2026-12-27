@@ -1,11 +1,11 @@
-import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=6';
-import { story } from './story.js?v=6';
-import { START } from './songs.js?v=6';
-import { sample, sampleMusic, sampleSwiggy } from './sample.js?v=6';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=6';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing } from './connect.js?v=6';
-import { scroll } from './scroll.js?v=6';
-import { play, photo, give, canShare } from './player.js?v=6';
+import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=7';
+import { story } from './story.js?v=7';
+import { START } from './songs.js?v=7';
+import { sample, sampleMusic, sampleSwiggy } from './sample.js?v=7';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=7';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=7';
+import { scroll } from './scroll.js?v=7';
+import { play, photo, give, canShare } from './player.js?v=7';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -60,7 +60,7 @@ async function roll() {
   let ig = null, sp = null, sw = [], sc = null, gm = null, bad = [];
   if (demo) { ig = sample(7 + Math.random() * 90 | 0); ig.media.forEach(m => { m.list = []; }); /* Instagram gives friends no comment texts, so the sample has none either */ sp = sampleMusic(); sw = orders(sampleSwiggy()); gm = { rides: Array.from({ length: 41 }, (_, i) => ({ d: `2026-${String(i % 12 + 1).padStart(2, 0)}-${String(i * 7 % 27 + 1).padStart(2, 0)} ${String((i * 5 + 9) % 24).padStart(2, 0)}:${10 + i}`, a: 60 + i * 37 % 340 })) }; }
   else {
-    ig = box.get('ig') || null;
+    ig = box.get('ig') || null; if (ig) ig = { ...ig, last: await lastYear() }; // 2025, or null
     sp = box.get('sp') || null; sw = orders(box.get('swiggy') || ''); sc = box.get('sc') || null; gm = box.get('google') || null;
   }
   if (me !== run) return; if (bad.length) { msg = bad.join(' '); return step(); }

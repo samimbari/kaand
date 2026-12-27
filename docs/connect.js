@@ -1,6 +1,6 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=6';
-import { when, toText, fromText, blend } from './lines.js?v=6';
+import { SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=7';
+import { when, toText, fromText, blend } from './lines.js?v=7';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
 const here = location.origin + location.pathname;
@@ -14,7 +14,13 @@ const WHY = { key: 'That test link has run out.', nomatch: 'That username, code 
 /* asks the helper. With no name and code it only says whether this Gmail is on the list ('code'), or the owner's own while the code check is off ('name'), so nobody else is asked to type anything */
 export async function findIg(name = '', code = '') {
   const clean = x => String(x).trim().slice(0, 120).replace(/[^\x21-\x7e]/g, ''); let r; try { r = await fetch(igServer + '/wrap', { headers: { ...(testKey() ? { 'x-test': clean(testKey()) } : { 'x-login': box.get('proof') || '' }), ...(name && { 'x-name': clean(name), 'x-code': clean(code) }) } }); } catch { return { why: 'net', msg: WHY.net }; }
-  const o = await r.json().catch(() => ({})); if (!r.ok || !o.me) return { why: o.error || 'x', at: +o.at || 0, msg: WHY[o.error] || WHY.x }; const { sp, ...data } = o; if (testKey()) ['swiggy', 'google', 'sp', 'sc', 'name'].forEach(k => box.set(k, null)); box.set('ig', data); box.set('proof', null); box.set('next', ['sp', 'sc'].filter(k => canLogin(k) && (k !== 'sp' || sp))); return { ok: true };
+  const o = await r.json().catch(() => ({})); if (!r.ok || !o.me) return { why: o.error || 'x', at: +o.at || 0, msg: WHY[o.error] || WHY.x }; const { sp, ...data } = o; if (testKey()) ['swiggy', 'google', 'sp', 'sc', 'name'].forEach(k => box.set(k, null)); box.set('ig', data); box.set('proof', null); box.set('next', ['sp', 'sc'].filter(k => canLogin(k) && (k !== 'sp' || sp))); asking = null; lastYear(); return { ok: true };
+}
+/* 2025 up to the same day, for comparing: { posts, reels, days, likes, comments, views }, the last three medians. Null when there is none, or no room for it. It starts by itself after the login, and nobody waits more than a moment for it */
+let asking = null; export function lastYear(ms = 1500) {
+  const ig = box.get('ig'); if (!ig?.ticket || ig.last !== undefined) return Promise.resolve(ig?.last || null); const era = box.era;
+  asking ||= fetch(igServer + '/past', { headers: { 'x-past': ig.ticket, 'x-zone': String(-new Date().getTimezoneOffset()) } }).then(r => r.json()).then(o => { const now = box.get('ig'), last = o.last || null; if (box.era === era && now?.ticket === ig.ticket) box.set('ig', { ...now, last }); return last; }).catch(() => null).finally(() => { asking = null; });
+  return Promise.race([asking, new Promise(r => setTimeout(r, ms, null))]);
 }
 const claims = t => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt()))); } catch { return {}; } };
 const load = (u, ms = 12000) => new Promise(r => { const i = new Image, t = setTimeout(() => r(null), ms); i.crossOrigin = 'anonymous'; i.onload = () => { clearTimeout(t); r(i); }; i.onerror = () => { clearTimeout(t); r(null); }; i.src = u; });
