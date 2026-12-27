@@ -1,18 +1,18 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=127';
-import { story, facts, withSong, pictured } from './story.js?v=127';
-import { gift } from './gift.js?v=127';
-import { games } from './flags.js?v=127';
-import { PLACES, clean } from './words.js?v=127';
-import { sound } from './sound.js?v=127';
-import { within, nap, again, called, stock } from './ready.js?v=127';
-import { sample } from './sample.js?v=127';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=127';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=127';
-import * as helper from './connect.js?v=127'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=127';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=128';
+import { story, facts, withSong, pictured } from './story.js?v=128';
+import { gift } from './gift.js?v=128';
+import { games } from './flags.js?v=128';
+import { PLACES, clean } from './words.js?v=128';
+import { sound } from './sound.js?v=128';
+import { within, nap, again, called, stock } from './ready.js?v=128';
+import { sample } from './sample.js?v=128';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=128';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=128';
+import * as helper from './connect.js?v=128'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=128';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=127';
-import { play, photo, give, canShare } from './player.js?v=127';
+import { scroll, NOTE } from './scroll.js?v=128';
+import { play, photo, give, canShare } from './player.js?v=128';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -72,7 +72,7 @@ async function meet(name) {
 }
 /* Instagram gives one and the same answer for a name that doesn't exist and for a personal account. The steps are the ones on Instagram's own help page, seen on 27 December 2026 */
 const field = (typed, label, go) => `<form id="who" novalidate><label for="u">${label}</label><div class="at"><span aria-hidden="true">@</span><input id="u" name="u" value="${esc(typed)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="go" maxlength="120"></div><button class="go all" type="submit">${go}</button></form>`;
-const switchOver = typed => show(`<div class="con"><header><h1 tabindex="-1">We can’t see @${esc(typed)}</h1><p>It’s one of two small things.</p></header><div class="part"><h3>1. A typo</h3>${field(typed, 'Check the spelling', 'Try again')}</div><div class="part"><h3>2. A personal account</h3><p class="small">Instagram shows ${NAME} only creator and business accounts. Switching is free, and takes a minute in the Instagram app:</p><ol class="how"><li>Open your profile, then <b>Settings and activity</b>.</li><li>Under For professionals, tap <b>Account type and tools</b>.</li><li>Tap <b>Switch to professional account</b> and choose <b>Creator</b>.</li></ol><p class="small">A creator account is always public, so if yours is private, waiting follow requests get accepted. You can switch back anytime. Just switched? Give it ten minutes, then try again.</p></div><div class="part"><div class="acts">${btn('ask', 'I’d rather answer seven questions', 'txt')}</div>${SMALL}</div></div>`);
+const switchOver = typed => show(`<div class="con help"><header><h1 tabindex="-1">We can’t see @${esc(typed)}</h1><p>It’s one of two small things.</p></header><div class="part"><h3>1. A typo</h3>${field(typed, 'Check the spelling', 'Try again')}</div><div class="part"><h3>2. A personal account</h3><p class="small">Instagram shows ${NAME} only creator and business accounts. Switching is free, and takes a minute in the Instagram app:</p><ol class="how"><li>Open your profile, then <b>Settings and activity</b>.</li><li>Under For professionals, tap <b>Account type and tools</b>.</li><li>Tap <b>Switch to professional account</b> and choose <b>Creator</b>.</li></ol><p class="small">A creator account is always public, so if yours is private, waiting follow requests get accepted. You can switch back anytime. Just switched? Give it ten minutes, then try again.</p></div><div class="part"><div class="acts">${btn('ask', 'I’d rather answer seven questions', 'txt')}</div>${SMALL}</div></div>`);
 const SORRY = { full: `${NAME} is full for today`, slow: 'It’s busy in here', locked: 'That was a lot of tries', net: 'The line dropped', store: `${NAME} needs a break`, off: `${NAME} is resting` };
 const sorry = (typed, why, text = '') => show(`<div class="con"><header><h1 tabindex="-1">${SORRY[why] || 'Instagram isn’t answering'}</h1><p>${esc(text || 'It’s not you, it’s them. Give it a minute, then try again.')}</p></header><div class="part">${field(typed, 'Your Instagram username', 'Try again')}<div class="acts">${btn('ask', 'Answer seven questions instead', 'txt')}</div>${SMALL}</div></div>`);
 /* Instagram answers Kaand only so many times an hour. The helper keeps this friend's place, and the page opens by itself when their time comes */
