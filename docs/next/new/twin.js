@@ -1,7 +1,7 @@
 // The Instagram twin: one screen near the end of the wrap. It asks first, and nothing is sent or kept before the friend says yes. All words come from the helper (worker/twin.js), so nobody says yes to something else than what happens.
 // twinItem() gives an item for the scroll (kind 'twin'). It draws its own screen, takes its own taps, and has a picture to share only when there is a real match.
-import { twinCard } from './cards.js?v=165';
-import { within, nap } from './ready.js?v=165';
+import { twinCard } from './cards.js?v=166';
+import { within, nap } from './ready.js?v=166';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), profile = u => /^https:\/\/www\.instagram\.com\/[\w.]+\/$/.test(u || '') ? u : '';
 export const STATES = ['ask', 'twin', 'vibe', 'wild', 'creator', 'wait', 'held'], real = T => T?.state === 'twin' || T?.state === 'vibe';
 const FAIL = 'That didn’t work. Try again in a bit.', letter = u => esc([...String(u || '?')][0].toUpperCase()), WAIT = 2400;
@@ -10,7 +10,7 @@ export const sampleTwin = () => { const ask = { state: 'ask', head: 'Want to fin
 const pair = (T, they) => `<div class="pair${T.state === 'creator' ? ' solo' : ''}" aria-hidden="true">${T.state === 'creator' ? '' : '<i class="me"></i>'}<i class="they${they ? '' : ' q'}">${they ? `<b>${letter(they.user)}</b>` : '<b>?</b>'}</i></div>`, name = u => `<h2 class="at1" tabindex="-1" style="--n:${[...u].length + 1}">@${esc(u).replace(/[._]/g, '$&<wbr>')}</h2>`;
 /* the words of each state, as a screen */
 export function screen(T, note = '') {
-  const out = '<button class="txt out" data-p="tw-out">Take me out</button>', tell = `<p class="tell1" role="status">${esc(note)}</p>`;
+  const out = '<button class="txt out" data-p="tw-out">Take me out of twins</button>', tell = `<p class="tell1" role="status">${esc(note)}</p>`;
   if (T.state === 'ask') return `<div class="qin tw ask1">${pair(T)}<h2 tabindex="-1">${esc(T.head)}</h2><p class="l">${esc(T.line)}</p><p class="s">${esc(T.small)}</p>${tell}<button class="go" data-p="tw-yes">${esc(T.yes)}</button><button class="txt" data-p="tw-no">${esc(T.no)}</button></div>`;
   if (T.state === 'wait' || T.state === 'held') return `<div class="qin tw">${pair(T)}<h2 tabindex="-1">${esc(T.head)}</h2><p class="l">${esc(T.line)}</p>${tell}${T.state === 'wait' ? out : ''}</div>`;
   const c = T.state === 'creator' ? T.creator : null, they = c || T.twin, also = !c && T.creator && profile(T.creator.link) ? `<p class="s also">${esc(T.creator.head)}: <a href="${profile(T.creator.link)}" target="_blank" rel="noopener">@${esc(T.creator.user)}</a></p>` : '';
@@ -29,7 +29,7 @@ export function twinItem(first, call, me, picture) {
   it.tap = async p => {
     if (work) return; if (p === 'tw-no') { it.done = true; change(); return next(); } const mine = ++turn; work = true;
     if (p === 'tw-yes') { box.innerHTML = busy; faces(); box.querySelector('h2').focus({ preventScroll: true }); const [S] = await Promise.all([call('yes').catch(() => null), nap(matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : WAIT)]), they = S && STATES.includes(S.state) ? await photo(S) : null; work = false; if (mine !== turn) return; return S && STATES.includes(S.state) ? show(S, they, '', true) : show(T, null, FAIL, true); }
-    const b = box.querySelector('.out'); if (b) { b.disabled = true; b.textContent = 'One moment'; } const S = await call('no').catch(() => null); work = false; if (mine !== turn) return; if (S?.state === 'ask') return show(S, null, 'Done. You’re out.', true); if (b) { b.disabled = false; b.textContent = 'Take me out'; } box.querySelector('.tell1').textContent = FAIL;
+    const b = box.querySelector('.out'); if (b) { b.disabled = true; b.textContent = 'One moment'; } const S = await call('no').catch(() => null); work = false; if (mine !== turn) return; if (S?.state === 'ask') return show(S, null, 'Done. You’re out.', true); if (b) { b.disabled = false; b.textContent = 'Take me out of twins'; } box.querySelector('.tell1').textContent = FAIL;
   };
   return it;
 }
