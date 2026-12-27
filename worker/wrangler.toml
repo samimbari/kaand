@@ -9,3 +9,9 @@ GOOGLE_CLIENT_ID = "1097975767539-b5us4rf5r7d9m4e1u82g6bhc96c0mqpf.apps.googleus
 # keeps the friends' list, copies and the daily count. Wrangler makes this free store on the first deploy
 [[kv_namespaces]]
 binding = "WRAPS"
+# errors are still logged, as numbers. Requests are not, because they carry a friend's Google login and code
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = false

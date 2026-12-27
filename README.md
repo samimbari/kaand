@@ -66,6 +66,7 @@ What keeps it safe:
 - The token is a Cloudflare secret. It is never in this repository, the page, an address, an answer or a log.
 - The helper can only read. It has two routes, a friend's own wrap and the pictures in it, and no code for messages, posting or comments.
 - It checks each Google login with Google's own keys: real, not expired, made for Kaand, and a checked Gmail. The login it gets can't open mail.
+- Cloudflare's own request log stays off (`invocation_logs = false`), because requests carry a friend's Google login and code.
 - The list holds fingerprints, not usernames or codes. Ten wrong tries lock a Gmail for an hour, and twenty lock a visitor.
 - 200 new lookups a day in all. Copies of public posts are kept for 12 hours, and thrown away after a week.
 - Captions and names are drawn as plain text, and the page runs only its own scripts.
