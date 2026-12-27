@@ -1,6 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin"><title>songs</title><style>body{font:14px monospace;background:#fff}iframe{width:240px;height:200px;border:0}</style><div id="b"></div><pre id="o"></pre><script>
-const ids=new URLSearchParams(location.search).get('ids').split(','),H='https://www.youtube-nocookie.com',got={};
-const show=()=>{o.textContent=ids.map(i=>i+' | '+JSON.stringify(got[i]||'-')).join('\n')};
-ids.forEach(i=>{const f=document.createElement('iframe');f.src=H+'/embed/'+i+'?enablejsapi=1&playsinline=1&rel=0&origin='+encodeURIComponent(location.origin);f.referrerPolicy='strict-origin-when-cross-origin';f.onload=()=>f.contentWindow.postMessage(JSON.stringify({id:i,channel:'widget',event:'listening'}),H);f.dataset.i=i;b.append(f)});
-addEventListener('message',e=>{if(e.origin!==H)return;let m;try{m=JSON.parse(e.data)}catch{return}const f=[...document.querySelectorAll('iframe')].find(f=>f.contentWindow===e.source);if(!f)return;const g=got[f.dataset.i]||={};if(m.event==='onError')g.err=m.info;const v=m.info?.videoData;if(v){g.title=v.title;g.author=v.author;g.play=v.isPlayable;g.code=v.errorCode}show()});
-</script>
