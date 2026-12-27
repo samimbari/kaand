@@ -20,7 +20,7 @@ The invite link carries a key after the `#`. The page takes it off the address b
 
 **What a friend sees:** the username, then "Buckle up" with their photo and name while everything loads (`meet()` in `docs/app.js`, `docs/ready.js`), then one button. Only their posts are a must. The 2025 numbers, brand numbers, AI lines, single pictures, the song behind it and Spotify's player each have a time limit, and the wrap opens without them. A card that can't be drawn is skipped. After that the wrap needs no signal, except for Spotify's player. A reload carries on where they were, as long as the tab stays open.
 
-**Sharing:** every card has a Share button. It hands a finished 1080 x 1920 picture to the phone's share sheet. Inside another app's browser, where there is none, the picture opens to be held and saved.
+**Sharing:** every card has a Share button, and the wrap ends on the creator card (`finale()` in `docs/app.js`), with followers, average views, engagement rate and best reel. "Open to collabs" is theirs to switch on. It hands a finished 1080 x 1920 picture to the phone's share sheet. Inside another app's browser, where there is none, the picture opens to be held and saved.
 
 **The picture under a shared link:** `docs/preview.jpg`, named in `og:image` in `docs/index.html`. WhatsApp wants the whole address there, so change it if the friends' address ever changes. Every other path in `docs` is relative, so the site works from any address the helper allows.
 
@@ -59,7 +59,8 @@ The story follows the year: an opening, four seasons with the friend's own posts
 Where to change things:
 
 - `docs/story.js`: every line on every card, the awards, and the order. Lines come in several versions, picked by the friend's numbers and username.
-- `docs/cards.js`: how the cards look.
+- `docs/engage.js`: the engagement rate, what a usual reel gets, and the best time to post, in Indian time. Each one hides when it is weak, rests on too few posts, or could be luck. Hidden likes are left out, never counted as zero.
+- `docs/cards.js`: how the cards look. A card says large what it shows, their own photos change on the beat behind it, and after about a second the answer lands. `HUSH` sets how long.
 - `docs/scroll.js`: how the wrap scrolls. `docs/player.js` shows one card for sharing.
 - `docs/stats.js`: the numbers and the questions. Posts about loss, illness or a breakup are never quoted, joked about or asked about (`TENDER`).
 - `docs/songs.js`: the song behind the scroll, and one to suggest with each card. `docs/gift.js`: the song dedicated to each friend at the end.
@@ -68,7 +69,7 @@ Where to change things:
 - `docs/sky.js`: how the background moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=27`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=28`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
