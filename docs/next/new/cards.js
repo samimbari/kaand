@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=207';
-import { CREDIT } from './name.js?v=207';
-import { TRACK } from './songs.js?v=207';
-import { OBJECT, MADE, solid } from './objects.js?v=207';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=207';
-import { story, spread, pictured } from './story.js?v=207';
+import { MON, tender, said } from './stats.js?v=208';
+import { CREDIT } from './name.js?v=208';
+import { TRACK } from './songs.js?v=208';
+import { OBJECT, MADE, solid } from './objects.js?v=208';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=208';
+import { story, spread, pictured } from './story.js?v=208';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -221,7 +221,7 @@ const DRAW = {
     x.step('bloom', 540, y, { own: read }); const g = x.createRadialGradient(540, y, 0, 540, y, 300); [[0, '99'], [.38, '66'], [.6, '26'], [1, '00']].forEach(([t, a]) => g.addColorStop(t, '#ff7a4c' + a)); x.fillStyle = g; x.fillRect(240, y - 300, 600, 600);
     x.step('pop', 540, y, { own: read }); dot(x, 540, y, R, '#ffc9a0'); x.save(); x.beginPath(); x.arc(540, y, R - 6, 0, 7); x.clip(); if (p) cover(x, p, 540 - R, y - R, 2 * R, 2 * R); else { const q = x.createLinearGradient(540 - R, y - R, 540 + R, y + R); q.addColorStop(0, '#d92c6e'); q.addColorStop(1, '#d64f1c'); x.fillStyle = q; x.fillRect(540 - R, y - R, 2 * R, 2 * R); x.fillStyle = T[1]; x.textAlign = 'center'; x.font = B(104); x.fillText([...String(c.to || c.by)][0].toUpperCase(), 540, y + 37); } x.restore();
     y += R + 40; put(x, c.kicker, y, F, 46, '#ffd9b8', { ...mid, w: 940, max: 1, o: { own: read + .15 } }); y += 60 + 56;
-    f.L.forEach((l, i) => { const Y = y + f.size * .8 + i * f.size * lh; x.step('spark', 540, Y, { own: COMES(i) / SLOW }); x.font = B(f.size); x.textAlign = 'center'; x.fillStyle = '#ffeeda'; if (live) x.room(540 - x.measureText(l).width / 2 - 40, Y - f.size - 30, x.measureText(l).width + 80, f.size * 1.5 + 50); x.shadowColor = '#ff8f5acc'; x.shadowBlur = 34; x.fillText(l, 540, Y); x.shadowBlur = 0; x.shadowColor = '#0000'; }); y += q + 26;
+    f.L.forEach((l, i) => { const Y = y + f.size * .8 + i * f.size * lh; x.step('spark', 540, Y, { own: COMES(i) / SLOW }); x.font = B(f.size); x.textAlign = 'center'; x.fillStyle = '#ffeeda'; if (live) x.room(540 - x.measureText(l).width / 2 - 90, Y - f.size - 80, x.measureText(l).width + 180, f.size * 1.4 + 160); x.shadowColor = '#ff8f5a99'; x.shadowBlur = 30; x.fillText(l, 540, Y); x.shadowBlur = 0; x.shadowColor = '#0000'; }); y += q + 26;
     put(x, c.author, y, F, 44, '#ffb48c', { ...mid, max: 1, o: { own: read + .4 } }); y += 56 + 76;
     x.step('bloom', 540, y + 50, { own: read + 1 }); halo(x, 540, y + 50, 420, .4); put(x, c.line, y, B, 112, '#ffd9b8', { ...mid, w: 900, max: 1, kind: 'after', o: { own: read + 1 } }); y += 140;
     if (c.after) { put(x, c.after, y, F, 46, T[1], { ...mid, w: 940, max: 1, kind: 'after', o: { own: read + 1.5 } }); y += 74; } put(x, c.by, y, F, 40, T[1], { ...mid, max: 1, kind: 'after', o: { own: read + 1.8, land: 1 }, alpha: .75 }); },
