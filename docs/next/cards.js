@@ -1,7 +1,7 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: one flat colour, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON } from './stats.js?v=3';
-import { story, spread, pictured } from './story.js?v=3';
+import { MON } from './stats.js?v=4';
+import { story, spread, pictured } from './story.js?v=4';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `600 ${s}px "Funnel Display",system-ui,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;

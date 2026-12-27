@@ -1,6 +1,6 @@
 # Kaand
 
-Show me your kaand. A year wrap for a small circle of friends. Log in with Google, prove which Instagram is yours, or just answer seven taps, and get judged one animated card at a time. Every card can be shared to an Instagram story as a photo or a video with music.
+Show me your kaand. A year wrap for a small circle of friends. Log in with Google, prove which Instagram is yours, and scroll through your year, or just answer seven taps. Every card can be shared to an Instagram story as a photo or a video with music.
 
 The site is the `docs` folder: plain files, no build step.
 
@@ -30,7 +30,17 @@ A login switches itself on when its line in `docs/config.js` is filled in. Until
 
 A card appears only when there is something real for it: at least three orders or rides, some posts, a connected Spotify. With Instagram connected, apps a friend doesn't use are left out and never asked about. Without it, the taps fill the story, and a "never" leaves that card out.
 
-The story is short on purpose. `RESTING` in `docs/app.js` lists the cards that are switched off; take a name out and that card and its question come back.
+The story follows the year: an opening, four seasons with the friend's own posts, the quiet stretch and the comeback, the numbers, their words, a box of awards, a countdown to their top post, the verdict and a last letter. More posts make a longer story, and one post still makes a whole one. With Instagram, every question has a real answer in that friend's own posts.
+
+Where to change things:
+
+- `docs/story.js`: every line on every card, the awards, and the order. Lines come in several versions, picked by the friend's numbers and username.
+- `docs/cards.js`: how the cards look.
+- `docs/scroll.js`: how the wrap scrolls. `docs/player.js` shows one card for sharing.
+- `docs/stats.js`: the numbers and the questions. Posts about loss, illness or a breakup are never quoted, joked about or asked about (`TENDER`).
+- `docs/songs.js`: the songs.
+
+After changing a file in `docs`, raise the number in every `?v=4`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
@@ -91,7 +101,7 @@ What keeps it safe:
 
 ## Music
 
-`docs/music.js` plays original dhol, tumbi, harmonium, bansuri and string grooves. Nothing is a film recording or tune. Each card also names a real song to add with Instagram's music sticker.
+Kaand plays no sound. Famous recordings need a licence, and Spotify, YouTube and Apple don't allow their free players behind a story like this one: Spotify forbids pairing its songs with pictures and quizzes, YouTube wants its video in plain view, and Apple's clips are only for selling the song. So the page offers a few Hindi songs that open in Spotify and keep playing behind the scroll, and names one for each card, to add with Instagram's music sticker. `docs/songs.js` holds both lists.
 
 ## Run it on a computer
 

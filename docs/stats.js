@@ -25,6 +25,40 @@ export function bodyClock(P) {
   const hour = [mid, (mid + 23) % 24, (mid + 1) % 24].sort((a, b) => by[b] - by[a])[0], share = f => Math.round(P.filter(f).length / n * 100); let part = PART(hour); const mine = P.filter(p => PART(p.d.getHours()) === 'work'); if (part === 'work' && mine.filter(working).length / mine.length < .6) part = 'weekend'; // nobody's boss minds a Sunday
   return { hour, part, share: share(part === 'weekend' ? p => !working(p) : part === 'work' ? p => working(p) && PART(p.d.getHours()) === 'work' : p => PART(p.d.getHours()) === part) };
 }
+// Posts about loss, illness or a breakup are never quoted, joked about or asked about. When in doubt, a caption counts as one
+const TENDER = /\b(r\.?i\.?p|rest in (peace|power)|passed away|gone too soon|in (loving )?memory|(miss|missing) (you|u|him|her|them|nana|nani|dada|dadi|dida|baba|maa?|papa)|condolences?|funeral|om shanti|hospital|surgery|chemo|cancer|depress(ed|ion|ing)|anxiety|panic attack|therapy|break ?up|broke up|heart ?break|heartbroken|my ex|divorce|lost (my|our|him|her|you)|death|died|grie(f|ving)|mourn(ing)?|goodbye forever|suicid\w*|alvida|shraddhanjali)\b|[\u{1F54A}\u{1F494}\u{26B0}\u{1FAA6}\u{1F940}]|श्रद्धांजलि|শ্রদ্ধাঞ্জলি/iu;
+export const tender = c => TENDER.test(String(c));
+const median = a => { const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return b.length ? b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2 : 0; };
+export const said = p => p.caption.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/\s+/g, ' ').trim(); // the caption without its hashtags
+export const season = d => [0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3][d.getMonth()]; // winter, summer, monsoon and the last three months, the way a year goes in India
+// what people write about, found by plain words in their own captions
+const TOPICS = { chai: /\b(chai|tea|coffee|cha|cappuccino|latte|filter kaapi)\b|[☕🍵🧋]/iu, food: /\b(food|biryani|momos?|pizza|lunch|dinner|breakfast|khana|dosa|pakoda|phuchka|golgappa|pani ?puri|dessert|cake|maggi|parathas?|foodie)\b|[🍜🍕🍔🍰🍛🥘🍝]/iu, sky: /\b(sunset|sunrise|golden hour|sky|clouds?|moon)\b|[🌅🌇🌄🌙]/iu, trip: /\b(trip|travel\w*|mountains?|hills?|beach|road ?trip|pahad|flight|train|airport|wander\w*|vacation|holiday)\b|[⛰🏔🏖✈🚆]/iu, rain: /\b(rain\w*|monsoon|baarish|barish|petrichor)\b|[🌧☔]/iu, gang: /\b(friends?|besties?|yaar|dost\w*|gang|squad|the (girls|boys))\b/iu, sleep: /\b(sleep\w*|nap|tired|neend|insomnia)\b|[😴💤]/iu, work: /\b(work|office|deadlines?|meetings?|monday)\b/iu, home: /\b(home|ghar)\b|🏡/iu, pets: /\b(dogs?|doggo|puppy|pup|cats?|kitten|billi)\b|[🐶🐱🐕🐈🐾]/iu };
+function deeper(s, P) { // the parts of the year that make a story
+  const n = P.length, day = d => dayNo(d) - dayNo(new Date(2026, 0, 1)) + 1, liked = P.filter(p => p.likes != null), L = liked.map(p => p.likes);
+  s.usual = median(L); s.hiddenLikes = n - liked.length; s.openDay = day(P[0].d); s.months = s.byMonth.filter(Boolean).length; s.daysOn = Object.keys(s.cal).length;
+  s.every = n > 1 ? Math.round((dayNo(P.at(-1).d) - dayNo(P[0].d)) / (n - 1)) : 0; s.seasons = [0, 1, 2, 3].map(k => P.filter(p => season(p.d) === k));
+  s.back = s.gapTo ? P.find(p => dayNo(p.d) === s.gapTo) : null; const vs = P.filter(p => p.views != null); s.views = vs.length ? sum(vs.map(p => p.views)) : null;
+  // these come only if the helper sends them. Without them the cards are left out
+  s.slides = sum(P.map(p => p.slides || 0)) || null; s.reposted = [...P].filter(p => p.reposts > 0).sort((a, b) => b.reposts - a.reposts)[0] || null;
+  s.ranked = s.likes > 0 ? [...liked].sort((a, b) => b.likes - a.likes || b.comments - a.comments) : [];
+  s.bestX = s.usual >= 5 && n > 4 && s.best.likes != null ? Math.round(s.best.likes / s.usual * 10) / 10 : 0;
+  const quiet = P.filter(p => !tender(p.caption)), late = quiet.filter(p => p.d.getHours() < 5), at = p => p.d.getHours() * 60 + p.d.getMinutes(); s.latest = late.sort((a, b) => at(b) - at(a))[0] || null; s.lateN = P.filter(p => p.d.getHours() < 5).length;
+  s.double = null; P.forEach((p, i) => { const m = i ? Math.round((p.d - P[i - 1].d) / 6e4) : 1e9; if (m >= 0 && m < 60 && (!s.double || m < s.double.min)) s.double = { min: Math.max(1, m), post: p }; });
+  // liked far less than usual, and old enough to have had its chance
+  const old = quiet.filter(p => p.likes != null && dayNo(P.at(-1).d) - dayNo(p.d) > 10).sort((a, b) => a.likes - b.likes)[0]; s.gem = n > 7 && s.usual >= 10 && old && old.likes < s.usual * .6 ? old : null;
+  s.byType = ['photo', 'album', 'reel'].map(t => { const g = liked.filter(p => p.type === t); return { t, n: P.filter(p => p.type === t).length, avg: g.length > 2 ? Math.round(sum(g.map(p => p.likes)) / g.length) : null }; }).filter(x => x.avg != null).sort((a, b) => b.avg - a.avg);
+  // words
+  const caps = quiet.map(p => ({ p, x: said(p), k: wordsIn(said(p)).length })).filter(c => c.x); s.quotes = caps; s.short = caps.filter(c => c.k > 0).sort((a, b) => a.k - b.k || a.x.length - b.x.length)[0] || null;
+  const once = f => count(P.flatMap(p => [...new Set(f(p))])); s.tag = once(p => (p.caption.match(/#[\p{L}\p{N}_]+/gu) || []).map(t => t.toLowerCase()))[0] || null;
+  s.mention = count(quiet.flatMap(p => [...new Set((p.caption.match(/@[a-z0-9._]+/gi) || []).map(m => m.toLowerCase().replace(/\.+$/, '')))])).filter(m => m[0].length > 2 && m[0] !== '@' + s.me.username.toLowerCase())[0] || null;
+  s.topic = Object.entries(TOPICS).map(([k, r]) => [k, caps.filter(c => r.test(c.x)).length]).sort((a, b) => b[1] - a[1]).filter(t => t[1] > 2)[0] || null;
+  // a poem made of their own short captions, in the order they were posted
+  const seen = new Set(), short = caps.filter(c => { const k = c.x.toLowerCase(); return c.k > 1 && c.k < 9 && c.x.length < 46 && !/https?:|@/.test(c.x) && !seen.has(k) && seen.add(k); }), q = short.length / 4; s.poem = short.length > 3 ? [0, 1, 2, 3].map(i => short[Math.floor(i * q + q / 2)]) : null;
+  s.turn = null; if (n > 9) { // the biggest honest change between the two halves
+    const a = P.slice(0, n >> 1), b = P.slice(n >> 1), avg = l => Math.round(sum(l.map(p => wordsIn(said(p)).length)) / l.length), pc = (l, f) => Math.round(l.filter(f).length / l.length * 100), wa = avg(a), wb = avg(b), ra = pc(a, p => p.type === 'reel'), rb = pc(b, p => p.type === 'reel'), na = pc(a, p => p.d.getHours() >= 22 || p.d.getHours() < 5), nb = pc(b, p => p.d.getHours() >= 22 || p.d.getHours() < 5), ma = median(a.filter(p => p.likes != null).map(p => p.likes)), mb = median(b.filter(p => p.likes != null).map(p => p.likes));
+    const c = [[ma >= 5 && mb / ma >= 1.4 ? mb / ma : 0, { k: 'likes', a: Math.round(ma), b: Math.round(mb) }], [Math.max(wa, wb) > 3 ? Math.max(wa, wb) / Math.max(1, Math.min(wa, wb)) * .9 : 0, { k: 'words', a: wa, b: wb }], [Math.abs(ra - rb) >= 25 ? 1 + Math.abs(ra - rb) / 40 : 0, { k: 'reels', a: ra, b: rb }], [Math.abs(na - nb) >= 25 ? 1 + Math.abs(na - nb) / 40 : 0, { k: 'night', a: na, b: nb }]].sort((x, y) => y[0] - x[0])[0]; if (c[0] >= 1.4) s.turn = c[1]; }
+}
+const wordsIn = c => c.toLowerCase().replace(/@[a-z0-9._]+/g, ' ').match(/[\p{L}\p{M}'’]+/gu) || [];
 export function analyse(data, now = new Date()) {
   const me = data.me.username.toLowerCase();
   const P = data.media.map(m => ({ ...m, d: when(m.t) })).filter(m => m.d.getFullYear() === 2026).sort((a, b) => a.d - b.d);
@@ -44,11 +78,11 @@ export function analyse(data, now = new Date()) {
   const max = top(Object.values(s.cal)), bd = +Object.keys(s.cal)[max]; s.busiest = { day: bd, n: s.cal[bd] };
   s.reels = P.filter(p => p.type === 'reel').length; s.albums = P.filter(p => p.type === 'album').length; s.photos = n - s.reels - s.albums;
   const liked = P.filter(p => p.likes != null); s.likes = liked.length ? sum(liked.map(p => p.likes)) : null; s.comments = sum(P.map(p => p.comments));
-  s.best = [...P].sort((a, b) => (b.likes ?? 0) + b.comments * 3 - (a.likes ?? 0) - a.comments * 3)[0];
+  s.best = [...P].sort((a, b) => (b.likes ?? -1) - (a.likes ?? -1) || b.comments - a.comments)[0];
   s.talked = [...P].sort((a, b) => b.comments - a.comments)[0];
   // captions
-  const caps = P.map(p => p.caption.replace(/#[\p{L}\p{N}_]+/gu, '').trim()), words = c => c.toLowerCase().match(/[\p{L}\p{M}']+/gu) || [];
-  const wc = caps.map(c => words(c).length); s.words = Math.round(sum(wc) / n * 10) / 10; s.blank = caps.filter(c => !c).length;
+  const caps = P.map(p => tender(p.caption) ? '' : said(p)), words = wordsIn;
+  const wc = caps.map(c => words(c).length); s.words = Math.round(sum(wc) / n * 10) / 10; s.blank = P.filter(p => !said(p)).length;
   const li = top(wc); s.longest = { words: wc[li], text: caps[li], post: P[li] };
   s.emoji = count(caps.flatMap(emojis)); s.emojiTotal = sum(s.emoji.map(e => e[1]));
   s.word = count(caps.flatMap(c => [...new Set(words(c))]).filter(w => w.length > 2 && !STOP.has(w))).filter(w => w[1] > 1)[0] || null;
@@ -62,16 +96,17 @@ export function analyse(data, now = new Date()) {
   s.replies = sum(all.map(c => c.r.filter(r => r.u.toLowerCase() === me).length)); s.replyRate = others.length ? Math.round(others.filter(c => c.r.some(r => r.u.toLowerCase() === me)).length / others.length * 100) : 0;
   const first = {}; P.forEach(p => { const f = p.list.filter(c => c.u && c.u.toLowerCase() !== me).sort((a, b) => when(a.t) - when(b.t))[0]; if (f) (first[f.u] ||= []).push((when(f.t) - p.d) / 6e4); });
   const ff = Object.entries(first).sort((a, b) => b[1].length - a[1].length)[0]; s.first = ff && ff[1].length > 1 ? { u: ff[0], n: ff[1].length, min: Math.max(1, Math.round(ff[1].sort((a, b) => a - b)[ff[1].length >> 1])) } : null;
-  s.type = kind(s); return s;
+  deeper(s, P); s.type = kind(s); return s;
 }
 
 const TYPES = [
-  ['The Beautiful Ghost', 'Last Seen Recently', 'Mystery', 'You post rarely, so every post is an event. People gasp a little.', s => Math.max(s.gap / 75, s.n < 9 ? 1.1 : 0)],
+  ['The Beautiful Ghost', 'Last Seen Recently', 'Mystery', 'You post rarely, so every post is an event. People gasp a little.', s => s.n < 9 ? 1.1 : s.every / 24],
+  ['The Comeback Kid', 'The Second Half', 'Drama', 'You took your time, and you came back as yourself. Best entry of the year.', s => s.gapTo ? s.gap / 65 : 0],
   ['The Photo Dumper', 'Swipe for More', 'Epic in ten slides', 'You have never met a moment that fits in one picture, and we are glad.', s => s.albums / s.n / .5],
   ['The Director', 'Reel Life', 'Musical', 'Life gives you footage and you give it a soundtrack. The rest of us just live here.', s => s.reels / s.n / .5],
   ['The Night Shift', 'After Dark', 'After-hours drama', 'Your best ideas arrive when everyone sensible is asleep.', s => s.late / 42],
   ['The Novelist', 'Caption Continues', 'Literary drama', 'Other people write captions. You write chapters, and we read them.', s => s.words / 26],
-  ['The Enigma', 'No Caption Needed', 'Silent film', 'You explain nothing. It somehow makes everything cooler.', s => s.n > 5 ? (s.blank / s.n) / .5 : 0],
+  ['The Quiet One', 'No Caption Needed', 'Silent film', 'You explain nothing. It somehow makes everything cooler.', s => s.n > 5 ? (s.blank / s.n) / .5 : 0],
   ['The Main Character', 'Another One', 'Franchise', 'You showed up all year, and the feed was better for it.', s => s.n / 85],
   ['The Comment Magnet', 'Comments Section', 'Ensemble comedy', 'People don’t just like your posts. They pull up a chair.', s => s.comments / s.n / 18],
   ['The Emoji Poet', 'Lost in Translation, Found in Emoji', 'Experimental', 'You say in one tiny face what others need a paragraph for.', s => s.emojiTotal / s.n / 3.2],
@@ -79,14 +114,26 @@ const TYPES = [
 export const kind = s => { const t = TYPES.map(t => [t[4](s), t]).sort((a, b) => b[0] - a[0])[0][1]; return { name: t[0], film: t[1], genre: t[2], line: t[3] }; };
 
 const mix = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const time = d => (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, 0) + (d.getHours() < 12 ? ' AM' : ' PM');
+export const date = d => d.getDate() + ' ' + MON[d.getMonth()];
+const oclock = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+/* questions with a real answer in this person's own posts. `at` is the card that shows the answer, so the question comes right before it */
 export function quiz(s, r = Math.random) {
-  const Q = [], near = (v, k) => { const o = new Set([v]); for (const f of mix([.5, .7, 1.4, 1.8, 2.3], r)) { if (o.size === 3) break; const x = Math.max(1, Math.round(v * f)); if (x !== v) o.add(x); } for (let i = 1; o.size < 3; i++) o.add(v + i * 2); return mix([...o], r).map(x => [k(x), x === v]); };
-  const add = (q, opts, tell) => { if (opts.length > 1) Q.push({ q, opts, tell }); };
-  add('How many times did you post in 2026?', near(s.n, x => x + (x === 1 ? ' post' : ' posts')), `It was ${s.n}.`);
-  if (s.gap > 6) add('What was your longest disappearance?', near(s.gap, x => x + ' days'), `You vanished for ${s.gap} days.`);
-  if (s.fans.length > 2) add('Who commented on you the most?', mix(s.fans.slice(0, 3).map(([u, c], i) => ['@' + u, c === s.fans[0][1]]), r), `@${s.fans[0][0]}, ${s.fans[0][1]} times.`);
-  if (s.emoji.length > 2) add('Which emoji carried your captions?', mix(s.emoji.slice(0, 3).map(([e, c]) => [e, c === s.emoji[0][1]]), r), `${s.emoji[0][0]}, used ${s.emoji[0][1]} times.`);
-  if (s.n > 5) { const m = s.byMonth, best = m[s.peakMonth]; add('Which month did you post most?', mix([s.peakMonth, ...mix([...Array(12).keys()].filter(i => m[i] < best), r).slice(0, 2)], r).map(i => [MON[i], i === s.peakMonth]), `${MON[s.peakMonth]}, with ${best} posts.`); }
+  const Q = [], near = (v, k, least = 1) => { const o = new Set([v]); for (const f of mix([.5, .7, 1.4, 1.8, 2.3], r)) { if (o.size === 3) break; const x = Math.max(least, Math.round(v * f)); if (x !== v) o.add(x); } for (let i = 1; o.size < 3; i++) o.add(v + i * 2); return mix([...o], r).map(x => [k(x), x === v]); };
+  const add = (at, q, opts, tell, more) => { if (opts.length > 1 && new Set(opts.map(o => o[0])).size === opts.length) Q.push({ at, q, opts, tell, ...more }); };
+  const P = s.posts, liked = [...P].filter(p => p.likes != null).sort((a, b) => b.likes - a.likes), days = new Set, own = liked.filter(p => { const k = date(p.d); return !days.has(k) && days.add(k); });
+  if (own.length > 3 && own[0].likes > own[1].likes) { const top = s.ranked.slice(0, 3), rest = own.slice(1).filter(p => p.likes < own[0].likes * .85), others = rest.filter(p => !top.includes(p)), wrong = mix(others.length > 1 ? others : rest, r).slice(0, 2); if (wrong.length === 2) add('best', 'Which one did people like the most?', mix([own[0], ...wrong], r).map(p => [date(p.d), p === own[0], p.id]), `${date(own[0].d)}, with ${own[0].likes.toLocaleString('en-IN')} likes.`, { pics: true }); }
+  const cut = c => { const w = c.x.split(' '), k = Math.ceil(w.length / 2); return [w.slice(0, k).join(' '), w.slice(k).join(' ')]; }, whole = [], ends = new Set; s.quotes.filter(c => c.k > 3 && c.x.length < 70 && !/[@"“]|https?:/.test(c.x)).forEach(c => { const [a, b] = cut(c); if (b && !ends.has(b.toLowerCase())) { ends.add(b.toLowerCase()); whole.push([a, b]); } });
+  if (whole.length > 2) { const [c, x, y] = mix(whole, r); add('poem', `Finish your own caption: “${c[0]}…”`, mix([[c[1], true], [x[1], false], [y[1], false]], r), `“${c[0]} ${c[1]}”`); }
+  if (s.n > 7) { const m = s.byMonth, b = m[s.peakMonth], rest = [...Array(12).keys()].filter(i => m[i] < b); if (rest.length === 11) add('year', 'Which month did you post the most?', mix([s.peakMonth, ...mix(rest, r).slice(0, 2)], r).map(i => [MON[i], i === s.peakMonth]), `${MON[s.peakMonth]}, with ${b} posts.`); }
+  if (s.n > 2) add('numbers', 'How many times did you post in 2026?', near(s.n, x => x + (x === 1 ? ' post' : ' posts')), `It was ${s.n}.`);
+  if (s.emoji.length > 2 && s.emoji[0][1] > s.emoji[1][1]) add('emoji', 'Which emoji carried your captions?', mix(s.emoji.slice(0, 3).map(([e, c]) => [e, c === s.emoji[0][1]]), r), `${s.emoji[0][0]}, used ${s.emoji[0][1]} times.`);
+  if (s.body) { const h = s.body.hour; add('clock', 'When do you post the most?', mix([h, (h + 7) % 24, (h + 14) % 24], r).map(x => [`Around ${oclock(x)}`, x === h]), `Around ${oclock(h)}.`); }
+  if (s.latest) { const t = s.latest.d, o = m => time(new Date(+t + m * 6e4)); add('late', 'How late did you post, at your worst?', mix([[o(0), true], [o(-83), false], [o(97), false]], r), `${o(0)}, on ${date(t)}.`); }
+  if (s.gap > 9 && s.gap < 45) add('missing', 'What was your longest break from posting?', near(s.gap, x => x + ' days'), `${s.gap} days.`);
+  if (s.fans.length > 2) add('fans', 'Who commented on you the most?', mix(s.fans.slice(0, 3).map(([u, c]) => ['@' + u, c === s.fans[0][1]]), r), `@${s.fans[0][0]}, ${s.fans[0][1]} times.`);
+  if (s.longest.words > 14) add('long', 'How many words was your longest caption?', near(s.longest.words, x => x + ' words'), `${s.longest.words} words.`);
+  { const t = P[0].d, o = [t, new Date(+t - 23 * 864e5), new Date(+t + 31 * 864e5), new Date(+t + 58 * 864e5), new Date(+t - 47 * 864e5)].filter((d, i) => !i || d.getFullYear() === 2026 && d < new Date(2026, 11, 27)).slice(0, 3); add('open', s.n === 1 ? 'You posted once in 2026. When was it?' : 'When was your first post of 2026?', mix(o.map((d, i) => [date(d), !i]), r), `${date(t)}.`); }
   return Q;
 }
 
@@ -168,14 +215,21 @@ export const BINGO = ['Cancelled a plan last minute', 'Cried to one song', 'Orde
 export const RAPID = [['Chai', 'Coffee'], ['Call', 'Text only'], ['Has a plan', 'Will figure it out'], ['Leaves early', 'Last one to go']];
 export function flow(D, ids, r = Math.random) {
   const Q = {}, has = id => ids.includes(id), three = (list, i = 0) => mix(list.slice(0, 3).map((x, k) => [x, k === i]), r);
-  if (D.s?.n) quiz(D.s, r).forEach(q => { const k = /How many/.test(q.q) ? 'numbers' : /disappear/.test(q.q) ? 'missing' : /commented/.test(q.q) ? 'fans' : /emoji/.test(q.q) ? 'words' : 'year'; Q[k] = q; });
-  if (D.music?.artists.length > 2) Q.music = { q: 'Who was your number one artist?', opts: three(D.music.artists.map(a => a.name)), tell: `${D.music.artists[0].name}. As if you didn’t know.` };
+  if (D.s?.n) quiz(D.s, r).forEach(q => { Q[q.at] = q; });
+  if (D.music?.artists.length > 2) Q.music = { at: 'music', q: 'Who was your number one artist?', opts: three(D.music.artists.map(a => a.name)), tell: `${D.music.artists[0].name}. As if you didn’t know.` };
   const g = D.swiggy;
-  if (g?.dishes.length > 2 && g.dishes[0][1] > g.dishes[1][1]) Q.swiggy = { q: 'What do you order on Swiggy without even thinking?', opts: three(g.dishes.map(p => p[0])), tell: `${g.dishes[0][0]}, ${g.dishes[0][1]} times.` };
-  if (g && g.places.length > 2 && g.places[0][1] > g.places[1][1] && !Q.swiggy) Q.swiggy = { q: 'Which kitchen basically raised you this year?', opts: three(g.places.map(p => p[0])), tell: `${g.places[0][0]}, ${g.places[0][1]} times.` };
+  if (g?.dishes.length > 2 && g.dishes[0][1] > g.dishes[1][1]) Q.swiggy = { at: 'swiggy', q: 'What do you order on Swiggy without even thinking?', opts: three(g.dishes.map(p => p[0])), tell: `${g.dishes[0][0]}, ${g.dishes[0][1]} times.` };
+  if (g && g.places.length > 2 && g.places[0][1] > g.places[1][1] && !Q.swiggy) Q.swiggy = { at: 'swiggy', q: 'Which kitchen basically raised you this year?', opts: three(g.places.map(p => p[0])), tell: `${g.places[0][0]}, ${g.places[0][1]} times.` };
   const out = [], silly = k => out.push({ kind: 'ask', key: k, q: SILLY[k][0], opts: SILLY[k][1].map(o => [o, null]) });
   ids.forEach(id => { if (TAPS[id]) out.push({ kind: 'oath', key: TAPS[id][0], q: TAPS[id][1], opts: TAPS[id][2].map(o => [o[0], null]) }); if (id === 'line') silly('line'); if (id === 'bingo') out.push({ kind: 'multi', key: 'bingo', q: 'Tap everything you did in 2026', opts: BINGO.map(o => [o, null]) }); if (id === 'rapid') RAPID.forEach((o, k) => out.push({ kind: 'quick', key: 'r' + k, q: k ? 'Quick, pick one' : 'Rapid fire. Don’t think', opts: o.map(x => [x, null]) })); if (id === 'report') ['money', (has('evidence') || has('credits')) && 'villain', (has('flags') || has('credits')) && 'prop'].filter(Boolean).forEach(silly); if (id === 'credits') silly('sequel'); if (Q[id]) out.push({ kind: 'guess', ...Q[id] }); if (has(id)) out.push({ kind: 'card', id }); });
   return out;
+}
+/* the whole story for someone with Instagram: the cards, with a few questions about real facts in between, each right before its answer and never two close together */
+const FIRST = ['best', 'poem', 'numbers', 'year', 'emoji', 'clock', 'late', 'missing', 'music', 'open', 'swiggy', 'long', 'fans'];
+export function factual(D, ids, r = Math.random) {
+  const F = flow(D, ids, r).filter(x => x.kind === 'card' || x.kind === 'guess'), n = D.s.n, most = n === 1 ? 1 : n < 7 ? 3 : 6, at = [], pos = q => ids.indexOf(q.at);
+  F.filter(x => x.kind === 'guess').sort((a, b) => FIRST.indexOf(a.at) - FIRST.indexOf(b.at)).forEach(q => { if (at.length < most && at.every(k => Math.abs(pos(k) - pos(q)) > 2)) at.push(q); });
+  return F.filter(x => x.kind === 'card' || at.includes(x));
 }
 // verdicts for people who only tapped: the strongest answer wins
 const TAPPED = [
