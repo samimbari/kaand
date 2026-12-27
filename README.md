@@ -110,3 +110,10 @@ Kaand plays no sound. Famous recordings need a licence, and Spotify, YouTube and
 ## Privacy
 
 Logins stay in the browser tab, and the Google and Snapchat logins are dropped as soon as they have been read. The Instagram helper keeps a copy of the public posts it looked up for up to a week. Nothing is sent anywhere else.
+
+## Two extra things the cards can show
+
+Both are optional, and the wrap is whole without them.
+
+- `note`, next to `me` and `media` in the helper's answer: Sam's line for that friend, plain text. It becomes the last screen, and it is never among the cards to share.
+- `last`, the same friend's 2025 up to today's date: `{ posts, reels, days, likes, comments, views }`. The first three are counts. The others are medians for one post, `views` over reels only, and `null` when there are fewer than 5 to go by. It can come in the same answer, or later from `lastYear()` in `docs/connect.js`, a promise for that object or `null`. The screens about growth then show 2025 against 2026, and only what went up. Without it they show the start of 2026 against the end.
