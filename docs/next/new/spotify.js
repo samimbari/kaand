@@ -19,7 +19,7 @@ export function place(box) {
 export function unfold(box, ms = 1300) {
   const $ = q => box.querySelector(q), s = $('.sgdark'), pic = $('.sgpic'), ring = $('.logo .glow1'), wide = s.far * 1.04 || 9, T = { duration: ms, delay: 380, fill: 'both', easing: 'cubic-bezier(.5,0,.2,1)' }, from = e => +getComputedStyle(e).opacity;
   box.querySelectorAll('.aura,.wv').forEach(e => e.animate([{ opacity: from(e) }, { opacity: 0 }], { duration: 420, fill: 'both' })); s.animate([{ opacity: .004 }, { opacity: 1 }], { duration: 240, fill: 'both', easing: 'ease-out' }); $('.disc').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 620, delay: 260, fill: 'both', easing: 'ease-in-out' });
-  pic.animate([{ opacity: .004 }, { opacity: 1 }], { duration: 60, delay: 240, fill: 'both' }); pic.animate([{ transform: 'translateY(84px) scale(1.1)' }, { transform: 'none' }], { ...T, duration: ms + 500, easing: 'cubic-bezier(.35,0,.15,1)' });
+  pic.animate([{ opacity: .004 }, { opacity: 1 }], { duration: 60, delay: 240, fill: 'both' }); pic.animate([{ transform: 'translateY(56px) scale(1.3)' }, { transform: 'none' }], { ...T, duration: ms + 500, easing: 'cubic-bezier(.35,0,.15,1)' });
   ring.animate([{ transform: 'none' }, { transform: `scale(${wide})` }], T); ring.animate([{ opacity: 1 }, { opacity: 1, offset: .22 }, { opacity: 0, offset: .72 }, { opacity: 0 }], { ...T, easing: 'linear' }); s.animate([{ transform: 'none' }, { transform: `scale(${wide})` }], T).onfinish = () => s.remove();
 }
 /* what stands under the player: nothing while the song starts by itself, or what to do when this phone wants a tap on the player first */
