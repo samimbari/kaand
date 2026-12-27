@@ -1,18 +1,18 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=26';
-import { story, facts, withSong, pictured } from './story.js?v=26';
-import { gift } from './gift.js?v=26';
-import { games } from './flags.js?v=26';
-import { PLACES, clean } from './words.js?v=26';
-import { sound } from './sound.js?v=26';
-import { within, nap, again, called, stock } from './ready.js?v=26';
-import { sample } from './sample.js?v=26';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=26';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=26';
-import * as helper from './connect.js?v=26'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=26';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=27';
+import { story, facts, withSong, pictured } from './story.js?v=27';
+import { gift } from './gift.js?v=27';
+import { games } from './flags.js?v=27';
+import { PLACES, clean } from './words.js?v=27';
+import { sound } from './sound.js?v=27';
+import { within, nap, again, called, stock } from './ready.js?v=27';
+import { sample } from './sample.js?v=27';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=27';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=27';
+import * as helper from './connect.js?v=27'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=27';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=26';
-import { play, photo, give, canShare } from './player.js?v=26';
+import { scroll, NOTE } from './scroll.js?v=27';
+import { play, photo, give, canShare } from './player.js?v=27';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -146,7 +146,7 @@ function pictures(store = null) {
 const main = () => cards.find(c => c.extra) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (cards.some(c => c.extra) ? 'my story card' : 'my verdict');
 /* a card's picture is made while she looks at it, so it is there when she taps: iPhones refuse to share something that takes long after the tap */
 const shelf = new Map; const shoot = c => { if (!shelf.has(c)) { if (shelf.size > 7) shelf.delete(shelf.keys().next().value); const o = { file: null }; o.job = art.ahead([c]).then(() => photo(c, cards.indexOf(c))).then(f => o.file = f); o.job.catch(() => shelf.delete(c)); shelf.set(c, o); } return shelf.get(c); };
-async function share(c, b) { const o = shoot(c), was = 'Share'; if (!o.file) { b.textContent = 'One moment'; try { await o.job; } catch { b.textContent = was; return; } } const r = await give([o.file]); if (r) count('share', c.id); b.textContent = r === null ? 'Ready. Tap again' : was; }
+async function share(c, b) { const o = shoot(c), round = b.querySelector('span'), t = round || b, was = 'Share'; if (!o.file) { t.textContent = round ? 'Wait' : 'One moment'; try { await o.job; } catch { t.textContent = was; return; } } const r = await give([o.file]); if (r) count('share', c.id); t.textContent = r === null ? round ? 'Tap again' : 'Ready. Tap again' : was; }
 const BEST = () => `${canShare ? 'Share' : 'Save'} my best ${best().length}`, best = () => ['proud', 'verdict', 'became1', 'beat', 'rewind', 'best'].map(id => cards.find(c => c.id === id)).filter(Boolean).slice(0, 5);
 async function results(stop) {
   const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => !!b.extra - !!a.extra), gifts = keep.filter(c => c.extra), rest = keep.filter(c => !c.extra), tile = c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`; pack = vf = null;
