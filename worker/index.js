@@ -1,6 +1,6 @@
 // Kaand's helper, a small Cloudflare Worker. A friend logs in with Google. This checks that login with Google's own keys, and opens a wrap only when the Gmail, the Instagram username they type and the code they were mailed all match one friend on the owner's list. Then it returns that one person's public 2026 posts.
 // Posts come from Meta's Business Discovery through one connected account. It works for creator and business accounts, and gives posts and counts, never comments or messages.
-// There are four routes: /wrap (a Google login in, that friend's public fields out), /past (a ticket from /wrap in, that friend's 2025 in six numbers out), /jokes (the same ticket in, a few lines about that friend out) and /img (pictures this helper handed out itself). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
+// There are five routes: /wrap (a Google login in, that friend's public fields out), /past (a ticket from /wrap in, that friend's 2025 in six numbers out), /jokes (the same ticket in, a few lines about that friend out), /brands (the same ticket in, six known brands' public numbers out) and /img (pictures this helper handed out itself). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
 // Settings: SITE (e.g. https://name.github.io/kaand/), GOOGLE_CLIENT_ID, IG_ID (the connected Instagram account's number), DAILY (new lookups a day, 200 if left out).
 // CODE_CHECK: leave it out, and friends need their code. Only the exact word off turns the check off, and then only OWNER's Gmail gets in.
 // A test link, for the owner alone: a row called test in the store holds a key's fingerprint and the time it dies. Whoever has the key gets in without Google, for TESTS wraps an hour, and only while CODE_CHECK is off. Delete the row, or switch the check on, and the link is dead.
@@ -122,6 +122,18 @@ async function past(env, name, zone, later) {
   const o = { posts: S.length, reels: R.length, days: new Set(S.map(m => new Date(m.t + off).toISOString().slice(0, 10))).size, likes: mid(S.map(m => m.like_count)), comments: mid(S.map(m => m.comments_count)), views: mid(R.map(m => m.view_count)) };
   later(env.WRAPS.put(key, JSON.stringify(o), { expirationTtl: 43200 })); later(env.WRAPS.put('use', JSON.stringify({ log: book.log, until: book.until, used: book.used }), { expirationTtl: 2 * 86400 })); return o;
 }
+// six known brands, for the card that sets a friend's best reel beside a brand's. The list is fixed here and no request can name another account. Each is on the brand's own website, or gives that website on its profile. Cloudflare's clock calls refresh() every ten minutes. It reads one brand at most, once a day each, and only when friends have left plenty of room and nobody is loading a wrap
+export const BRANDS = { food: ['zomato', 'Zomato'], gym: ['wearecult', 'Cult'], fashion: ['myntra', 'Myntra'], makeup: ['mynykaa', 'Nykaa'], travel: ['makemytrip', 'MakeMyTrip'], films: ['netflix_in', 'Netflix India'] };
+export async function refresh(env) {
+  if (!env.IG_TOKEN || !env.WRAPS) return; const now = Date.now(), row = await env.WRAPS.get('brands', 'json').catch(() => null) || {}, due = k => Math.max((row[k]?.at || 0) + 24 * HOUR, (row[k]?.no || 0) + 3 * HOUR), key = Object.keys(BRANDS).filter(k => due(k) <= now).sort((a, b) => due(a) - due(b))[0]; if (!key) return;
+  await reread(env); const L = Object.values(book.log); if (L.reduce((n, [t, c]) => n + (t > now - HOUR && t <= now ? c : 0), 0) > (+env.ROOM || 150) / 3 || book.used > 30 && L.some(([t]) => t > now - HOUR) || book.until > now || L.some(([t, , w]) => w === 1 && t > now || t > now - 3e5 && w !== 2)) return;
+  const [user, name] = BRANDS[key], P = [], start = Date.UTC(2025, 11, 31, 18, 30) / 1000, end = Date.UTC(2026, 11, 31, 18, 30) / 1000; let me = null, next = '', calls = 0, size = 500; // the year in India
+  do try { calls++; const b = await ask(env, user, `${me ? '' : 'name,website,followers_count,'}media.since(${start}).until(${end}).limit(${size})${next ? `.after(${next})` : ''}{timestamp,media_type,media_product_type,like_count,comments_count,view_count,permalink}`), got = b.media?.data || []; me ||= b; P.push(...got); next = got.length ? String(b.media?.paging?.cursors?.after || '') : ''; if (!/^[\w=.-]*$/.test(next)) next = ''; }
+  catch (e) { if ([4, 17, 32, 613].includes(e.code)) book.until = clear(now + 9e5); if (!stop(e) && size > 100) { size = 100; continue; } console.log('brand failed', key, +e.code || 0, +e.sub || 0); P.length = 0; break; } while ((next || !me) && calls < 6);
+  const num = x => Number.isFinite(x) ? x : null, R = P.filter(m => (m.media_product_type === 'REELS' || m.media_type === 'VIDEO') && m.view_count > 0), top = me?.followers_count > 1e5 && R.sort((a, b) => b.view_count - a.view_count)[0]; // a real brand has the followers: a name that changed hands doesn't
+  row[key] = top ? { at: now, name, user, site: String(me.website || '').slice(0, 200), followers: num(me.followers_count), reels: R.length, from: next ? P.at(-1).timestamp : null, best: { t: top.timestamp, views: top.view_count, likes: num(top.like_count), comments: num(top.comments_count), link: /^https:\/\/www\.instagram\.com\/[\w./-]+$/.test(top.permalink) ? top.permalink : null } } : { ...row[key], no: now };
+  book.log['b' + key] = [now, Math.max(calls, Math.ceil(P.length / 100)), 2]; await env.WRAPS.put('brands', JSON.stringify(row)); await env.WRAPS.put('use', JSON.stringify({ log: book.log, until: book.until, used: book.used }), { expirationTtl: 2 * 86400 });
+}
 const ticket = async (env, name, end) => `${end}.${await hmac('past' + env.IG_TOKEN, end + '|' + name)}.${name}`;
 const holder = async (env, t) => { const [, end, , who] = String(t || '').match(/^(\d{13})\.([0-9a-f]{64})\.([a-z0-9._]{1,30})$/) || []; return env.IG_TOKEN && env.WRAPS && end && same(t, await ticket(env, who, end)) && +end >= Date.now() ? who : ''; }; // the friend a ticket names, or ''. Only this helper can write one
 const saved = async (env, who) => { const k = 'w2:' + who; let w = memory.get(k); if (!w && (w = await env.WRAPS.get(k, 'json').catch(() => null))) memory.set(k, w); return w; };
@@ -132,7 +144,7 @@ async function answer(req, env, ctx) {
   const u = new URL(req.url), site = new URL(env.SITE).origin, H = { ...SAFE, 'Access-Control-Allow-Origin': site, Vary: 'Origin' }, say = (o, status = 200) => Response.json(o, { status, headers: { ...H, 'Cache-Control': 'no-store' } });
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test, x-past, x-zone, x-facts', 'Access-Control-Max-Age': '86400' } });
   if (req.method !== 'GET') return say({ error: 'no' }, 405);
-  if (!['/wrap', '/past', '/jokes', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
+  if (!['/wrap', '/past', '/jokes', '/brands', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
   if (req.headers.get('Origin') !== site) return say({ error: 'no' }, 403); // stops other websites. Scripts can fake this, but they still need a friend's Google login
   if (u.pathname === '/wrap') {
     const ip = req.headers.get('CF-Connecting-IP') || '?';
@@ -141,8 +153,9 @@ async function answer(req, env, ctx) {
       const seen = shown(data.media), pass = await ticket(env, name, Date.now() + 12 * HOUR); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async m => ({ ...m, img: seen.has(m) ? await sign(m.img) : m.img && `${u.origin}/img?p=${m.id}&t=${pass}` }))), sp, ...(note && { note }), ticket: pass });
     } catch (e) { return say({ error: e.why || 'instagram', ...(e.at && { at: e.at }) }, { login: 401, key: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429 }[e.why] || 502); }
   }
-  if (u.pathname === '/past' || u.pathname === '/jokes') {
+  if (['/past', '/jokes', '/brands'].includes(u.pathname)) {
     const who = await holder(env, req.headers.get('x-past')), z = Number(req.headers.get('x-zone') || 0), zone = Number.isInteger(z) && Math.abs(z) <= 840 ? z : 0; if (!who) return say({ error: 'no' }, 403);
+    if (u.pathname === '/brands') return say({ brands: Object.fromEntries(Object.entries(await env.WRAPS.get('brands', 'json').catch(() => null) || {}).filter(([k, b]) => Object.hasOwn(BRANDS, k) && b.best)) }); // only what is saved, so it never waits for Instagram
     if (u.pathname === '/jokes') { const w = await saved(env, who), k = 'jokes ' + who; let said; try { said = JSON.parse(decodeURIComponent(String(req.headers.get('x-facts') || '').slice(0, 2000))); } catch { said = null; } if (!w) return say({ lines: null, wait: true }); if (!going.has(k)) going.set(k, jokes(env, who, w, said, later).catch(() => null).finally(() => going.delete(k))); return say({ lines: await going.get(k) }); }
     const k = 'past ' + who; if (!going.has(k)) going.set(k, past(env, who, zone, later).finally(() => going.delete(k))); return say({ last: await going.get(k) });
   }
@@ -152,4 +165,4 @@ async function answer(req, env, ctx) {
   const r = await fetch(p, { redirect: 'manual' }), type = r.headers.get('Content-Type') || ''; if (!r.ok || !/^image\/(jpeg|png|webp)(;|$)/.test(type)) return say({ error: 'instagram' }, 502);
   return new Response(r.body, { headers: { ...H, 'Content-Type': type, 'Cache-Control': 'private, max-age=86400' } });
 }
-export default { fetch: (req, env, ctx) => answer(req, env, ctx).catch(() => new Response('{"error":"x"}', { status: 500, headers: { ...SAFE, 'Content-Type': 'application/json' } })) }; // never the reason, which could hold a setting
+export default { scheduled: (_, env, ctx) => ctx.waitUntil(refresh(env).catch(() => { })), fetch: (req, env, ctx) => answer(req, env, ctx).catch(() => new Response('{"error":"x"}', { status: 500, headers: { ...SAFE, 'Content-Type': 'application/json' } })) }; // never the reason, which could hold a setting

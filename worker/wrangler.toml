@@ -9,6 +9,12 @@ GOOGLE_CLIENT_ID = "1097975767539-b5us4rf5r7d9m4e1u82g6bhc96c0mqpf.apps.googleus
 # keeps the friends' list, copies and the daily count. Wrangler makes this free store on the first deploy
 [[kv_namespaces]]
 binding = "WRAPS"
+# Cloudflare's free models, for the jokes. Take these two lines out to switch them off
+[ai]
+binding = "AI"
+# the clock that keeps the six brands' numbers fresh. It reads one brand at most each time, and each brand once a day
+[triggers]
+crons = ["*/10 * * * *"]
 # errors are still logged, as numbers. Requests are not, because they carry a friend's Google login and code
 [observability]
 enabled = true
