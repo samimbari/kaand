@@ -1,20 +1,22 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=22';
-import { story, facts, withSong, pictured } from './story.js?v=22';
-import { gift } from './gift.js?v=22';
-import { games } from './flags.js?v=22';
-import { PLACES, clean } from './words.js?v=22';
-import { sound } from './sound.js?v=22';
-import { within, nap, again, called, stock } from './ready.js?v=22';
-import { sample } from './sample.js?v=22';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=22';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=22';
-import * as helper from './connect.js?v=22'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=22';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=23';
+import { story, facts, withSong, pictured } from './story.js?v=23';
+import { gift } from './gift.js?v=23';
+import { games } from './flags.js?v=23';
+import { PLACES, clean } from './words.js?v=23';
+import { sound } from './sound.js?v=23';
+import { within, nap, again, called, stock } from './ready.js?v=23';
+import { sample } from './sample.js?v=23';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=23';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=23';
+import * as helper from './connect.js?v=23'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=23';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=22';
-import { play, photo, give, canShare } from './player.js?v=22';
+import { scroll } from './scroll.js?v=23';
+import { play, photo, give, canShare } from './player.js?v=23';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
+/* where she is in the wrap, kept by itself so that writing it down costs nothing */
+const spot = { get() { try { return sessionStorage.getItem('kaand-at') || null; } catch { return null; } }, set(id) { try { id ? sessionStorage.setItem('kaand-at', id) : sessionStorage.removeItem('kaand-at'); } catch { } } };
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
 const show = (h, f = true) => { hush(); const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
 
@@ -50,8 +52,8 @@ async function look(name, code) {
 const FUN = { find: ['Asking Instagram nicely.', 'Knocking on Instagram’s door.', 'Bribing the watchman with chai.'], posts: ['Reading your captions. No judgement yet.', 'Counting likes, one by one.', 'Asking the watchman about your late nights.'], choose: ['Deciding what to tease you about.', 'The jury has ordered samosas.'], photos: ['Ironing the outfits.', 'Choosing your good side. There are many.', 'Dusting off the golden hour ones.', 'Finding the one where your eyes are open.', 'Arguing over the best one.'], last: ['Dimming the lights.', 'Tuning the speakers.'] };
 let openIt = null;
 async function meet(name) {
-  const me = ++run, bare = name.replace(/^\s*@/, '').trim(), old = box.get('ig'), saved = old && old.me.username.toLowerCase() === bare.toLowerCase(), back = saved && box.get('at') || null; openIt = null; msg = ''; demo = false; clearInterval(talk);
-  if (!bare) { msg = 'Type your Instagram username first.'; who(''); return $('#u')?.focus(); } if (!saved) { box.set('ig', null); box.set('at', null); }
+  const me = ++run, bare = name.replace(/^\s*@/, '').trim(), old = box.get('ig'), saved = old && old.me.username.toLowerCase() === bare.toLowerCase(), back = saved && spot.get() || null; openIt = null; msg = ''; demo = false; clearInterval(talk);
+  if (!bare) { msg = 'Type your Instagram username first.'; who(''); return $('#u')?.focus(); } if (!saved) { box.set('ig', null); spot.set(null); }
   show(`<div class="con buckle"><header><div class="face" aria-hidden="true"><span>${esc([...bare][0].toUpperCase())}</span></div><h1 tabindex="-1">Looking for @${esc(bare)}</h1><p id="hi">One moment.</p></header><div class="part"><div class="load wide"><i></i></div><p class="small" id="say" role="status"></p><div class="acts">${btn('start', 'Getting it ready')}${btn('notme', 'Not you?', 'txt')}</div></div></div>`); const b = $('[data-a=start]'); b.disabled = true; b.hidden = true;
   let stage = 'find', k = Math.random() * 9 | 0, far = 0, tally = ''; const bar = f => { far = Math.max(far, f); const i = $('.load i'); if (i) i.style.width = far * 100 + '%'; }, line = () => { const e = $('#say'); if (e) e.textContent = FUN[stage][k % FUN[stage].length] + tally; }, began = Date.now(); line();
   const tick = setInterval(() => { if (me !== run || !$('.buckle')) return clearInterval(tick); if (stage === 'find') bar(.28 * (1 - Math.exp((began - Date.now()) / 7000))); }, 400), chat = setInterval(() => { if (me !== run || !$('.buckle')) return clearInterval(chat); k++; line(); }, 2600), over = () => { clearInterval(tick); clearInterval(chat); };
@@ -113,7 +115,7 @@ async function gather(me, tell = () => { }) {
   const put = (say = (c, line) => { c.alt = c.alt.replace(c.line, () => line); c.line = line; }) => { for (const k in W || {}) { const c = [PLACES[k].card, PLACES[k].or].map(id => id && cards.find(c => c.id === id)).find(Boolean); if (c && typeof c.line === 'string') say(c, W[k]); } };
   let F = null; if (wit) wit.then(w => { W = w; if (F && me === run) put(F.say); }); // late ones still get in, on screens nobody has seen yet
   await Promise.all([type, tune0, wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000)]); if (left()) return null; put(); tell(1, 'done');
-  return back => { F = scroll(withSong(film, gift(D)), cards, { answer, open: share, shoot, art, sound, from: back, leave: real ? id => { if ((box.get('at') || null) !== id) box.set('at', id); } : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } });
+  return back => { F = scroll(withSong(film, gift(D)), cards, { answer, open: share, shoot, art, sound, from: back, leave: real ? id => spot.set(id) : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } });
     if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
 }
 const whole = c => { try { return plan(c, true).length > 0; } catch (e) { console.error(c.id, e); return false; } }; // draws it once, unseen
@@ -154,9 +156,9 @@ async function copy(t, b, done = 'Copied') { try { await navigator.clipboard.wri
 
 const go = k => login(k).catch(() => { msg = 'Logins need the https address. Open the hosted version.'; step(); }), done = k => box.set('next', (box.get('next') || []).filter(x => x !== k));
 const A = {
-  start: () => openIt?.(), notme() { run++; box.set('ig', null); box.set('at', null); openIt = null; msg = ''; who(); },
+  start: () => openIt?.(), notme() { run++; box.set('ig', null); spot.set(null); openIt = null; msg = ''; who(); },
   google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; if (testing() && !any()) return A.ask(); step(); }, src: b => testing() ? (box.clear(), start()) : go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
-  ask() { box.clear(); demo = false; roll(); }, roll() { demo = false; sound.open(); roll(); }, demo() { demo = true; sound.open(); roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
+  ask() { box.clear(); spot.set(null); demo = false; roll(); }, roll() { demo = false; sound.open(); roll(); }, demo() { demo = true; sound.open(); roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
   replay: () => { hush(); sound.open(); scroll(withSong(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, shoot, art, sound, end(done, stop) { tune = stop; } }); }, one: b => one(+b.dataset.i),
   async verdict(b) { const v = main(); if (!vf) { b.textContent = 'Getting it ready'; await art.ahead([v]); vf = await photo(v, cards.indexOf(v)); } const r = await give([vf]); if (r) count('share', v.id); b.textContent = r === null ? 'Ready. Tap again' : LABEL(); },
   async all(b) { if (!pack) { b.textContent = 'Getting them ready'; const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); } pack = P; } const r = await give(pack); if (r) count('share', 'best'); b.textContent = r === null ? 'Ready. Tap again' : BEST(); }
@@ -164,5 +166,5 @@ const A = {
 app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a](b); });
 app.addEventListener('submit', e => { if (e.target.id === 'who') { e.preventDefault(); look($('#u').value, $('#k')?.value || ''); } });
 if (/access_token=|[?&]code=/.test(location.search + location.hash)) busy = { f: 0, t: linked ? 'Finding your year' : 'Finishing the login' };
-const left = box.get('at'); if (testing()) { box.set('own', true); step(); } /* no knock at the helper first: the box is there at once, and a link that has run out says so after the name */ else if (left && box.get('ig') && !busy) { box.set('at', null); roll(left); } else { box.set('at', null); step(); }
+const left = spot.get(); if (testing()) { box.set('own', true); step(); } /* no knock at the helper first: the box is there at once, and a link that has run out says so after the name */ else if (left && box.get('ig') && !busy) { spot.set(null); roll(left); } else { spot.set(null); step(); }
 if (!testing() && (!left || busy)) returning((f, n) => progress(f, n ? `Read ${n} Swiggy ${n === 1 ? 'order' : 'orders'} so far` : 'Finding your receipts')).then(r => { const was = busy; busy = null; if (r) { msg = r.msg; if (r.ok || r.shut) done(r.k); } if (r || was) step(); });

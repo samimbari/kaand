@@ -22,6 +22,8 @@ The invite link carries a key after the `#`. The page takes it off the address b
 
 **Sharing:** every card has a Share button. It hands a finished 1080 x 1920 picture to the phone's share sheet. Inside another app's browser, where there is none, the picture opens to be held and saved.
 
+**The picture under a shared link:** `docs/preview.jpg`, named in `og:image` in `docs/index.html`. WhatsApp wants the whole address there, so write it in full once the site has its final address. Every other path in `docs` is relative, so the site works from any address the helper allows.
+
 **Counting:** the page tells the helper, in the background, when a wrap is opened, watched to the end, or a card is shared (`count()` in `docs/connect.js`, `/did` on the helper). Each call carries the ticket that came with the wrap, so nobody can count for somebody else. The helper keeps the username, the first and last time, opens, whether they reached the end, and share taps. No address, device, posts or card names. The owner's own username and the test link are marked and don't count. The page never waits for it, and a wrap works the same without it.
 
 **Who has used it:** `docs/seen` is a page for the owner alone. It needs a link of its own, which the friends' link can't open. The numbers sit in a free D1 database on Cloudflare, bound to the helper as `SEEN`, and are deleted on 25 February 2027 (`LAST` in `worker/index.js`).
@@ -64,7 +66,7 @@ Where to change things:
 - `docs/sky.js`: how the background moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=22`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=23`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
