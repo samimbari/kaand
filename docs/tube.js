@@ -7,7 +7,7 @@ export const songScreen = v => `<div class="qin tube"><p>The song of your year</
 export function tube(box, v, ready, never) {
   let frame = null, state = 0, t = 0; const send = m => { try { frame.contentWindow.postMessage(JSON.stringify({ id: 'kaand', channel: 'widget', ...m }), HOME); } catch { } };
   const over = ok => { if (state) return; state = ok ? 1 : -1; clearTimeout(t); ok ? ready() : (off(), never()); };
-  const hear = e => { if (e.origin !== HOME || e.source !== frame?.contentWindow) return; let m; try { m = JSON.parse(e.data); } catch { return; } if (m.event === 'onError' || m.info?.videoData?.errorCode) over(false); else if (m.event === 'onReady') setTimeout(() => over(true), 400); }; // an error comes right after, so wait a moment
+  const hear = e => { if (e.origin !== HOME || e.source !== frame?.contentWindow) return; let m; try { m = JSON.parse(e.data); } catch { return; } if (m.event === 'onError' || m.info?.videoData?.errorCode || m.info?.videoData?.isPlayable === false) over(false); else if (m.event === 'onReady') setTimeout(() => over(true), 400); }; // an error comes right after, so wait a moment
   const off = () => { removeEventListener('message', hear); document.removeEventListener('visibilitychange', hide); clearTimeout(t); frame?.remove(); frame = null; }, pause = () => { if (frame && state === 1) send({ event: 'command', func: 'pauseVideo', args: [] }); }, hide = () => { if (document.hidden) pause(); };
   addEventListener('message', hear); document.addEventListener('visibilitychange', hide); box.innerHTML = player(v); frame = box.firstElementChild; frame.addEventListener('load', () => send({ event: 'listening' })); t = setTimeout(() => over(false), 12000);
   return { pause, off };

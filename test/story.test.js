@@ -48,10 +48,8 @@ test('the name stands in one file, and the pages say nothing that claims to be I
 test('very big accounts: short numbers that fit', () => { const D = who(YEARS.lots.map((p, i) => ({ ...p, likes: 48e4 + i * 900, comments: 3200, views: p.type === 'reel' ? 21e5 : null }))); for (const c of story(D)) for (const x of [c.hero, c.from]) if (/^[\d,.]+[KMB]?$/.test(x || '')) assert.ok(x.length < 7, `${c.id} ${x}`); });
 
 test('the song of the year stands once, where the story turns warm', async () => {
-  const { withSong } = await import('../docs/story.js'), V = { id: 'x', name: 'a', by: 'b' }, card = (id, sky) => ({ id, sky }), I = c => c.map(x => ({ kind: 'card', id: x.id }));
-  const back = [card('numbers', 'fun'), card('strong', 'year'), card('post9', 'year'), card('gem', 'loved'), card('verdict', 'awards')];
-  assert.equal(withSong(I(back), back, V).findIndex(i => i.kind === 'song'), 2);
-  const none = back.filter(c => c.id !== 'strong'); assert.equal(withSong(I(none), none, V).findIndex(i => i.kind === 'song'), 2);
-  const taps = [card('time', 'fun'), card('verdict', 'awards')]; assert.equal(withSong(I(taps), taps, V).findIndex(i => i.kind === 'song'), 1);
-  assert.equal(withSong(I(back), back, null).length, back.length);
+  const { withSong } = await import('../docs/story.js'), { VIDEO } = await import('../docs/songs.js'), V = { id: 'x', name: 'a', by: 'b' }, at = (ids, cards) => { const L = withSong(ids.map(id => ({ kind: 'card', id })), cards, V), k = L.findIndex(i => i.kind === 'song'); assert.equal(L.filter(i => i.kind === 'song').length, 1); return [L[k - 1].id, L[k + 1].id]; };
+  const s = analyse(sample(11)), D = { name: 'Mira', handle: 'mira', s, answers: {}, score: 0, asked: 0, last: null, note: '' }, cards = (D.type = verdict(D), story(D)), ids = cards.filter(c => !c.extra).map(c => c.id); assert.ok(ids.includes('again')); assert.equal(at(ids, cards)[0], 'again');
+  const none = ids.filter(id => id !== 'again'), sky = id => cards.find(c => c.id === id).sky; assert.equal(sky(at(none, cards)[1]), 'loved'); assert.equal(at(['time', 'verdict'], [{ id: 'time', sky: 'fun' }, { id: 'verdict', sky: 'awards' }])[1], 'verdict');
+  assert.equal(withSong(ids.map(id => ({ kind: 'card', id })), cards, null).length, ids.length); assert.ok(!VIDEO || /^[\w-]{11}$/.test(VIDEO.id) && VIDEO.name && VIDEO.by);
 });

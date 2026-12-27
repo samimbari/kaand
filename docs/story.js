@@ -1,7 +1,7 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { SONG } from './songs.js?v=15';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth } from './stats.js?v=15';
+import { SONG } from './songs.js?v=16';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth } from './stats.js?v=16';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -186,7 +186,7 @@ export function story(D) {
   C.forEach(c => { if (!c.tease) c.song = SONG[c.id === 'clock' ? s.body.part : c.id.replace(/^post.*|\d+$/, m => m.startsWith('post') && c.id !== 'poster' ? 'moment' : '')] || SONG.poster; const t = [c.kicker, c.hero, c.head, c.text, typeof c.line === 'function' ? '' : c.line, ...(c.rows || []).flat()].filter(Boolean).join(' '); c.len ||= Math.round(Math.min(9.5, Math.max(4.4, 2.6 + t.split(/\s+/).length * .24 + (/photo|full|duo|days/.test(c.kind) ? .8 : 0))) * 10) / 10; c.alt ||= t; }); return C;
 }
 // where the song of the year goes: right after the friend came back, or else where the story turns to what people loved. Without Instagram, just before the verdict
-export function withSong(items, cards, video) { const id = i => i.at || i.id, sky = new Map(cards.map(c => [c.id, c.sky])); let k = items.findIndex(i => i.kind === 'card' && i.id === 'strong') + 1; if (!k) k = items.findIndex(i => sky.get(id(i)) === 'loved'); if (k < 1) k = items.findIndex(i => i.id === 'verdict'); return video && k > 0 ? [...items.slice(0, k), { kind: 'song', video }, ...items.slice(k)] : items; }
+export function withSong(items, cards, video) { const id = i => i.at || i.id, sky = new Map(cards.map(c => [c.id, c.sky])); let k = items.findIndex(i => i.kind === 'card' && i.id === 'again') + 1; if (!k) k = items.findIndex(i => sky.get(id(i)) === 'loved'); if (k < 1) k = items.findIndex(i => i.id === 'verdict'); return video && k > 0 ? [...items.slice(0, k), { kind: 'song', video }, ...items.slice(k)] : items; }
 // every post the cards show, so only those pictures are fetched
 export const pictured = cards => [...new Map(cards.flatMap(c => [c.post, ...(c.kind === 'wall' ? spread(c.posts, 9) : c.posts || [])]).filter(Boolean).map(p => [p.id, p])).values()];
 export const spread = (a, k) => a.length <= k ? a : Array.from({ length: k }, (_, i) => a[Math.round(i * (a.length - 1) / (k - 1))]);

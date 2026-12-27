@@ -41,7 +41,7 @@ Where to change things:
 - `docs/songs.js`: the songs.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=15`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=16`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
