@@ -1,6 +1,6 @@
 // The last card: a quote dedicated to the friend, the way the song before it is, and a wish for 2027. All its words are here. The quotes are copied exactly from the authors' own texts, so nothing in them is changed, not even a spelling.
-import { become } from './become.js?v=206';
-import { growth } from './stats.js?v=206';
+import { become } from './become.js?v=207';
+import { growth } from './stats.js?v=207';
 const WOOLF = ['No need to hurry. No need to sparkle. No need to be anybody but oneself.', 'Virginia Woolf'], ALCOTT = ['I’m not afraid of storms, for I’m learning how to sail my ship.', 'Louisa May Alcott'], LARGER = ['I am larger, better than I thought, I did not know I held so much goodness.', 'Walt Whitman'], STARTLING = ['To live is so startling, it leaves but little room for other occupations.', 'Emily Dickinson'], TALKED = ['You smiled and talked to me of nothing and I felt that for this I had been waiting long.', 'Rabindranath Tagore'], DEW = ['For in the dew of little things the heart finds its morning and is refreshed.', 'Kahlil Gibran'], GREAT = ['That is happiness; to be dissolved into something complete and great.', 'Willa Cather'], BEAUTY = ['Beauty is eternity gazing at itself in a mirror.', 'Kahlil Gibran'];
 /* by what they told us (you.js): three for each answer */
 export const BY_ANSWER = {
