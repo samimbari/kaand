@@ -9,6 +9,11 @@ GOOGLE_CLIENT_ID = "1097975767539-b5us4rf5r7d9m4e1u82g6bhc96c0mqpf.apps.googleus
 # keeps the friends' list, copies and the daily count. Wrangler makes this free store on the first deploy
 [[kv_namespaces]]
 binding = "WRAPS"
+# who has opened Kaand, for the owner's own page
+[[d1_databases]]
+binding = "SEEN"
+database_name = "kaand"
+database_id = "af67b1c5-022d-49bd-9cf5-0960a7abd226"
 # Cloudflare's free models, for the jokes. Take these two lines out to switch them off
 [ai]
 binding = "AI"

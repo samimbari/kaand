@@ -22,7 +22,13 @@ The invite link carries a key after the `#`. The page takes it off the address b
 
 **Sharing:** every card has a Share button. It hands a finished 1080 x 1920 picture to the phone's share sheet. Inside another app's browser, where there is none, the picture opens to be held and saved.
 
-**Counting:** the page tells the helper, in the background, when a wrap is opened (`/seen?e=open`), watched to the end (`e=end`), or a card is shared (`e=share&c=` and the card's id, or `best` for a set). Each call carries the ticket that came with the wrap, in `x-past`. The page never waits for it.
+**Counting:** the page tells the helper, in the background, when a wrap is opened, watched to the end, or a card is shared (`count()` in `docs/connect.js`, `/did` on the helper). Each call carries the ticket that came with the wrap, so nobody can count for somebody else. The helper keeps the username, the first and last time, opens, whether they reached the end, and share taps. No address, device, posts or card names. The owner's own username and the test link are marked and don't count. The page never waits for it, and a wrap works the same without it.
+
+**Who has used it:** `docs/seen` is a page for the owner alone. It needs a link of its own, which the friends' link can't open. The numbers sit in a free D1 database on Cloudflare, bound to the helper as `SEEN`, and are deleted on 25 February 2027 (`LAST` in `worker/index.js`).
+
+**The private links:** `node dev/invite.js 2027-01-15` makes the friends' link and one row for the store `WRAPS`. `node dev/invite.js owner` makes the owner's. The store holds only a fingerprint, never the key. To give more time, change the number at the end of the row. To switch a link off, delete its row: it is dead within a minute or two. To replace it, put a new value in the same row. The helper makes 80 new wraps a day for friends in all (`GUESTS`), and 30 an hour from one address. Wraps already made are free.
+
+**When something fails:** the helper gives each question to Instagram 12 seconds and up to two more tries. If Instagram stops halfway, the friend gets a wrap with what came (`part` is true), and it is read again after ten minutes. A saved wrap opens even when Instagram is down. Otherwise `findIg()` says why: `key`, `personal` (also a name that doesn't exist), `busy` with a time, `full`, `slow`, `locked`, `instagram`, `store`, `off` or `net`.
 
 What isn't done yet is in [TODO.md](TODO.md).
 
@@ -58,7 +64,7 @@ Where to change things:
 - `docs/sky.js`: how the background moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=21`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=22`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
@@ -79,7 +85,7 @@ One account connects, once. Meta's **Business Discovery** then lets it read the 
 5. Run `npx wrangler login` once, then `npm run deploy-login -- --token`. It asks for the token and hands it straight to Cloudflare. Later deploys don't need `--token`.
 6. Put the worker's address in `docs/config.js` as `INSTAGRAM_SERVER`.
 
-**What the helper sends the page.** About the person: `username`, `name`, `pic`, `followers`, `following`, `posts` (all time), `bio`, `site`. For each 2026 post: `t`, `type`, `caption`, `img`, `likes`, `comments`, and the extras `views`, `reposts`, `allLikes`, `allComments`, `slides`, `clips` (an album's slides, and how many are videos) and `link`. With them comes a `ticket` for `/past`, which gives `last` (both are described at the end). An extra is `null` when Instagram doesn't say, which is not the same as zero. Meta can refuse an extra, and then only that one goes missing. `more` is true when some posts weren't read (over 1,500, or Instagram gave no list). The helper asks for the newest fifty and a bare list of the year at the same time, then reads the rest in slices, six at once. Meta allows about 200 questions an hour: a quiet year takes two, and 1,000 posts take twelve. A finished read is kept for twelve hours, and handed out only after the same login checks. Instagram refuses shares, saves, audio type and alt text for other people's accounts.
+**What the helper sends the page.** About the person: `username`, `name`, `pic`, `followers`, `following`, `posts` (all time), `bio`, `site`. For each 2026 post: `t`, `type`, `caption`, `img`, `likes`, `comments`, and the extras `views`, `reposts`, `slides`, `clips` (an album's slides, and how many are videos) and `link`. With them comes a `ticket` for `/past`, which gives `last` (both are described at the end). An extra is `null` when Instagram doesn't say, which is not the same as zero. Meta can refuse an extra, and then only that one goes missing. `more` is true when some posts weren't read (over 1,500, or Instagram gave no list). The helper asks for the newest fifty and a bare list of the year at the same time, then reads the rest in slices, six at once. Meta allows about 200 questions an hour: a quiet year takes two, and 1,000 posts take twelve. A finished read is kept for twelve hours, and handed out only after the same login checks. Instagram refuses shares, saves, audio type and alt text for other people's accounts.
 
 **Add a friend:** run `node dev/add-friend.js name@gmail.com their.username`, with `spotify` after it for the few who get the Spotify page. It prints their code, for their mail only, and one row for the store `WRAPS` on Cloudflare. Add their Gmail as a test user at Google too. To remove a friend, delete the row.
 
@@ -100,7 +106,7 @@ What keeps it safe:
 - It checks each Google login with Google's own keys: real, not expired, made for Kaand, and a checked Gmail. The login it gets can't open mail.
 - Cloudflare's own request log stays off (`invocation_logs = false`), because requests carry a friend's Google login and code.
 - The list holds fingerprints, not usernames or codes. Ten wrong tries lock a Gmail for an hour, and twenty lock a visitor.
-- 200 new lookups a day in all. Copies of public posts are kept for 12 hours, and thrown away after a week.
+- 200 new lookups a day in all. Copies of public posts are kept for 12 hours, and thrown away after two days. Likes hidden on a post hide its views here too.
 - Captions and names are drawn as plain text, and the page runs only its own scripts.
 
 ### Spotify

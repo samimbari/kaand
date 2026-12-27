@@ -1,7 +1,7 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { NAME } from './name.js?v=21';
-import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=21';
-import { when, toText, fromText, blend } from './lines.js?v=21';
+import { NAME } from './name.js?v=22';
+import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=22';
+import { when, toText, fromText, blend } from './lines.js?v=22';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
 const here = location.origin + location.pathname;
@@ -33,8 +33,8 @@ export async function wittyLines(facts) {
   const go = n => fetch(igServer + '/jokes', { headers: { 'x-past': ig.ticket, 'x-facts': encodeURIComponent(JSON.stringify(F)) } }).then(r => r.ok ? r.json() : {}).then(o => o.wait && n ? new Promise(r => setTimeout(r, 4000)).then(() => go(n - 1)) : o); /* the helper may still be saving the wrap */
   const o = await go(1).catch(() => ({})), now = box.get('ig'), jokes = o.lines && typeof o.lines === 'object' ? o.lines : null; if (box.era === era && now?.ticket === ig.ticket && jokes) box.set('ig', { ...now, jokes }); return jokes;
 }
-/* tells the helper that a wrap was opened, watched to the end, or that a card was shared (which one). It goes out by itself, nobody waits for it, and nothing happens when it fails */
-export function count(what, card = '') { const t = box.get('ig')?.ticket; if (t && igServer) try { fetch(`${igServer}/seen?e=${what}&c=${encodeURIComponent(card)}`, { headers: { 'x-past': t }, keepalive: true }).catch(() => { }); } catch { } }
+/* tells the helper that this friend opened their wrap, reached the end or tapped Share: count('open'), count('end'), count('share'). Only that and the username are kept, for the owner. Nobody waits for it, and a failure changes nothing */
+export function count(what) { const t = box.get('ig')?.ticket; if (t) fetch(igServer + '/did', { headers: { 'x-past': t, 'x-did': what + (kept(PASS).startsWith('x-test') ? ' test' : '') }, keepalive: true }).catch(() => { }); }
 /* six known brands' public numbers, for the card that sets a best reel beside a brand's. Null when they aren't there yet, and nobody waits more than a moment for them */
 export function brandNumbers(ms = 1500) { const ig = box.get('ig'); if (!ig?.ticket) return Promise.resolve(null); return Promise.race([fetch(igServer + '/brands', { headers: { 'x-past': ig.ticket } }).then(r => r.ok ? r.json() : {}).then(o => o.brands && typeof o.brands === 'object' ? o.brands : null).catch(() => null), new Promise(r => setTimeout(r, ms, null))]); }
 const claims = t => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt()))); } catch { return {}; } };
