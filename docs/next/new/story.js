@@ -1,11 +1,11 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { NAME } from './name.js?v=106';
-import { SONG } from './songs.js?v=106';
-import { beside } from './brand.js?v=106';
-import { become } from './become.js?v=106';
-import { flags, status, twist } from './flags.js?v=106';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=106';
+import { NAME } from './name.js?v=107';
+import { SONG } from './songs.js?v=107';
+import { beside } from './brand.js?v=107';
+import { become } from './become.js?v=107';
+import { flags, status, twist } from './flags.js?v=107';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=107';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };

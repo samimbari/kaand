@@ -1,17 +1,17 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=106';
-import { story, facts, withSong } from './story.js?v=106';
-import { DEDICATED } from './songs.js?v=106';
-import { games } from './flags.js?v=106';
-import { PLACES, clean } from './words.js?v=106';
-import { sound } from './sound.js?v=106';
-import { sample } from './sample.js?v=106';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=106';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=106';
-import * as helper from './connect.js?v=106'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=106';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=107';
+import { story, facts, withSong } from './story.js?v=107';
+import { DEDICATED } from './songs.js?v=107';
+import { games } from './flags.js?v=107';
+import { PLACES, clean } from './words.js?v=107';
+import { sound } from './sound.js?v=107';
+import { sample } from './sample.js?v=107';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=107';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=107';
+import * as helper from './connect.js?v=107'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=107';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=106';
-import { play, photo, give, canShare } from './player.js?v=106';
+import { scroll } from './scroll.js?v=107';
+import { play, photo, give, canShare } from './player.js?v=107';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
