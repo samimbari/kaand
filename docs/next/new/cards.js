@@ -1,8 +1,8 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=121';
-import { CREDIT } from './name.js?v=121';
-import { story, spread, pictured } from './story.js?v=121';
+import { MON, tender, said } from './stats.js?v=122';
+import { CREDIT } from './name.js?v=122';
+import { story, spread, pictured } from './story.js?v=122';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -166,7 +166,7 @@ const DRAW = {
   /* the cards made for sharing (share.js). From about 1150 to 1520 poll and dare stay empty, for Instagram's poll sticker, and beat and credit leave a smaller place, for a mention */
   poll(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); const o = { max: 4, lh: 1.04 }, q = { w: 840, max: 3, lh: 1.26 }, h = tall(x, c.hero, B, 158, o) + 34 + tall(x, c.line, M, 54, q) + 60 + 80; let y = put(x, c.hero, Math.max(350, 745 - h / 2), B, 158, T[1], o); y = put(x, c.line, y + 34, M, 54, T[1], { ...q, alpha: .85 }); put(x, c.ask, Math.max(y + 56, 1040), F, 64, T[2], { max: 1 }); },
   dare(x, c, T) { DRAW.poll(x, c, T); },
-  beat(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); let y = put(x, c.hero, 340, C, 640, shine(x), { max: 1, lh: .96, count: c.count }); y = put(x, c.what, y + 24, B, 76, T[1], { max: 3, lh: 1.12 }); put(x, c.line, y + 44, F, 60, T[2], { max: 2, lh: 1.2, kind: 'after' }); },
+  beat(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); let y = put(x, c.hero, 340, C, 640, shine(x), { max: 1, lh: .96, count: c.count }); y = put(x, c.what, y + 46, B, 76, T[1], { max: 3, lh: 1.12 }); put(x, c.line, y + 44, F, 60, T[2], { max: 2, lh: 1.2, kind: 'after' }); },
   credit(x, c, T, art) { put(x, c.kicker, 236, F, 48, T[1], SOFT); x.step('photo', 540, 640); x.save(); x.translate(540, 640); x.rotate(-.04); box(x, -330, -322, 660, 700, 18, '#fff8f2'); pic(x, art.of(c.post), -296, -288, 592, 560, 8, T, c.post); x.restore(); let y = put(x, c.hero, 1050, B, 92, T[1], { max: 4, lh: 1.1 }); y = put(x, c.line, y + 18, M, 44, T[1], { max: 2, lh: 1.24, alpha: .82 }); put(x, c.ask, y + 24, F, 64, T[2], { max: 1, kind: 'after' }); },
   creator(x, c, T, art) {
     const p = c.post && art.of(c.post) || art.pic; if (p) { x.step('drift', 540, 700); cover(x, p, 0, 0, W, 1240, .3); x.step('still'); const g = x.createLinearGradient(0, 380, 0, 1000); g.addColorStop(0, 'rgba(18,12,14,0)'); g.addColorStop(1, 'rgba(18,12,14,.94)'); x.fillStyle = g; x.fillRect(0, 380, W, 620); x.fillStyle = 'rgba(18,12,14,.94)'; x.fillRect(0, 999, W, H - 999); }
