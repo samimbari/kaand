@@ -11,7 +11,7 @@ const lastKey = {}, hkey = key => { if (lastKey.is !== key) Object.assign(lastKe
 const hmac = async (key, text) => [...new Uint8Array(await crypto.subtle.sign('HMAC', await hkey(key), new TextEncoder().encode(text)))].map(x => x.toString(16).padStart(2, 0)).join('');
 const FIELDS = ['id', 'timestamp', 'media_type', 'like_count', 'comments_count', 'caption', 'media_url', 'thumbnail_url', 'media_product_type'];
 // extras, asked for on top, the most wanted first. If Meta refuses one, the wrap goes on without it. Tried on Dec 27, 2026 and refused for other people's accounts: shares, saves, audio type, alt text, collaborators, shared to feed
-const MORE = ['view_count', 'reposts_count', 'children{media_type}', 'total_like_count', 'total_comments_count', 'permalink'], ABOUT = ['followers_count', 'follows_count', 'biography', 'website'], MOST = 1500, CALLS = 44, SHOWN = 300, START = Date.UTC(2025, 11, 31) / 1000, END = Date.UTC(2027, 0, 2) / 1000;
+const MORE = ['view_count', 'reposts_count', 'children{media_type}', 'total_like_count', 'total_comments_count', 'permalink'], ABOUT = ['followers_count', 'follows_count', 'biography', 'website'], MOST = 1500, CALLS = 24, SHOWN = 300, START = Date.UTC(2025, 11, 31) / 1000, END = Date.UTC(2027, 0, 2) / 1000;
 const nobody = e => e.code === 110 || e.sub === 2207013 || /cannot find user|invalid user/i.test(e.message), stop = e => nobody(e) || [190, 4, 17, 32, 613].includes(e.code); // no such account, a dead token or a full quota: asking for less won't help
 async function ask(env, name, fields) {
   const q = new URLSearchParams({ fields: `business_discovery.username(${name}){${fields}}` }); if (env.APP_SECRET) q.set('appsecret_proof', await hmac(env.APP_SECRET, env.IG_TOKEN));
@@ -22,17 +22,17 @@ export async function read(env, name) {
   if (username(name) !== name) throw fail('typo');
   let F = FIELDS, X = MORE, A = ABOUT, calls = 0, all = true; const media = new Map(), secs = t => Date.parse(String(t).replace(/([+-]\d\d)(\d\d)$/, '$1:$2')) / 1000;
   const page = (head, from, to, size, fields = [...F, ...X].join(','), after = '') => (calls++, ask(env, name, `${head}media.since(${from}).until(${to}).limit(${size})${after ? `.after(${after})` : ''}{${fields}}`)), keep = b => (b.media?.data || []).forEach(m => media.set(m.id, m));
-  // two questions at once: the newest thirty with the profile, and a bare list of the whole year, which is quick however long it is
+  // two questions at once: the newest fifty with the profile, and a bare list of the whole year, which is quick however long it is
   const list = (async () => { const L = []; let next = ''; do { const b = await page('', START, END, 1000, 'id,timestamp', next), got = b.media?.data || []; L.push(...got); next = got.length ? String(b.media?.paging?.cursors?.after || '') : ''; if (!/^[\w=.-]*$/.test(next)) next = ''; } while (next && L.length < MOST); if (next || L.length > MOST) all = false; return L.slice(0, MOST); })(); list.catch(() => { });
-  let me; while (!me) try { me = await page([...'username,name,profile_picture_url,media_count'.split(','), ...A].join(',') + ',', START, END, 30); } catch (e) {
+  let me; while (!me) try { me = await page([...'username,name,profile_picture_url,media_count'.split(','), ...A].join(',') + ',', START, END, 50); } catch (e) {
     if (stop(e)) throw e; const less = () => F = FIELDS.filter(f => f !== 'caption' && f !== 'media_product_type'), had = F.includes('caption'); if (had && e.code === 100 && /\b(caption|media_product_type)\b/.test(e.message)) { less(); continue; } /* Meta's pages disagree on who may read these two */ const left = l => l.filter(f => !e.message.includes(f.split('{')[0])), x = left(X), a = left(A);
     if (X.length + A.length) { if (x.length + a.length < X.length + A.length && e.code === 100) { X = x; A = a; } else if (A.length) A = []; else X = e.code === 100 ? X.slice(0, X.length >> 1) : []; } // without the one Meta names. It often names none: then without the profile's, then half of the posts', and so on
     else if (had && e.code === 100) less(); else throw e;
   }
-  keep(me); const L = await list.catch(e => { if (stop(e)) throw e; all = false; return []; }); // no list: the newest thirty are still a wrap
-  // then the rest of the year in small slices, six at a time. The list says where each one starts and ends, and whether any post is still missing
+  keep(me); const L = await list.catch(e => { if (stop(e)) throw e; all = false; return []; }); // no list: the newest fifty are still a wrap
+  // then the rest of the year in slices, six at a time. Meta allows about 200 questions an hour for everyone together, so slices grow with the year: 1,000 posts take twelve. The list says where each one starts and ends, and whether any post is still missing
   for (let go = 0; go < 2; go++) {
-    const rest = L.filter(m => !media.has(m.id)), size = Math.max(20, Math.min(50, Math.ceil(rest.length / 6))), slices = []; for (let i = 0; i < rest.length; i += size) slices.push(rest.slice(i, i + size).map(m => secs(m.timestamp)));
+    const rest = L.filter(m => !media.has(m.id)), size = Math.max(40, Math.min(100, Math.ceil(rest.length / 6))), slices = []; for (let i = 0; i < rest.length; i += size) slices.push(rest.slice(i, i + size).map(m => secs(m.timestamp)));
     let k = 0; await Promise.all(Array.from({ length: Math.min(6, slices.length) }, async () => { while (k < slices.length && calls < CALLS) { const t = slices[k++]; try { keep(await page('', Math.min(...t) - 1, Math.max(...t) + 1, 200)); } catch (e) { if (go || stop(e)) throw e; } } })); // a hiccup gets one more try, on the second round
   }
   if (L.some(m => !media.has(m.id))) all = false;
@@ -76,7 +76,7 @@ async function allow(env, ip, later) {
 async function wrap(env, name, ip, later) { // a copy up to twelve hours old will do, and an older one, kept two days, beats an error. It is handed out only after friend() above
   const key = 'w2:' + name, old = memory.get(key) || await env.WRAPS?.get(key, 'json').catch(() => null) || null; if (old && Date.now() - old.at < FRESH) return old.data; if (Date.now() - nope.get(name) < 6e5) throw fail('personal');
   try { await allow(env, ip, later); const w = { at: Date.now(), data: await read(env, name) }; if (memory.size > 200) memory.clear(); memory.set(key, w); later(env.WRAPS?.put(key, JSON.stringify(w), { expirationTtl: 2 * 86400 })); return w.data; }
-  catch (e) { if (old) return old.data; const why = e.why || (e.code === 190 ? 'token' : [4, 17, 32, 613].includes(e.code) ? 'full' : nobody(e) ? 'personal' : 'instagram'); if (nope.size > 5000) nope.clear(); if (why === 'personal') nope.set(name, Date.now()); if (!e.why) console.log('lookup failed', +e.code || 0, +e.sub || 0); /* numbers only: Meta's messages can repeat the token */ throw fail(why); }
+  catch (e) { if (old) return old.data; const why = e.why || (e.code === 190 ? 'token' : [4, 17, 32, 613].includes(e.code) ? 'busy' : nobody(e) ? 'personal' : 'instagram'); if (nope.size > 5000) nope.clear(); if (why === 'personal') nope.set(name, Date.now()); if (!e.why) console.log('lookup failed', +e.code || 0, +e.sub || 0); /* numbers only: Meta's messages can repeat the token */ throw fail(why); }
 }
 export const username = x => { const m = String(x || '').trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?#].*$/, ''); return /^(?!.*\.\.|\.|.*\.$)[a-z0-9._]{1,30}$/.test(m) ? m : ''; };
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'", 'Referrer-Policy': 'no-referrer' };
@@ -92,7 +92,7 @@ async function answer(req, env, ctx) {
     try {
       if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('token'); const { name, sp } = await friend(env, req.headers.get('x-login'), req.headers.get('x-name'), req.headers.get('x-code'), ip); if (!going.has(name)) going.set(name, wrap(env, name, ip, later).finally(() => going.delete(name))); const data = await going.get(name), sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
       const seen = shown(data.media); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async m => ({ ...m, img: seen.has(m) ? await sign(m.img) : null }))), sp });
-    } catch (e) { return say({ error: e.why || 'instagram' }, { login: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429 }[e.why] || 502); }
+    } catch (e) { return say({ error: e.why || 'instagram' }, { login: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429 }[e.why] || 502); }
   }
   // pictures: only addresses signed above, only from Instagram's picture servers, only images
   const link = u.searchParams.get('u') || ''; if (!env.IG_TOKEN || !same(u.searchParams.get('s'), await hmac('img' + env.IG_TOKEN, link))) return say({ error: 'no' }, 403);
