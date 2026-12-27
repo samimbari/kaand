@@ -1,6 +1,6 @@
 // The one song behind the wrap, named in songs.js. It starts with the tap that opens the wrap, because phones allow no sound before a tap, and there is nothing else to press.
 // It is fetched only after the first screens, fades in, loops without a gap, goes quiet on the last page from the owner, and stops when the wrap is closed or the page is out of sight. Whoever mutes it finds it muted next time.
-import { TRACK } from './songs.js?v=17';
+import { TRACK } from './songs.js?v=18';
 const KEY = 'kaand-mute', LOUD = .5; let ctx = null, gain = null, data = null, src = null, on = false, low = false, muted = false; try { muted = localStorage.getItem(KEY) === '1'; } catch { }
 const level = s => { if (!ctx) return; const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(on && !muted && !low ? LOUD : 0, t + s); };
 const play = () => { if (!on || src || !data || !ctx) return; src = ctx.createBufferSource(); src.buffer = data; src.loop = true; src.connect(gain); src.start(); level(2.5); };
