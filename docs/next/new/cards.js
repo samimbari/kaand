@@ -1,8 +1,8 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=107';
-import { CREDIT } from './name.js?v=107';
-import { story, spread, pictured } from './story.js?v=107';
+import { MON, tender, said } from './stats.js?v=108';
+import { CREDIT } from './name.js?v=108';
+import { story, spread, pictured } from './story.js?v=108';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -25,6 +25,8 @@ export const SKIES = {
 const FADE = [[0, 1], [.2, .8], [.4, .5], [.6, .23], [.8, .06], [1, 0]], hex = a => Math.round(Math.min(1, a) * 255).toString(16).padStart(2, 0); // a soft curve, so no edge shows
 /* a little grain hides the steps a phone shows in dark colours */
 let sand; export const grain = () => { if (sand) return sand; sand = cv(160, 160); const g = sand.getContext('2d'), d = g.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() < .5 ? 0 : 255; d.data[i + 3] = Math.random() * 10; } g.putImageData(d, 0, 0); return sand; };
+/* one glow by itself, small, for the live sky (sky.js). The page stretches it */
+export const glow = ([col, a]) => { const c = cv(96, 96), x = c.getContext('2d'), g = x.createRadialGradient(48, 48, 0, 48, 48, 48); FADE.forEach(([t, k]) => g.addColorStop(t, col + hex(a * k))); x.fillStyle = g; x.fillRect(0, 0, 96, 96); return c; };
 export function sky(x, name = 'open', w = W, h = H, sandy = true) {
   x.fillStyle = '#120c0e'; x.fillRect(0, 0, w, h); for (const [col, a, cx, cy, rx, ry] of SKIES[name] || SKIES.open) { x.save(); x.translate(cx / 100 * w, cy / 100 * h); x.scale(rx / 100 * w, ry / 100 * h); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); FADE.forEach(([t, k]) => g.addColorStop(t, col + hex(a * k))); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.fill(); x.restore(); }
   if (sandy) { x.fillStyle = x.createPattern(grain(), 'repeat'); x.fillRect(0, 0, w, h); }

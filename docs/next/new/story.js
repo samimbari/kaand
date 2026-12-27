@@ -1,11 +1,11 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { NAME } from './name.js?v=107';
-import { SONG } from './songs.js?v=107';
-import { beside } from './brand.js?v=107';
-import { become } from './become.js?v=107';
-import { flags, status, twist } from './flags.js?v=107';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=107';
+import { NAME } from './name.js?v=108';
+import { SONG } from './songs.js?v=108';
+import { beside } from './brand.js?v=108';
+import { become } from './become.js?v=108';
+import { flags, status, twist } from './flags.js?v=108';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=108';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -246,8 +246,8 @@ put('from', 'note', { text: any('last', LAST[shape(s, season1(s))]), line: `From
   const part = new Map(I ? [['fun', I.fun], ['awards', I.awards], ['year', I.year], ['loved', I.loved], ['built', I.built], ['quiet', I.quiet]].flatMap(([k, L]) => L.map(c => [c.id, k])) : []); C.forEach(c => { c.sky = part.get(c.id) || { hello: 'open', poster: 'open', jury: 'awards', verdict: 'awards', run: 'quiet', letter: 'quiet', from: 'quiet', proud: 'open' }[c.id] || 'fun'; });
   C.forEach(c => { if (!c.tease) c.song = SONG[c.id === 'clock' ? s.body.part : c.id.replace(/^post.*|\d+$/, m => m.startsWith('post') && c.id !== 'poster' ? 'moment' : '')] || SONG.poster; const t = [c.rank, c.kicker, c.hero, c.head, c.text, typeof c.line === 'function' ? '' : c.line, c.why, ...(typeof c.rows === 'function' ? c.rows().flatMap(f => [f[0] ? 'Green flag:' : 'Red flag:', f[1] + '.', f[2]]) : (c.rows || []).flat())].filter(Boolean).join(' '); if (c.intro && c.kind === 'twist') c.alt ||= [c.kicker + '.', c.intro, t.slice(c.kicker.length).trim()].join(' '); c.len ||= Math.round(Math.min(9.5, Math.max(4.4, 2.6 + t.split(/\s+/).length * .24 + (/photo|full|duo|days/.test(c.kind) ? .8 : 0))) * 10) / 10; c.alt ||= t; }); return C;
 }
-// where the song goes: a friend's own top song right after the card that names it. A dedicated one right after they came back, or else where the story turns to what people loved. Without Instagram, just before the verdict
-export function withSong(items, cards, song) { const id = i => i.at || i.id, sky = new Map(cards.map(c => [c.id, c.sky])), after = id => items.findIndex(i => i.kind === 'card' && i.id === id) + 1; let k = song?.own && after('songs') || after('again'); if (!k) k = items.findIndex(i => sky.get(id(i)) === 'loved'); if (k < 1) k = items.findIndex(i => i.id === 'verdict'); return song && k > 0 ? [...items.slice(0, k), { kind: 'song', song }, ...items.slice(k)] : items; }
+// the song dedicated to them comes last, after the last words
+export const withSong = (items, song) => song ? [...items, { kind: 'song', song }] : items;
 // every post the cards show, so only those pictures are fetched
 export const pictured = cards => [...new Map(cards.flatMap(c => [c.post, ...(c.kind === 'wall' ? spread(c.posts, 9) : c.posts || c.among || [])]).filter(Boolean).map(p => [p.id, p])).values()];
 export const spread = (a, k) => a.length <= k ? a : Array.from({ length: k }, (_, i) => a[Math.round(i * (a.length - 1) / (k - 1))]);
