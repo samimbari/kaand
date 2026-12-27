@@ -1,7 +1,7 @@
 // The song dedicated to a friend at the end, picked for their own year: what they posted about (become.js), or else how their year went. The first half of the reason is always a real fact, the second says why this kind of song.
 // To add a song: id is what stands after /track/ in its Spotify link. All of them well known, and none of them sad, because it's a gift.
-import { become } from './become.js?v=19';
-import { growth } from './stats.js?v=19';
+import { become } from './become.js?v=20';
+import { growth } from './stats.js?v=20';
 const S = (id, name, by) => ({ id, name, by }), LOVE = S('6k3XXCE1ZzwevQlxf8dNaw', 'Love You Zindagi', 'Amit Trivedi and Jasleen Royal'), DIL = S('2r1CHpKRDdzHGJScn5UqjX', 'Dil Chahta Hai', 'Shankar Mahadevan'), DOORON = S('0q5e5KtUOhYQujmhLP0pKd', 'Dooron Dooron', 'Paresh Pahuja'), IKTARA = S('0RJ7HhnQxJEOpGC5Htmez4', 'Iktara', 'Amit Trivedi and Kavita Seth'), SAFAR = S('6w458kA8WOAIZr1ublxnK9', 'Safarnama', 'Lucky Ali'), ZINDA = S('7vZz8oJ5qAqB9MghufRK5k', 'Zinda', 'Siddharth Mahadevan'), FATEH = S('7gZwhDmzciskHbZemjf931', 'Kar Har Maidaan Fateh', 'Sukhwinder Singh and Shreya Ghoshal'), MATAR = S('5GeBgck1MU2tlIkMpsn8uT', 'Matargashti', 'Mohit Chauhan');
 export const GIFTS = {
   sweet: ['So we picked a sweet one.', S('4J9n7thOdqi8gxRGNyQoVC', 'Gal Mitthi Mitthi', 'Tochi Raina'), S('6iFm1CcTrJe7SbZqXMXuDk', 'Meethi Boliyaan', 'Amit Trivedi and Mili Nair'), S('1ZQFkNNTzooW4lThiC8pg2', 'Chashni', 'Abhijeet Srivastava')],
@@ -25,7 +25,7 @@ const FOR = { food: 'sweet', cafe: 'sweet', travel: 'road', gym: 'push', sport: 
 export function mood(s, last) {
   if (!s) return ['good', 'We had a good feeling about you.']; if (s.n < 7) return ['calm', 'You kept most of 2026 for yourself.'];
   const b = become(s, (k, a) => a[0])[0]; if (b) return [FOR[b.id], b.proof]; if (s.gapTo && s.gap > 30) return ['back', `You went quiet for ${s.gap} days, and then came back.`];
-  if (s.body?.part === 'night') return ['night', 'You post when everyone else is asleep.']; if (s.reels > 11 && s.reels / s.n > .6) return ['move', `${s.reels} reels in one year.`];
-  const G = growth(s, last); if (G.sides[0] === '2025' && G.up.length > 1) return ['up', 'Your 2026 went higher than your 2025.']; return ['good', s.months > 9 ? `You posted in ${s.months} different months.` : `${s.n.toLocaleString('en-IN')} posts, all of them yours.`];
+  if (s.body?.part === 'night') return ['night', 'You post when everyone else is asleep.']; if (!s.odd && s.reels > 11 && s.reels / s.n > .6) return ['move', `${s.reels} reels in one year.`];
+  const G = growth(s, last); if (G.sides[0] === '2025' && G.up.length > 1) return ['up', 'Your 2026 went higher than your 2025.']; return ['good', s.months > 9 ? `You posted in ${s.months} different months.` : s.odd ? 'A year of posts, all of them yours.' : `${s.n.toLocaleString('en-IN')} posts, all of them yours.`];
 }
 export function gift(D) { const [k, fact] = mood(D.s, D.last), [tail, ...L] = GIFTS[k], n = [...D.handle].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7); return { ...L[n % L.length], why: `${fact} ${tail}`, to: D.name === 'You' ? '' : D.name.split(' ')[0] }; }

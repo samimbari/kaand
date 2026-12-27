@@ -1,6 +1,6 @@
 // Who they became this year: an award for what a friend really posts about, read from captions and hashtags in English, Hindi in English letters and Bengali. The title says how somebody posts, this says what about.
 // It takes a clear signal: enough posts, and enough of the year. Words with two meanings (train, cut, song, book now) don't count. Nothing about looks or body, and no guessing who is a girl or a boy.
-import { tender } from './stats.js?v=19';
+import { tender } from './stats.js?v=20';
 // name, emoji, what the proof calls it, the line under it, words in a caption, and parts of a hashtag
 const KINDS = {
   food: ['Best Food Influencer', '🍜', 'about food', ['The camera eats first. We eat cold, and we thank you.', 'We came for the photos and left hungry.'], 'food|foodies?|foodgasm|khana|khane|khabar|biryani|momos?|phuchka|golgappa|pani ?puri|pizza|burgers?|pasta|noodles|ramen|sushi|recipes?|yummy|tasty|delicious|lunch|dinner|breakfast|brunch|dessert|mishti|pakod[ae]s?|thali|maggi|dosa|kebabs?|খাবার|খাওয়া|বিরিয়ানি|ফুচকা|মিষ্টি', 'food|biryani|khana|recipe|dessert'],
@@ -24,6 +24,6 @@ const L = '\\p{L}\\p{M}\\p{N}_', RX = Object.entries(KINDS).map(([k, [, , , , w,
 export function become(s, any) {
   const P = s.posts.filter(p => p.caption && !tender(p.caption)), n = s.n; if (n < 6) return [];
   const all = RX.map(([id, w, t]) => { const H = P.filter(p => w.test(p.caption) || t.test(p.caption)); return { id, H, k: H.length }; }).sort((a, b) => b.k - a.k), ok = o => o.k >= 4 && o.k / n >= .1, [a, b] = all; if (!ok(a)) return [];
-  return [a, ...(ok(b) && b.k >= 6 && b.k >= a.k * .5 ? [b] : [])].map(({ id, H, k }) => { const [name, e, what, say] = KINDS[id], best = [...H].sort((x, y) => (y.likes ?? 0) - (x.likes ?? 0) || y.comments - x.comments); return { id, name, e, k, proof: `${k} of your ${n.toLocaleString('en-IN')} posts were ${what}.`, line: any('become' + id, say), post: best.find(p => p.img) || best[0] }; });
+  return [a, ...(ok(b) && b.k >= 6 && b.k >= a.k * .5 ? [b] : [])].map(({ id, H, k }) => { const [name, e, what, say] = KINDS[id], best = [...H].sort((x, y) => (y.likes ?? 0) - (x.likes ?? 0) || y.comments - x.comments); return { id, name, e, k, proof: s.odd ? `${k} of your captions were ${what}.` : `${k} of your ${n.toLocaleString('en-IN')} posts were ${what}.`, line: any('become' + id, say), post: best.find(p => p.img) || best[0] }; });
 }
 export const AWARDS = Object.values(KINDS).map(k => k[0]);
