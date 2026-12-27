@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=176';
-import { CREDIT } from './name.js?v=176';
-import { TRACK } from './songs.js?v=176';
-import { OBJECT, MADE, solid } from './objects.js?v=176';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=176';
-import { story, spread, pictured } from './story.js?v=176';
+import { MON, tender, said } from './stats.js?v=177';
+import { CREDIT } from './name.js?v=177';
+import { TRACK } from './songs.js?v=177';
+import { OBJECT, MADE, solid } from './objects.js?v=177';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=177';
+import { story, spread, pictured } from './story.js?v=177';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -25,11 +25,13 @@ const shine = (x, w = 760) => { const g = x.createLinearGradient(X0, 0, X0 + w, 
 
 function cover(x, c, X, Y, w, h, bias = .4) { const k = Math.max(w / c.width, h / c.height), sw = w / k, sh = h / k; x.drawImage(c, (c.width - sw) / 2, (c.height - sh) * bias, sw, sh, X, Y, w, h); }
 function lines(x, t, w) { const o = []; let l = ''; for (let k of String(t).trim().split(/\s+/)) { while (x.measureText(k).width > w && [...k].length > 1) { const a = [...k]; let n = a.length; while (n > 1 && x.measureText(a.slice(0, n).join('')).width > w) n--; if (l) { o.push(l); l = ''; } o.push(a.slice(0, n).join('')); k = a.slice(n).join(''); } const j = l ? l + ' ' + k : k; if (l && x.measureText(j).width > w) { o.push(l); l = k; } else l = j; } if (l) o.push(l); return o; }
+/* One scale for all words, on every card. A card names a size, and here it becomes a small and calm one: a headline is 21 to 24 points on a phone, a title or an award up to 31, everything else 13 to 16. Only the big numbers (C) keep their size, so they are the loud thing. A picture to share is seen small in a story, so there the words shrink less */
+const sized = (font, size, flat) => font === C ? size : font === B ? (z => (z <= 46 ? z : 46 + (z - 46) * (flat ? .72 : .42)) / .76)(size * .76) : size <= 36 ? size : 36 + (size - 36) * (flat ? .72 : .38);
 function fit(x, t, font, size, w, max) { if (font === B) size = Math.round(size * .76); /* (numbers in C are given at their own size) */ /* Syne is a wide letter: smaller, so a line keeps its words and its air */ for (; ;) { x.font = font(size); const L = lines(x, t, w), whole = String(t).split(/\s+/).every(k => x.measureText(k).width <= w); if ((L.length <= max && whole) || size < 30) return { L: even(x, t, L, w).slice(0, max), size }; size -= 4; } }
 function even(x, t, L, w) { if (L.length < 2 || x.measureText(L.at(-1)).width > w * .45) return L; const least = Math.max(w * .55, ...String(t).split(/\s+/).map(q => x.measureText(q).width)); for (let k = w * .95; k > least; k -= w * .05) { const N = lines(x, t, k); if (N.length !== L.length) break; L = N; if (x.measureText(L.at(-1)).width > k * .55) break; } return L; } // no lonely last word
 /* writes text from y down and returns where it ends */
 function put(x, t, y, font, size, col, { w = WIDE, max = 3, lh = 1.16, X = X0, al = 'left', kind = 'up', count, alpha = 1, cheer, o, beat } = {}) {
-  if (!t) return y; const f = fit(x, t, font, size, w, max), hgt = f.L.length * f.size * lh; if (beat != null && !x.flat && x.hushed) return spoken(x, f, X, y, font, col, lh, alpha, beat) + hgt; const rolls = count && f.L.length === 1 && x.hushed && o?.own == null; if (font === M && size < 66 && !o) o = { small: 1 }; if (!rolls) x.step(kind, al === 'center' ? X : X + w / 2, y + hgt / 2, o);
+  if (!t) return y; const was = size; size = sized(font, size, x.flat); const f = fit(x, t, font, size, w, max), hgt = f.L.length * f.size * lh; if (beat != null && !x.flat && x.hushed) return spoken(x, f, X, y, font, col, lh, alpha, beat) + hgt; const rolls = count && f.L.length === 1 && x.hushed && o?.own == null; if (font === M && was < 66 && !o) o = { small: 1 }; if (!rolls) x.step(kind, al === 'center' ? X : X + w / 2, y + hgt / 2, o);
   const base = .8, deep = hgt + f.size * .14; if (rolls) { // in the hush the number is already counting. It comes to rest on the beat, and then the last colours flow in
     x.font = font(f.size); x.step('roll', X, y + hgt / 2); x.room(X, y, Math.min(W - X, x.measureText(f.L[0]).width * 1.25 + 30), deep); if (cheer) x.room(X0, y - 120, 700, 90); x.count(counting(f.L[0], count, cheer ? stops(count[0]) : [], X, y + f.size * base, f.size, font, '#fff8f2', al, cheer, y));
     x.step('halo', X + w * .42, y + hgt / 2); halo(x, al === 'center' ? X : X + x.measureText(f.L[0]).width / 2, y + hgt * .55);
@@ -50,7 +52,7 @@ export const climb = n => { const k = stops(n).length; return k * (CLIMB.up + CL
 export function counted(n, steps, sec) { let from = 0; for (let i = 0; i < steps.length; i++) { if (sec < CLIMB.up + CLIMB.wait) return { v: from + (steps[i] - from) * settle(sec / CLIMB.up), i, t: sec, last: false }; sec -= CLIMB.up + CLIMB.wait; from = steps[i]; } return { v: from + (n - from) * settle(sec / CLIMB.last), i: steps.length, t: sec, last: true, end: sec / CLIMB.last }; }
 /* the digits stand in places of one width while they change, so nothing trembles, and slip together at the very end */
 function counting(text, [n, say], steps, X, Y, size, font, col, al, cheer, top) {
-  let dw = null, cell = 0, tight = 1; const part = n % 1 && /\./.test(text) ? 10 : 1, all = climb(n) , word = (g, i, a) => { if (cheer && a > 0) { g.globalAlpha = a; g.font = F(64); g.textAlign = 'left'; g.fillText(cheer[Math.min(cheer.length - 1, i)], X0, top - 44); g.globalAlpha = 1; } };
+  let dw = null, cell = 0, tight = 1; const part = n % 1 && /\./.test(text) ? 10 : 1, all = climb(n) , word = (g, i, a) => { if (cheer && a > 0) { g.globalAlpha = a; g.font = F(50); g.textAlign = 'left'; g.fillText(cheer[Math.min(cheer.length - 1, i)], X0, top - 44); g.globalAlpha = 1; } };
   return (g, v) => {
     g.clearRect(0, 0, W, H); const s = steps.length ? counted(n, steps, v * all) : { v: n * settle(v), i: 0, t: 9, last: true, end: v }, many = steps.length > 0, k = many ? Math.min(1, s.t / .25) : 1, hue = i => many ? HUES[Math.max(0, i + HUES.length - 1 - steps.length)] : col; g.fillStyle = many ? s.i ? blend(hue(s.i - 1), hue(s.i), k) : hue(0) : col;
     if (cheer) { word(g, s.i, s.i ? Math.min(1, Math.max(0, (s.t - .1) / .2)) : 1); if (s.i && s.t < .1) word(g, s.i - 1, 1 - s.t / .1); } g.font = font(size); if (v >= 1) { g.textAlign = al; return g.fillText(text, X, Y); }
@@ -64,7 +66,7 @@ function spoken(x, f, X, y, font, col, lh, alpha, from) { let k = 0; x.font = fo
 const hail = (g, words, v, y) => { g.font = F(64); g.textAlign = 'left'; g.fillText(words[Math.min(words.length - 1, v * words.length | 0)], X0, y - 44); };
 /* one size for all the numbers of a card, so that the longest one still fits its place */
 const one = (x, L, size, w) => Math.min(...L.map(t => fit(x, String(t), C, size, w, 1).size));
-const tall = (x, t, font, size, { w = WIDE, max = 3, lh = 1.16 } = {}) => { if (!t) return 0; const f = fit(x, t, font, size, w, max); return f.L.length * f.size * lh; };
+const tall = (x, t, font, size, { w = WIDE, max = 3, lh = 1.16 } = {}) => { if (!t) return 0; const f = fit(x, t, font, sized(font, size, x.flat), w, max); return f.L.length * f.size * lh; };
 const box = (x, X, Y, w, h, r, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(X, Y, w, h, r); x.fill(); };
 const dot = (x, X, Y, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); };
 /* an award in a circle: the friend's own photo with the emoji as a small badge on its edge. Without a photo, the emoji has the circle to itself */
@@ -258,7 +260,7 @@ const DRAW = {
   },
   /* one real caption on its own post, word by word, a pause, and then the reply lands on it like a sticker */
   reply(x, c, T, art) {
-    const p = art.of(c.post), q = fit(x, c.text, F, p ? 80 : 92, WIDE, 4), lh = q.size * 1.14, H0 = q.L.length * lh, a = fit(x, c.line, B, 96, WIDE - 96, 4), H1 = a.L.length * a.size * 1.12 + 84, top = (p ? 1580 : 1330) - H1 - 56 - H0, each = Math.min(.14, 1 / c.text.split(' ').length); let k = 0; if (p) above(x, p, top - 80);
+    const p = art.of(c.post), q = fit(x, c.text, F, sized(F, p ? 80 : 92, x.flat), WIDE, 4), lh = q.size * 1.14, H0 = q.L.length * lh, a = fit(x, c.line, B, sized(B, 96, x.flat), WIDE - 96, 4), H1 = a.L.length * a.size * 1.12 + 84, top = (p ? 1580 : 1330) - H1 - 56 - H0, each = Math.min(.14, 1 / c.text.split(' ').length); let k = 0; if (p) above(x, p, top - 80);
     put(x, c.kicker, p ? top - 80 : 250, F, 46, p ? T[2] : T[1], { max: 1, o: { own: -9 } }); x.fillStyle = '#fff'; x.textAlign = 'left';
     q.L.forEach((l, i) => { let X = X0; for (const word of l.split(' ')) { x.step('word', X, top + i * lh, { own: (p ? .5 : 0) + k++ * each }); x.font = F(q.size); x.fillStyle = '#fff'; x.fillText(word, X, top + q.size * .8 + i * lh); x.font = F(q.size); X += x.measureText(word + ' ').width; } });
     const Y1 = top + H0 + 56; x.step('slam', 540, Y1 + H1 / 2, { own: (p ? .5 : 0) + k * each + .4, land: 1 }); x.save(); x.translate(540, Y1 + H1 / 2); x.rotate(-.035); box(x, -WIDE / 2, -H1 / 2, WIDE, H1, 44, T[2]); x.fillStyle = BASE; x.font = B(a.size); x.textAlign = 'left'; a.L.forEach((l, i) => x.fillText(l, -WIDE / 2 + 48, -H1 / 2 + 42 + a.size * .82 + i * a.size * 1.12)); x.restore();
@@ -277,7 +279,7 @@ const DRAW = {
   /* the flag everybody gets */
   warm(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); const o = { max: 4, lh: 1.08 }, h = 330 + tall(x, c.hero, B, 128, o) + 60 + tall(x, c.line, M, 60, { w: 820, max: 5, lh: 1.3 }); let y = Math.max(380, 930 - h / 2); x.step('pop', X0 + 130, y + 130, { land: 1 }); flag(x, X0, y, 270, true); y = put(x, c.hero, y + 330, B, 128, T[1], { ...o, o: { own: .15 } }); put(x, c.line, y + 60, M, 60, T[2], { w: 820, max: 5, lh: 1.3, o: { own: .5 } }); },
   /* the people who follow: how many, what they like, how much they talk */
-  crowd(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); let y = put(x, c.hero, 560, C, 320, shine(x, 880), { max: 1, lh: 1, count: c.count }); if (c.unit) y = put(x, c.unit, y + 14, B, 84, T[1], { max: 1 }); y += 44; const half = c.rows.length === 2; c.rows.forEach(([a, b], i) => { const X = X0 + (half ? i * 444 : 0), w = half ? 420 : WIDE; let e = y; x.step('up', 540, y + 60); x.hold(() => { put(x, a, y, M, 44, T[1], { alpha: .75, max: 1, X, w }); e = put(x, b, y + 56, B, half && !/^[\d.,KM]+$/.test(b) ? 60 : 72, T[1], { max: 2, lh: 1.08, X, w }) + 40; }); if (!half || i) y = Math.max(y, e); }); y = put(x, c.line, y + 10, M, c.rows.length ? 50 : sub(c.line), T[1], { w: 860, lh: 1.28, alpha: .85 }); put(x, c.foot, c.rows.length ? Math.max(y + 22, 1440) : y + 40, M, 36, T[1], { w: 860, max: 3, lh: 1.3, alpha: .6 }); },
+  crowd(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); let y = put(x, c.hero, 560, C, 320, shine(x, 880), { max: 1, lh: 1, count: c.count, cheer: c.cheer }); if (c.unit) y = put(x, c.unit, y + 14, B, 84, T[1], { max: 1 }); y += 44; const half = c.rows.length === 2; c.rows.forEach(([a, b], i) => { const X = X0 + (half ? i * 444 : 0), w = half ? 420 : WIDE; let e = y; x.step('up', 540, y + 60); x.hold(() => { put(x, a, y, M, 44, T[1], { alpha: .75, max: 1, X, w }); e = put(x, b, y + 56, B, half && !/^[\d.,KM]+$/.test(b) ? 60 : 72, T[1], { max: 2, lh: 1.08, X, w }) + 40; }); if (!half || i) y = Math.max(y, e); }); y = put(x, c.line, y + 10, M, c.rows.length ? 50 : sub(c.line), T[1], { w: 860, lh: 1.28, alpha: .85 }); put(x, c.foot, c.rows.length ? Math.max(y + 22, 1440) : y + 40, M, 36, T[1], { w: 860, max: 3, lh: 1.3, alpha: .6 }); },
   /* their top three, the first one biggest */
   ranks(x, c, T) { let y = put(x, c.kicker, 250, F, 48, T[1], SOFT) + 120; c.rows.forEach(([t, n], i) => { const z = [104, 80, 68][i]; x.step('up', 540, y); x.hold(() => { put(x, '#' + (i + 1), y, C, [74, 62, 54][i], T[2], { max: 1, w: 160, lh: 1 }); const b = put(x, t, y - 6, B, z, i ? T[1] : shine(x), { X: X0 + 170, w: WIDE - 170, max: 1 }); y = put(x, n, b + 4, M, 44, T[1], { X: X0 + 170, w: WIDE - 170, max: 1, alpha: .8 }) + 96; }); }); put(x, c.line, y + 10, M, 54, T[1], { w: 820, lh: 1.28, kind: 'after' }); },
   bars(x, c, T) { put(x, c.kicker, 250, F, 48, T[1], SOFT); const y0 = put(x, c.hero, 380, B, 210, T[1], { max: 1, lh: 1 }) + 90, mx = c.bars[0][1]; c.bars.forEach(([k, v], i) => { const y = y0 + i * 190; x.step('up', 540, y + 60); x.fillStyle = T[1]; x.font = M(40); x.textAlign = 'left'; x.fillText(k, X0, y); x.textAlign = 'right'; x.fillText(`about ${v.toLocaleString('en-IN')} likes each`, X0 + WIDE, y); box(x, X0, y + 28, WIDE, 60, 30, 'rgba(255,255,255,.12)'); box(x, X0, y + 28, Math.max(60, WIDE * v / mx), 60, 30, i ? 'rgba(255,255,255,.45)' : T[2]); }); put(x, c.line, y0 + c.bars.length * 190 + 30, M, 50, T[1], { w: 840, lh: 1.28 }); },
@@ -296,8 +298,11 @@ const DRAW = {
 };
 // how long the hush lasts. A card that says what it shows gets a little longer when there is more to read
 const HUSH = { poster: 1, letter: .6, chapter: .5, pat: .7, note: .8, box: .6, tease: .8, wall: .9, say: .9, back: 4 * SWAP, verdict: 3 * SWAP + .4, pick: 2.4 };
+/* the words that change at each stop of a big count. Only the proudest few numbers climb, the others count once and calmly, so the wrap never drags */
+const CHEERS = { views: ['Okay', 'Oh', 'Arre wah', 'Kya baat hai'], reel: ['Nice', 'Still going', 'Hello?', 'Every single time'], audience: ['Hello', 'Hello hello', 'Full house', 'Bigger house'], numbers: ['One more', 'And one more', 'Unstoppable', 'Bas, bas'] };
+export const cheered = c => { const k = c.count && c.count[0] >= 1000 && !c.cheer && CHEERS[c.id] ? stops(c.count[0]).length : 0; return k ? { ...c, cheer: CHEERS[c.id].slice(-k - 1) } : c; };
 /* D is everything known about this person, art holds the pictures: of(post), lead, pic, moji, artist */
-export const build = (D, art) => story(D).map(c => {
+export const build = (D, art) => story(D).map(cheered).map(c => {
   const T = THEMES[c.theme]; if (c.kind === 'days') { const a = Date.UTC(2026, 0, 1) / 864e5; c.days = Object.keys(D.s.cal).map(k => k - a); }
   const needs = pictured([c]), say = c.intro || c.kicker, asks = say && !c.play && !['poster', 'letter', 'proud', 'note', 'creator', 'credit', 'dare'].includes(c.kind), whose = (D.s ? '@' + D.handle + ' in ' : '') + CREDIT, card = { ...c, needs, main: c.kind === 'pick' ? c.post.id : null, px: c.kind === 'run' || c.kind === 'rewind' ? 760 : needs.length > 2 ? 480 : 1100,
     hush: c.hush || HUSH[c.kind] || (asks ? c.count ? (c.cheer && stops(c.count[0]).length ? climb(c.count[0]) + .5 : 1.9) : Math.min(1.35, Math.max(1.05, .6 + say.split(/\s+/).length * .09)) : .8), touch: c.kind === 'box' || c.kind === 'pat', tapped: t => c.kind === 'pat' ? Math.min(1, Math.max(0, (t - 3.2) / .9)) : 0, uses: p => needs.some(q => q.id === p.id), dreams: p => !!c.mood?.some(q => q.id === p.id),

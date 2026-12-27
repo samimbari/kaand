@@ -25,7 +25,7 @@ export const UNDER = .3; // the one along the bottom goes on this far below the 
 export const DEEP = .72; // how high a light reaches, in widths of its own picture
 /* the colour of a light at one spot: [red, green, blue, how much of it] */
 export function lit([shape, ramp, k, power], high, u, t) {
-  const R = COLOURS[ramp], n = R.length - 1, v = Math.max(0, Math.min(1, SHAPES[shape](u, t, k) * power * Math.min(1, (DEEP - t) / .2) * Math.min(1, u / .06, (1 - u) / (high ? .5 : .06)))), s = v * n, i = Math.min(n - 1, s | 0), m = s - i, a = Math.min(1, v / .42);
+  const R = COLOURS[ramp], n = R.length - 1, v = Math.max(0, Math.min(1, SHAPES[shape](u, t, k) * power * Math.min(1, (DEEP - t) / .2) * Math.min(1, u / .03, (1 - u) / (high ? .5 : .03)))), s = v * n, i = Math.min(n - 1, s | 0), m = s - i, a = Math.min(1, v / .42);
   return [...R[i].map((c, j) => c + (R[i + 1][j] - c) * m), a * a * (3 - 2 * a)];
 }
 const made = {};
@@ -35,6 +35,6 @@ export function light(name, high, under = 0, w = 132) {
   g.putImageData(D, 0, 0); return made[key] = c;
 }
 /* where the two stand on a screen or a picture of this size: [x, y, width, height]. A short, wide screen gets flatter ones, so the middle stays free */
-export const spot = (high, w, h) => { const k = Math.min(1, h * .43 / (w * .84)); return high ? [w * .4, 0, w * .95, w * .33 * k] : [-w * .08, h - w * .84 * k, w * 1.16, w * .84 * k]; };
+export const spot = (high, w, h) => { const k = Math.min(1, h * .43 / (w * .84)); return high ? [w * .4, 0, w * .95, w * .33 * k] : [-w * .1, h - w * .84 * k, w * 1.2, w * .84 * k]; };
 /* film grain, stronger than a phone's own steps between dark colours, so none of them show */
 let sand; export const grain = () => { if (sand) return sand; const n = 256; sand = cv(n, n); const g = sand.getContext('2d'), d = g.createImageData(n, n); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() < .5 ? 0 : 255; d.data[i + 3] = Math.random() * 19; } g.putImageData(d, 0, 0); return sand; };
