@@ -1,7 +1,7 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { SONG } from './songs.js?v=9';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth } from './stats.js?v=9';
+import { SONG } from './songs.js?v=10';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth } from './stats.js?v=10';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -149,6 +149,12 @@ function letter(D, any) {
   T.push(next); return T;
 }
 const n6 = s => s.n > 6;
+
+/* what the free AI lines may know: a few facts, with no name, no likes and no pictures. words.js says which places they are for */
+export function facts(D) {
+  const s = D.s, l = s.longest, o = { title: D.type.name, posts: s.n, days_posted: s.daysOn, reels: s.reels, carousels: s.albums };
+  if (l.words > 14 && !tender(l.text)) Object.assign(o, { caption: l.text, caption_words: l.words }); if (s.latest) o.latest_post_time = time(s.latest.d); if (s.emoji[0]?.[1] > 2) Object.assign(o, { top_emoji: s.emoji[0][0], top_emoji_times: s.emoji[0][1] }); if (s.topic) Object.assign(o, { topic: TOPIC[s.topic[0]][0], topic_captions: s.topic[1] }); return o;
+}
 
 /* D: {name, handle, s, last, note, music, food, swiggy, rides, answers, score, asked, type} -> the cards, in order. Lines given as functions are read when the card is drawn */
 export function story(D) {

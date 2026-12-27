@@ -1,6 +1,6 @@
 // The wrap as one long scroll. Each swipe brings the next screen: its colour comes with the finger, then its words, numbers and pictures arrive one after another.
-import { NAME } from './name.js?v=9';
-import { layers, frame, flat, seconds, THEMES } from './cards.js?v=9';
+import { NAME } from './name.js?v=10';
+import { layers, frame, flat, seconds, THEMES } from './cards.js?v=10';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* how much of a card's drawing the scroll itself brings in, 0 to 1. The rest plays once the friend has stopped there. y is the card's top, in screens */
 export const arrived = y => Math.min(.22, Math.max(0, (.7 - y) * .4));
@@ -40,5 +40,7 @@ export function scroll(items, cards, { answer, end, open, art }) {
   art.news = p => { S.forEach(x => { if (x.ready && x.card.uses(p)) { x.shown = -1; if (x.s >= 1) drop(x); else if (x.L) x.L = layers(x.card, 2 / 3, true); } }); wake(); }; // a late picture still finds its place
   /* growth against last year can arrive while the friend is already scrolling. If they haven't got that far, its screens take their place without a jump */
   const swap = fresh => { const old = S.filter(x => x.card?.id.startsWith('grew')), at = old.length ? S.indexOf(old[0]) : S.findIndex(x => x.card?.id === 'pat'); if (!alive || at < 0 || now > at - 2) return false; const next = S[at + old.length].el, add = fresh.map(card => ({ it: { kind: 'card', id: card.id }, card, s: 0 })); old.forEach(x => { drop(x); x.el.remove(); }); add.forEach(x => { next.insertAdjacentHTML('beforebegin', screen(x.card, 0)); x.el = next.previousElementSibling; x.cv = x.el.querySelector('canvas'); }); S.splice(at, old.length, ...add); S.forEach((x, i) => { x.el.dataset.i = i; }); secs = [...el.querySelectorAll('section')]; measure(); return true; };
-  measure(); box.focus({ preventScroll: true }); return { swap };
+  /* a better line for a screen nobody has seen yet. Too late: the written one stays */
+  const say = (card, line) => { const x = S.find(x => x.card === card); if (!alive || !x || S.indexOf(x) <= now || x.s > 0) return false; card.alt = card.alt.replace(card.line, () => line); card.line = line; drop(x); x.shown = -1; x.el.setAttribute('aria-label', card.alt); x.el.querySelector('.read').textContent = card.alt; wake(); return true; };
+  measure(); box.focus({ preventScroll: true }); return { swap, say };
 }

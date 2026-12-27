@@ -1,13 +1,15 @@
-import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=9';
-import { story } from './story.js?v=9';
-import { START } from './songs.js?v=9';
-import { sample } from './sample.js?v=9';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=9';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=9';
-import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=9';
+import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=10';
+import { story, facts } from './story.js?v=10';
+import { PLACES, clean } from './words.js?v=10';
+import { START } from './songs.js?v=10';
+import { sample } from './sample.js?v=10';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=10';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=10';
+import * as helper from './connect.js?v=10'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=10';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=9';
-import { play, photo, give, canShare } from './player.js?v=9';
+import { scroll } from './scroll.js?v=10';
+import { play, photo, give, canShare } from './player.js?v=10';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -69,7 +71,9 @@ async function roll() {
   D = { empty, name: ig && (ig.me.name || ig.me.username) || box.get('name') || sc?.name || 'You', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, note: ig?.note || '' };
   D.type = verdict(D); await fonts(); if (me !== run) return;
   // with Instagram there is nothing to tap in: the story plays, with a few questions about real facts on the way. Without it, the taps come first, because the cards are made of them
+  const wit = real && D.s && Promise.resolve(helper.wittyLines?.(facts(D))).then(a => clean(a, facts(D))).catch(() => ({})); // free AI lines, asked for early. The written ones stand until they come
   if (D.s) { const film = factual(D, story(D).filter(c => !c.extra).map(c => c.id)); art = pictures(); cards = build(D, art); const quiz = film.find(i => i.pics); if (quiz) art.fetch(quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])), 360).then(() => { if (quiz.opts.every(o => art.of({ id: o[2] }))) quiz.opts.forEach(o => { o[3] = tiny(art.of({ id: o[2] })); }); quiz.fresh?.(); }); await Promise.race([art.ahead(cards.slice(0, 4)), new Promise(r => setTimeout(r, 1500))]); if (me !== run) return; const F = scroll(film, cards, { answer, open: share, art, end: () => { if (me === run) results(); } });
+    if (wit) wit.then(W => { if (me === run) for (const k in W) { const c = cards.find(c => c.id === PLACES[k].card); if (c && typeof c.line === 'string') F.say(c, W[k]); } });
     if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); return; } // 2025 came late: its screens still get in, if the friend isn't there yet
   art = pictures(); let g = 0; const Q = flow(D, story(D).map(c => c.id)).filter(i => i.kind !== 'card' && (i.kind !== 'guess' || g++ < 2));
   play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); scroll(cards.map(c => ({ kind: 'card', id: c.id })), cards, { answer() { }, open: share, art, end: () => results() }); } });

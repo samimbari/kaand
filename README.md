@@ -41,7 +41,7 @@ Where to change things:
 - `docs/songs.js`: the songs.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=9`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=10`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
@@ -118,3 +118,14 @@ Both are optional, and the wrap is whole without them.
 
 - `note`, next to `me` and `media` in the helper's answer: Sam's line for that friend, plain text. It becomes the last screen, and it is never among the cards to share.
 - `last`, the same friend's 2025 up to today's date: `{ posts, reels, days, likes, comments, views }`. The first three are counts. The others are medians for one post, `views` over reels only, and `null` when there are fewer than 5 to go by. It can come in the same answer, or later from `lastYear()` in `docs/connect.js`, a promise for that object or `null`. The screens about growth then show 2025 against 2026, and only what went up. Without it they show the start of 2026 against the end.
+
+## Free AI lines
+
+Six screens can carry a line written for that one friend: the longest caption, the latest night, the emoji, the favourite topic, the pat on the back and the verdict. Every one of them has a written line too, which stays when there is no AI line, when it fails a check, or when it comes after the friend has reached that screen.
+
+`docs/words.js` holds all the words side: the instructions for the model, the places, the most letters for each, and the checks. It imports nothing, so the helper can use it as `../docs/words.js`.
+
+- The page calls `wittyLines(facts)` from `docs/connect.js`, if it exists. It returns a promise for `{ caption, night, emoji, topic, pat, verdict }`, each a string and each optional, or for `null`.
+- The helper takes those facts with the friend's ticket and calls `ask(facts)`. That gives `messages` and a JSON `schema` for the model, or `null` when there is nothing to write about. `ask` keeps only the facts on its own list: no name, username, picture or likes.
+- It passes the answer through `clean(answer, facts)` and keeps the result with that friend's copy, so one wrap asks once. The page runs `clean` again.
+- The lines are drawn as text on a canvas, never as HTML.
