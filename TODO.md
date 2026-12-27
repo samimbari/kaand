@@ -25,3 +25,4 @@ What Kaand doesn't do yet, as of 27 December 2026. Nothing here is needed for th
 - **A moving video version of a card:** the code is in `docs/player.js`, switched off (`MOVES`), and has never been tried on a phone.
 - **Cards left out of the best 25:** they are still written. `docs/best.js` says which ones are in.
 - **2027:** the year is written into the cards, so a new year needs its own pass over the words and the dates.
+- A 3D trophy is drawn too, for the awards box. That card only shows when `SHORT` is off, so it still has the flat gift box.

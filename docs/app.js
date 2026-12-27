@@ -1,19 +1,20 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=33';
-import { SHORT } from './config.js?v=33';
-import { story, facts, withSong, pictured } from './story.js?v=33';
-import { gift } from './gift.js?v=33';
-import { games } from './flags.js?v=33';
-import { PLACES, clean } from './words.js?v=33';
-import { sound } from './sound.js?v=33'; import { buckle } from './buckle.js?v=33';
-import { within, nap, again, called, stock } from './ready.js?v=33';
-import { sample } from './sample.js?v=33';
-import { build, plan, scene, flat, fonts, frost, THEMES } from './cards.js?v=33';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=33';
-import * as helper from './connect.js?v=33'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=33';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=34';
+import { SHORT } from './config.js?v=34';
+import { story, facts, withSong, pictured } from './story.js?v=34';
+import { gift } from './gift.js?v=34';
+import { games } from './flags.js?v=34';
+import { PLACES, clean } from './words.js?v=34';
+import { sound } from './sound.js?v=34'; import { buckle } from './buckle.js?v=34';
+import { within, nap, again, called, stock } from './ready.js?v=34';
+import { sample } from './sample.js?v=34';
+import { load } from './objects.js?v=34';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=34';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=34';
+import * as helper from './connect.js?v=34'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=34';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=33';
-import { play, photo, give, canShare } from './player.js?v=33';
+import { scroll, NOTE } from './scroll.js?v=34';
+import { play, photo, give, canShare } from './player.js?v=34';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -120,7 +121,8 @@ async function gather(me, tell = () => { }) {
   tell(.92, 'last'); if (quiz) { const P = quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])); await within(art.fetch(P, 480), 4000); if (P.every(p => art.of(p))) P.forEach((p, k) => { quiz.opts[k][3] = tiny(art.of(p)); quiz.opts[k][4] = tiny(frost(art.of(p), 4, 5, 2)); }); }
   const put = (say = (c, line) => { c.alt = c.alt.replace(c.line, () => line); c.line = line; }) => { for (const k in W || {}) { const c = [PLACES[k].card, PLACES[k].or].map(id => id && cards.find(c => c.id === id)).find(Boolean); if (c && typeof c.line === 'string' && (!SHORT || c.line && W[k].split(' ').length < 9)) say(c, W[k]); } };
   let F = null; if (wit) wit.then(w => { W = w; if (F && me === run) put(F.say); }); // late ones still get in, on screens nobody has seen yet
-  await Promise.all([type, tune0, wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; put(); tell(1, 'done');
+  const O = things(cards, !!(D.s?.me.pic || D.moji)), later = Promise.all(O.first.map(load)).then(() => { O.then.forEach(load); }); // the 3D pictures: her own award before the wrap opens, the others while it runs
+  await Promise.all([type, tune0, within(later, 4000), wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; put(); tell(1, 'done');
   return back => { sound.open(); F = scroll(withSong(film, gift(D)), cards, { answer, open: share, shoot, art, sound, finale: finale(), from: back, leave: real ? id => spot.set(id) : null, place: real ? helper.place : null, left: real ? helper.left : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } });
     if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
 }
