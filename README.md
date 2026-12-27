@@ -1,6 +1,6 @@
 # Kaand
 
-Show me your kaand. A year wrap for a small circle of friends. Type your Instagram username, or just answer seven taps, and get judged one animated card at a time. Every card can be shared to an Instagram story as a photo or a video with music.
+Show me your kaand. A year wrap for a small circle of friends. Log in with Google, prove which Instagram is yours, or just answer seven taps, and get judged one animated card at a time. Every card can be shared to an Instagram story as a photo or a video with music.
 
 The site is the `docs` folder: plain files, no build step.
 
@@ -14,16 +14,16 @@ On a free GitHub plan the repository must be public for this. Never put a secret
 
 ## How friends connect
 
-One link for everyone who has it. No friend needs a developer account or an Instagram login. The first screen has one box and one button:
+One link for everyone. The first screen has two buttons:
 
-1. **Your Instagram username**, for creator and business accounts. It is the only thing anyone types. Afterwards come the Spotify page, only for the usernames in `SPOTIFY_FRIENDS`, then Google, then Snapchat. Each one can be skipped.
-2. **Just ask me**, for personal and private accounts, which Instagram doesn't show to any app. Seven taps.
+1. **Continue with Google**, for friends on the list. Google says whose Gmail it is, then the friend types their Instagram username and the code they were mailed. All three have to belong together, so nobody can open someone else's wrap. The same login reads Swiggy orders and counts rides, shopping and tickets, unless the friend leaves that box empty. Then Spotify, only for the friends marked for it, and Snapchat.
+2. **Just ask me**, for everyone else. Seven taps, no login.
 
-Anything that isn't connected is asked as a tap instead. A login switches itself on when its line in `docs/config.js` is filled in. Until `INSTAGRAM_SERVER` is filled in, there is no box: the first button says **Connect my apps** and starts with Spotify. After that, the box shows only to people who opened the full link.
+Anything that isn't connected is asked as a tap instead. A login switches itself on when its line in `docs/config.js` is filled in. Until `INSTAGRAM_SERVER` is filled in, the first button says **Connect my apps** and starts with Spotify. To try the new flow before that, open the page with `#try` at the end.
 
 | Service | What the login gives | What you set up once |
 | --- | --- | --- |
-| Google | Swiggy order emails, plus counts of ride, shopping, ticket, travel and Zomato emails | A Google client ID, and each friend's Gmail as a test user |
+| Google | Swiggy order emails, plus counts of ride, shopping, ticket, travel and Zomato emails | A Google client ID, and each friend's Gmail as a test user. The same login proves who they are |
 | Instagram | A friend's public 2026 posts, captions, likes and number of comments. The account must be creator or business | A Meta app, one connected account of your own, and the helper |
 | Spotify | Top artists and songs | A Spotify app, and each friend under User Management (you and five more) |
 | Snapchat | Name and Bitmoji | A Snap Kit app, and each friend as a demo user (up to 30) |
@@ -42,22 +42,33 @@ The story is short on purpose. `RESTING` in `docs/app.js` lists the cards that a
 
 ### Instagram
 
-One account connects, once. Meta's **Business Discovery** then lets it read the public posts of any creator or business account by username. Meta's setup for new apps also asks for access to the connected account's private messages, so **connect a separate creator account with nothing in it**, never your own.
+One account connects, once. Meta's **Business Discovery** then lets it read the public posts of any creator or business account. Friends connect nothing.
 
-1. In that account's Instagram app, leave **Settings, Messages and story replies, Message controls, Connected tools, Allow access to messages** switched off. Meta then refuses message calls from any app.
-2. In the Meta app, under API setup with Unified login, connect only that account, with `instagram_basic` and `instagram_manage_insights` plus whatever Meta forces, and make its access token.
-3. Copy `.env.example` to `.env` and fill in the Instagram lines. Git ignores `.env`.
-4. Run `npx wrangler login` once, then `npm run deploy-login -- --first`. It asks for the token, hands it to Cloudflare, and prints your friends' link. Later deploys don't need `--first`.
-5. Put the worker's address in `docs/config.js` as `INSTAGRAM_SERVER`.
+1. At business.facebook.com, in the portfolio that owns the Meta app, open Settings and add the Instagram account. It has to be creator or business.
+2. In the Meta app, under Permissions and features, keep only `instagram_basic`, `instagram_manage_insights` and `pages_read_engagement`. Leave messages, comments and publishing out, so no token of this app can touch them.
+3. In the same Settings, add a **system user** as an employee, give it only the app and that Instagram account, and make its token with those three permissions.
+4. Copy `.env.example` to `.env` and fill in the Instagram line. Git ignores `.env`.
+5. Run `npx wrangler login` once, then `npm run deploy-login -- --token`. It asks for the token and hands it straight to Cloudflare. Later deploys don't need `--token`.
+6. Put the worker's address in `docs/config.js` as `INSTAGRAM_SERVER`.
+
+**Add a friend:** run `node dev/add-friend.js name@gmail.com their.username`, with `spotify` at the end for the few who get the Spotify page. It prints their code, for their mail only, and one row for the store `WRAPS` on Cloudflare. Add their Gmail as a test user at Google too. To remove a friend, delete the row.
+
+**Change the connected account later:** the page, the friends' link and the codes stay the same.
+
+1. Add the new account to the portfolio, give the system user that account in place of the old one, and make a new token.
+2. Change `INSTAGRAM_ACCOUNT_ID` in `.env` and run `npm run deploy-login -- --token`.
+3. Revoke the old token on the system user's page, and remove the old account from the portfolio.
+
+**Cut off access at once:** on the system user's page press **Revoke tokens**, or remove the Instagram account from the portfolio.
 
 What keeps it safe:
 
-- The token and the link's ending are Cloudflare secrets. They are never in this repository, the page, an address, an answer or a log.
-- The helper can only read. It has two routes, a username lookup and the pictures from that lookup, and no code for messages, posting or comments.
-- It answers only with the right link ending, only for the Kaand page, 20 new names an hour for each visitor and 200 a day in all. Copies are kept for 12 hours, and thrown away after a week.
+- The token is a Cloudflare secret. It is never in this repository, the page, an address, an answer or a log.
+- The helper can only read. It has two routes, a friend's own wrap and the pictures in it, and no code for messages, posting or comments.
+- It checks each Google login with Google's own keys: real, not expired, made for Kaand, and a checked Gmail. The login it gets can't open mail.
+- The list holds fingerprints, not usernames or codes. Ten wrong tries lock a Gmail for an hour, and twenty lock a visitor.
+- 200 new lookups a day in all. Copies of public posts are kept for 12 hours, and thrown away after a week.
 - Captions and names are drawn as plain text, and the page runs only its own scripts.
-
-If something looks wrong: run `npm run deploy-login -- --first` for a new link, or remove Kaand in Instagram under **Settings, Website permissions, Apps and websites**, and in the business portfolio. The old token stops working.
 
 ### Spotify
 
