@@ -1,7 +1,7 @@
 // One card at a time, for sharing it as a photo or a video. It also asks the tap questions of friends without Instagram.
-import { NAME } from './name.js?v=103';
-import { layers, flat, frame, seconds } from './cards.js?v=103';
-import { question, reveal } from './scroll.js?v=103';
+import { NAME } from './name.js?v=104';
+import { layers, flat, frame, seconds } from './cards.js?v=104';
+import { question, reveal } from './scroll.js?v=104';
 const MP4 = ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
 export const canShare = !!navigator.canShare;
 export const canVideo = !!(MP4 && HTMLCanvasElement.prototype.captureStream);
@@ -25,7 +25,7 @@ export function play(items, cards, { answer, end, start = 0, single = false }) {
   function show(k) {
     cancelAnimationFrame(raf); if (rec) return; if (k >= items.length) return close(true); if (k < 0) k = 0; ghost(); i = k; const it = items[k], run = ++busy; file = clip = null; reset(); L?.forEach(l => { l.c.width = 0; }); L = null; card = null; segs.forEach((b, j) => b.style.width = j < k ? '100%' : '0'); const ask = it.kind !== 'card'; el.classList.toggle('asking', ask);
     if (ask) { qa.innerHTML = question(it); qa.querySelector('h2').focus({ preventScroll: true }); it.done = false; return; }
-    qa.innerHTML = ''; card = cards.find(c => c.id === it.id); cvs.setAttribute('aria-label', card.alt); $('.song').textContent = 'Song for this: ' + card.song; L = layers(card); len = Math.max(card.len + L.land, seconds(L) + 1.4); t = calm ? len - .01 : 0; frame(ctx, L, t, card.tapped(t)); prev = performance.now(); raf = requestAnimationFrame(loop);
+    qa.innerHTML = ''; card = cards.find(c => c.id === it.id); cvs.setAttribute('aria-label', card.alt); $('.song').textContent = card.tag ? `Copy @${card.tag} for your story` : 'Song for this: ' + card.song; L = layers(card); len = Math.max(card.len + L.land, seconds(L) + 1.4); t = calm ? len - .01 : 0; frame(ctx, L, t, card.tapped(t)); prev = performance.now(); raf = requestAnimationFrame(loop);
     const c = card; setTimeout(async () => { if (alive && run === busy) { const f = await photo(c, cards.indexOf(c)); if (run === busy) file = f; } }, calm ? 60 : 2900); // ready before the tap, or iPhones refuse to share
   }
   function pick(j) {
@@ -41,7 +41,7 @@ export function play(items, cards, { answer, end, start = 0, single = false }) {
   function close(done) { if (rec) return; alive = false; cancelAnimationFrame(raf); removeEventListener('keydown', key); document.removeEventListener('visibilitychange', vis); el.remove(); before?.focus?.({ preventScroll: true }); end(done); }
   const key = e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') show(i + 1); else if (e.key === 'ArrowLeft') show(i - 1); else if (e.key === 'Escape') close(false); else if (e.key === 'Tab') { const f = [...el.querySelectorAll('button,input')].filter(b => b.offsetParent); const a = f.indexOf(document.activeElement); if (e.shiftKey ? a <= 0 : a === f.length - 1) { e.preventDefault(); f.at(e.shiftKey ? -1 : 0).focus(); } } };
   addEventListener('keydown', key);
-  el.addEventListener('click', e => { const o = e.target.closest('[data-o]'), p = e.target.closest('[data-p]')?.dataset.p; if (o) return pick(+o.dataset.o); if (p === 'done') { const it = items[i]; if (it.done) return; it.done = true; answer(it, [...qa.querySelectorAll('.opts .yes')].map(b => b.textContent)); show(i + 1); } else if (p === 'song') { navigator.clipboard?.writeText(card.song).then(() => { $('.song').textContent = 'Copied. Search it in Instagram’s music sticker'; }).catch(() => { }); } else if (p === 'close') close(false); else if (p === 'pause') { paused = !paused; if (!paused && t >= len) t = 0; icon(); } else if (p) share(p); });
+  el.addEventListener('click', e => { const o = e.target.closest('[data-o]'), p = e.target.closest('[data-p]')?.dataset.p; if (o) return pick(+o.dataset.o); if (p === 'done') { const it = items[i]; if (it.done) return; it.done = true; answer(it, [...qa.querySelectorAll('.opts .yes')].map(b => b.textContent)); show(i + 1); } else if (p === 'song') { navigator.clipboard?.writeText(card.tag ? '@' + card.tag : card.song).then(() => { $('.song').textContent = card.tag ? 'Copied. Paste it in Instagram’s mention sticker' : 'Copied. Search it in Instagram’s music sticker'; }).catch(() => { }); } else if (p === 'close') close(false); else if (p === 'pause') { paused = !paused; if (!paused && t >= len) t = 0; icon(); } else if (p) share(p); });
   el.querySelectorAll('.tap').forEach(b => { let at = 0; b.addEventListener('pointerdown', () => { at = performance.now(); held = true; }); const up = () => { held = false; prev = performance.now(); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); b.addEventListener('click', e => { if (e.detail && performance.now() - at > 350) return; if (single) return; show(i + (b.classList.contains('r') ? 1 : -1)); }); b.addEventListener('contextmenu', e => e.preventDefault()); });
   const vis = () => { prev = performance.now(); }; document.addEventListener('visibilitychange', vis); icon(); show(start);
 }
