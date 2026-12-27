@@ -79,7 +79,7 @@ One account connects, once. Meta's **Business Discovery** then lets it read the 
 What keeps it safe:
 
 - The token is a Cloudflare secret. It is never in this repository, the page, an address, an answer or a log.
-- The helper can only read. It has two routes, a friend's own wrap and the pictures in it, and no code for messages, posting or comments.
+- The helper can only read. It answers with a friend's own wrap, their 2025 in six numbers, a few lines about them, and the pictures in their wrap. The last three need the ticket or the signed address that came with the wrap, good for 12 hours. It has no code for messages, posting or comments.
 - It checks each Google login with Google's own keys: real, not expired, made for Kaand, and a checked Gmail. The login it gets can't open mail.
 - Cloudflare's own request log stays off (`invocation_logs = false`), because requests carry a friend's Google login and code.
 - The list holds fingerprints, not usernames or codes. Ten wrong tries lock a Gmail for an hour, and twenty lock a visitor.
