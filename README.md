@@ -164,7 +164,7 @@ Two people who post alike find each other. `worker/twin.js` holds the lists, the
 
 A `vibe` or `wild` can also carry `creator`, or `null`. A reason is `{ k, v, e, text }`: `e` is an emoji, `text` the line, and for a real match `we` is the same line for a shared picture. `pic` can be `null`, then show the first letter. A first yes also brings `key`, for `localStorage`. Any error, or an older helper, means no card. A friend's name goes on a shared picture only when `state` is `twin` or `vibe`.
 
-`POST /pool`, for the owner's page: the owner's key, then `friend:name name`, `creator:name`, `big:name`, `out:name` or `back:name`. `GET /seen` has the list as `twins: { list, empty }`. `yes` is 1 in, 0 taken back, -1 taken out, -2 can't be read, -3 too many followers, -4 too few posts. Names are read by the clock, one or two each ten minutes, when friends leave room.
+`POST /pool`, for the owner's page: the owner's key, then `friend:name name`, `creator:name`, `big:name`, `out:name` or `back:name`. `creator:` also moves a name that was only typed under `friend:`, and `friend:` moves it back. Someone who said yes in Kaand is never moved. `GET /seen` has the list as `twins: { list, empty }`. `yes` is 1 in, 0 taken back, -1 taken out, -2 can't be read, -3 too many followers, -4 too few posts. Names are read by the clock, one or two each ten minutes, when friends leave room.
 
 ## Music
 

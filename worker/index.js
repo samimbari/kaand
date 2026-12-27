@@ -197,7 +197,7 @@ async function match(env, row, sign) { // who a person is shown now
   let name = real?.name || wild; if (name !== row.shown && !await tally(env, 'n:' + (await hmac('names' + env.IG_TOKEN, who)).slice(0, 12), NEWNAMES, 864e5)) { if (!at(row.shown)) return wait(); name = row.shown; real = pick(mine, [[name, at(name).style]]); }
   if (name !== row.shown || !real && wild !== row.wild) await sql(env, 'UPDATE twins SET shown = ?2, wild = COALESCE(?3, wild) WHERE name = ?1', who, name, real ? null : name);
   const they = at(name), state = real ? real.twin ? 'twin' : 'vibe' : 'wild', twin = await card(name), better = !!row.shown && row.shown !== name, both = real ? row.by < 2 && pick(they.style, [[who, mine], ...pool.filter(p => p[0] !== name)], they.shown)?.name === who : they.wild === who, { both: too, ...say } = SAY[state];
-  return { state, ...say, twin, ...(real && { score: real.score }), reasons: real ? real.reasons.map(r => ({ ...r, we: r.text.replace(/^You both/, 'We both').replace(/^You’re both/, 'We’re both').replace('both your', 'both our') })) : [spark(mine, they.style)], both, ...(real && both && { line: too }), better, ...(!real?.twin && { creator: await alone() }) };
+  return { state, ...say, twin, ...(real && { score: real.score }), reasons: real ? real.reasons.map(r => ({ ...r, we: r.text.replace(/^You both/, 'We both').replace(/^You’re both/, 'We’re both').replace('both your', 'both our') })) : [spark(mine, they.style)], both, ...(real && both && { line: too }), better: !!real && better, ...(!real?.twin && { creator: await alone() }) };
 }
 async function twins(env, who, what, key, ip, sign) {
   if (!env.SEEN || Date.now() > LAST) return { state: 'off' }; await table(env); const now = Date.now(), mark = /^[\w-]{43}$/.test(key || '') ? await seal('twin ' + who, key) : '', get = async () => (await sql(env, 'SELECT * FROM twins WHERE name = ?1', who))[0], row = await get(), mine = !!row && same(mark, row.lock), quest = { state: 'ask', ...SAY.ask }, held = { state: 'held', ...SAY.held };
@@ -226,11 +226,12 @@ export async function glean(env, most = 2) {
 async function pool(env, job) {
   const [, what, typed] = String(job || '').match(/^(friend|creator|big|out|back):(.+)$/) || [], names = [...new Set(String(typed || '').split(/[\s,]+/).map(username))].filter(Boolean).slice(0, 60), now = Date.now(), by = { friend: 1, creator: 3, big: 4 }[what]; if (!names.length) throw fail('name'); if (!env.SEEN || now > LAST) throw fail('store'); await table(env);
   for (const name of names) {
-    if (by) await sql(env, 'INSERT INTO twins (name, yes, by, at) VALUES (?1, 1, ?2, ?3) ON CONFLICT DO UPDATE SET yes = 1, by = ?2, at = ?3, style = CASE WHEN yes = 1 THEN style END WHERE yes < 1 OR by > 1 AND ?2 = 1 OR by > 2 AND ?2 > 2', name, by, now); // someone who said yes stays someone who said yes
+    if (by) await sql(env, 'INSERT INTO twins (name, yes, by, at) VALUES (?1, 1, ?2, ?3) ON CONFLICT DO UPDATE SET yes = 1, by = ?2, at = ?3, style = CASE WHEN yes = 1 THEN style END WHERE yes < 1 OR by > 1 AND ?2 = 1 OR by <> 2 AND lock IS NULL AND ?2 > 2 AND by <> ?2', name, by, now); // someone who said yes stays someone who said yes. A name the owner only typed can be moved from friend to creator and back
     if (what === 'out') { await sql(env, 'INSERT INTO twins (name, yes, by, at) VALUES (?1, -1, 1, ?2) ON CONFLICT DO UPDATE SET yes = -1, lock = NULL, style = NULL, shown = NULL, wild = NULL, star = NULL, fol = NULL, at = ?2', name, now); await leave(env, name); await env.WRAPS.delete?.('pic:' + name).catch(() => { }); }
     if (what === 'back') await sql(env, 'DELETE FROM twins WHERE name = ?1 AND yes < 1', name);
   }
-  if (by) await glean(env); return { ok: true, twins: await members(env) };
+  if (by > 2) for (const { name, fol, style: s } of await sql(env, 'SELECT name, fol, style FROM twins WHERE yes = 1 AND by > 2 AND style IS NOT NULL')) { const no = by === 3 && names.includes(name) && !(fol <= LARGE) ? -3 : cat(JSON.parse(s)) ? 0 : -4; if (no) await sql(env, 'UPDATE twins SET yes = ?2, style = NULL WHERE name = ?1', name, no); } // read as a friend before, so checked now
+  if (by) { if (by > 2) for (const name of names) await leave(env, name); await glean(env); } return { ok: true, twins: await members(env) };
 }
 export const username = x => { const m = String(x || '').trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?#].*$/, ''); return /^(?!.*\.\.|\.|.*\.$)[a-z0-9._]{1,30}$/.test(m) ? m : ''; };
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'", 'Referrer-Policy': 'no-referrer' };
