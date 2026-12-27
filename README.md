@@ -82,7 +82,7 @@ Where to change things:
 - `docs/sky.js`: how that light moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=40`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=41`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
@@ -174,7 +174,7 @@ A `vibe` or `wild` can also carry `creator`, or `null`. A reason is `{ k, v, e, 
 
 One song can play behind the scroll. It is named as `TRACK` in `docs/songs.js`, next to its file, and it has to be a recording whose licence allows it here. It is fetched as soon as the page opens and starts, softly, with the first touch on the first page, because phones allow no sound before one. It runs on into the film without a break, gets louder there, goes quiet on the song screen, and has a button to mute it. `docs/sound.js` also brings it back after the keyboard, a call or another app.
 
-At the very end, after the last words, each friend gets one famous song dedicated to them, in Spotify's own small player (`docs/spotify.js`), on their tap. `docs/gift.js` picks it to fit their year and says why, and the same friend always gets the same one. It keeps playing on the page with all the cards, and the song behind the scroll stays quiet meanwhile. If the player can't load, the screen is left out. Someone who isn't signed in to Spotify in that browser may hear only a short part.
+At the very end, after the last words, each friend gets one famous song dedicated to them, in Spotify's own player (`docs/spotify.js`; the big one with the cover, or the small one on a short phone). It waits as a present: a record in its sleeve with their photo on it. One tap takes the record out and starts the song. A phone that doesn't allow that shows "Press play" instead. No Spotify script runs in the page: `player()` sends the player the same short play and pause messages that Spotify's own script sends. `docs/gift.js` picks it to fit their year and says why, and the same friend always gets the same one. It keeps playing on the page with all the cards, and the song behind the scroll stays quiet meanwhile. If the player can't load, the screen is left out. Someone who isn't signed in to Spotify in that browser may hear only a short part.
 
 ## Run it on a computer
 

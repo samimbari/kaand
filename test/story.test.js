@@ -167,3 +167,7 @@ test('the most underrated reel: seen by few, loved by those, never a low number,
   const { slept } = await import('../docs/engage.js'), mk = f => who(posts(every(5, 340, 12), { img: 'x' }).map((p, i) => ({ ...p, type: 'reel', views: 1000 + i * 10, likes: 100, comments: 5, ...f(i) }))), D = mk(i => i === 4 ? { views: 300, likes: 90 } : i === 9 ? { likes: 900 } : {}), u = slept(D.s); assert.equal(u.post.id, 'p4'); assert.ok(u.times > 2);
   const c = film(D).find(c => c.id === 'slept'); assert.match(c.line, /times your usual love/); assert.doesNotMatch(text(c), /300|\b90\b|views/); assert.equal(slept(mk(() => ({})).s), null); assert.equal(slept(who(YEARS.zero).s), null);
 });
+test('the song is a present: closed first, one tap, no script of Spotify, and words for a phone that wants a second tap', async () => {
+  const { songScreen } = await import('../docs/spotify.js'), h = songScreen({ id: 'x', name: 'Song', by: 'Singer', why: 'You <posted> a lot. So we picked one.', to: 'Mira' }); assert.match(h, /Someone picked<br>a song for you\./); assert.equal(h.match(/data-p="gift"/g).length, 2); assert.match(h, /class="qin song shut"/); assert.match(h, /This one’s for you, Mira\./); assert.doesNotMatch(h, /<posted>/); assert.match(h, /a lot\.<br>So we picked/);
+  const page = fs.readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8'); assert.match(page, /script-src 'self';/); assert.doesNotMatch(fs.readFileSync(new URL('../docs/spotify.js', import.meta.url), 'utf8'), /iframe-api\/v1|createElement\('script'\)/);
+});
