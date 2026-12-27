@@ -1,9 +1,9 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=137';
-import { heaven } from './sky.js?v=137';
-import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM } from './cards.js?v=137';
-import { player, songScreen, songLink } from './spotify.js?v=137';
+import { NAME } from './name.js?v=138';
+import { heaven } from './sky.js?v=138';
+import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM } from './cards.js?v=138';
+import { player, songScreen, songLink } from './spotify.js?v=138';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 66; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -71,7 +71,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
     if (x.on) return; whole(x); x.on = true; const first = !x.seen && !calm; x.seen = true;
     if (!first) { x.L.forEach(l => rest(l, x)); x.came = true; return ui(); }
     if (x.L.go && sound?.beat) { const more = sound.beat(x.L.go) - x.L.go; if (more > .01 && more < .7) { const go = x.L.go - .02; x.L.forEach(l => { if (l.at >= go || l.beat) l.at += more; if (l.out >= go - .2 || l.beat) l.out += more; if (l.kind === 'roll') l.dur += more; }); x.L.go += more; x.L.land += more; } } // the hush holds its breath a little longer, and the big moment lands on the beat
-    x.from = performance.now(); if (x.L.go) { lights(x, x.L); above.swell(x.L.go * 1000 - 120); } x.anims = x.L.filter(l => l.kind !== 'thap').flatMap(l => { const A = moves(l).map(m => l.c.animate(...m)); A[0].onfinish = () => { rest(l, x); A.forEach(a => a.cancel()); }; if (l.count) { l.from = performance.now() + l.at * 1000; l.count(l.g, 0); counts.add(l); } return A; }); if (counts.size) wake();
+    x.from = performance.now(); if (x.L.go) { lights(x, x.L); above.swell(x.L.go * 1000 - 120); } x.anims = x.L.filter(l => l.kind !== 'thap').flatMap(l => { let A; try { A = moves(l).map(m => l.c.animate(...m)); } catch (e) { console.error(x.card.id, e); rest(l, x); return []; } /* a piece that can't move still shows */ A[0].onfinish = () => { rest(l, x); A.forEach(a => a.cancel()); }; if (l.count) { l.from = performance.now() + l.at * 1000; l.count(l.g, 0); counts.add(l); } return A; }); if (counts.size) wake();
     const long = seconds(x.L); x.due = (x.L.go ? x.L.land + .25 : Math.min(1.2, long)) * 1000; if (x.due > 1900) ui(); x.t = setTimeout(() => came(x), x.due); // long ones don't hold anyone back
   }
   const ready = x => !x.card || x.on || calm || art.has(x.card) || performance.now() - (x.since ||= performance.now()) > 900; // the picture first, but not for ever

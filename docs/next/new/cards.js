@@ -1,9 +1,9 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=137';
-import { CREDIT } from './name.js?v=137';
-import { TRACK } from './songs.js?v=137';
-import { story, spread, pictured } from './story.js?v=137';
+import { MON, tender, said } from './stats.js?v=138';
+import { CREDIT } from './name.js?v=138';
+import { TRACK } from './songs.js?v=138';
+import { story, spread, pictured } from './story.js?v=138';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -111,10 +111,10 @@ export const MOVES = { up: [44, 1, .9], reveal: [0, 1.14, .8], bloom: [0, 1.08, 
 /* the plan of a card: its layers, unpainted, with the moment each one comes in. bare leaves out the background, which the scroll has its own of, and the name at the bottom, which only a shared card needs.
    L.go is when the hush ends, L.land when the last surprise of the card is there. A layer that names its own moment counts from the end of the hush */
 export const plan = (card, bare) => {
-  const r = recorder(); card.draw(r.x, bare); const L = r.L.filter((l, i) => l.b[2] > l.b[0] && !(bare && !i)), quiet = l => l.kind === 'intro' || l.kind === 'dot' || l.kind === 'roll' || l.mood != null, free = L.filter(l => l.kind !== 'bg' && l.at == null && l.own == null && !quiet(l)), first = free.filter(l => !l.late || l.early), then = free.filter(l => l.late && !l.early), gap = card.kind === 'letter' ? .4 : Math.min(.14, .9 / free.length);
+  const r = recorder(); card.draw(r.x, bare); const long = r.late ? card.hush : 0, L = r.L.filter((l, i) => l.b[2] > l.b[0] && !(bare && !i) && !(l.kind === 'mood' && l.mood > 1 && (l.mood - 1) * BEAT > long - .2) && !(l.end < 0 && long + l.end < .12)) /* a short hush has room for fewer photos */, quiet = l => l.kind === 'intro' || l.kind === 'dot' || l.kind === 'roll' || l.mood != null, free = L.filter(l => l.kind !== 'bg' && l.at == null && l.own == null && !quiet(l)), first = free.filter(l => !l.late || l.early), then = free.filter(l => l.late && !l.early), gap = card.kind === 'letter' ? .4 : Math.min(.14, .9 / free.length);
   const t0 = first.length ? .15 + first.length * .1 : 0, go = r.late ? t0 + card.hush : .1; let extra = 0; first.forEach((l, i) => { l.at = .05 + i * .1; });
-  L.filter(quiet).forEach(l => { if (l.kind === 'roll') { l.at = .2; l.dur = go - .3; l.out = go - .06; l.gone = .08; } else if (l.mood != null) { l.at = l === L.find(q => q.mood != null) ? 0 : Math.max(0, go - l.mood * BEAT); l.beat = l.at > 0; if (l.kind === 'mood') { l.out = l.to ? go - .05 : go - (l.mood - 1) * BEAT + .1; l.gone = l.to ? .7 : .05; if (!l.to) l.beat = true; } else { l.out = go + .8; l.gone = .2; } } else { l.at = l.dot == null ? .05 : t0 + .15 + l.dot * (card.hush - .3); l.out = go - .1; l.gone = l.dot == null ? .25 : .15; } });
-  L.forEach(l => { if (l.own != null) { l.at = Math.max(0, go + l.own); if (l.end != null) l.out = go + l.end; if (l.land) extra = Math.max(extra, l.own); } }); then.forEach((l, i) => { l.at = (r.late ? go : .1 + first.length * gap) + i * gap + (l.kind === 'after' ? .35 : 0); });
+  L.filter(quiet).forEach(l => { if (l.kind === 'roll') { l.at = .2; l.dur = go - .3; l.out = go - .06; l.gone = .08; } else if (l.mood != null) { l.at = l === L.find(q => q.mood != null) ? 0 : Math.max(0, go - l.mood * BEAT); l.beat = l.at > 0; if (l.kind === 'mood') { l.out = l.to ? go - .05 : go - (l.mood - 1) * BEAT + .1; l.gone = l.to ? .7 : .05; if (!l.to) l.beat = true; } else { l.out = go + .8; l.gone = .2; } } else { l.at = l.dot == null ? .05 : t0 + .15 + l.dot * (card.hush - .3); l.out = go - .1; l.gone = l.dot == null ? .25 : .15; } if (l.out != null) l.out = Math.max(l.at + .05, l.out); if (l.kind === 'roll') l.dur = Math.max(.1, l.dur); });
+  L.forEach(l => { if (l.own != null) { l.at = Math.max(0, go + l.own); if (l.end != null) l.out = Math.max(l.at + .05, go + l.end); if (l.land) extra = Math.max(extra, l.own); } }); then.forEach((l, i) => { l.at = (r.late ? go : .1 + first.length * gap) + i * gap + (l.kind === 'after' ? .35 : 0); });
   const big = then[L.some(l => l.kind === 'intro') ? 1 : 0]; if (r.late && big) big.kind = { up: 'reveal', photo: 'bloom' }[big.kind] || big.kind;
   L.forEach(l => { const [x0, y0, x1, y1] = l.b, wide = l.kind === 'strip'; l.at ??= 0; l.x = Math.max(0, Math.floor(x0)); l.y = wide ? Math.floor(y0) : Math.max(0, Math.floor(y0)); l.w = Math.max(2, Math.min(W, Math.ceil(x1)) - l.x); l.h = Math.max(2, (wide ? Math.ceil(y1) : Math.min(H, Math.ceil(y1))) - l.y); }); L.go = r.late ? go : 0; L.land = go + extra; return L;
 };
