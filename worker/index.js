@@ -3,10 +3,11 @@
 // There are two routes, /wrap (a Google login in, that friend's public fields out) and /img (pictures this helper handed out itself). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
 // Settings: SITE (e.g. https://name.github.io/kaand/), GOOGLE_CLIENT_ID, IG_ID (the connected Instagram account's number), DAILY (new lookups a day, 200 if left out).
 // CODE_CHECK: leave it out, and friends need their code. Only the exact word off turns the check off, and then only OWNER's Gmail gets in.
+// A test link, for the owner alone: a row called test in the store holds a key's fingerprint and the time it dies. Whoever has the key gets in without Google, for TESTS wraps an hour, and only while CODE_CHECK is off. Delete the row, or switch the check on, and the link is dead.
 // Secrets: OWNER (the owner's Gmail, for those tests), IG_TOKEN (the connected account's access token) and, if wanted, APP_SECRET (then Meta refuses the token without it).
 // ROOM: how much of Meta's hourly allowance to use (150 if left out).
 // KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then a space and "spotify" for the few who also get the Spotify page; dev/add-friend.js makes both), plus copies (key: w2:username, public posts only, gone after two days), locks, and use: the last hour's lookups, for pacing. No code is readable there, and no Gmail stands beside a username.
-const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, WRONG = 10, memory = new Map(), tries = new Map(), nope = new Map(), wrong = new Map(), book = { log: {}, until: 0, used: 0 }, certs = { at: 0, keys: [] }, going = new Map();
+const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, WRONG = 10, TESTS = 10, memory = new Map(), tries = new Map(), nope = new Map(), wrong = new Map(), book = { log: {}, until: 0, used: 0 }, certs = { at: 0, keys: [] }, going = new Map();
 const same = (a, b) => { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !!b && !d; };
 const lastKey = {}, hkey = key => { if (lastKey.is !== key) Object.assign(lastKey, { is: key, k: crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']) }); return lastKey.k; };
 const hmac = async (key, text) => [...new Uint8Array(await crypto.subtle.sign('HMAC', await hkey(key), new TextEncoder().encode(text)))].map(x => x.toString(16).padStart(2, 0)).join('');
@@ -58,7 +59,16 @@ export async function whoIs(env, proof) { // the verified Gmail behind a Google 
 }
 export const gmail = m => { const [a, d] = String(m || '').split('@'); return /^(gmail|googlemail)\.com$/.test(d) ? a.split('+')[0].replace(/\./g, '') + '@gmail.com' : m; }; // Gmail ignores dots
 const plain = x => String(x || '').slice(0, 40).toUpperCase().replace(/[^A-Z0-9]/g, '');
-export const print = async (mail, name, code) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(['kaand', gmail(mail.toLowerCase()), name, plain(code)].join('|'))))].map(x => x.toString(16).padStart(2, 0)).join('');
+const hash = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)))].map(x => x.toString(16).padStart(2, 0)).join('');
+export const print = (mail, name, code) => hash(['kaand', gmail(mail.toLowerCase()), name, plain(code)].join('|'));
+// the owner's test link. A wrong, old or deleted key opens nothing, and counts as a wrong try
+async function tester(env, key, typed, ip) {
+  const now = Date.now(), v = 'v:' + spot(ip), old = (wrong.get(v) || []).filter(t => now - t < HOUR); if (old.length >= HOURLY) throw fail('locked');
+  const [mark, until] = String(env.CODE_CHECK === 'off' && await env.WRAPS.get('test') || '').trim().split(/\s+/), ok = /^[\w-]{32,64}$/.test(key) && /^[0-9a-f]{64}$/.test(mark) && same(await hash('test|' + key), mark) && now < +until;
+  if (!ok) { if (wrong.size > 5000) wrong.clear(); wrong.set(v, [...old, now]); throw fail('key'); } if (!typed) throw fail('name'); const name = username(typed); if (!name) throw fail('personal');
+  const used = Object.entries(await env.WRAPS.get('tests', 'json').catch(() => null) || {}).filter(([, t]) => now - t < HOUR); if (!used.some(([n]) => n === name) && used.length >= TESTS) throw Object.assign(fail('busy'), { at: clear(Math.min(...used.map(u => u[1])) + HOUR) });
+  await env.WRAPS.put('tests', JSON.stringify({ ...Object.fromEntries(used), [name]: now }), { expirationTtl: 7200 }).catch(() => { }); return { name, sp: false };
+}
 // all three have to belong together: Google's word for the Gmail, the username, and that friend's code. A wrong username and a wrong code get the same answer
 async function friend(env, proof, typed, code, ip) {
   const now = Date.now(), fresh = k => (wrong.get(k) || []).filter(t => now - t < HOUR), miss = k => { if (wrong.size > 5000) wrong.clear(); wrong.set(k, [...fresh(k), now]); return wrong.get(k).length; }, v = 'v:' + spot(ip); if (fresh(v).length >= HOURLY) throw fail('locked');
@@ -97,16 +107,16 @@ const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "
 async function answer(req, env, ctx) {
   const later = p => { p = Promise.resolve(p).catch(() => { }); ctx?.waitUntil?.(p); }; // the store is written after the answer has gone
   const u = new URL(req.url), site = new URL(env.SITE).origin, H = { ...SAFE, 'Access-Control-Allow-Origin': site, Vary: 'Origin' }, say = (o, status = 200) => Response.json(o, { status, headers: { ...H, 'Cache-Control': 'no-store' } });
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code', 'Access-Control-Max-Age': '86400' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test', 'Access-Control-Max-Age': '86400' } });
   if (req.method !== 'GET') return say({ error: 'no' }, 405);
   if (!['/wrap', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
   if (req.headers.get('Origin') !== site) return say({ error: 'no' }, 403); // stops other websites. Scripts can fake this, but they still need a friend's Google login
   if (u.pathname === '/wrap') {
     const ip = req.headers.get('CF-Connecting-IP') || '?';
     try {
-      if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('token'); const { name, sp } = await friend(env, req.headers.get('x-login'), req.headers.get('x-name'), req.headers.get('x-code'), ip); if (!going.has(name)) going.set(name, wrap(env, name, ip, later).finally(() => going.delete(name))); const data = await going.get(name), sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
+      if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('token'); const { name, sp } = await (req.headers.get('x-test') ? tester(env, req.headers.get('x-test'), req.headers.get('x-name'), ip) : friend(env, req.headers.get('x-login'), req.headers.get('x-name'), req.headers.get('x-code'), ip)); if (!going.has(name)) going.set(name, wrap(env, name, ip, later).finally(() => going.delete(name))); const data = await going.get(name), sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
       const seen = shown(data.media); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async m => ({ ...m, img: seen.has(m) ? await sign(m.img) : null }))), sp });
-    } catch (e) { return say({ error: e.why || 'instagram', ...(e.at && { at: e.at }) }, { login: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429 }[e.why] || 502); }
+    } catch (e) { return say({ error: e.why || 'instagram', ...(e.at && { at: e.at }) }, { login: 401, key: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429 }[e.why] || 502); }
   }
   // pictures: only addresses signed above, only from Instagram's picture servers, only images
   const link = u.searchParams.get('u') || ''; if (!env.IG_TOKEN || !same(u.searchParams.get('s'), await hmac('img' + env.IG_TOKEN, link))) return say({ error: 'no' }, 403);

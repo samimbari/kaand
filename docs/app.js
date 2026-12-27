@@ -1,11 +1,11 @@
-import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=5';
-import { story } from './story.js?v=5';
-import { START } from './songs.js?v=5';
-import { sample, sampleMusic, sampleSwiggy } from './sample.js?v=5';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=5';
-import { box, linked, findIg, picture, canLogin, login, returning, reading } from './connect.js?v=5';
-import { scroll } from './scroll.js?v=5';
-import { play, photo, give, canShare } from './player.js?v=5';
+import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=6';
+import { story } from './story.js?v=6';
+import { START } from './songs.js?v=6';
+import { sample, sampleMusic, sampleSwiggy } from './sample.js?v=6';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=6';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing } from './connect.js?v=6';
+import { scroll } from './scroll.js?v=6';
+import { play, photo, give, canShare } from './player.js?v=6';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -19,6 +19,7 @@ const LOGINS = ['ig', 'sp', 'google', 'sc'], any = () => LOGINS.some(k => box.ge
 const inapp = () => INAPP ? `<p class="note">Open this page in Safari or Chrome first. Logins don’t work inside other apps. ${btn('link', 'Copy the link', 'txt')}</p>` : '';
 /* first screen: one main button, and seven taps for everyone else. Until the helper is set up, the logins that are ready come first. */
 function start() {
+  if (testing()) { box.set('own', true); box.set('next', ['ig']); return who(); }
   const other = ['sp', 'google', 'sc'].some(canLogin);
   show(`<div class="con"><header><h1 tabindex="-1">What kaand did you do in 2026?</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? '<details><summary>What Kaand can see</summary><p>Google will ask to let Kaand read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>' : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}</div></div>`);
 }
@@ -30,7 +31,7 @@ function who(typed = '', plain = false) {
 async function look(name, code) {
   const me = ++run, bare = name.replace(/^\s*@/, ''), lack = !name.trim() ? ['#u', 'Type your Instagram username first.'] : !code.trim() && !box.get('own') ? ['#k', 'Type the code from your mail too.'] : 0; msg = lack ? lack[1] : ''; if (lack) { who(bare); return $(lack[0])?.focus(); }
   wait('Finding your year'); const r = await findIg(name, code); if (me !== run) return; if (r.ok) return step();
-  msg = r.msg; if (r.why === 'nomatch') box.set('own', null); if (r.why === 'login') { box.set('next', null); return start(); } if (r.why === 'personal') { msg = ''; return who(bare, true); } if (['nomatch', 'net', 'slow'].includes(r.why)) return who(bare); if (r.why === 'busy' && r.at) return queue(name, code, r.at); done('ig'); step();
+  msg = r.msg; if (r.why === 'nomatch') box.set('own', null); if (r.why === 'login' || r.why === 'key') { box.set('next', null); return start(); } if (r.why === 'personal') { msg = ''; return who(bare, true); } if (['nomatch', 'net', 'slow'].includes(r.why)) return who(bare); if (r.why === 'busy' && r.at) return queue(name, code, r.at); done('ig'); step();
 }
 /* Instagram answers Kaand only so many times an hour. The helper keeps this friend's place, and the page opens by itself when their time comes */
 function queue(name, code, at) {
@@ -94,7 +95,7 @@ async function copy(t, b, done = 'Copied') { try { await navigator.clipboard.wri
 
 const go = k => login(k).catch(() => { msg = 'Logins need the https address. Open the hosted version.'; step(); }), done = k => box.set('next', (box.get('next') || []).filter(x => x !== k));
 const A = {
-  google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; step(); }, src: b => go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
+  google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; if (testing() && !any()) return A.ask(); step(); }, src: b => testing() ? (box.clear(), start()) : go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
   ask() { box.clear(); demo = false; roll(); }, roll() { demo = false; roll(); }, demo() { demo = true; roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
   replay: () => scroll(cards.map(c => ({ kind: 'card', id: c.id })), cards, { answer() { }, open: share, art, end() { } }), one: b => one(+b.dataset.i),
   async verdict(b) { const i = cards.findIndex(c => c.id === 'verdict'), t = b.textContent; if (!vf) { b.textContent = 'Getting it ready'; vf = await photo(cards[i], i); } b.textContent = await give([vf]) === null ? 'Ready. Tap again' : t.replace('Ready. Tap again', 'Share my verdict'); },
@@ -102,5 +103,5 @@ const A = {
 };
 app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a](b); });
 app.addEventListener('submit', e => { if (e.target.id === 'who') { e.preventDefault(); look($('#u').value, $('#k')?.value || ''); } });
-if (/access_token=|[?&]code=/.test(location.search + location.hash)) busy = { f: 0, t: linked ? 'Finding your year' : 'Finishing the login' };
+if (testing() || /access_token=|[?&]code=/.test(location.search + location.hash)) busy = { f: 0, t: linked ? 'Finding your year' : 'Finishing the login' };
 step(); returning((f, n) => progress(f, n ? `Read ${n} Swiggy ${n === 1 ? 'order' : 'orders'} so far` : 'Finding your receipts')).then(r => { const was = busy; busy = null; if (r) { msg = r.msg; if (r.ok || r.shut) done(r.k); } if (r || was) step(); });
