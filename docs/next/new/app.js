@@ -1,17 +1,17 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=19';
-import { story, facts, withSong } from './story.js?v=19';
-import { gift } from './gift.js?v=19';
-import { games } from './flags.js?v=19';
-import { PLACES, clean } from './words.js?v=19';
-import { sound } from './sound.js?v=19';
-import { sample } from './sample.js?v=19';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=19';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=19';
-import * as helper from './connect.js?v=19'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=19';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=113';
+import { story, facts, withSong } from './story.js?v=113';
+import { gift } from './gift.js?v=113';
+import { games } from './flags.js?v=113';
+import { PLACES, clean } from './words.js?v=113';
+import { sound } from './sound.js?v=113';
+import { sample } from './sample.js?v=113';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=113';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers } from './connect.js?v=113';
+import * as helper from './connect.js?v=113'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=113';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=19';
-import { play, photo, give, canShare } from './player.js?v=19';
+import { scroll } from './scroll.js?v=113';
+import { play, photo, give, canShare } from './player.js?v=113';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
