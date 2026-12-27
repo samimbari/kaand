@@ -41,7 +41,7 @@ Where to change things:
 - `docs/songs.js`: the songs.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=10`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=11`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
@@ -110,7 +110,7 @@ Kaand plays no sound. Famous recordings need a licence, and Spotify, YouTube and
 
 ## Privacy
 
-Logins stay in the browser tab, and the Google and Snapchat logins are dropped as soon as they have been read. The Instagram helper keeps a copy of the public posts it looked up for up to a week. Nothing is sent anywhere else.
+Logins stay in the browser tab, and the Google and Snapchat logins are dropped as soon as they have been read. The Instagram helper keeps a copy of the public posts it looked up for up to two days. When the AI lines are switched on, it sends the longest caption, up to twelve others (without links, tags, names after @ and numbers) and a few counts to a small language model on Cloudflare's own Workers AI, which neither keeps them nor trains on them. It keeps the finished lines for up to two days. No username goes with them. Nothing is sent anywhere else. A friend can ask for their copy to be deleted at any time.
 
 ## Two extra things the cards can show
 
@@ -126,6 +126,8 @@ Six screens can carry a line written for that one friend: the longest caption, t
 `docs/words.js` holds all the words side: the instructions for the model, the places, the most letters for each, and the checks. It imports nothing, so the helper can use it as `../docs/words.js`.
 
 - The page calls `wittyLines(facts)` from `docs/connect.js`, if it exists. It returns a promise for `{ caption, night, emoji, topic, pat, verdict }`, each a string and each optional, or for `null`.
-- The helper takes those facts with the friend's ticket and calls `ask(facts)`. That gives `messages` and a JSON `schema` for the model, or `null` when there is nothing to write about. `ask` keeps only the facts on its own list: no name, username, picture or likes.
-- It passes the answer through `clean(answer, facts)` and keeps the result with that friend's copy, so one wrap asks once. The page runs `clean` again.
+- The page sends the facts with the friend's ticket, but never the caption: only the id of its post. The helper (`worker/jokes.js`) looks that up in its own copy, takes a title or a topic only from its lists, and adds up to twelve other captions. So nobody can send the model a prompt of their own.
+- `ask(facts)` in `docs/words.js` gives `messages`, or `null` when there is nothing to write about. It keeps only the facts on its own list: no name, username, picture or likes. The helper asks for three options for each place.
+- The first option that passes `clean` and the helper's own list of forbidden subjects is kept with that friend's copy, so one wrap asks once. The page runs `clean` again.
+- To switch the lines on, bind Workers AI to the helper as `AI`. To switch them off, remove it. One wrap takes roughly 25 of the 10,000 free neurons a day, and the helper stops at 8,000.
 - The lines are drawn as text on a canvas, never as HTML.

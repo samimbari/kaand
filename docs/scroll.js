@@ -1,6 +1,6 @@
 // The wrap as one long scroll. Each swipe brings the next screen: its colour comes with the finger, then its words, numbers and pictures arrive one after another.
-import { NAME } from './name.js?v=10';
-import { layers, frame, flat, seconds, THEMES } from './cards.js?v=10';
+import { NAME } from './name.js?v=11';
+import { layers, frame, flat, seconds, THEMES } from './cards.js?v=11';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* how much of a card's drawing the scroll itself brings in, 0 to 1. The rest plays once the friend has stopped there. y is the card's top, in screens */
 export const arrived = y => Math.min(.22, Math.max(0, (.7 - y) * .4));

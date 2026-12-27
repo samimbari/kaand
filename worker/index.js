@@ -1,12 +1,14 @@
 // Kaand's helper, a small Cloudflare Worker. A friend logs in with Google. This checks that login with Google's own keys, and opens a wrap only when the Gmail, the Instagram username they type and the code they were mailed all match one friend on the owner's list. Then it returns that one person's public 2026 posts.
 // Posts come from Meta's Business Discovery through one connected account. It works for creator and business accounts, and gives posts and counts, never comments or messages.
-// There are three routes: /wrap (a Google login in, that friend's public fields out), /past (a ticket from /wrap in, that friend's 2025 in six numbers out) and /img (pictures this helper handed out itself). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
+// There are four routes: /wrap (a Google login in, that friend's public fields out), /past (a ticket from /wrap in, that friend's 2025 in six numbers out), /jokes (the same ticket in, a few lines about that friend out) and /img (pictures this helper handed out itself). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
 // Settings: SITE (e.g. https://name.github.io/kaand/), GOOGLE_CLIENT_ID, IG_ID (the connected Instagram account's number), DAILY (new lookups a day, 200 if left out).
 // CODE_CHECK: leave it out, and friends need their code. Only the exact word off turns the check off, and then only OWNER's Gmail gets in.
 // A test link, for the owner alone: a row called test in the store holds a key's fingerprint and the time it dies. Whoever has the key gets in without Google, for TESTS wraps an hour, and only while CODE_CHECK is off. Delete the row, or switch the check on, and the link is dead.
 // Secrets: OWNER (the owner's Gmail, for those tests), IG_TOKEN (the connected account's access token) and, if wanted, APP_SECRET (then Meta refuses the token without it).
+// AI: Cloudflare's own free models, bound under that name, for the jokes. Left out, there are none, and the page's written lines stay. JOKES_DAILY caps what a day may use (8,000 of the free 10,000 neurons if left out). AI_MODEL picks another model. AI_FROM=openrouter asks OpenRouter instead, and then the secret OPENROUTER_KEY and AI_MODEL are needed.
 // ROOM: how much of Meta's hourly allowance to use (150 if left out).
 // KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then " spotify" for the few who also get the Spotify page, then " | " and the owner's line for them; dev/add-friend.js makes all of it), plus copies (key: w2:username, public posts only, gone after two days), locks, and use: the last hour's lookups, for pacing. No code is readable there, and no Gmail stands beside a username.
+import { jokes } from './jokes.js';
 const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, WRONG = 10, TESTS = 10, memory = new Map(), tries = new Map(), nope = new Map(), wrong = new Map(), book = { log: {}, until: 0, used: 0 }, certs = { at: 0, keys: [] }, going = new Map();
 const same = (a, b) => { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !!b && !d; };
 const lastKey = {}, hkey = key => { if (lastKey.is !== key) Object.assign(lastKey, { is: key, k: crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']) }); return lastKey.k; };
@@ -126,9 +128,9 @@ const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "
 async function answer(req, env, ctx) {
   const later = p => { p = Promise.resolve(p).catch(() => { }); ctx?.waitUntil?.(p); }; // the store is written after the answer has gone
   const u = new URL(req.url), site = new URL(env.SITE).origin, H = { ...SAFE, 'Access-Control-Allow-Origin': site, Vary: 'Origin' }, say = (o, status = 200) => Response.json(o, { status, headers: { ...H, 'Cache-Control': 'no-store' } });
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test, x-past, x-zone', 'Access-Control-Max-Age': '86400' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test, x-past, x-zone, x-facts', 'Access-Control-Max-Age': '86400' } });
   if (req.method !== 'GET') return say({ error: 'no' }, 405);
-  if (!['/wrap', '/past', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
+  if (!['/wrap', '/past', '/jokes', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
   if (req.headers.get('Origin') !== site) return say({ error: 'no' }, 403); // stops other websites. Scripts can fake this, but they still need a friend's Google login
   if (u.pathname === '/wrap') {
     const ip = req.headers.get('CF-Connecting-IP') || '?';
@@ -137,8 +139,9 @@ async function answer(req, env, ctx) {
       const seen = shown(data.media); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async m => ({ ...m, img: seen.has(m) ? await sign(m.img) : null }))), sp, ...(note && { note }), ticket: await ticket(env, name, Date.now() + HOUR) });
     } catch (e) { return say({ error: e.why || 'instagram', ...(e.at && { at: e.at }) }, { login: 401, key: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429 }[e.why] || 502); }
   }
-  if (u.pathname === '/past') { // the ticket names the friend, and only this helper can write one
+  if (u.pathname === '/past' || u.pathname === '/jokes') { // the ticket names the friend, and only this helper can write one
     const [, end, , who] = String(req.headers.get('x-past') || '').match(/^(\d{13})\.([0-9a-f]{64})\.([a-z0-9._]{1,30})$/) || [], z = Number(req.headers.get('x-zone') || 0), zone = Number.isInteger(z) && Math.abs(z) <= 840 ? z : 0; if (!env.IG_TOKEN || !env.WRAPS || !end || !same(req.headers.get('x-past'), await ticket(env, who, end)) || +end < Date.now()) return say({ error: 'no' }, 403);
+    if (u.pathname === '/jokes') { const w = memory.get('w2:' + who) || await env.WRAPS.get('w2:' + who, 'json').catch(() => null), k = 'jokes ' + who; let said; try { said = JSON.parse(decodeURIComponent(String(req.headers.get('x-facts') || '').slice(0, 2000))); } catch { said = null; } if (!w) return say({ lines: null, wait: true }); if (!going.has(k)) going.set(k, jokes(env, who, w, said, later).catch(() => null).finally(() => going.delete(k))); return say({ lines: await going.get(k) }); }
     const k = 'past ' + who; if (!going.has(k)) going.set(k, past(env, who, zone, later).finally(() => going.delete(k))); return say({ last: await going.get(k) });
   }
   // pictures: only addresses signed above, only from Instagram's picture servers, only images

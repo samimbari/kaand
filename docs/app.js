@@ -1,15 +1,15 @@
-import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=10';
-import { story, facts } from './story.js?v=10';
-import { PLACES, clean } from './words.js?v=10';
-import { START } from './songs.js?v=10';
-import { sample } from './sample.js?v=10';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=10';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=10';
-import * as helper from './connect.js?v=10'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=10';
+import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=11';
+import { story, facts } from './story.js?v=11';
+import { PLACES, clean } from './words.js?v=11';
+import { START } from './songs.js?v=11';
+import { sample } from './sample.js?v=11';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=11';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=11';
+import * as helper from './connect.js?v=11'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=11';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=10';
-import { play, photo, give, canShare } from './player.js?v=10';
+import { scroll } from './scroll.js?v=11';
+import { play, photo, give, canShare } from './player.js?v=11';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -24,7 +24,7 @@ const inapp = () => INAPP ? `<p class="note">Open this page in Safari or Chrome 
 function start() {
   if (testing()) { box.set('own', true); box.set('next', ['ig']); return who(); }
   const other = ['sp', 'google', 'sc'].some(canLogin);
-  show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? `<details><summary>What ${NAME} can see</summary><p>Google will ask to let ${NAME} read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>` : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}<p class="small by">${CREDIT}, for friends. Not made by Instagram.</p></div></div>`);
+  show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? `<details><summary>What ${NAME} can see</summary><p>Google will ask to let ${NAME} read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. A few of your captions go to an AI at Cloudflare, which writes some of the lines and doesn’t keep them. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>` : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}<p class="small by">${CREDIT}, for friends. Not made by Instagram.</p></div></div>`);
 }
 /* after Google: the friend's username and the code from their mail. Only the two of them together, with that Gmail, open the wrap */
 const PRO = 'Works only with creator or business accounts. You can switch in Instagram’s settings and back again anytime, but your profile becomes public.';
