@@ -2,7 +2,7 @@
 // TRACK is the one song that plays behind the wrap: a recording whose licence allows it, as a file next to this one. To swap it, change this line and the file. null means no sound.
 // bpm is its tempo. from is the second its first beat falls on, and long is how many seconds later it jumps back there, a whole number of bars, so it loops without a stumble and the big moments land on the beat. How it starts, fades and stops is in sound.js.
 // Fashion Electro by Sub_Clair, from Pixabay, under Pixabay's licence: free to use, no credit asked. The file is made smaller, and its last bar runs into its first.
-export const TRACK = { name: 'Fashion Electro', by: 'Sub_Clair', file: 'fashion-electro.mp3', bpm: 126, from: .25, long: 64 * 4 * 60 / 126 };
+export const TRACK = { name: 'Fashion Electro', by: 'Sub_Clair', file: 'fashion-electro.mp3', bpm: 126, from: .25, long: 64 * 4 * 60 / 126, intro: 8 * 4 * 60 / 126 };
 // The song dedicated to a friend at the end is picked in gift.js.
 // SONG names one that suits each card, to add with Instagram's own music sticker when sharing it: this year's reels hits, and a few old favourites where they fit better.
 // No break-up songs on the proud or the warm ones.

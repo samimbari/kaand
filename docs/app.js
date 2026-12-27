@@ -1,19 +1,24 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=24';
-import { story, facts, withSong, pictured } from './story.js?v=24';
-import { gift } from './gift.js?v=24';
-import { games } from './flags.js?v=24';
-import { PLACES, clean } from './words.js?v=24';
-import { sound } from './sound.js?v=24';
-import { within, nap, again, called, stock } from './ready.js?v=24';
-import { sample } from './sample.js?v=24';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=24';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=24';
-import * as helper from './connect.js?v=24'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=24';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=25';
+import { story, facts, withSong, pictured } from './story.js?v=25';
+import { gift } from './gift.js?v=25';
+import { games } from './flags.js?v=25';
+import { PLACES, clean } from './words.js?v=25';
+import { sound } from './sound.js?v=25';
+import { within, nap, again, called, stock } from './ready.js?v=25';
+import { sample } from './sample.js?v=25';
+import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=25';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=25';
+import * as helper from './connect.js?v=25'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=25';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=24';
-import { play, photo, give, canShare } from './player.js?v=24';
+import { scroll, NOTE } from './scroll.js?v=25';
+import { play, photo, give, canShare } from './player.js?v=25';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
+/* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
+const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
+if (sound.has) { tone.className = 'ic mute tone'; tone.innerHTML = NOTE; tone.onclick = () => sound.mute(); document.body.append(tone); sound.watch(tint); tint(); sound.ready(); }
+/* how much of the phone is really there to see: Safari can hide its bars and leave the page thinking it is shorter */
+const tall = () => document.documentElement.style.setProperty('--vis', innerHeight + 'px'); tall(); addEventListener('resize', tall); window.visualViewport?.addEventListener('resize', tall);
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 /* where she is in the wrap, kept by itself so that writing it down costs nothing */
 const spot = { get() { try { return sessionStorage.getItem('kaand-at') || null; } catch { return null; } }, set(id) { try { id ? sessionStorage.setItem('kaand-at', id) : sessionStorage.removeItem('kaand-at'); } catch { } } };
@@ -30,7 +35,7 @@ const inapp = () => INAPP ? `<p class="note">Open this page in Safari or Chrome 
 /* what is true for everyone who opens it */
 const SMALL = `<p class="small by">${NAME}, for friends. Not made by Instagram.</p>`;
 /* first screen: one main button, and seven taps for everyone else. Until the helper is set up, the logins that are ready come first. */
-function start() {
+function start() { sound.wait();
   if (testing()) { box.set('own', true); box.set('next', ['ig']); return who(); }
   if (!canLogin('google')) return show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${NAME} is invite only. Open the link a friend sent you, type your Instagram username, and your year starts.</p></header><div class="part">${note()}<div class="acts">${btn('demo', 'See a sample')}${btn('ask', 'No link? Answer seven questions', 'txt')}</div>${SMALL}</div></div>`);
   const other = ['sp', 'google', 'sc'].some(canLogin);
@@ -38,7 +43,7 @@ function start() {
 }
 /* after Google: the friend's username and the code from their mail. Only the two of them together, with that Gmail, open the wrap */
 const PRO = 'Works with creator and business accounts.';
-function who(typed = '', plain = false) {
+function who(typed = '', plain = false) { sound.wait();
   if (testing()) return show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1></header><div class="part">${note()}<form id="who" novalidate><label for="u">Your Instagram username</label><div class="at"><span aria-hidden="true">@</span><input id="u" name="u" value="${esc(typed)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="go" maxlength="120" aria-describedby="pro"></div><p class="${plain ? 'note' : 'small'}" id="pro"${plain ? ' role="alert"' : ''}>${plain ? 'Instagram isn’t showing that account to ${NAME}. Check the spelling first. ' : ''}${PRO}</p><button class="go all" type="submit">${OPEN}</button></form>${plain || msg ? `<div class="acts">${btn('skip', 'Answer seven questions instead', 'txt')}</div>` : ''}<details><summary>What ${NAME} reads on Instagram</summary><p>Only what anyone can see on your profile. A few of your captions go to an AI at Cloudflare, which writes some of the lines. The song at the end plays in Spotify’s own player. Nothing is posted anywhere.</p></details>${SMALL}</div></div>`); // an invite link: a username is all it takes
   const own = box.get('own'); show(`<div class="con"><header><h1 tabindex="-1">${own ? 'Whose year is it?' : 'Now prove it’s you'}</h1><p>${own ? 'Testing as the owner, so no code is needed.' : 'Your username, and the code from the mail you got.'}</p></header><div class="part">${note()}<form id="who" novalidate><label for="u">Instagram username</label><div class="at"><span aria-hidden="true">@</span><input id="u" name="u" value="${esc(typed)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="${own ? 'go' : 'next'}" maxlength="120" aria-describedby="pro"></div><p class="${plain ? 'note' : 'small'}" id="pro"${plain ? ' role="alert"' : ''}>${plain ? 'Instagram isn’t showing that account to ${NAME}. Check the spelling first. ' : ''}${PRO}</p>${own ? '' : `<label for="k">Code</label><div class="at"><input id="k" name="k" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40"></div>`}<button class="go all" type="submit">${OPEN}</button></form><div class="acts">${btn('skip', 'Skip to the questions', 'txt')}</div></div></div>`);
 }
@@ -52,7 +57,7 @@ async function look(name, code) {
 const FUN = { find: ['Asking Instagram nicely.', 'Knocking on Instagram’s door.', 'Bribing the watchman with chai.'], posts: ['Reading your captions. No judgement yet.', 'Counting likes, one by one.', 'Asking the watchman about your late nights.'], choose: ['Deciding what to tease you about.', 'The jury has ordered samosas.'], photos: ['Ironing the outfits.', 'Choosing your good side. There are many.', 'Dusting off the golden hour ones.', 'Finding the one where your eyes are open.', 'Arguing over the best one.'], last: ['Dimming the lights.', 'Tuning the speakers.'] };
 let openIt = null;
 async function meet(name) {
-  const me = ++run, bare = name.replace(/^\s*@/, '').trim(), old = box.get('ig'), saved = old && old.me.username.toLowerCase() === bare.toLowerCase(), back = saved && spot.get() || null; openIt = null; msg = ''; demo = false; clearInterval(talk);
+  const me = ++run, bare = name.replace(/^\s*@/, '').trim(), old = box.get('ig'), saved = old && old.me.username.toLowerCase() === bare.toLowerCase(), back = saved && spot.get() || null; openIt = null; msg = ''; demo = false; clearInterval(talk); sound.wait();
   if (!bare) { msg = 'Type your Instagram username first.'; who(''); return $('#u')?.focus(); } if (!saved) { box.set('ig', null); spot.set(null); }
   show(`<div class="con buckle"><header><div class="face" aria-hidden="true"><span>${esc([...bare][0].toUpperCase())}</span></div><h1 tabindex="-1">Looking for @${esc(bare)}</h1><p id="hi">One moment.</p></header><div class="part"><div class="load wide"><i></i></div><p class="small" id="say" role="status"></p><div class="acts">${btn('start', 'Getting it ready')}${btn('notme', 'Not you?', 'txt')}</div></div></div>`); const b = $('[data-a=start]'); b.disabled = true; b.hidden = true;
   let stage = 'find', k = Math.random() * 9 | 0, far = 0, tally = ''; const bar = f => { far = Math.max(far, f); const i = $('.load i'); if (i) i.style.width = far * 100 + '%'; }, line = () => { const e = $('#say'); if (e) e.textContent = FUN[stage][k % FUN[stage].length] + tally; }, began = Date.now(); line();
@@ -63,11 +68,11 @@ async function meet(name) {
   const ig = box.get('ig'), who1 = called(ig.me), first = who1 === ig.me.username ? '@' + who1 : who1.split(' ')[0]; $('h1').textContent = `Buckle up, ${first}.`; $('#hi').textContent = back ? 'Your 2026 is where you left it.' : '2026 is about to come back.'; $('.face span').textContent = [...first.replace('@', '')][0].toUpperCase();
   if (ig.me.pic) { const i = new Image; i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => { if (me === run) $('.face')?.append(i); }; i.src = ig.me.pic; }
   let open = null; try { open = await gather(me, (f, s, n, all) => { if (me !== run) return; if (s in FUN && s !== stage) { stage = s; k++; line(); } tally = s === 'photos' ? ` ${n} of ${all} photos.` : ''; if (s === 'photos') line(); bar(.3 + .7 * f); }); } catch (e) { console.error(e); if (me === run) { over(); box.set('ig', null); return sorry(bare, 'x'); } }
-  if (!open || me !== run) return; over(); bar(1); openIt = () => { sound.open(); open(back); count('open'); }; if (D.empty) { $('h1').textContent = `Hello, ${first}.`; $('#hi').textContent = D.empty; } $('#say').textContent = D.empty ? '' : 'All set. Best with the sound on.'; $('.load').style.opacity = 0; b.disabled = false; b.hidden = false; b.textContent = D.empty ? 'Answer seven questions' : back ? 'Carry on' : OPEN; b.focus({ preventScroll: true });
+  if (!open || me !== run) return; over(); bar(1); openIt = () => { open(back); count('open'); }; if (D.empty) { $('h1').textContent = `Hello, ${first}.`; $('#hi').textContent = D.empty; } $('#say').textContent = D.empty ? '' : 'All set. Best with the sound on.'; $('.load').style.opacity = 0; b.disabled = false; b.hidden = false; b.textContent = D.empty ? 'Answer seven questions' : back ? 'Carry on' : OPEN; b.focus({ preventScroll: true });
 }
 /* Instagram gives one and the same answer for a name that doesn't exist and for a personal account. The steps are the ones on Instagram's own help page, seen on 27 December 2026 */
 const field = (typed, label, go) => `<form id="who" novalidate><label for="u">${label}</label><div class="at"><span aria-hidden="true">@</span><input id="u" name="u" value="${esc(typed)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="go" maxlength="120"></div><button class="go all" type="submit">${go}</button></form>`;
-const switchOver = typed => show(`<div class="con"><header><h1 tabindex="-1">We can’t see @${esc(typed)}</h1><p>It’s one of two small things.</p></header><div class="part"><h3>1. A typo</h3>${field(typed, 'Check the spelling', 'Try again')}</div><div class="part"><h3>2. A personal account</h3><p class="small">Instagram shows ${NAME} only creator and business accounts. Switching is free, and takes a minute in the Instagram app:</p><ol class="how"><li>Open your profile, then <b>Settings and activity</b>.</li><li>Under For professionals, tap <b>Account type and tools</b>.</li><li>Tap <b>Switch to professional account</b> and choose <b>Creator</b>.</li></ol><p class="small">A creator account is always public, so if yours is private, waiting follow requests get accepted. You can switch back anytime. Just switched? Give it ten minutes, then try again.</p></div><div class="part"><div class="acts">${btn('ask', 'I’d rather answer seven questions', 'txt')}</div>${SMALL}</div></div>`);
+const switchOver = typed => show(`<div class="con help"><header><h1 tabindex="-1">We can’t see @${esc(typed)}</h1><p>It’s one of two small things.</p></header><div class="part"><h3>1. A typo</h3>${field(typed, 'Check the spelling', 'Try again')}</div><div class="part"><h3>2. A personal account</h3><p class="small">Instagram shows ${NAME} only creator and business accounts. Switching is free, and takes a minute in the Instagram app:</p><ol class="how"><li>Open your profile, then <b>Settings and activity</b>.</li><li>Under For professionals, tap <b>Account type and tools</b>.</li><li>Tap <b>Switch to professional account</b> and choose <b>Creator</b>.</li></ol><p class="small">A creator account is always public, so if yours is private, waiting follow requests get accepted. You can switch back anytime. Just switched? Give it ten minutes, then try again.</p></div><div class="part"><div class="acts">${btn('ask', 'I’d rather answer seven questions', 'txt')}</div>${SMALL}</div></div>`);
 const SORRY = { full: `${NAME} is full for today`, slow: 'It’s busy in here', locked: 'That was a lot of tries', net: 'The line dropped', store: `${NAME} needs a break`, off: `${NAME} is resting` };
 const sorry = (typed, why, text = '') => show(`<div class="con"><header><h1 tabindex="-1">${SORRY[why] || 'Instagram isn’t answering'}</h1><p>${esc(text || 'It’s not you, it’s them. Give it a minute, then try again.')}</p></header><div class="part">${field(typed, 'Your Instagram username', 'Try again')}<div class="acts">${btn('ask', 'Answer seven questions instead', 'txt')}</div>${SMALL}</div></div>`);
 /* Instagram answers Kaand only so many times an hour. The helper keeps this friend's place, and the page opens by itself when their time comes */
@@ -115,13 +120,13 @@ async function gather(me, tell = () => { }) {
   const put = (say = (c, line) => { c.alt = c.alt.replace(c.line, () => line); c.line = line; }) => { for (const k in W || {}) { const c = [PLACES[k].card, PLACES[k].or].map(id => id && cards.find(c => c.id === id)).find(Boolean); if (c && typeof c.line === 'string') say(c, W[k]); } };
   let F = null; if (wit) wit.then(w => { W = w; if (F && me === run) put(F.say); }); // late ones still get in, on screens nobody has seen yet
   await Promise.all([type, tune0, wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000)]); if (left()) return null; put(); tell(1, 'done');
-  return back => { F = scroll(withSong(film, gift(D)), cards, { answer, open: share, shoot, art, sound, from: back, leave: real ? id => spot.set(id) : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } });
+  return back => { sound.open(); F = scroll(withSong(film, gift(D)), cards, { answer, open: share, shoot, art, sound, from: back, leave: real ? id => spot.set(id) : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } });
     if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
 }
 const whole = c => { try { return plan(c, true).length > 0; } catch (e) { console.error(c.id, e); return false; } }; // draws it once, unseen
 function taps(me) {
   art = pictures(); let g = 0; const Q = flow(D, story(D).map(c => c.id)).filter(i => i.kind !== 'card' && (i.kind !== 'guess' || g++ < 2));
-  play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); scroll(withSong(cards.map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, shoot, art, sound, end: (done, stop) => results(stop) }); } });
+  play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); sound.open(); scroll(withSong(cards.map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, shoot, art, sound, end: (done, stop) => results(stop) }); } });
 }
 async function roll(back) { const me = ++run; msg = ''; wait('Finding your seat'); const open = await gather(me); if (open) open(back); }
 const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || any() ? step() : start(); };
@@ -158,7 +163,7 @@ const go = k => login(k).catch(() => { msg = 'Logins need the https address. Ope
 const A = {
   start: () => openIt?.(), notme() { run++; box.set('ig', null); spot.set(null); openIt = null; msg = ''; who(); },
   google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; if (testing() && !any()) return A.ask(); step(); }, src: b => testing() ? (box.clear(), start()) : go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
-  ask() { box.clear(); spot.set(null); demo = false; roll(); }, roll() { demo = false; sound.open(); roll(); }, demo() { demo = true; sound.open(); roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
+  ask() { box.clear(); spot.set(null); demo = false; roll(); }, roll() { demo = false; roll(); }, demo() { demo = true; roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
   replay: () => { hush(); sound.open(); scroll(withSong(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, shoot, art, sound, end(done, stop) { tune = stop; } }); }, one: b => one(+b.dataset.i),
   async verdict(b) { const v = main(); if (!vf) { b.textContent = 'Getting it ready'; await art.ahead([v]); vf = await photo(v, cards.indexOf(v)); } const r = await give([vf]); if (r) count('share', v.id); b.textContent = r === null ? 'Ready. Tap again' : LABEL(); },
   async all(b) { if (!pack) { b.textContent = 'Getting them ready'; const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); } pack = P; } const r = await give(pack); if (r) count('share', 'best'); b.textContent = r === null ? 'Ready. Tap again' : BEST(); }
