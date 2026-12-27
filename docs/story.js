@@ -1,7 +1,7 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { SONG } from './songs.js?v=11';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth } from './stats.js?v=11';
+import { SONG } from './songs.js?v=12';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth } from './stats.js?v=12';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -181,6 +181,8 @@ export function story(D) {
     const note = String(D.note || '').replace(/\s+/g, ' ').trim(); if (note) put('from', 'note', { text: cutTo(note, 140), line: 'Sam', theme: 'dawn', label: 'From Sam', own: true });
     const b = withPic(s.ranked.filter(p => !tender(p.caption)).slice(0, 5))[0] || s.best, [hero, line] = s.reels > 11 ? [`${s.reels} reels`, 'And not one of them edited itself.'] : s.daysOn > 19 ? [`${s.daysOn} days`, 'That’s how often I showed up in 2026.'] : s.gapTo && s.gap > 30 ? ['I came back', `After ${s.gap} days. Best decision of my 2026.`] : n6(s) ? [`${s.n} posts`, 'Every one of them made by me.'] : [T.name, 'My 2026, in a few good moments.'];
     put('proud', 'proud', { kicker: `${first === 'You' ? 'My' : first + '’s'} 2026`, post: b, hero, line, theme: 'dark', label: 'Your story card', extra: true }); } // his own words, for this friend only, so it isn't among the cards to share
+  // each chapter has its own sky, see cards.js
+  const part = new Map(I ? [['fun', I.fun], ['awards', I.awards], ['year', I.year], ['loved', I.loved], ['built', I.built], ['quiet', I.quiet]].flatMap(([k, L]) => L.map(c => [c.id, k])) : []); C.forEach(c => { c.sky = part.get(c.id) || { hello: 'open', poster: 'open', jury: 'awards', verdict: 'awards', run: 'quiet', letter: 'quiet', from: 'quiet', proud: 'open' }[c.id] || 'fun'; });
   C.forEach(c => { if (!c.tease) c.song = SONG[c.id === 'clock' ? s.body.part : c.id.replace(/^post.*|\d+$/, m => m.startsWith('post') && c.id !== 'poster' ? 'moment' : '')] || SONG.poster; const t = [c.kicker, c.hero, c.head, c.text, typeof c.line === 'function' ? '' : c.line, ...(c.rows || []).flat()].filter(Boolean).join(' '); c.len ||= Math.round(Math.min(9.5, Math.max(4.4, 2.6 + t.split(/\s+/).length * .24 + (/photo|full|duo|days/.test(c.kind) ? .8 : 0))) * 10) / 10; c.alt ||= t; }); return C;
 }
 // every post the cards show, so only those pictures are fetched

@@ -41,7 +41,7 @@ Where to change things:
 - `docs/songs.js`: the songs.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=11`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=12`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
@@ -102,7 +102,7 @@ What keeps it safe:
 
 ## Music
 
-Kaand plays no sound. Famous recordings need a licence, and Spotify, YouTube and Apple don't allow their free players behind a story like this one: Spotify forbids pairing its songs with pictures and quizzes, YouTube wants its video in plain view, and Apple's clips are only for selling the song. So the page has one play button, for one song that opens in Spotify and keeps playing behind the scroll. It also names a song for each card, to add with Instagram's music sticker. Both are in `docs/songs.js`.
+One song can play behind the scroll. It is named as `TRACK` in `docs/songs.js`, next to its file, and it has to be a recording whose licence allows it here. Famous recordings need a paid licence, and Spotify, YouTube and Apple don't allow their free players behind a story like this one. The song starts with the tap that opens the wrap, and `docs/sound.js` holds how it fades, loops, mutes and stops. `docs/songs.js` also names a song for each card, to add with Instagram's music sticker.
 
 ## Run it on a computer
 

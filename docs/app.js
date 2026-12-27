@@ -1,15 +1,15 @@
-import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=11';
-import { story, facts } from './story.js?v=11';
-import { PLACES, clean } from './words.js?v=11';
-import { START } from './songs.js?v=11';
-import { sample } from './sample.js?v=11';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=11';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=11';
-import * as helper from './connect.js?v=11'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=11';
+import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=12';
+import { story, facts } from './story.js?v=12';
+import { PLACES, clean } from './words.js?v=12';
+import { sound } from './sound.js?v=12';
+import { sample } from './sample.js?v=12';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=12';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear } from './connect.js?v=12';
+import * as helper from './connect.js?v=12'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW, CREDIT } from './name.js?v=12';
 document.title = NAME + ' 2026';
-import { scroll } from './scroll.js?v=11';
-import { play, photo, give, canShare } from './player.js?v=11';
+import { scroll } from './scroll.js?v=12';
+import { play, photo, give, canShare } from './player.js?v=12';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -53,11 +53,8 @@ function step() {
   show(`<div class="con"><header><h1 tabindex="-1">${h}</h1><p>${p}</p></header><div class="part">${note()}${inapp()}<div class="acts">${btn('go', 'Connect ' + n)}${btn('skip', 'Skip this', 'txt')}</div></div></div>`);
 }
 function ready() {
-  const ig = !!box.get('ig'); show(`<div class="con"><header><h1 tabindex="-1">Your film is ready</h1><p>${ig ? 'Scroll, and your year comes in.' : 'A few quick taps, then the cards.'}</p></header><div class="part">${note()}<ul class="src">${APPS.filter(([k]) => box.get(k)).map(([k, n]) => `<li><div><h3>${n}</h3><p>${esc(ON[k](box.get(k)))}</p></div><button class="b" data-a="src" data-k="${k}" aria-label="Switch ${n} account">Switch</button></li>`).join('')}</ul><div class="acts">${btn('roll', SHOW)}</div>${tunes()}<div class="acts">${btn('clear', 'Disconnect everything', 'txt')}</div></div></div>`);
+  const ig = !!box.get('ig'); show(`<div class="con"><header><h1 tabindex="-1">Your film is ready</h1><p>${ig ? 'Scroll, and your year comes in.' : 'A few quick taps, then the cards.'}</p></header><div class="part">${note()}<ul class="src">${APPS.filter(([k]) => box.get(k)).map(([k, n]) => `<li><div><h3>${n}</h3><p>${esc(ON[k](box.get(k)))}</p></div><button class="b" data-a="src" data-k="${k}" aria-label="Switch ${n} account">Switch</button></li>`).join('')}</ul><div class="acts">${btn('roll', SHOW)}</div><div class="acts">${btn('clear', 'Disconnect everything', 'txt')}</div></div></div>`);
 }
-// one real song, played by Spotify itself. The song goes on behind the cards, which make no sound of their own
-const tunes = () => `<a class="tune" href="${esc(START.url)}" target="_blank" rel="noopener"><i aria-hidden="true"></i><span><b>Play ${esc(START.name)}</b><small>${esc(START.by)}. Opens in Spotify, then come back here.</small></span></a>`;
-
 async function roll() {
   const me = ++run, real = !demo && any(); msg = ''; wait('Finding your seat');
   let ig = null, sp = null, sw = [], sc = null, gm = null, bad = [];
@@ -72,19 +69,21 @@ async function roll() {
   D.type = verdict(D); await fonts(); if (me !== run) return;
   // with Instagram there is nothing to tap in: the story plays, with a few questions about real facts on the way. Without it, the taps come first, because the cards are made of them
   const wit = real && D.s && Promise.resolve(helper.wittyLines?.(facts(D))).then(a => clean(a, facts(D))).catch(() => ({})); // free AI lines, asked for early. The written ones stand until they come
-  if (D.s) { const film = factual(D, story(D).filter(c => !c.extra).map(c => c.id)); art = pictures(); cards = build(D, art); const quiz = film.find(i => i.pics); if (quiz) art.fetch(quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])), 360).then(() => { if (quiz.opts.every(o => art.of({ id: o[2] }))) quiz.opts.forEach(o => { o[3] = tiny(art.of({ id: o[2] })); }); quiz.fresh?.(); }); await Promise.race([art.ahead(cards.slice(0, 4)), new Promise(r => setTimeout(r, 1500))]); if (me !== run) return; const F = scroll(film, cards, { answer, open: share, art, end: () => { if (me === run) results(); } });
+  if (D.s) { const film = factual(D, story(D).filter(c => !c.extra).map(c => c.id)); art = pictures(); cards = build(D, art); const quiz = film.find(i => i.pics); if (quiz) art.fetch(quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])), 360).then(() => { if (quiz.opts.every(o => art.of({ id: o[2] }))) quiz.opts.forEach(o => { o[3] = tiny(art.of({ id: o[2] })); }); quiz.fresh?.(); }); await Promise.race([art.ahead(cards.slice(0, 4)), new Promise(r => setTimeout(r, 1500))]); if (me !== run) return; const F = scroll(film, cards, { answer, open: share, art, sound, end: () => { if (me === run) results(); } });
     if (wit) wit.then(W => { if (me === run) for (const k in W) { const c = cards.find(c => c.id === PLACES[k].card); if (c && typeof c.line === 'string') F.say(c, W[k]); } });
     if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); return; } // 2025 came late: its screens still get in, if the friend isn't there yet
   art = pictures(); let g = 0; const Q = flow(D, story(D).map(c => c.id)).filter(i => i.kind !== 'card' && (i.kind !== 'guess' || g++ < 2));
-  play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); scroll(cards.map(c => ({ kind: 'card', id: c.id })), cards, { answer() { }, open: share, art, end: () => results() }); } });
+  play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); scroll(cards.map(c => ({ kind: 'card', id: c.id })), cards, { answer() { }, open: share, art, sound, end: () => results() }); } });
 }
 const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || any() ? step() : start(); };
 function answer(it, v, right) { if (it.kind === 'guess') { if (!it.counted) { it.counted = 1; D.asked++; if (right) D.score++; } } else D.answers[it.key] = v; }
 const tiny = c => { const s = document.createElement('canvas'); s.width = 240; s.height = 300; const k = Math.max(240 / c.width, 300 / c.height); s.getContext('2d').drawImage(c, (240 - c.width * k) / 2, (300 - c.height * k) * .4, c.width * k, c.height * k); return s.toDataURL('image/jpeg', .8); };
+// the phone unpacks the photo beside the scroll, not in the middle of it, and it is made small once
+const grab = async (u, max) => { const i = new Image; i.crossOrigin = 'anonymous'; i.src = u; try { await Promise.race([i.decode(), new Promise((_, no) => setTimeout(no, 12e3))]); const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, i.naturalWidth * k | 0); c.height = Math.max(1, i.naturalHeight * k | 0); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; } catch { return null; } };
 /* pictures come a few screens ahead of the scroll, never all at once, and no bigger than a card shows them. One that doesn't come stays empty, and its card shows the date instead */
 function pictures() {
   const got = new Map, asked = new Map, queue = []; let busy = 0, k = 0; const shrink = (c, max) => { const m = Math.max(c.width, c.height); if (m <= max) return c; const s = document.createElement('canvas'); s.width = c.width * max / m | 0; s.height = c.height * max / m | 0; s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); c.width = 0; return s; };
-  const next = () => { while (busy < 5 && queue.length) { const [p, max, ok] = queue.shift(); busy++; (async () => { const c = p.img ? await picture(p.img).catch(() => null) : demo ? scene(k++, [290, 200, 20, 330][k % 4]) : null; const s = c && shrink(c, max); if (!got.get(p.id) || s && s.width > got.get(p.id).width) got.set(p.id, s); busy--; ok(); art.news?.(p); next(); })(); } };
+  const next = () => { while (busy < 5 && queue.length) { const [p, max, ok] = queue.shift(); busy++; (async () => { const c = p.img ? await grab(p.img, max) : demo ? scene(k++, [290, 200, 20, 330][k % 4]) : null; const s = c && shrink(c, max); if (!got.get(p.id) || s && s.width > got.get(p.id).width) got.set(p.id, s); busy--; ok(); art.news?.(p); next(); })(); } };
   const one = (p, max) => { const was = asked.get(p.id); if (was && was.max >= max) return was.done; const done = new Promise(ok => queue.unshift([p, max, ok])); asked.set(p.id, { max, done }); return done; };
   const fetch = (L, max) => { const w = Promise.all([...L].reverse().map(p => one(p, max))); next(); return w; }, art = { of: p => p && got.get(p.id) || null, news: null, fetch, has: c => c.needs.every(p => got.has(p.id)), ahead: C => Promise.all([...C].reverse().map(c => fetch(c.needs, c.px))), lead: D.s ? null : scene(3, Math.random() * 360 | 0), pic: null, moji: null, artist: null };
   for (const [key, u] of [['pic', D.s?.me.pic], ['moji', D.moji], ['artist', D.music?.artists?.[0]?.img]]) if (u) picture(u).then(c => { art[key] = c && shrink(c, 800); }).catch(() => { }); return art;
@@ -103,8 +102,8 @@ async function copy(t, b, done = 'Copied') { try { await navigator.clipboard.wri
 const go = k => login(k).catch(() => { msg = 'Logins need the https address. Open the hosted version.'; step(); }), done = k => box.set('next', (box.get('next') || []).filter(x => x !== k));
 const A = {
   google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; if (testing() && !any()) return A.ask(); step(); }, src: b => testing() ? (box.clear(), start()) : go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
-  ask() { box.clear(); demo = false; roll(); }, roll() { demo = false; roll(); }, demo() { demo = true; roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
-  replay: () => scroll(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id })), cards, { answer() { }, open: share, art, end() { } }), one: b => one(+b.dataset.i),
+  ask() { box.clear(); demo = false; roll(); }, roll() { demo = false; sound.open(); roll(); }, demo() { demo = true; sound.open(); roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
+  replay: () => { sound.open(); scroll(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id })), cards, { answer() { }, open: share, art, sound, end() { } }); }, one: b => one(+b.dataset.i),
   async verdict(b) { const v = main(); if (!vf) { b.textContent = 'Getting it ready'; await art.ahead([v]); vf = await photo(v, cards.indexOf(v)); } b.textContent = await give([vf]) === null ? 'Ready. Tap again' : LABEL(); },
   async all(b) { if (!pack) { b.disabled = true; pack = []; const keep = cards.filter(c => !c.tease && !c.own).sort((a, b) => !!b.extra - !!a.extra); for (const c of keep) { await art.ahead([c]); b.textContent = `Preparing ${pack.length + 1} of ${keep.length}`; pack.push(await photo(c, pack.length)); } b.disabled = false; b.textContent = 'Ready. Tap to share'; if (canShare) return; } if (await give(pack) !== null) b.textContent = canShare ? 'Share all photos' : 'Saved'; }
 };

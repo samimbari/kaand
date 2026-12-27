@@ -1,7 +1,7 @@
 // The only file to edit for songs.
-// The page itself plays nothing: well-known recordings can't be put on this page or in the shared videos without a licence.
-// START is the one song offered before the wrap: it opens the real song in Spotify, and the song keeps playing behind the cards.
-export const START = { name: 'Dooron Dooron', by: 'Paresh Pahuja', url: 'https://open.spotify.com/track/0q5e5KtUOhYQujmhLP0pKd' };
+// TRACK is the one song that plays behind the wrap: a recording whose licence allows it, as a file next to this one. To swap it, change this line and the file. null means no sound.
+// It looks like { name: 'The song', by: 'Who made it', file: 'song.m4a' }. How it starts, fades and stops is in sound.js.
+export const TRACK = null;
 // SONG names one that suits each card, to add with Instagram's own music sticker when sharing it: this year's reels hits, and a few old favourites where they fit better.
 // No break-up songs on the proud or the warm ones.
 export const SONG = {
