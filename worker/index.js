@@ -1,10 +1,11 @@
 // Kaand's helper, a small Cloudflare Worker. For now friends come by one private invite link: whoever has its key types a username and gets that wrap (see the invite row below). The login with a mailed code is still here, switched off: a friend logs in with Google. This checks that login with Google's own keys, and opens a wrap only when the Gmail, the Instagram username they type and the code they were mailed all match one friend on the owner's list. Then it returns that one person's public 2026 posts.
 // Posts come from Meta's Business Discovery through one connected account. It works for creator and business accounts, and gives posts and counts, never comments or messages.
-// There are five routes: /wrap (a key or a Google login in, one person's public fields out), /past (a ticket from /wrap in, that friend's 2025 in six numbers out), /jokes (the same ticket in, a few lines about that friend out), /brands (the same ticket in, six known brands' public numbers out) and /img (pictures this helper handed out itself). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
+// There are five routes for a wrap: /wrap (a key or a Google login in, one person's public fields out), /past (a ticket from /wrap in, that friend's 2025 in six numbers out), /jokes (the same ticket in, a few lines about that friend out), /brands (the same ticket in, six known brands' public numbers out) and /img (pictures this helper handed out itself). Two more are for counting: /did (the same ticket, and open, end or share) and /seen (the owner's own key in, who has used it out). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
 // Settings: SITE (e.g. https://name.github.io/kaand/), GOOGLE_CLIENT_ID, IG_ID (the connected Instagram account's number), DAILY (new lookups a day, 200 if left out).
 // CODE_CHECK: leave it out, and friends need their code. Only the exact word off turns the check off, and then only OWNER's Gmail gets in.
 // A test link, for the owner alone: a row called test in the store holds a key's fingerprint and the time it dies. Whoever has the key gets in without Google, for TESTS wraps an hour, and only while CODE_CHECK is off. Delete the row, or switch the check on, and the link is dead.
 // The invite link, for friends: a row called invite, made by dev/invite.js, holds its key's fingerprint and the time it stops. GUESTS caps the new wraps in a day (80 if left out), and one address gets GUEST new names an hour. That is kept high, because a phone company puts many phones behind one address: the daily cap is the real guard. Delete the row and the link is dead within a minute or two. A new row makes a new link.
+// The owner's page: a row called owner, made by dev/invite.js owner, holds the fingerprint of its key and its last day. Only that key reads who has used Kaand. SEEN: the free D1 database for that. MINE: the owner's own username, whose visits don't count (samimbari if left out).
 // Secrets: OWNER (the owner's Gmail, for those tests), IG_TOKEN (the connected account's access token) and, if wanted, APP_SECRET (then Meta refuses the token without it).
 // AI: Cloudflare's own free models, bound under that name, for the jokes. Left out, there are none, and the page's written lines stay. JOKES_DAILY caps what a day may use (8,000 of the free 10,000 neurons if left out). AI_MODEL picks another model. AI_FROM=openrouter asks OpenRouter instead, and then the secret OPENROUTER_KEY and AI_MODEL are needed.
 // ROOM: how much of Meta's hourly allowance to use (150 if left out).
@@ -74,11 +75,12 @@ export const print = (mail, name, code) => hash(['kaand', gmail(mail.toLowerCase
 // the two private links. A wrong, old or deleted key opens nothing, and counts as a wrong try
 export const seal = (row, key) => hash(row + '|' + key);
 const rows = new Map(), rowOf = async (env, k) => { try { const v = await env.WRAPS.get(k); rows.set(k, v); return v; } catch { if (rows.has(k)) return rows.get(k); throw fail('store'); } }; // with the store down, the last thing it said about a link still counts
-async function keyed(env, row, key, typed, ip) {
+async function unlock(env, row, key, ip) {
   const now = Date.now(), v = 'v:' + spot(ip), old = (wrong.get(v) || []).filter(t => now - t < HOUR); if (old.length >= HOURLY) throw fail('locked');
   const [mark, until] = String(await rowOf(env, row) || '').trim().split(/\s+/), ok = /^[\w-]{32,64}$/.test(key) && /^[0-9a-f]{64}$/.test(mark) && same(await seal(row, key), mark) && now < +until;
-  if (!ok) { if (wrong.size > 5000) wrong.clear(); wrong.set(v, [...old, now]); throw fail('key'); } if (!typed) throw fail('name'); const name = username(typed); if (!name) throw fail('personal'); return name;
+  if (!ok) { if (wrong.size > 5000) wrong.clear(); wrong.set(v, [...old, now]); throw fail('key'); }
 }
+async function keyed(env, row, key, typed, ip) { await unlock(env, row, key, ip); if (!typed) throw fail('name'); const name = username(typed); if (!name) throw fail('personal'); return name; }
 async function tester(env, key, typed, ip) { // the owner's test link
   const now = Date.now(), name = await keyed(env, env.CODE_CHECK === 'off' ? 'test' : 'off', key, typed, ip);
   const used = Object.entries(await env.WRAPS.get('tests', 'json').catch(() => null) || {}).filter(([, t]) => now - t < HOUR); if (!used.some(([n]) => n === name) && used.length >= TESTS) throw Object.assign(fail('busy'), { at: clear(Math.min(...used.map(u => u[1])) + HOUR) });
@@ -150,6 +152,11 @@ export async function refresh(env) {
   row[key] = top ? { at: now, name, user, site: String(me.website || '').slice(0, 200), followers: num(me.followers_count), reels: R.length, from: next ? P.at(-1).timestamp : null, best: pack(top), liked: liked.like_count > 0 ? pack(liked) : null } : { ...row[key], no: now };
   book.log['b' + key] = [now, Math.max(calls, Math.ceil(P.length / 100)), 2]; await env.WRAPS.put('brands', JSON.stringify(row)); await env.WRAPS.put('use', JSON.stringify(book), { expirationTtl: 2 * 86400 });
 }
+// who has opened Kaand, for the owner alone: the username, first and last time, opens, whether they reached the end, and share taps. Nothing else is kept: no address, no device, no posts. It sits in a free D1 database bound as SEEN, and is emptied on its last day. The owner's own tests are marked, and not counted. With no database, or a broken one, wraps go on as if nothing happened
+const LAST = Date.UTC(2027, 1, 25), TABLE = 'CREATE TABLE IF NOT EXISTS seen (name TEXT, test INTEGER, first INTEGER, last INTEGER, opens INTEGER DEFAULT 1, done INTEGER DEFAULT 0, shares INTEGER DEFAULT 0, PRIMARY KEY (name, test))', DID = { open: 'opens = opens + 1, last = ?3 WHERE last < ?3 - 10000', end: 'done = 1 WHERE done = 0', share: 'shares = shares + 1 WHERE shares < 500' }; let made = null;
+const table = env => made ||= env.SEEN.prepare(TABLE).run().catch(e => { made = null; throw e; });
+async function count(env, who, did) { const [what, kind] = String(did).split(' '); if (!env.SEEN || !Object.hasOwn(DID, what) || Date.now() > LAST) return; await table(env); await env.SEEN.prepare(`INSERT INTO seen (name, test, first, last, done, shares) VALUES (?1, ?2, ?3, ?3, ?4, ?5) ON CONFLICT DO UPDATE SET ${DID[what]}`).bind(who, kind === 'test' || who === (env.MINE || 'samimbari') ? 1 : 0, Date.now(), +(what === 'end'), +(what === 'share')).run(); }
+async function seen(env) { await table(env); const { results: L } = await env.SEEN.prepare('SELECT name, test, first, last, opens, done, shares FROM seen ORDER BY last DESC LIMIT 1000').all(), F = L.filter(x => !x.test), sum = k => F.reduce((n, x) => n + x[k], 0); return { people: F.length, opens: sum('opens'), finished: sum('done'), shared: F.filter(x => x.shares).length, shares: sum('shares'), list: L, until: LAST }; }
 const ticket = async (env, name, end) => `${end}.${await hmac('past' + env.IG_TOKEN, end + '|' + name)}.${name}`;
 const holder = async (env, t) => { const [, end, , who] = String(t || '').match(/^(\d{13})\.([0-9a-f]{64})\.([a-z0-9._]{1,30})$/) || []; return env.IG_TOKEN && env.WRAPS && end && same(t, await ticket(env, who, end)) && +end >= Date.now() ? who : ''; }; // the friend a ticket names, or ''. Only this helper can write one
 const saved = async (env, who) => { const k = 'w2:' + who; let w = memory.get(k); if (!w && (w = await env.WRAPS.get(k, 'json').catch(() => null))) memory.set(k, w); return w; };
@@ -158,9 +165,9 @@ const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "
 async function answer(req, env, ctx) {
   const later = p => { p = Promise.resolve(p).catch(() => { }); ctx?.waitUntil?.(p); }; // the store is written after the answer has gone
   const u = new URL(req.url), site = new URL(env.SITE).origin, H = { ...SAFE, 'Access-Control-Allow-Origin': site, Vary: 'Origin' }, say = (o, status = 200) => Response.json(o, { status, headers: { ...H, 'Cache-Control': 'no-store' } });
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test, x-invite, x-past, x-zone, x-facts', 'Access-Control-Max-Age': '86400' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test, x-invite, x-past, x-zone, x-facts, x-did, x-owner', 'Access-Control-Max-Age': '86400' } });
   if (req.method !== 'GET') return say({ error: 'no' }, 405);
-  if (!['/wrap', '/past', '/jokes', '/brands', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
+  if (!['/wrap', '/past', '/jokes', '/brands', '/did', '/seen', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
   if (req.headers.get('Origin') !== site) return say({ error: 'no' }, 403); // stops other websites. Scripts can fake this, but they still need a key or a friend's Google login
   if (u.pathname === '/wrap') {
     const ip = req.headers.get('CF-Connecting-IP') || '?';
@@ -169,8 +176,10 @@ async function answer(req, env, ctx) {
       const seen = shown(data.media), pass = await ticket(env, name, Date.now() + 12 * HOUR); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async m => ({ ...m, img: seen.has(m) ? await sign(m.img) : m.img && `${u.origin}/img?p=${m.id}&t=${pass}` }))), sp, ...(note && { note }), ticket: pass });
     } catch (e) { return say({ error: e.why || 'instagram', ...(e.at && { at: e.at }) }, { login: 401, key: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429, store: 503 }[e.why] || 502); }
   }
-  if (['/past', '/jokes', '/brands'].includes(u.pathname)) {
+  if (u.pathname === '/seen') try { await unlock(env, 'owner', req.headers.get('x-owner') || '', req.headers.get('CF-Connecting-IP') || '?'); return say(await seen(env)); } catch (e) { return say({ error: e.why || 'store' }, { key: 401, locked: 429 }[e.why] || 503); }
+  if (['/past', '/jokes', '/brands', '/did'].includes(u.pathname)) {
     const who = await holder(env, req.headers.get('x-past')), z = Number(req.headers.get('x-zone') || 0), zone = Number.isInteger(z) && Math.abs(z) <= 840 ? z : 0; if (!who) return say({ error: 'no' }, 403);
+    if (u.pathname === '/did') { later(count(env, who, req.headers.get('x-did'))); return say({ ok: true }); }
     if (u.pathname === '/brands') return say({ brands: Object.fromEntries(Object.entries(await env.WRAPS.get('brands', 'json').catch(() => null) || {}).filter(([k, b]) => Object.hasOwn(BRANDS, k) && b.best)) }); // only what is saved, so it never waits for Instagram
     if (u.pathname === '/jokes') { const w = await saved(env, who), k = 'jokes ' + who; let said; try { said = JSON.parse(decodeURIComponent(String(req.headers.get('x-facts') || '').slice(0, 2000))); } catch { said = null; } if (!w) return say({ lines: null, wait: true }); if (!going.has(k)) going.set(k, jokes(env, who, w, said, later).catch(() => null).finally(() => going.delete(k))); return say({ lines: await going.get(k) }); }
     const k = 'past ' + who; if (!going.has(k)) going.set(k, past(env, who, zone, later).finally(() => going.delete(k))); return say({ last: await going.get(k) });
@@ -181,4 +190,4 @@ async function answer(req, env, ctx) {
   const r = await fetch(p, { redirect: 'manual' }), type = r.headers.get('Content-Type') || ''; if (!r.ok || !/^image\/(jpeg|png|webp)(;|$)/.test(type)) return say({ error: 'instagram' }, 502);
   return new Response(r.body, { headers: { ...H, 'Content-Type': type, 'Cache-Control': 'private, max-age=86400' } });
 }
-export default { scheduled: (_, env, ctx) => ctx.waitUntil(refresh(env).catch(() => { })), fetch: (req, env, ctx) => answer(req, env, ctx).catch(() => new Response('{"error":"x"}', { status: 500, headers: { ...SAFE, 'Content-Type': 'application/json' } })) }; // never the reason, which could hold a setting
+export default { scheduled: (_, env, ctx) => ctx.waitUntil(Promise.allSettled([refresh(env), env.SEEN && Date.now() > LAST && env.SEEN.prepare('DROP TABLE IF EXISTS seen').run()])), fetch: (req, env, ctx) => answer(req, env, ctx).catch(() => new Response('{"error":"x"}', { status: 500, headers: { ...SAFE, 'Content-Type': 'application/json' } })) }; // never the reason, which could hold a setting
