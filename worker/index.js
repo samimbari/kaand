@@ -4,8 +4,9 @@
 // Settings: SITE (e.g. https://name.github.io/kaand/), GOOGLE_CLIENT_ID, IG_ID (the connected Instagram account's number), DAILY (new lookups a day, 200 if left out).
 // CODE_CHECK: leave it out, and friends need their code. Only the exact word off turns the check off, and then only OWNER's Gmail gets in.
 // Secrets: OWNER (the owner's Gmail, for those tests), IG_TOKEN (the connected account's access token) and, if wanted, APP_SECRET (then Meta refuses the token without it).
-// KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then a space and "spotify" for the few who also get the Spotify page; dev/add-friend.js makes both), plus copies, locks and the daily count. No username or code is readable there.
-const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, WRONG = 10, memory = new Map(), tries = new Map(), nope = new Map(), wrong = new Map(), certs = { at: 0, keys: [] }, going = new Map(), count = { day: '', n: 0 };
+// ROOM: how much of Meta's hourly allowance to use (150 if left out).
+// KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then a space and "spotify" for the few who also get the Spotify page; dev/add-friend.js makes both), plus copies (key: w2:username, public posts only, gone after two days), locks, and use: the last hour's lookups, for pacing. No code is readable there, and no Gmail stands beside a username.
+const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, WRONG = 10, memory = new Map(), tries = new Map(), nope = new Map(), wrong = new Map(), book = { log: {}, until: 0, used: 0 }, certs = { at: 0, keys: [] }, going = new Map();
 const same = (a, b) => { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !!b && !d; };
 const lastKey = {}, hkey = key => { if (lastKey.is !== key) Object.assign(lastKey, { is: key, k: crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']) }); return lastKey.k; };
 const hmac = async (key, text) => [...new Uint8Array(await crypto.subtle.sign('HMAC', await hkey(key), new TextEncoder().encode(text)))].map(x => x.toString(16).padStart(2, 0)).join('');
@@ -15,7 +16,7 @@ const MORE = ['view_count', 'reposts_count', 'children{media_type}', 'total_like
 const nobody = e => e.code === 110 || e.sub === 2207013 || /cannot find user|invalid user/i.test(e.message), stop = e => nobody(e) || [190, 4, 17, 32, 613].includes(e.code); // no such account, a dead token or a full quota: asking for less won't help
 async function ask(env, name, fields) {
   const q = new URLSearchParams({ fields: `business_discovery.username(${name}){${fields}}` }); if (env.APP_SECRET) q.set('appsecret_proof', await hmac(env.APP_SECRET, env.IG_TOKEN));
-  const r = await fetch(`${API}${env.IG_ID}?${q}`, { headers: { Authorization: 'Bearer ' + env.IG_TOKEN }, redirect: 'manual' }), o = await r.json().catch(() => ({}));
+  const r = await fetch(`${API}${env.IG_ID}?${q}`, { headers: { Authorization: 'Bearer ' + env.IG_TOKEN }, redirect: 'manual' }), o = await r.json().catch(() => ({})); try { book.used = Math.max(0, ...Object.values(JSON.parse(r.headers.get('x-app-usage'))).filter(Number.isFinite)); } catch { } // Meta's own word on the hour, in percent
   if (!r.ok || o.error || !o.business_discovery) throw Object.assign(Error(o.error?.message || String(r.status)), { code: o.error?.code, sub: o.error?.error_subcode }); return o.business_discovery;
 }
 export async function read(env, name) {
@@ -37,14 +38,15 @@ export async function read(env, name) {
   }
   if (L.some(m => !media.has(m.id))) all = false;
   const num = x => Number.isFinite(x) ? x : null, link = (x, re) => { try { const u = new URL(x); return u.protocol === 'https:' && re.test(u.hostname) ? u.href : null; } catch { return null; } };
-  return { me: { username: me.username || name, name: me.name || name, pic: me.profile_picture_url || null, followers: num(me.followers_count), following: num(me.follows_count), posts: num(me.media_count), bio: String(me.biography || '').slice(0, 300), site: String(me.website || '').slice(0, 200) }, commentsOk: true, more: !all, media: [...media.values()].filter(m => m.timestamp > '2025-12-31' && m.timestamp < '2027-01-02').sort((a, b) => a.timestamp < b.timestamp ? 1 : -1).map(m => ({ id: m.id, caption: m.caption || '', type: m.media_product_type === 'REELS' || m.media_type === 'VIDEO' ? 'reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'album' : 'photo', img: (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url || m.thumbnail_url) || null, t: m.timestamp, likes: m.like_count ?? null, comments: m.comments_count || 0, views: num(m.view_count), reposts: num(m.reposts_count), allLikes: num(m.total_like_count), allComments: num(m.total_comments_count), slides: m.children?.data?.length || null, clips: m.children?.data ? m.children.data.filter(c => c.media_type === 'VIDEO').length : null, link: link(m.permalink, /^(www\.)?instagram\.com$/), list: [] })) };
+  return { calls, me: { username: me.username || name, name: me.name || name, pic: me.profile_picture_url || null, followers: num(me.followers_count), following: num(me.follows_count), posts: num(me.media_count), bio: String(me.biography || '').slice(0, 300), site: String(me.website || '').slice(0, 200) }, commentsOk: true, more: !all, media: [...media.values()].filter(m => m.timestamp > '2025-12-31' && m.timestamp < '2027-01-02').sort((a, b) => a.timestamp < b.timestamp ? 1 : -1).map(m => ({ id: m.id, caption: m.caption || '', type: m.media_product_type === 'REELS' || m.media_type === 'VIDEO' ? 'reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'album' : 'photo', img: (m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url || m.thumbnail_url) || null, t: m.timestamp, likes: m.like_count ?? null, comments: m.comments_count || 0, views: num(m.view_count), reposts: num(m.reposts_count), allLikes: num(m.total_like_count), allComments: num(m.total_comments_count), slides: m.children?.data?.length || null, clips: m.children?.data ? m.children.data.filter(c => c.media_type === 'VIDEO').length : null, link: link(m.permalink, /^(www\.)?instagram\.com$/), list: [] })) };
 }
 // signing a picture costs time the free plan is short of, so past 300 posts only these get theirs: the top ones by each number, and the rest spread over the year
 const shown = L => { if (L.length <= SHOWN) return new Set(L); const S = new Set([L[0], L.at(-1)]); for (const k of ['likes', 'comments', 'views', 'reposts', 'allLikes', 'allComments', 'slides']) [...L].sort((a, b) => (b[k] || 0) - (a[k] || 0)).slice(0, 12).forEach(m => S.add(m)); const step = L.length / (SHOWN - S.size); for (let i = 0; i < L.length; i += step) S.add(L[i | 0]); return S; };
 const fail = why => Object.assign(Error(why), { why });
 const HOUR = 36e5, spot = ip => ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip, bytes = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), json = x => JSON.parse(new TextDecoder().decode(bytes(x)));
 async function googleKey(kid) { // Google's public keys, asked for again when a new one shows up, once a minute at most
-  if (!certs.keys.some(k => k.kid === kid) && Date.now() - certs.at > 6e4 || Date.now() - certs.at > 6 * HOUR) { certs.at = Date.now(); const r = await fetch('https://www.googleapis.com/oauth2/v3/certs', { redirect: 'manual' }), o = await r.json().catch(() => ({})); if (Array.isArray(o.keys)) certs.keys = o.keys; }
+  if (!certs.keys.some(k => k.kid === kid) && Date.now() - certs.at > 6e4 || Date.now() - certs.at > 6 * HOUR) { certs.at = Date.now(); certs.job = fetch('https://www.googleapis.com/oauth2/v3/certs', { redirect: 'manual' }).then(r => r.json()).then(o => { if (Array.isArray(o.keys)) certs.keys = o.keys; }, () => { certs.at = Date.now() - 5e4; }); }
+  await certs.job; // people who log in at the same moment wait for the same answer
   return certs.keys.find(k => k.kid === kid && k.kty === 'RSA');
 }
 export async function whoIs(env, proof) { // the verified Gmail behind a Google login, or ''
@@ -68,15 +70,27 @@ async function friend(env, proof, typed, code, ip) {
   if (fresh('m:' + mail).length >= WRONG || await env.WRAPS.get('lock:' + mail)) throw fail('locked'); if (!typed && !code) throw fail('code'); // on the list: the page now asks for the username and the code
   const name = username(typed); if (name && plain(code).length > 7 && same(await print(mail, name, code), mark)) return { name, sp: /^spotify$/i.test(extra || '') }; miss(v); if (miss('m:' + mail) >= WRONG) await env.WRAPS.put('lock:' + mail, '1', { expirationTtl: 3600 }).catch(() => { }); throw fail('nomatch');
 }
-// new lookups only: copies are free. A few an hour for each visitor, and a daily total for everyone
-async function allow(env, ip, later) {
-  const now = Date.now(), who = spot(ip), mine = (tries.get(who) || []).filter(t => now - t < 36e5); if (mine.length >= HOURLY) throw fail('slow'); if (tries.size > 5000) tries.clear(); tries.set(who, [...mine, now]);
-  const day = 'd:' + new Date(now).toISOString().slice(0, 10), kept = +(await env.WRAPS?.get(day).catch(() => 0)) || 0; if (count.day !== day) Object.assign(count, { day, n: 0 }); count.n = Math.max(count.n, kept); if (count.n >= (+env.DAILY || 200)) throw fail('full'); later(env.WRAPS?.put(day, String(++count.n), { expirationTtl: 2 * 86400 }));
+// new lookups only: copies are free. A few an hour for each visitor, a daily total for everyone, and never more than Meta allows in an hour. When the hour is full, a friend gets a time and keeps that place: the book holds it under a fingerprint of the username
+const GUESS = 4, clear = at => Math.ceil(at / 6e4) * 6e4;
+async function place(env, name, ip) {
+  const now = Date.now(), who = spot(ip), room = +env.ROOM || 150, id = (await print('', name, '')).slice(0, 12), kept = await env.WRAPS?.get('use', 'json').catch(() => null);
+  if (kept) { for (const [x, [t, c, w]] of Object.entries(kept.log || {})) if (!book.log[x] || t > book.log[x][0]) book.log[x] = [t, c, w]; book.until = Math.max(book.until, kept.until || 0); }
+  for (const x in book.log) if (book.log[x][0] < now - 864e5) delete book.log[x];
+  const all = Object.entries(book.log).filter(([x]) => x !== id).map(x => x[1]), mine = book.log[id]; if (mine?.[2] && mine[0] > now) throw Object.assign(fail('busy'), { at: mine[0] });
+  if (!mine?.[2] || mine[0] < now - HOUR) { // not someone whose turn has come
+    const seen = (tries.get(who) || []).filter(t => now - t < HOUR); if (seen.length >= HOURLY) throw fail('slow'); if (tries.size > 5000) tries.clear(); tries.set(who, [...seen, now]); if (all.filter(([t]) => t > now - 864e5).length >= (+env.DAILY || 200)) throw fail('full');
+    const full = at => all.reduce((n, [t, c]) => n + (t > at - HOUR && t <= at ? c : 0), GUESS) > room, start = Math.max(now, book.until), at = [start, ...all.map(([t]) => t + HOUR + 1)].filter(t => t >= start).sort((a, b) => a - b).find(at => !full(at) && !all.some(([t]) => t > at && t < at + HOUR && full(t))) || start + HOUR;
+    if (at > now) { const t = clear(at); book.log[id] = [t, GUESS, 1]; throw Object.assign(fail('busy'), { at: t, book: 1 }); }
+  } else if (book.until > now) { const t = clear(book.until); book.log[id] = [t, GUESS, 1]; throw Object.assign(fail('busy'), { at: t, book: 1 }); }
+  book.log[id] = [now, GUESS]; return id;
 }
 async function wrap(env, name, ip, later) { // a copy up to twelve hours old will do, and an older one, kept two days, beats an error. It is handed out only after friend() above
-  const key = 'w2:' + name, old = memory.get(key) || await env.WRAPS?.get(key, 'json').catch(() => null) || null; if (old && Date.now() - old.at < FRESH) return old.data; if (Date.now() - nope.get(name) < 6e5) throw fail('personal');
-  try { await allow(env, ip, later); const w = { at: Date.now(), data: await read(env, name) }; if (memory.size > 200) memory.clear(); memory.set(key, w); later(env.WRAPS?.put(key, JSON.stringify(w), { expirationTtl: 2 * 86400 })); return w.data; }
-  catch (e) { if (old) return old.data; const why = e.why || (e.code === 190 ? 'token' : [4, 17, 32, 613].includes(e.code) ? 'busy' : nobody(e) ? 'personal' : 'instagram'); if (nope.size > 5000) nope.clear(); if (why === 'personal') nope.set(name, Date.now()); if (!e.why) console.log('lookup failed', +e.code || 0, +e.sub || 0); /* numbers only: Meta's messages can repeat the token */ throw fail(why); }
+  const key = 'w2:' + name, old = memory.get(key) || await env.WRAPS?.get(key, 'json').catch(() => null) || null; if (old && Date.now() - old.at < FRESH) return old.data; if (Date.now() - nope.get(name) < 6e5) throw fail('personal'); let id = '', wrote = false; const note = () => { wrote = true; later(env.WRAPS?.put('use', JSON.stringify({ log: book.log, until: book.until, used: book.used }), { expirationTtl: 2 * 86400 })); };
+  try { id = await place(env, name, ip); const { calls, ...data } = await read(env, name), w = { at: Date.now(), data }; book.log[id] = [w.at, Math.max(calls, Math.ceil(data.media.length / 27))]; /* big answers count for more with Meta */ if (book.used > 89) book.until = w.at + 6e5; if (memory.size > 200) memory.clear(); memory.set(key, w); note(); later(env.WRAPS?.put(key, JSON.stringify(w), { expirationTtl: 2 * 86400 })); return data; }
+  catch (e) {
+    let { at } = e; if (old) return old.data; const why = e.why || (e.code === 190 ? 'token' : [4, 17, 32, 613].includes(e.code) ? 'busy' : nobody(e) ? 'personal' : 'instagram'); if (nope.size > 5000) nope.clear(); if (why === 'personal') nope.set(name, Date.now()); if (!e.why) console.log('lookup failed', +e.code || 0, +e.sub || 0); /* numbers only: Meta's messages can repeat the token */
+    if (why === 'busy' && !at) { at = book.until = clear(Date.now() + 9e5); book.log[id] = [at, GUESS, 1]; } /* Meta said stop: leave it alone for a quarter of an hour */ else if (id && !wrote) book.log[id] = [Date.now(), 2]; if (!wrote && (id || e.book)) note(); throw Object.assign(fail(why), { at });
+  }
 }
 export const username = x => { const m = String(x || '').trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?#].*$/, ''); return /^(?!.*\.\.|\.|.*\.$)[a-z0-9._]{1,30}$/.test(m) ? m : ''; };
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'", 'Referrer-Policy': 'no-referrer' };
@@ -92,7 +106,7 @@ async function answer(req, env, ctx) {
     try {
       if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('token'); const { name, sp } = await friend(env, req.headers.get('x-login'), req.headers.get('x-name'), req.headers.get('x-code'), ip); if (!going.has(name)) going.set(name, wrap(env, name, ip, later).finally(() => going.delete(name))); const data = await going.get(name), sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
       const seen = shown(data.media); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async m => ({ ...m, img: seen.has(m) ? await sign(m.img) : null }))), sp });
-    } catch (e) { return say({ error: e.why || 'instagram' }, { login: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429 }[e.why] || 502); }
+    } catch (e) { return say({ error: e.why || 'instagram', ...(e.at && { at: e.at }) }, { login: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429 }[e.why] || 502); }
   }
   // pictures: only addresses signed above, only from Instagram's picture servers, only images
   const link = u.searchParams.get('u') || ''; if (!env.IG_TOKEN || !same(u.searchParams.get('s'), await hmac('img' + env.IG_TOKEN, link))) return say({ error: 'no' }, 403);

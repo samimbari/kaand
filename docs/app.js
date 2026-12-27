@@ -1,11 +1,11 @@
-import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=4';
-import { story } from './story.js?v=4';
-import { START } from './songs.js?v=4';
-import { sample, sampleMusic, sampleSwiggy } from './sample.js?v=4';
-import { build, scene, flat, fonts, THEMES } from './cards.js?v=4';
-import { box, linked, findIg, picture, canLogin, login, returning } from './connect.js?v=4';
-import { scroll } from './scroll.js?v=4';
-import { play, photo, give, canShare } from './player.js?v=4';
+import { analyse, music, orders, food, flow, factual, verdict, rides, ENOUGH } from './stats.js?v=5';
+import { story } from './story.js?v=5';
+import { START } from './songs.js?v=5';
+import { sample, sampleMusic, sampleSwiggy } from './sample.js?v=5';
+import { build, scene, flat, fonts, THEMES } from './cards.js?v=5';
+import { box, linked, findIg, picture, canLogin, login, returning, reading } from './connect.js?v=5';
+import { scroll } from './scroll.js?v=5';
+import { play, photo, give, canShare } from './player.js?v=5';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button>`;
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0;
@@ -30,7 +30,13 @@ function who(typed = '', plain = false) {
 async function look(name, code) {
   const me = ++run, bare = name.replace(/^\s*@/, ''), lack = !name.trim() ? ['#u', 'Type your Instagram username first.'] : !code.trim() && !box.get('own') ? ['#k', 'Type the code from your mail too.'] : 0; msg = lack ? lack[1] : ''; if (lack) { who(bare); return $(lack[0])?.focus(); }
   wait('Finding your year'); const r = await findIg(name, code); if (me !== run) return; if (r.ok) return step();
-  msg = r.msg; if (r.why === 'nomatch') box.set('own', null); if (r.why === 'login') { box.set('next', null); return start(); } if (r.why === 'personal') { msg = ''; return who(bare, true); } if (['nomatch', 'net', 'slow'].includes(r.why)) return who(bare); done('ig'); step();
+  msg = r.msg; if (r.why === 'nomatch') box.set('own', null); if (r.why === 'login') { box.set('next', null); return start(); } if (r.why === 'personal') { msg = ''; return who(bare, true); } if (['nomatch', 'net', 'slow'].includes(r.why)) return who(bare); if (r.why === 'busy' && r.at) return queue(name, code, r.at); done('ig'); step();
+}
+/* Instagram answers Kaand only so many times an hour. The helper keeps this friend's place, and the page opens by itself when their time comes */
+function queue(name, code, at) {
+  const me = run, t = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), left = () => Math.max(1, Math.ceil((at - Date.now()) / 6e4)), mins = () => `${left()} ${left() === 1 ? 'minute' : 'minutes'} to go`; msg = '';
+  show(`<div class="con"><header><h1 tabindex="-1">You’re in at ${esc(t)}</h1><p>A lot of friends are here right now, so we’ve kept your place. Leave this page open and your year starts by itself.</p></header><div class="part"><p class="small" id="left">${mins()}</p><p class="small">If you close it, come back after ${esc(t)} and log in again. Your place stays for an hour.</p><div class="acts">${btn('skip', 'Skip to the questions', 'txt')}</div></div></div>`);
+  const tick = setInterval(() => { if (me !== run || !$('#left')) return clearInterval(tick); if (Date.now() > at + 1500) { clearInterval(tick); look(name, code); } else $('#left').textContent = mins(); }, 2000);
 }
 // something to read while Instagram answers
 const CHAT = ['Reading your captions. No judgement yet.', 'Counting likes, one by one.', 'Asking the watchman about your late nights.', 'Arranging samosas for the interval.', 'Writing jokes. You gave us plenty.', 'Ironing the red carpet.', 'Making chai for the jury.'];
@@ -39,7 +45,7 @@ const STEP = { sp: ['Now your music', 'Your most played artists and songs of the
 /* then one page per login this person can use, and the cards */
 function step() {
   if (busy) return show(`<div class="mid"><h2 tabindex="-1" id="scan" role="status">${busy.t}</h2><div class="load"><i style="width:${busy.f * 100}%"></i></div></div>`);
-  const k = (box.get('next') || [])[0]; if (!k) return any() ? ready() : start(); if (k === 'ig') return who(); const [, n] = APPS.find(a => a[0] === k), [h, p] = STEP[k];
+  const k = (box.get('next') || [])[0]; if (k === 'ig') return who(); const job = reading(); if (job) { busy = { f: .5, t: 'Finding your receipts' }; job.then(t => { busy = null; if (t) msg = (msg + ' ' + t).trim(); step(); }); return step(); } if (!k) return any() ? ready() : start(); const [, n] = APPS.find(a => a[0] === k), [h, p] = STEP[k];
   show(`<div class="con"><header><h1 tabindex="-1">${h}</h1><p>${p}</p></header><div class="part">${note()}${inapp()}<div class="acts">${btn('go', 'Connect ' + n)}${btn('skip', 'Skip this', 'txt')}</div></div></div>`);
 }
 function ready() {
