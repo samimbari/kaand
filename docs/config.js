@@ -7,3 +7,6 @@ export const INSTAGRAM_SERVER = '';    // address of the Instagram helper in /wo
 export const SPOTIFY_LOGIN = false; // true brings back the Connect Spotify page and its cards. The song at the end plays either way
 export const SPOTIFY_CLIENT_ID = '0a3a3b398a9e40cea5985cad4aaeaaf1'; // developer.spotify.com/dashboard
 export const SNAPCHAT_CLIENT_ID = '';  // developers.snap.com, the public OAuth client ID
+
+/* the wrap with only the best 25 screens and few words (best.js). false brings every card and every line back */
+export const SHORT = true;

@@ -1,6 +1,6 @@
 // The screen while everything loads: the friend's photo beats with the song, rings of light spread from it, and their own 2026 pictures fly past behind it as they arrive. When all is there, everything snaps back into the photo.
 // It only watches the loading and never holds it up. Only transform and opacity move, a handful of small pictures at a time. With "reduce motion" on it stands still.
-import { TRACK } from './songs.js?v=31';
+import { TRACK } from './songs.js?v=32';
 const BEAT = TRACK?.bpm ? 60 / TRACK.bpm : .48, MOST = 11, W = 100, H = 128, GLOW = ['#ffc46b', '#ff8f9a', '#d3a6ff'];
 /* where the k-th thing flies to: left and right by turns, always a little higher or lower than the one before, and out over the edge. [x, y, turn] */
 export const way = (k, w, h) => { const a = ((k >> 1) * .618 + (k % 2) * .4) % 1 * 1.9 - .95, far = w * .5 + 110; return [Math.cos(a) * far * (k % 2 ? -1 : 1), Math.sin(a) * h * .62, Math.sin(k * 1.7) * 14]; };
@@ -18,7 +18,7 @@ export function buckle(box, sound, calm = matchMedia('(prefers-reduced-motion:re
   return {
     stop,
     /* one of their pictures has arrived. Small copies of the first dozen are enough */
-    async photo(u) { if (calm || over || pics.length > 11) return; const i = new Image; i.crossOrigin = 'anonymous'; i.src = u; try { await i.decode(); } catch { return; } if (over || pics.length > 11) return; const c = document.createElement('canvas'), z = 2; c.width = W * z; c.height = H * z; const s = Math.max(c.width / i.naturalWidth, c.height / i.naturalHeight), w = i.naturalWidth * s, h = i.naturalHeight * s; c.getContext('2d').drawImage(i, (c.width - w) / 2, (c.height - h) * .35, w, h); pics.push(c); },
+    async photo(u) { if (calm || over || pics.length > 11) return; const i = new Image; i.crossOrigin = 'anonymous'; i.src = u; try { await i.decode(); } catch { return; } if (over || pics.length > 11) return; const c = document.createElement('canvas'), z = 3; c.width = W * z; c.height = H * z; const s = Math.max(c.width / i.naturalWidth, c.height / i.naturalHeight), w = i.naturalWidth * s, h = i.naturalHeight * s; c.getContext('2d').drawImage(i, (c.width - w) / 2, (c.height - h) * .35, w, h); pics.push(c); },
     /* all is here: everything flies back into the photo, one bright ring, and the words land */
     snap(words) {
       ready = true; if (calm) return; for (const el of [...live]) { const from = getComputedStyle(el), a = el.getAnimations()[0]; const f = { transform: from.transform, opacity: from.opacity }; if (a) { a.onfinish = null; a.cancel(); } el.animate([f, { transform: 'translate3d(0,0,0) scale(.1)', opacity: 0 }], { duration: 260, easing: 'ease-in' }).onfinish = () => { live.delete(el); el.remove(); }; }

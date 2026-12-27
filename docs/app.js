@@ -1,18 +1,19 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=31';
-import { story, facts, withSong, pictured } from './story.js?v=31';
-import { gift } from './gift.js?v=31';
-import { games } from './flags.js?v=31';
-import { PLACES, clean } from './words.js?v=31';
-import { sound } from './sound.js?v=31'; import { buckle } from './buckle.js?v=31';
-import { within, nap, again, called, stock } from './ready.js?v=31';
-import { sample } from './sample.js?v=31';
-import { build, plan, scene, flat, fonts, THEMES } from './cards.js?v=31';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=31';
-import * as helper from './connect.js?v=31'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=31';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=32';
+import { SHORT } from './config.js?v=32';
+import { story, facts, withSong, pictured } from './story.js?v=32';
+import { gift } from './gift.js?v=32';
+import { games } from './flags.js?v=32';
+import { PLACES, clean } from './words.js?v=32';
+import { sound } from './sound.js?v=32'; import { buckle } from './buckle.js?v=32';
+import { within, nap, again, called, stock } from './ready.js?v=32';
+import { sample } from './sample.js?v=32';
+import { build, plan, scene, flat, fonts, frost, THEMES } from './cards.js?v=32';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=32';
+import * as helper from './connect.js?v=32'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=32';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=31';
-import { play, photo, give, canShare } from './player.js?v=31';
+import { scroll, NOTE } from './scroll.js?v=32';
+import { play, photo, give, canShare } from './player.js?v=32';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -106,7 +107,7 @@ async function gather(me, tell = () => { }) {
   }
   if (left()) return null; tell(.2, 'choose');
   const s = ig ? analyse(ig) : null, mu = sp && music(sp), fo = sw.length >= ENOUGH ? food(sw) : null, empty = real && ig && !s?.n ? `There are no 2026 posts on @${ig.me.username}, so we’ll go by your taps.` : '';
-  D = { empty, name: ig && called(ig.me) || box.get('name') || sc?.name || 'You', full: ig && ig.me.name || '', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, brands: ig?.brands || null };
+  D = { empty, short: SHORT, name: ig && called(ig.me) || box.get('name') || sc?.name || 'You', full: ig && ig.me.name || '', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, brands: ig?.brands || null };
   D.type = verdict(D); if (!D.s) { await type; return left() ? null : () => taps(me); }
   // with Instagram there is nothing to tap in: the story plays, with a few questions about real facts on the way. Without it, the taps come first, because the cards are made of them
   const pickOf = (k, a) => a[[...(D.handle + k)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % a.length], store = stock(); let film, quiz, W = null;
@@ -116,8 +117,8 @@ async function gather(me, tell = () => { }) {
   make(); if (!demo) { // a picture that can't be had: another post takes its place, twice at most
     const end = Date.now() + 5e4; for (let go = 0; go < 3; go++) { await within(store.fill(photos(), (k, n, u) => { if (!left() && n) tell(.25 + .65 * k / n, 'photos', k, n, u); }), Math.max(3000, end - Date.now())); if (left()) return null; const gone = D.s.posts.filter(p => store.lost.has(p.id) && p.img); if (!gone.length || go > 1) break; const down = gone.length > 5 && gone.length > photos().length * .8; (down ? D.s.posts : gone).forEach(p => { p.img = null; }); make(); if (down) break; }
   }
-  tell(.92, 'last'); if (quiz) { const P = quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])); await within(art.fetch(P, 360), 4000); if (P.every(p => art.of(p))) P.forEach((p, k) => { quiz.opts[k][3] = tiny(art.of(p)); }); }
-  const put = (say = (c, line) => { c.alt = c.alt.replace(c.line, () => line); c.line = line; }) => { for (const k in W || {}) { const c = [PLACES[k].card, PLACES[k].or].map(id => id && cards.find(c => c.id === id)).find(Boolean); if (c && typeof c.line === 'string') say(c, W[k]); } };
+  tell(.92, 'last'); if (quiz) { const P = quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])); await within(art.fetch(P, 480), 4000); if (P.every(p => art.of(p))) P.forEach((p, k) => { quiz.opts[k][3] = tiny(art.of(p)); quiz.opts[k][4] = tiny(frost(art.of(p), 4, 5, 2)); }); }
+  const put = (say = (c, line) => { c.alt = c.alt.replace(c.line, () => line); c.line = line; }) => { for (const k in W || {}) { const c = [PLACES[k].card, PLACES[k].or].map(id => id && cards.find(c => c.id === id)).find(Boolean); if (c && typeof c.line === 'string' && (!SHORT || c.line && W[k].split(' ').length < 9)) say(c, W[k]); } };
   let F = null; if (wit) wit.then(w => { W = w; if (F && me === run) put(F.say); }); // late ones still get in, on screens nobody has seen yet
   await Promise.all([type, tune0, wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; put(); tell(1, 'done');
   return back => { sound.open(); F = scroll(withSong(film, gift(D)), cards, { answer, open: share, shoot, art, sound, finale: finale(), from: back, leave: real ? id => spot.set(id) : null, place: real ? helper.place : null, left: real ? helper.left : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } });
@@ -131,7 +132,7 @@ function taps(me) {
 async function roll(back) { const me = ++run; msg = ''; wait('Finding your seat'); const open = await gather(me); if (open) open(back); }
 const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || any() ? step() : start(); };
 function answer(it, v, right) { if (it.kind === 'flag') (D.flags ||= {})[it.key] = it.out[it.opts.findIndex(o => o[0] === v)]; else if (it.kind === 'guess') { if (!it.counted) { it.counted = 1; D.asked++; if (right) D.score++; } } else D.answers[it.key] = v; }
-const tiny = c => { const s = document.createElement('canvas'); s.width = 240; s.height = 300; const k = Math.max(240 / c.width, 300 / c.height); s.getContext('2d').drawImage(c, (240 - c.width * k) / 2, (300 - c.height * k) * .4, c.width * k, c.height * k); return s.toDataURL('image/jpeg', .8); };
+const tiny = c => { const s = document.createElement('canvas'); s.width = 360; s.height = 450; const k = Math.max(360 / c.width, 450 / c.height); s.getContext('2d').drawImage(c, (360 - c.width * k) / 2, (450 - c.height * k) * .4, c.width * k, c.height * k); return s.toDataURL('image/jpeg', .8); };
 // the phone unpacks the photo beside the scroll, not in the middle of it, and it is made small once
 const grab = async (u, max, file) => { if (file && window.createImageBitmap) try { const b = await createImageBitmap(file), k = Math.min(1, max / Math.max(b.width, b.height)); if (k > .95) return b; const s = await createImageBitmap(b, { resizeWidth: Math.max(1, b.width * k | 0), resizeHeight: Math.max(1, b.height * k | 0), resizeQuality: 'medium' }); b.close?.(); return s; } catch { /* the older way below */ } const i = new Image; i.crossOrigin = 'anonymous'; i.src = u; try { await Promise.race([i.decode(), new Promise((_, no) => setTimeout(no, 12e3))]); const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, i.naturalWidth * k | 0); c.height = Math.max(1, i.naturalHeight * k | 0); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; } catch { return null; } };
 /* pictures come a few screens ahead of the scroll, never all at once, and no bigger than a card shows them. One that doesn't come stays empty, and its card shows the date instead */

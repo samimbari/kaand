@@ -146,15 +146,17 @@ export const time = d => (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()
 export const date = d => d.getDate() + ' ' + MON[d.getMonth()];
 const oclock = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
 /* questions with a real answer in this person's own posts. `at` is the card that shows the answer, so the question comes right before it */
+const tiny = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 export function quiz(s, r = Math.random) {
   const Q = [], near = (v, k, least = 1) => { const o = new Set([v]); for (const f of mix([.5, .7, 1.4, 1.8, 2.3], r)) { if (o.size === 3) break; const x = Math.max(least, Math.round(v * f)); if (x !== v) o.add(x); } for (let i = 1; o.size < 3; i++) o.add(v + i * 2); return mix([...o], r).map(x => [k(x), x === v]); };
   const add = (at, q, opts, tell, more) => { if (opts.length > 1 && new Set(opts.map(o => o[0])).size === opts.length) Q.push({ at, q, opts, tell, ...more }); };
   const P = s.posts, liked = [...P].filter(p => p.likes != null).sort((a, b) => b.likes - a.likes), days = new Set, own = liked.filter(p => { const k = date(p.d); return !days.has(k) && days.add(k); });
-  if (own.length > 3 && own[0].likes > own[1].likes) { const top = s.ranked.slice(0, 3), rest = own.slice(1).filter(p => p.likes < own[0].likes * .85), others = rest.filter(p => !top.includes(p)), wrong = mix(others.length > 1 ? others : rest, r).slice(0, 2); if (wrong.length === 2) add('best', 'Which one did people like the most?', mix([own[0], ...wrong], r).map(p => [date(p.d), p === own[0], p.id]), `${date(own[0].d)}, with ${own[0].likes.toLocaleString('en-IN')} likes.`, { pics: true }); }
+  if (own.length > 3 && own[0].likes > own[1].likes) { const top = s.ranked.slice(0, 3), rest = own.slice(1).filter(p => p.likes < own[0].likes * .85), others = rest.filter(p => !top.includes(p)), wrong = mix(others.length > 1 ? others : rest, r).slice(0, 2); if (wrong.length === 2) add('best', 'Guess your most loved post', mix([own[0], ...wrong], r).map(p => [date(p.d), p === own[0], p.id]), `${date(own[0].d)}, with ${own[0].likes.toLocaleString('en-IN')} likes.`, { pics: true }); }
   const cut = c => { const w = c.x.split(' '), k = Math.ceil(w.length / 2); return [w.slice(0, k).join(' '), w.slice(k).join(' ')]; }, whole = [], ends = new Set; s.quotes.filter(c => c.k > 3 && c.x.length < 70 && !/[@"“]|https?:/.test(c.x)).forEach(c => { const [a, b] = cut(c); if (b && !ends.has(b.toLowerCase())) { ends.add(b.toLowerCase()); whole.push([a, b]); } });
   if (whole.length > 2) { const [c, x, y] = mix(whole, r); add('reply', `Finish your own caption: “${c[0]}…”`, mix([[c[1], true], [x[1], false], [y[1], false]], r), `“${c[0]} ${c[1]}”`); }
   if (s.n > 7) { const m = s.byMonth, b = m[s.peakMonth], rest = [...Array(12).keys()].filter(i => m[i] < b); if (rest.length === 11) add('year', 'Which month did you post the most?', mix([s.peakMonth, ...mix(rest, r).slice(0, 2)], r).map(i => [MON[i], i === s.peakMonth]), `${MON[s.peakMonth]}, with ${b} posts.`); }
   if (s.n > 2 && !s.odd) add('numbers', 'How many times did you post in 2026?', near(s.n, x => x.toLocaleString('en-IN') + (x === 1 ? ' post' : ' posts')), `It was ${s.n.toLocaleString('en-IN')}.`);
+  if (s.views > 999) add('views', 'Guess: how many views did your reels get?', near(s.views, tiny).map(([x, k]) => [x + ' views', k]), `${tiny(s.views)} views.`); if (s.likes > 199) add('hearts', 'Guess: how many likes did you get in all?', near(s.likes, tiny).map(([x, k]) => [x + ' likes', k]), `${tiny(s.likes)} likes.`);
   if (s.emoji.length > 2 && s.emoji[0][1] > s.emoji[1][1]) add('emoji', 'Which emoji carried your captions?', mix(s.emoji.slice(0, 3).map(([e, c]) => [e, c === s.emoji[0][1]]), r), `${s.emoji[0][0]}, used ${s.emoji[0][1]} times.`);
   if (s.body) { const h = s.body.hour; add('clock', 'When do you post the most?', mix([h, (h + 7) % 24, (h + 14) % 24], r).map(x => [`Around ${oclock(x)}`, x === h]), `Around ${oclock(h)}.`); }
   if (s.latest) { const t = s.latest.d, o = m => time(new Date(+t + m * 6e4)); add('late', 'How late did you post, at your worst?', mix([[o(0), true], [o(-83), false], [o(97), false]], r), `${o(0)}, on ${date(t)}.`); }
@@ -253,12 +255,13 @@ export function flow(D, ids, r = Math.random) {
   return out;
 }
 /* the whole story for someone with Instagram: the cards, with a few questions about real facts in between, each right before its answer and never two close together */
+const SHORT = ['best', 'views', 'hearts', 'reply', 'numbers', 'late', 'open', 'emoji', 'clock'], GAMES = ['reel', 'brand', 'grew1', 'twist', 'besttime', 'rewind', 'numbers', 'pat', 'hearts', 'thennow', 'late'];
 const FIRST = ['best', 'reply', 'numbers', 'year', 'emoji', 'clock', 'late', 'missing', 'music', 'open', 'swiggy', 'long', 'fans'];
 export function factual(D, ids, r = Math.random, games = []) {
-  const F = flow(D, ids, r).filter(x => x.kind === 'card' || x.kind === 'guess'), n = D.s.n, most = n === 1 ? 1 : n < 7 ? 2 : 4, at = [], pos = q => ids.indexOf(q.at);
-  F.filter(x => x.kind === 'guess').sort((a, b) => FIRST.indexOf(a.at) - FIRST.indexOf(b.at)).forEach(q => { if (at.length < most && at.every(k => Math.abs(pos(k) - pos(q)) > 2)) at.push(q); });
+  const F = flow(D, ids, r).filter(x => x.kind === 'card' || x.kind === 'guess' && (!D.short || SHORT.includes(x.at))), n = D.s.n, most = n === 1 ? 1 : n < 7 ? 2 : D.short ? 3 : 4, by = D.short ? SHORT : FIRST, far = D.short ? 1 : 2, at = [], pos = q => ids.indexOf(q.at);
+  F.filter(x => x.kind === 'guess').sort((a, b) => by.indexOf(a.at) - by.indexOf(b.at)).forEach(q => { if (at.length < most && at.every(k => Math.abs(pos(k) - pos(q)) > 2)) at.push(q); });
   // and the flag games, away from the other questions and from each other, all of them before the flag report
-  const play = [...games], end = ids.indexOf('flagreport'), spots = []; if (end > 0) for (const id of ['status', 'pivot', 'wall', 'work', 'reply', 'became1', 'box', 'monsoon', 'talked', 'thennow', 'tags', 'open', 'winter', 'finale', 'summer', 'year', 'best', 'hearts', 'numbers']) { const p = ids.indexOf(id); if (play.length > spots.length && p > 1 && p < end - 1 && [...at.map(pos), ...spots].every(k => Math.abs(k - p) > 2)) spots.push(p); }
+  const play = [...games].slice(0, D.short ? 2 : 9), end = ids.indexOf('flagreport'), spots = []; if (end > 0) for (const id of D.short ? GAMES : ['status', 'pivot', 'wall', 'work', 'reply', 'became1', 'box', 'monsoon', 'talked', 'thennow', 'tags', 'open', 'winter', 'finale', 'summer', 'year', 'best', 'hearts', 'numbers']) { const p = ids.indexOf(id); if (play.length > spots.length && p > 1 && p < end - 1 && [...at.map(pos), ...spots].every(k => Math.abs(k - p) > far)) spots.push(p); }
   spots.sort((a, b) => a - b); return F.filter(x => x.kind === 'card' || at.includes(x)).flatMap(x => { const k = x.kind === 'card' ? spots.indexOf(ids.indexOf(x.id)) : -1; return k < 0 ? [x] : [play[k], x]; });
 }
 // verdicts for people who only tapped: the strongest answer wins

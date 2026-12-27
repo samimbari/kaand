@@ -23,4 +23,5 @@ What Kaand doesn't do yet, as of 27 December 2026. Nothing here is needed for th
 - **More festivals and places:** the list in `docs/festive.js` has the big Indian ones, with the 2026 dates.
 - **More brands for "best reel vs a brand":** six are read once a day now.
 - **A moving video version of a card:** the code is in `docs/player.js`, switched off (`MOVES`), and has never been tried on a phone.
+- **Cards left out of the best 25:** they are still written. `docs/best.js` says which ones are in.
 - **2027:** the year is written into the cards, so a new year needs its own pass over the words and the dates.
