@@ -1,6 +1,6 @@
 // The live sky behind the scroll. Every chapter has its own few glows (SKIES in cards.js). They wander slowly by themselves, each card leans the whole mix its own way, and at the big moment it swells once and settles.
 // Only transform and opacity ever change, so the phone's graphics chip does the work. A chapter that isn't showing rests, and with "reduce motion" on nothing moves.
-import { SKIES, glow, cv } from './cards.js?v=30';
+import { SKIES, glow, cv } from './cards.js?v=31';
 const turn = k => { const x = Math.sin(k * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }; // always the same for a number, spread between 0 and 1
 /* where one glow goes: [x, y, size, strength], x and y in percent of its own size. It ends where it began, so it loops without a jump */
 export const wander = (name, i) => { const k = [...name].reduce((h, c) => h + c.charCodeAt(0), 0) + i * 31, a = turn(k) * 6.283, p = n => { const b = a + n * 2.1; return [Math.cos(b) * 7, Math.sin(b) * 8, 1 + .12 * Math.sin(b * 1.7), .86 + .14 * Math.cos(b * 1.3)]; }, first = p(0); return [first, p(1), p(2), first]; };

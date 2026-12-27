@@ -1,9 +1,9 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=30';
-import { heaven } from './sky.js?v=30';
-import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM, start, tiles } from './cards.js?v=30';
-import { player, songScreen, songLink } from './spotify.js?v=30';
+import { NAME } from './name.js?v=31';
+import { heaven } from './sky.js?v=31';
+import { plan, paint, seconds, grain, ease, EASE, MOVES, THEMES, DIM, start, tiles } from './cards.js?v=31';
+import { player, songScreen, songLink } from './spotify.js?v=31';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 58; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -32,7 +32,7 @@ const FLAG = c => `<svg viewBox="0 0 44 56" aria-hidden="true"><path d="M7 4v48"
 export const reveal = (root, it, j) => { if (it.kind === 'flag') { const o = it.out[j]; root.querySelector('.qin').classList.add('told'); root.querySelectorAll('.opts button').forEach((b, k) => { b.className = k === j ? 'mine' : 'no'; }); root.querySelector('.tell').innerHTML = `<div class="flag">${FLAG(o.green ? '#5fe08a' : '#ff5a5a')}<span><b>${o.green ? 'Green flag.' : 'Red flag.'}</b>${esc(o.say)}</span></div>`; return null; } const right = it.kind === 'guess' ? !!it.opts[j][1] : null; root.querySelector('.qin').classList.add('told'); root.querySelectorAll('.opts button').forEach((b, k) => { const chip = b.querySelector('i'); if (it.kind !== 'guess') { if (k === j) b.className = 'mine'; } else if (it.opts[k][1]) { b.className = 'yes'; chip.textContent = '✓'; } else if (k === j) { b.className = 'wrong'; chip.textContent = '✕'; } else b.className = 'no'; }); if (it.kind === 'guess') root.querySelector('.tell').innerHTML = `<p class='${right ? 'ok' : 'nope'}'><b>${right ? 'Correct!' : 'Not quite.'}</b> ${esc(it.tell)}</p>`; return right; };
 
 /* art brings the pictures: art.ahead(cards) asks for the next few, art.has(card) says whether a card's own are here, art.news is called when one arrives */
-export function scroll(items, cards, { answer, end, open, shoot, art, sound, from, leave, place, left, finale }) {
+export function scroll(items, cards, { answer, end, open, shoot, art, sound, from, leave, place: seen, left, finale }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = document.createElement('div'), before = document.activeElement; el.className = 'film'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Your ' + NAME + ' 2026');
   const gift = items.find(i => i.kind === 'song'), song = gift ? { it: { ...gift, done: true }, card: null } : null; items = items.filter(i => i.kind !== 'song');
   const S = items.map(it => ({ it, card: it.kind === 'card' ? cards.find(c => c.id === it.id) : null }));
@@ -81,7 +81,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   function ui() { const here = S[now], end = now >= S.length, c = here?.card, u = c && !end && here.came ? post((c.post || c.ref)?.link) : '', see = $('.see'); see.hidden = !u; if (u) { see.href = u; see.dataset.id = c.id; } const can = !end && c && !c.tease && here.came, sh = $('.share'); if (end && finale && shoot) shoot(finale.card); if (can && sh.card !== c) { sh.card = c; sh.lastElementChild.textContent = 'Share'; sh.classList.remove('say'); if (shoot) shootSoon(c); } sh.hidden = !can; $('.hint').classList.toggle('gone', end); const long = c && here.on && !here.came && here.due > 1900; $('.hint').hidden = end || (c ? !here.came && !long : !here.it.done); $('.hint').classList.toggle('skip', !!long); $('.hint span').textContent = long ? 'Tap to skip' : 'Scroll down'; el.style.setProperty('--ac', c ? THEMES[c.theme][2] : THEMES.dark[2]); }
   function draw(n) {
     raf = 0; if (!alive) return; const top = box.scrollTop / V, still = n - moved > 160, i = Math.round(top); let busy = !still;
-    if (i !== now) { now = i; { const x = S[i], n = secs.length; place?.(x ? x.card?.id || (x === song ? 'song' : (x.it.kind === 'flag' ? 'flag-' : 'quiz-') + (x.it.no || 1)) : 'last', Math.min(i + 1, n), n); } if (S[i]?.card) leave?.(i > 2 ? S[i].card.id : null); else if (i >= S.length) leave?.(null); ui(); if (dimmed && dimmed !== S[i]) lights(null); sound?.at(i, { own: !!song?.up && i >= S.length - 1 }); art.ahead(S.slice(Math.max(0, now), now + 6).map(x => x.card).filter(Boolean)); S.forEach((x, j) => { if (x.L && (j - now > 3 || now - j > 1)) drop(x); }); if (!shown && i > S.length - 6) showcase(); later(); }
+    if (i !== now) { now = i; { const x = S[i], n = secs.length; seen?.(x ? x.card?.id || (x === song ? 'song' : (x.it.kind === 'flag' ? 'flag-' : 'quiz-') + (x.it.no || 1)) : 'last', Math.min(i + 1, n), n); } if (S[i]?.card) leave?.(i > 2 ? S[i].card.id : null); else if (i >= S.length) leave?.(null); ui(); if (dimmed && dimmed !== S[i]) lights(null); sound?.at(i, { own: !!song?.up && i >= S.length - 1 }); art.ahead(S.slice(Math.max(0, now), now + 6).map(x => x.card).filter(Boolean)); S.forEach((x, j) => { if (x.L && (j - now > 3 || now - j > 1)) drop(x); }); if (!shown && i > S.length - 6) showcase(); later(); }
     for (const j of new Set([Math.floor(top), Math.ceil(top)])) { const x = S[j]; if (!x?.card || x.on) continue; if (1 - Math.abs(j - top) > .35) { if (ready(x)) start(x); else busy = true; } }
     line.style.transform = `scaleX(${Math.min(1, top / Math.max(1, secs.length - 1))})`; drift(top); if (still) tune(top); else if (song?.near) tune(top);
     for (const l of counts) { const v = Math.min(1, Math.max(0, (performance.now() - l.from) / 1000 / (l.kind === 'roll' ? l.dur : 1.1))); if (l.v !== v) { l.v = v; l.count(l.g, l.kind === 'roll' ? v : ease(v)); } if (v >= 1) counts.delete(l); } if (still) measure(); if (busy || counts.size) wake();
