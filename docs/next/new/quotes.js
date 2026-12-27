@@ -1,7 +1,7 @@
 // The last card: a quote dedicated to the friend, the way the song after it is. All its words are here. Each quote rests on something true about the year (pick below says what), and none of them mentions a number that fell or guesses how the year felt.
 // Two or more under one name: friends with the same kind of year don't all get the same one, and each friend always gets the same.
-import { become } from './become.js?v=188';
-import { growth } from './stats.js?v=188';
+import { become } from './become.js?v=189';
+import { growth } from './stats.js?v=189';
 export const QUOTES = {
   often: ['You kept showing up, even on ordinary days. That was the magic.'],
   few: ['Some years are for posting. Some are for living. Both were yours.'],
