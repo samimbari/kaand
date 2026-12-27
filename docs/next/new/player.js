@@ -1,7 +1,7 @@
 // One card at a time, for sharing it as a photo or a video. It also asks the tap questions of friends without Instagram.
-import { NAME } from './name.js?v=120';
-import { layers, flat, frame, seconds } from './cards.js?v=120';
-import { question, reveal } from './scroll.js?v=120';
+import { NAME } from './name.js?v=121';
+import { layers, flat, frame, seconds } from './cards.js?v=121';
+import { question, reveal } from './scroll.js?v=121';
 const MOVES = false; // true brings back the Video button. It has never been tried on a real phone, see TODO.md
 const MP4 = MOVES && ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
 export const canShare = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
@@ -19,7 +19,7 @@ export async function hold(files) {
   el.innerHTML = `<div class="top"><h2 tabindex="-1">Hold to save</h2><button class="ic" aria-label="Close">×</button></div><div class="shots">${L.map(u => `<img alt="Your card" src="${u}">`).join('')}</div><p class="tip">Then add it to your story from your photos. If holding does nothing, open your invite link in Safari or Chrome.</p>`;
   document.body.append(el); el.querySelector('h2').focus({ preventScroll: true }); const off = () => { removeEventListener('keydown', key, true); el.remove(); before?.focus?.({ preventScroll: true }); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); off(); } }; addEventListener('keydown', key, true); el.querySelector('button').onclick = off; return true;
 }
-export function play(items, cards, { answer, end, start = 0, single = false }) {
+export function play(items, cards, { answer, end, start = 0, single = false, gave }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, el = document.createElement('div'); el.className = 'player'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Your ' + NAME + ' 2026 story');
   el.innerHTML = `<div class="segs" aria-hidden="true">${items.map(() => '<i><b></b></i>').join('')}</div><div class="fit"><div class="stage"><canvas width="720" height="1280" role="img"></canvas><div class="qa"></div><button class="tap l" aria-label="Previous"></button><button class="tap r" aria-label="Next"></button></div></div><div class="say"><button class="go" data-p="swap" hidden></button><p class="tip" hidden></p><button class="song" data-p="song"></button></div><div class="ctl"><button class="ic" data-p="pause" aria-label="Pause"></button><button class="go" data-p="photo">${canShare ? 'Share to story' : 'Save photo'}</button>${canVideo ? `<button class="go two" data-p="video">${'Video'}</button>` : ''}<button class="ic" data-p="close" aria-label="Close">×</button></div>`;
   document.body.append(el); const $ = s => el.querySelector(s), cvs = $('canvas'), ctx = cvs.getContext('2d'), segs = [...el.querySelectorAll('.segs b')], qa = $('.qa'), before = document.activeElement; let i = -1, t = 0, len = 0, L = null, card = null, paused = calm, held = false, raf = 0, prev = 0, file = null, clip = null, rec = false, busy = 0, alive = true;
@@ -46,7 +46,7 @@ export function play(items, cards, { answer, end, start = 0, single = false }) {
   }
   async function share(kind) {
     if (!card || rec) return; paused = true; icon();
-    if (kind === 'photo') { if (!file) { label('photo', 'Getting it ready'); file = await photo(card, cards.indexOf(card)); } const r = await give([file]); if (r === null) return label('photo', 'Ready. Tap again'); return reset(); }
+    if (kind === 'photo') { if (!file) { label('photo', 'Getting it ready'); file = await photo(card, cards.indexOf(card)); } const r = await give([file]); if (r) gave?.(card); if (r === null) return label('photo', 'Ready. Tap again'); return reset(); }
     if (!clip) { rec = true; label('video', 'Filming'); el.classList.add('rec'); const v = cvs.captureStream(30), m = new MediaRecorder(v, { mimeType: MP4, videoBitsPerSecond: 6e6 }), parts = [], c = card; m.ondataavailable = e => e.data.size && parts.push(e.data); const done = new Promise(r => m.onstop = r); L.forEach(l => { l.last = -1; }); t = 0; m.start(); cancelAnimationFrame(raf); prev = performance.now(); raf = requestAnimationFrame(loop); await new Promise(r => setTimeout(r, len * 1000)); m.stop(); await done; v.getTracks().forEach(x => x.stop()); rec = false; el.classList.remove('rec'); if (!alive || c !== card) return; clip = new File(parts, `${NAME.toLowerCase()}-2026-${c.id}.mp4`, { type: 'video/mp4' }); return label('video', 'Share video'); }
     const r = await give([clip]); if (r) reset();
   }

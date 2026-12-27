@@ -1,8 +1,8 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=120';
-import { CREDIT } from './name.js?v=120';
-import { story, spread, pictured } from './story.js?v=120';
+import { MON, tender, said } from './stats.js?v=121';
+import { CREDIT } from './name.js?v=121';
+import { story, spread, pictured } from './story.js?v=121';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -159,7 +159,7 @@ const DRAW = {
     if (n === 1) { x.step('photo', 540, 800); x.hold(() => one(S[0], c.rows[0])); return; }
     if (!x.flat) S.forEach((p, i) => { x.step('slide', 540, 800, { own: .2 + i * each, dur: .5, end: .2 + (i + 1) * each + (i < n - 1 ? .1 : .3), gone: .35 }); x.hold(() => one(p, c.rows[i])); });
     x.step('slide', 540, 900, { own: end, dur: .9, land: 1 }); x.hold(() => { const at = n === 3 ? [[0, 0, WIDE, 520], [0, 590, half, 470], [half + g, 590, half, 470]] : n === 2 ? [[0, 0, half, 760], [half + g, 0, half, 760]] : [0, 1, 2, 3].map(i => [i % 2 * (half + g), (i >> 1) * 555, half, 485]); S.forEach((p, i) => { const [X, Y, w, h] = at[i]; pic(x, art.of(p), X0 + X, 336 + Y, w, h, 40, T, p); put(x, c.rows[i][0], 336 + Y + h + 14, F, 38, T[1], { X: X0 + X, w, max: 1, alpha: .85 }); }); });
-    put(x, c.line, n === 2 ? 1230 : 1460, B, 74, T[1], { max: 2, lh: 1.12, o: { own: end + .5 } });
+    put(x, c.line, n === 2 ? 1230 : 1490, B, 74, T[1], { max: 2, lh: 1.12, o: { own: end + .5 } });
   },
   /* the one to post: their best photo, one thing to be proud of, one line. All of it clear of the bars Instagram lays over a story */
   proud(x, c, T, art) { const p = art.of(c.post) || art.pic || art.lead; x.beat(X0 + 16, 1250, T[2]); if (p) { x.step('drift', 540, 800); cover(x, p, 0, 0, W, H); x.step('still'); } const g = x.createLinearGradient(0, 700, 0, 1420); g.addColorStop(0, 'rgba(18,12,14,0)'); g.addColorStop(1, 'rgba(18,12,14,.9)'); x.fillStyle = g; x.fillRect(0, 700, W, 720); x.fillStyle = 'rgba(18,12,14,.9)'; x.fillRect(0, 1419, W, 501); const o = { max: 3, lh: 1 }, h = 76 + tall(x, c.hero, B, 210, o) + 24 + tall(x, c.line, M, 54, { max: 3, lh: 1.28 }) + 76; let y = 1570 - h; put(x, c.kicker, y, F, 46, T[2]); y = put(x, c.hero, y + 76, B, 210, T[1], o); y = put(x, c.line, y + 24, M, 54, T[1], { max: 3, lh: 1.28 }); put(x, CREDIT, y + 34, M, 34, T[1], { alpha: .7 }); },
