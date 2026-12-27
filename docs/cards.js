@@ -1,9 +1,9 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=32';
-import { CREDIT } from './name.js?v=32';
-import { TRACK } from './songs.js?v=32';
-import { story, spread, pictured } from './story.js?v=32';
+import { MON, tender, said } from './stats.js?v=33';
+import { CREDIT } from './name.js?v=33';
+import { TRACK } from './songs.js?v=33';
+import { story, spread, pictured } from './story.js?v=33';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => `400 ${s}px "Six Caps",Impact,sans-serif`, F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -201,9 +201,9 @@ const DRAW = {
     x.step('slide', 540, 930, { own: end, dur: .8 }); S.forEach((p, i) => pic(x, art.of(p), X0 + i % C * (w + g), top + (i / C | 0) * (h + g), w, h, 32, T, p)); },
   /* one after another, each with its name and its compliment, and then all of them together */
   rewind(x, c, T, art) {
-    const S = c.posts, n = S.length, each = 1.35, end = n > 1 ? .05 + n * each : 0, top = under(x, c.kicker), tight = top - 336, one = (p, [name, say]) => { whole(x, art.of(p), X0, top, WIDE, 900 - tight, 52, T, p); const y = put(x, name, 1286, B, 96, T[2], { max: 1 }); put(x, say, y + 14, M, 54, T[1], { max: 3, lh: 1.26 }); }; veil(x, art.of(S[0]), X0, top, WIDE, 900 - tight, 52); put(x, c.kicker, 240, F, 48, T[1], SOFT);
+    const S = c.posts, n = S.length, each = 1.35, end = n > 1 && !c.play ? .05 + n * each : 0, top = under(x, c.kicker), tight = top - 336, one = (p, [name, say]) => { whole(x, art.of(p), X0, top, WIDE, 900 - tight, 52, T, p); const y = put(x, name, 1286, B, 96, T[2], { max: 1 }); put(x, say, y + 14, M, 54, T[1], { max: 3, lh: 1.26 }); }; veil(x, art.of(S[0]), X0, top, WIDE, 900 - tight, 52); put(x, c.kicker, 240, F, 48, T[1], SOFT);
     if (n === 1) { x.step('photo', 540, 800); x.hold(() => one(S[0], c.rows[0])); return; }
-    if (!x.flat) S.forEach((p, i) => { x.step('slide', 540, 800, { own: .05 + i * each, dur: .35, end: .05 + (i + 1) * each + (i < n - 1 ? .1 : .2), gone: .25 }); x.hold(() => one(p, c.rows[i])); });
+    if (!x.flat && !c.play) S.forEach((p, i) => { x.step('slide', 540, 800, { own: .05 + i * each, dur: .35, end: .05 + (i + 1) * each + (i < n - 1 ? .1 : .2), gone: .25 }); x.hold(() => one(p, c.rows[i])); });
     x.step('slide', 540, 900, { own: end, dur: .6, land: 1 }); x.hold(() => { tiles(c, top).forEach(([p, X, Y, w, h], i) => { pic(x, art.of(p), X, Y, w, h, 40, T, p); put(x, c.rows[i][0], Y + h + 14, F, 38, T[1], { X, w, max: 1, alpha: .85 }); }); });
     put(x, c.line, n === 2 ? 1230 : 1466, B, 66, T[1], { max: 2, lh: 1.1, o: { own: end + .3 } });
   },
@@ -284,7 +284,7 @@ const HUSH = { poster: .9, letter: .5, chapter: .45, pat: .6, note: .7, box: .5,
 /* D is everything known about this person, art holds the pictures: of(post), lead, pic, moji, artist */
 export const build = (D, art) => story(D).map(c => {
   const T = THEMES[c.theme]; if (c.kind === 'days') { const a = Date.UTC(2026, 0, 1) / 864e5; c.days = Object.keys(D.s.cal).map(k => k - a); }
-  const needs = pictured([c]), say = c.intro || c.kicker, asks = say && !['poster', 'letter', 'proud', 'note', 'creator', 'credit', 'dare'].includes(c.kind), whose = (D.s ? '@' + D.handle + ' in ' : '') + CREDIT, card = { ...c, needs, main: c.kind === 'pick' ? c.post.id : null, px: c.kind === 'run' || c.kind === 'rewind' ? 760 : needs.length > 2 ? 480 : 1100,
+  const needs = pictured([c]), say = c.intro || c.kicker, asks = say && !c.play && !['poster', 'letter', 'proud', 'note', 'creator', 'credit', 'dare'].includes(c.kind), whose = (D.s ? '@' + D.handle + ' in ' : '') + CREDIT, card = { ...c, needs, main: c.kind === 'pick' ? c.post.id : null, px: c.kind === 'run' || c.kind === 'rewind' ? 760 : needs.length > 2 ? 480 : 1100,
     hush: c.hush || HUSH[c.kind] || (asks ? Math.min(1.25, Math.max(.95, .5 + say.split(/\s+/).length * .09)) : .7), touch: c.kind === 'box' || c.kind === 'pat', tapped: t => c.kind === 'pat' ? Math.min(1, Math.max(0, (t - 3.2) / .9)) : 0, uses: p => needs.some(q => q.id === p.id), dreams: p => !!c.mood?.some(q => q.id === p.id),
     draw(x, bare) { if (!bare) sky(x, card.sky); const own = (c.mood || []).map(art.of).filter(Boolean); if (own.length) x.mood(own, asks ? 'top' : ['tease', 'wall', 'say'].includes(c.kind) ? 'mid' : 'all'); const title = c.rank ? c.rank + '. ' + say : say; brow = asks && !x.flat ? 236 + tall(x, title, B, 116, heading) + 34 : 0; if (asks) x.hush(); DRAW[card.kind](x, card, T, art, bare); if (asks) x.intro(title, T, !own.length && !needs.length && !c.count); if (bare || card.kind === 'proud') return; x.step('up', 540, 1700, { early: 1 }); x.font = M(30); x.fillStyle = T[1]; x.textAlign = 'center'; x.globalAlpha = .75; x.fillText(whose, 540, 1706); x.globalAlpha = 1; } }; return card;
 });
