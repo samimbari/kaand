@@ -82,7 +82,7 @@ Where to change things:
 - `docs/sky.js`: how that light moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=44`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=45`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
