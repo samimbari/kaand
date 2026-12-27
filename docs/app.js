@@ -1,21 +1,21 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=36';
-import { SHORT } from './config.js?v=36';
-import { story, facts, withSong, pictured } from './story.js?v=36';
-import { gift } from './gift.js?v=36';
-import { games } from './flags.js?v=36';
-import { PLACES, clean } from './words.js?v=36';
-import { sound } from './sound.js?v=36'; import { buckle } from './buckle.js?v=36';
-import { within, nap, again, called, stock } from './ready.js?v=36';
-import { sample } from './sample.js?v=36';
-import { load } from './objects.js?v=36';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=36';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=36';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=36';
-import * as helper from './connect.js?v=36'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=36';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=37';
+import { SHORT } from './config.js?v=37';
+import { story, facts, withSong, pictured } from './story.js?v=37';
+import { gift } from './gift.js?v=37';
+import { games } from './flags.js?v=37';
+import { PLACES, clean } from './words.js?v=37';
+import { sound } from './sound.js?v=37'; import { buckle } from './buckle.js?v=37';
+import { within, nap, again, called, stock } from './ready.js?v=37';
+import { sample } from './sample.js?v=37';
+import { load } from './objects.js?v=37';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=37';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=37';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=37';
+import * as helper from './connect.js?v=37'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=37';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=36';
-import { play, photo, give, canShare } from './player.js?v=36';
+import { scroll, NOTE } from './scroll.js?v=37';
+import { play, photo, give, canShare } from './player.js?v=37';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -26,7 +26,8 @@ const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button
 /* where she is in the wrap, kept by itself so that writing it down costs nothing */
 const spot = { get() { try { return sessionStorage.getItem('kaand-at') || null; } catch { return null; } }, set(id) { try { id ? sessionStorage.setItem('kaand-at', id) : sessionStorage.removeItem('kaand-at'); } catch { } } };
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0, again2 = L => L; // again2 puts the twin's screen in
-const show = (h, f = true) => { hush(); const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
+let early = null; const forget = () => { early?.off(); early = null; }; // the wrap, built behind the Buckle up page and not opened yet
+const show = (h, f = true) => { forget(); hush(); const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
 
 const APPS = [['google', 'Google'], ['ig', 'Instagram'], ['sp', 'Spotify'], ['sc', 'Snapchat']], INAPP = /Instagram|FBAN|FBAV|Snapchat|\bLine\//.test(navigator.userAgent);
 const progress = (f, t) => { if (!busy) return; busy.f = f; busy.t = t; const e = $('#scan'); if (e) { e.textContent = t; $('.load i').style.width = f * 100 + '%'; } };
@@ -70,7 +71,7 @@ async function meet(name) {
   }
   const ig = box.get('ig'), who1 = called(ig.me), first = who1 === ig.me.username ? '@' + who1 : who1.split(' ')[0]; $('h1').textContent = `Hi, ${first}.`; $('#hi').textContent = back ? 'Finding where you left it.' : 'Rewinding your 2026.'; $('.face span').textContent = [...first.replace('@', '')][0].toUpperCase();
   if (ig.me.pic) { const i = new Image; i.crossOrigin = 'anonymous'; i.alt = ''; i.onload = () => { if (me === run) $('.face')?.append(i); }; i.src = ig.me.pic; }
-  let open = null; try { open = await gather(me, (f, s, n, all, u) => { if (me !== run) return; if (u) show1.photo(u); if (s in FUN && s !== stage) { stage = s; k++; line(); } tally = s === 'photos' ? ` ${n} of ${all} photos.` : ''; if (s === 'photos') line(); bar(.3 + .7 * f); }); } catch (e) { console.error(e); if (me === run) { over(); box.set('ig', null); return sorry(bare, 'x'); } }
+  let open = null; try { open = await gather(me, (f, s, n, all, u) => { if (me !== run) return; if (u) show1.photo(u); if (s in FUN && s !== stage) { stage = s; k++; line(); } tally = s === 'photos' ? ` ${n} of ${all} photos.` : ''; if (s === 'photos') line(); bar(.3 + .7 * f); }, back); } catch (e) { console.error(e); if (me === run) { over(); box.set('ig', null); return sorry(bare, 'x'); } }
   if (!open || me !== run) return; over(); bar(1); openIt = () => { show1.stop(); open(back); count('open'); }; $('h1').textContent = `Buckle\u00a0up, ${first}.`; $('#hi').textContent = back ? 'Your 2026 is where you left it.' : '2026 is about to come back.'; show1.snap($('h1')); if (D.empty) { $('h1').textContent = `Hello, ${first}.`; $('#hi').textContent = D.empty; } $('#say').textContent = D.empty ? '' : 'All set. Best with the sound on.'; $('.load').style.opacity = 0; b.disabled = false; b.hidden = false; b.textContent = D.empty ? 'Answer seven questions' : back ? 'Carry on' : OPEN; b.focus({ preventScroll: true });
 }
 /* Instagram gives one and the same answer for a name that doesn't exist and for a personal account. The steps are the ones on Instagram's own help page, seen on 27 December 2026 */
@@ -99,7 +100,7 @@ function ready() {
 }
 let tune = null; const hush = () => { tune?.(); tune = null; }; // the dedicated song, when it is still playing after the film
 /* everything the wrap needs, before it opens. Only the posts are a must. What doesn't come in time is left out, and a card that breaks is skipped. tell(how far, words) as it goes. Gives back what opens it, or null when somebody left meanwhile */
-async function gather(me, tell = () => { }) {
+async function gather(me, tell = () => { }, back = null) {
   const real = !demo && any(), left = () => me !== run; let ig = null, sp = null, sw = [], sc = null, gm = null, twin = null; const ask2 = demo ? sampleTwin() : helper.twin;
   const type = within(fonts(), 6000), tune0 = within(sound.ready(), 12e3); tell(.1, 'posts');
   if (demo) { ig = sample(7 + Math.random() * 90 | 0); ig.media.forEach(m => { m.list = []; }); /* Instagram gives friends no comment texts, so the sample has none either */ }
@@ -127,15 +128,15 @@ async function gather(me, tell = () => { }) {
   const O = things(cards, !!(D.s?.me.pic || D.moji)), later = Promise.all(O.first.map(load)).then(() => { O.then.forEach(load); }); // the 3D pictures: her own award before the wrap opens, the others while it runs
   await Promise.all([type, tune0, within(later, 4000), wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; put(); tell(1, 'done');
   const duo = twin && twinItem(twin, ask2, { user: D.handle, pic: () => art.pic || art.moji || (demo ? scene(1, 290) : null) }, demo ? async () => scene(2, 160) : picture); again2 = withTwin;
-  return back => { sound.open(); F = scroll(withSong(withTwin(film), gift(D)), cards, { answer, open: share, shoot, art, sound, finale: finale(), from: back, leave: real ? id => spot.set(id) : null, place: real ? helper.place : null, left: real ? helper.left : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } });
-    if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
+  F = early = scroll(withSong(withTwin(film), gift(D)), cards, { wait: true, answer, open: share, shoot, art, sound, finale: finale(), from: back, leave: real ? id => spot.set(id) : null, place: real ? helper.place : null, left: real ? helper.left : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } }); for (let i = 0; i < 60 && !F.ready() && !left(); i++) await new Promise(r => setTimeout(r, 40)); if (left()) { forget(); return null; }
+  return () => { early = null; sound.open(); F.begin(); if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
 }
 const whole = c => { try { return plan(c, true).length > 0; } catch (e) { console.error(c.id, e); return false; } }; // draws it once, unseen
 function taps(me) {
   art = pictures(); let g = 0; const Q = flow(D, story(D).map(c => c.id)).filter(i => i.kind !== 'card' && (i.kind !== 'guess' || g++ < 2));
   play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); sound.open(); scroll(withSong(cards.map(c => ({ kind: 'card', id: c.id })), gift(D)), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), end: (done, stop) => results(stop) }); } });
 }
-async function roll(back) { const me = ++run; msg = ''; wait('Finding your seat'); const open = await gather(me); if (open) open(back); }
+async function roll(back) { const me = ++run; msg = ''; wait('Finding your seat'); const open = await gather(me, undefined, back); if (open) open(back); }
 const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || any() ? step() : start(); };
 function answer(it, v, right) { if (it.kind === 'flag') (D.flags ||= {})[it.key] = it.out[it.opts.findIndex(o => o[0] === v)]; else if (it.kind === 'guess') { if (!it.counted) { it.counted = 1; D.asked++; if (right) D.score++; } } else D.answers[it.key] = v; }
 const tiny = c => { const s = document.createElement('canvas'); s.width = 360; s.height = 450; const k = Math.max(360 / c.width, 450 / c.height); s.getContext('2d').drawImage(c, (360 - c.width * k) / 2, (450 - c.height * k) * .4, c.width * k, c.height * k); return s.toDataURL('image/jpeg', .8); };

@@ -1,6 +1,6 @@
 // The numbers a creator is asked for: how much people react, what a usual reel gets, and when their posts do best. Only from public numbers, and only when they are strong enough to be proud of and rest on enough posts. A weak or thin one gives nothing, and then there is no card.
 // Hidden likes are left out, never counted as zero. Nothing here is a saved, shared or reached number, because Instagram doesn't give those.
-import { DAY } from './stats.js?v=36';
+import { DAY } from './stats.js?v=37';
 const mid = a => { const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; }, avg = a => a.reduce((x, y) => x + y, 0) / a.length;
 /* average likes and comments of a 2026 post, for every 100 followers of today. Posts that followers may never have seen are left out (s.odd, see stats.js) */
 export function rate(s) {
