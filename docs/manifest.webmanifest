@@ -1,10 +1,10 @@
 {
- "name": "Kaand 2026",
- "short_name": "Kaand",
+ "name": "Your 2026",
+ "short_name": "My 2026",
  "start_url": ".",
  "display": "standalone",
- "background_color": "#0b0912",
- "theme_color": "#0b0912",
+ "background_color": "#120c0e",
+ "theme_color": "#120c0e",
  "icons": [
   {
    "src": "icon-192.png",

@@ -50,19 +50,27 @@ function deeper(s, P) { // the parts of the year that make a story
   // words
   const caps = quiet.map(p => ({ p, x: said(p), k: wordsIn(said(p)).length })).filter(c => c.x); s.quotes = caps; s.short = caps.filter(c => c.k > 0).sort((a, b) => a.k - b.k || a.x.length - b.x.length)[0] || null;
   const once = f => count(P.flatMap(p => [...new Set(f(p))])); s.tag = once(p => (p.caption.match(/#[\p{L}\p{N}_]+/gu) || []).map(t => t.toLowerCase()))[0] || null;
-  s.mention = count(quiet.flatMap(p => [...new Set((p.caption.match(/@[a-z0-9._]+/gi) || []).map(m => m.toLowerCase().replace(/\.+$/, '')))])).filter(m => m[0].length > 2 && m[0] !== '@' + s.me.username.toLowerCase())[0] || null;
-  s.topic = Object.entries(TOPICS).map(([k, r]) => [k, caps.filter(c => r.test(c.x)).length]).sort((a, b) => b[1] - a[1]).filter(t => t[1] > 2)[0] || null;
+  s.mention = count(quiet.flatMap(p => [...new Set((p.caption.match(/@[a-z0-9._]+/gi) || []).map(m => m.toLowerCase().replace(/\.+$/, '')))])).filter(m => m[0].length > 2 && m[0] !== '@' + s.me.username.toLowerCase())[0] || null; if (s.mention) s.mention.push(new Set(quiet.filter(p => p.caption.toLowerCase().includes(s.mention[0])).map(p => p.d.getMonth())).size); // and in how many months
+  s.topic = Object.entries(TOPICS).map(([k, r]) => { const g = caps.filter(c => r.test(c.x)); return [k, g.length, g[0]?.p.d.getMonth(), g.at(-1)?.p.d.getMonth()]; }).sort((a, b) => b[1] - a[1]).filter(t => t[1] > 2)[0] || null;
   // a poem made of their own short captions, in the order they were posted
   const seen = new Set(), short = caps.filter(c => { const k = c.x.toLowerCase(); return c.k > 1 && c.k < 9 && c.x.length < 46 && !/https?:|@/.test(c.x) && !seen.has(k) && seen.add(k); }), q = short.length / 4; s.poem = short.length > 3 ? [0, 1, 2, 3].map(i => short[Math.floor(i * q + q / 2)]) : null;
   s.turn = null; if (n > 9) { // the biggest honest change between the two halves
     const a = P.slice(0, n >> 1), b = P.slice(n >> 1), avg = l => Math.round(sum(l.map(p => wordsIn(said(p)).length)) / l.length), pc = (l, f) => Math.round(l.filter(f).length / l.length * 100), wa = avg(a), wb = avg(b), ra = pc(a, p => p.type === 'reel'), rb = pc(b, p => p.type === 'reel'), na = pc(a, p => p.d.getHours() >= 22 || p.d.getHours() < 5), nb = pc(b, p => p.d.getHours() >= 22 || p.d.getHours() < 5), ma = median(a.filter(p => p.likes != null).map(p => p.likes)), mb = median(b.filter(p => p.likes != null).map(p => p.likes));
     const c = [[ma >= 5 && mb / ma >= 1.4 ? mb / ma : 0, { k: 'likes', a: Math.round(ma), b: Math.round(mb) }], [Math.max(wa, wb) > 3 ? Math.max(wa, wb) / Math.max(1, Math.min(wa, wb)) * .9 : 0, { k: 'words', a: wa, b: wb }], [Math.abs(ra - rb) >= 25 ? 1 + Math.abs(ra - rb) / 40 : 0, { k: 'reels', a: ra, b: rb }], [Math.abs(na - nb) >= 25 ? 1 + Math.abs(na - nb) / 40 : 0, { k: 'night', a: na, b: nb }]].sort((x, y) => y[0] - x[0])[0]; if (c[0] >= 1.4) s.turn = c[1]; }
 }
+/* what clearly went up. Against 2025 when the helper knows it, up to the same date. Otherwise the start of 2026 against the end. Medians, so one lucky post proves nothing, and without the newest days, whose likes are still coming in.
+   Older posts have had longer to collect likes, so a rise is real. A fall may only be age, and is never mentioned */
+export function growth(s, last) {
+  const up = [], see = (k, a, b, ratio, least) => { if (a > 0 && b >= a * ratio && b - a >= least) up.push({ k, a: Math.round(a), b: Math.round(b), x: b / a }); }, P = s.posts.filter(p => s.now - p.d > 5 * 864e5), mid = (L, k) => { const a = L.map(p => p[k]).filter(x => x != null); return a.length > 4 ? median(a) : null; }, reels = L => L.filter(p => p.type === 'reel'), won = (a, b) => { see('likes', a.likes, b.likes, 1.2, 3); see('comments', a.comments, b.comments, 1.4, 2); see('views', a.views, b.views, 1.2, 20); }, of = L => ({ likes: mid(L, 'likes'), comments: mid(L, 'comments'), views: mid(reels(L), 'views') }); let sides = ['2025', '2026'];
+  if (last?.posts > 2) { if (!s.more) { see('posts', last.posts, s.n, 1.2, 3); see('days', last.days, s.daysOn, 1.2, 3); see('reels', last.reels, s.reels, 1.3, 3); } won(last, of(P)); }
+  else { const k = P.length / 3 | 0; sides = ['the first months', 'the last months']; if (k > 4 && P.at(-1).d - P[0].d > 120 * 864e5) won(of(P.slice(0, k)), of(P.slice(-k))); }
+  const best = L => up.filter(u => L.includes(u.k)).sort((a, b) => b.x - a.x); return { sides, up: [...best(['posts', 'days', 'reels']).slice(0, 1), ...best(['likes', 'comments', 'views']).slice(0, 2)] };
+}
 const wordsIn = c => c.toLowerCase().replace(/@[a-z0-9._]+/g, ' ').match(/[\p{L}\p{M}'’]+/gu) || [];
 export function analyse(data, now = new Date()) {
   const me = data.me.username.toLowerCase();
   const P = data.media.map(m => ({ ...m, d: when(m.t) })).filter(m => m.d.getFullYear() === 2026).sort((a, b) => a.d - b.d);
-  const n = P.length, s = { me: data.me, posts: P, n, commentsOk: data.commentsOk !== false };
+  const n = P.length, s = { me: data.me, posts: P, n, now: +now, more: !!data.more, commentsOk: data.commentsOk !== false };
   if (!n) return s;
   s.byMonth = Array(12).fill(0); s.byDay = Array(7).fill(0); s.byHour = Array(24).fill(0); s.cal = {};
   P.forEach(p => { s.byMonth[p.d.getMonth()]++; s.byDay[p.d.getDay()]++; s.byHour[p.d.getHours()]++; const k = dayNo(p.d); s.cal[k] = (s.cal[k] || 0) + 1; });
@@ -82,7 +90,7 @@ export function analyse(data, now = new Date()) {
   s.talked = [...P].sort((a, b) => b.comments - a.comments)[0];
   // captions
   const caps = P.map(p => tender(p.caption) ? '' : said(p)), words = wordsIn;
-  const wc = caps.map(c => words(c).length); s.words = Math.round(sum(wc) / n * 10) / 10; s.blank = P.filter(p => !said(p)).length;
+  const wc = caps.map(c => words(c).length); s.words = Math.round(sum(wc) / n * 10) / 10; s.typed = sum(wc); s.blank = P.filter(p => !said(p)).length;
   const li = top(wc); s.longest = { words: wc[li], text: caps[li], post: P[li] };
   s.emoji = count(caps.flatMap(emojis)); s.emojiTotal = sum(s.emoji.map(e => e[1]));
   s.word = count(caps.flatMap(c => [...new Set(words(c))]).filter(w => w.length > 2 && !STOP.has(w))).filter(w => w[1] > 1)[0] || null;

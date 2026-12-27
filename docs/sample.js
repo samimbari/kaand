@@ -10,7 +10,7 @@ export function sample(seed = 7, username = 'mira.wav') {
     for (let k = 0; k < q; k++) { const u = pals[Math.min(pals.length - 1, r() * r() * pals.length | 0)], joke = r() < .3, x = joke ? any(jokes) : any(nice); list.push({ u, x, t: new Date(+t + (3 + r() * 400) * 6e4).toISOString(), l: joke ? r() * 9 | 0 : 0, r: r() < .35 ? [{ u: username, x: any(['😂😂', 'stoppp 😭', 'love you', 'hahaha', 'next week pls']), t: t.toISOString() }] : [] }); }
     media.push({ id: 's' + i, caption: any(caps), type: any(['photo', 'album', 'album', 'reel']), img: null, t: t.toISOString(), likes: 60 + r() * r() * 420 | 0, comments: list.length, list });
   });
-  return { me: { username, name: username.split(/[._]/)[0].replace(/^./, c => c.toUpperCase()), followers: 812, pic: null }, media, commentsOk: true };
+  return { me: { username, name: username.split(/[._]/)[0].replace(/^./, c => c.toUpperCase()), followers: 812, pic: null }, media, commentsOk: true, last: { posts: media.length * .6 | 0, reels: 3, days: media.length * .55 | 0, likes: 96, comments: 2, views: null } };
 }
 
 export const sampleMusic = () => ({ artists: ['The Paper Lanterns', 'Neon Rickshaw', 'Aunty Gravity', 'Slow Monsoon', 'DJ Leftovers'].map(name => ({ name, genres: ['indie pop', 'sad bangers'], img: null })), tracks: [['3 AM Biryani', 0], ['Left on Read', 0], ['Rooftop Season', 1], ['Out of Office', 0], ['Moon Tax', 2], ['Wrong Platform', 0]].map(([name, a]) => ({ name, artists: [['The Paper Lanterns', 'Neon Rickshaw', 'Aunty Gravity'][a]] })), recent: Array.from({ length: 30 }, (_, i) => new Date(2026, 11, 20, i % 3 ? 23 : 15).toISOString()) });

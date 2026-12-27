@@ -39,8 +39,9 @@ Where to change things:
 - `docs/scroll.js`: how the wrap scrolls. `docs/player.js` shows one card for sharing.
 - `docs/stats.js`: the numbers and the questions. Posts about loss, illness or a breakup are never quoted, joked about or asked about (`TENDER`).
 - `docs/songs.js`: the songs.
+- `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=8`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=9`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
@@ -101,7 +102,7 @@ What keeps it safe:
 
 ## Music
 
-Kaand plays no sound. Famous recordings need a licence, and Spotify, YouTube and Apple don't allow their free players behind a story like this one: Spotify forbids pairing its songs with pictures and quizzes, YouTube wants its video in plain view, and Apple's clips are only for selling the song. So the page offers a few Hindi songs that open in Spotify and keep playing behind the scroll, and names one for each card, to add with Instagram's music sticker. `docs/songs.js` holds both lists.
+Kaand plays no sound. Famous recordings need a licence, and Spotify, YouTube and Apple don't allow their free players behind a story like this one: Spotify forbids pairing its songs with pictures and quizzes, YouTube wants its video in plain view, and Apple's clips are only for selling the song. So the page has one play button, for one song that opens in Spotify and keeps playing behind the scroll. It also names a song for each card, to add with Instagram's music sticker. Both are in `docs/songs.js`.
 
 ## Run it on a computer
 
