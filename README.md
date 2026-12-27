@@ -63,6 +63,7 @@ Where to change things:
 - A post's picture and the card's words never share the same place: `above()` in `docs/cards.js` puts the photo on top and the words below it, because covers often have words of their own. `under()` starts pictures below the heading.
 - The phone's browser bars: `measure()` in `docs/scroll.js`. Screens are as tall as the phone without the bars, words fit the room with them.
 - iPhone on silent: `voice()` in `docs/sound.js`.
+- `docs/buckle.js`: the screen while everything loads. The photo beats with the song, their own pictures fly past, and it snaps into "Buckle up". It only watches the loading.
 - `docs/cards.js`: how the cards look. A card says large what it shows, their own photos change on the beat behind it, and after about a second the answer lands. `HUSH` sets how long.
 - `docs/scroll.js`: how the wrap scrolls. `docs/player.js` shows one card for sharing.
 - `docs/stats.js`: the numbers and the questions. Posts about loss, illness or a breakup are never quoted, joked about or asked about (`TENDER`).
@@ -72,7 +73,7 @@ Where to change things:
 - `docs/sky.js`: how the background moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=29`, so phones don't mix old and new files. A test checks that they match.
+After changing a file in `docs`, raise the number in every `?v=30`, so phones don't mix old and new files. A test checks that they match.
 
 ### Google
 
