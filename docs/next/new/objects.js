@@ -12,7 +12,7 @@ let sand; const tile = () => { if (sand) return sand; const n = 192, v = new Flo
 /* strength 1 for a large object, .6 for a badge: more than that looks like dirt */
 function grainy(img, strength) { const c = canvas(img.naturalWidth || img.width, img.naturalHeight || img.height), g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'overlay'; g.globalAlpha = strength; g.fillStyle = g.createPattern(tile(), 'repeat'); g.fillRect(0, 0, c.width, c.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(img, 0, 0); return c; }
 /* load('gym-s') a badge, load('gym') a large one, load('gym-turn') the turn. Gives null, never an error, when a picture doesn't come: draw the emoji then */
-export const load = name => all.get(name) || all.set(name, new Promise(ok => { const i = new Image; i.onload = () => ok(grainy(i, /-(s|turn|turn-l)$/.test(name) ? .6 : 1)); i.onerror = () => { all.delete(name); ok(null); }; i.src = `${AT}${name}.webp${NO}`; }).then(c => { if (c) ready.set(name, c); return c; })).get(name);
+export const load = name => all.get(name) || all.set(name, new Promise(ok => { const i = new Image; i.crossOrigin = 'anonymous'; i.onload = () => ok(grainy(i, /-(s|turn|turn-l)$/.test(name) ? .6 : 1)); i.onerror = () => { all.delete(name); ok(null); }; i.src = `${AT}${name}.webp${NO}`; }).then(c => { if (c) ready.set(name, c); return c; })).get(name);
 const ready = new Map; export const FRAMES = 8;
 /* draws an object that has been loaded, X, Y the middle, z the width. t from 0 to 1 is how far it has turned. False when it isn't there yet */
 export function draw(x, id, X, Y, z, { small = true, t = 1 } = {}) {
