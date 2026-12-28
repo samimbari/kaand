@@ -1,6 +1,6 @@
 // The best 25: what a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file picks the strongest ones, puts them in an order that never lets two of a kind follow each other, and cuts the words down: one big line, and at most one short thing under it.
 // Want a card back? Put its id in KEEP. Want all of them back? Turn SHORT off.
-import { talk } from './engage.js?v=296';
+import { talk } from './engage.js?v=297';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* what is always in when the numbers are there, and what steps in when one of those is missing, the best first */
 export const KEEP = ['hello', 'became1', 'best', 'status', 'audience', 'views', 'talked', 'reel', 'rewind', 'reply', 'besttime', 'brand', 'grew1', 'slept', 'twist', 'flagreport', 'pat', 'verdict', 'from'];
@@ -67,8 +67,8 @@ export function best25(C, D, any, kind) {
   if (D.twin && sure.length + more.length >= 15) { const i = ['reel', 'talked'].map(id => sure.findIndex(c => c.id === id)).find(i => i >= 0); if (i >= 0) sure.splice(i, 1); } // the twin's screen takes the place of one with numbers, so the wrap stays near 25
   const out = [...sure, ...more].sort((a, b) => ORDER.indexOf(key(a)) - ORDER.indexOf(key(b)) || film.indexOf(a) - film.indexOf(b));
   out.forEach((c, i) => { Object.assign(c, SAY[key(c)]?.(c, { me, s, any, kind }) || {}); c.sky0 = SKY[Math.min(SKY.length - 1, Math.round(i / Math.max(1, out.length - 1) * (SKY.length - 1)))]; if (c.id === 'verdict') c.locked = true; }); games(out);
-  const before = (i, id, opens, says, part = id) => out.splice(i, 0, { id: 'b-' + id, kind: 'before', part, tease: true, opens, says, hero: says[0], line: says.slice(1).join(' '), theme: out[i].theme, sky0: 'quiet' }), begun = new Set();
+  const before = (i, id, opens, says, part = id) => out.splice(i, 0, { id: 'b-' + id, kind: 'before', part, tease: true, opens, even: id === 'pat', says, hero: says[0], line: says.slice(1).join(' '), theme: out[i].theme, sky0: 'quiet' }), begun = new Set();
   for (const [ids, says] of PARTS) { const has = c => ids.includes(key(c)), i = out.findIndex(has); if (i > 1 && out.filter(has).length > 2) { before(i, out[i].id, ids === MEMORIES ? 2 : 1, says, ids === MEMORIES ? 'memories' : 'numbers'); begun.add(ids); } }
-  for (const id in OPENS) { const i = out.findIndex(c => c.id === id); if (i > 1 && !out[i].play && !(id === 'twist' && begun.has(MEMORIES))) before(i, id, id === 'pat' ? 1 : 2, OPENS[id](s)); } // the pat and the title stand close together, so only the title gets the big drop
-  tuned(out); C.splice(0, C.length, ...out, ...C.filter(c => c.extra)); if (s.n > 2 && out.some(c => c.id === 'flagreport')) C.push({ id: 'game', kind: 'before', part: 'game', tease: true, extra: true, opens: 1, says: GAME, hero: GAME[0], line: GAME.slice(1).join(' ').replace('\n', ' '), theme: 'mint', sky0: 'quiet', flags: 1 }); return C; // it stands aside until factual() in stats.js knows where the first flag question goes
+  for (const id in OPENS) { const i = out.findIndex(c => c.id === id); if (i > 1 && !out[i].play && !(id === 'twist' && begun.has(MEMORIES))) before(i, id, id === 'pat' ? 1 : 2, OPENS[id](s)); } // the pat and the title stand close together, so the song plays on for the first and only the title gets the big drop. The same for the game, which comes soon after the numbers
+  tuned(out); C.splice(0, C.length, ...out, ...C.filter(c => c.extra)); if (s.n > 2 && out.some(c => c.id === 'flagreport')) C.push({ id: 'game', kind: 'before', part: 'game', tease: true, extra: true, opens: 1, even: true, says: GAME, hero: GAME[0], line: GAME.slice(1).join(' ').replace('\n', ' '), theme: 'mint', sky0: 'quiet', flags: 1 }); return C; // it stands aside until factual() in stats.js knows where the first flag question goes
 }
