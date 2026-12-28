@@ -1,14 +1,14 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=275';
-import { heaven } from './sky.js?v=275';
-import { grain } from './light.js?v=275';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=275';
-import { play } from './play.js?v=275';
-import { stage, wakeUp } from './reel.js?v=275'; import { wall } from './wall.js?v=275';
-import { draw as object, turns } from './objects.js?v=275';
-import { feel, thumbs, quietWhen } from './feel.js?v=275';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=275';
+import { NAME } from './name.js?v=276';
+import { heaven } from './sky.js?v=276';
+import { grain } from './light.js?v=276';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=276';
+import { play } from './play.js?v=276';
+import { stage, wakeUp } from './reel.js?v=276'; import { wall } from './wall.js?v=276';
+import { draw as object, turns } from './objects.js?v=276';
+import { feel, thumbs, quietWhen } from './feel.js?v=276';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=276';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 74; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -68,8 +68,8 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   const drop = x => { x.stage?.off(); x.stage = null; x.wall?.off(); x.wall = null; x.anims?.forEach(a => a.cancel()); x.L?.forEach(l => { counts.delete(l); if (l.c) l.c.width = 0; }); x.body?.remove(); x.L = x.body = x.anims = null; x.on = false; clearTimeout(x.t); if (dimmed === x) lights(null); };
   const fine = () => Math.min(1, K * (window.devicePixelRatio || 1));
   function step(x) { // one bit of work. True when the screen is ready
-    if (!x.L) { const tc = performance.now(); if (x.card.chill?.()) { window.PP?.push([Math.round((performance.now() - tc) * 10) / 10, x.card.id + '/CHILL']); return false; } const tp = performance.now(); x.L = plan(x.card, true); window.PP?.push([Math.round((performance.now() - tp) * 10) / 10, x.card.id + '/PLAN']); x.body = document.createElement('div'); x.body.className = 'card'; x.body.setAttribute('aria-hidden', 'true'); fitBody(x); { const c = x.card, pic = c.reel && art.of(c.post); if (pic) { x.stage = stage(c, pic, { calm, sound, press: hush, sky: x.sky, at: () => [X, V, lift(Z, K) + (c.melt || 1300) * K, Math.max(58, lift(Z, K) + (c.melt ? 230 : 318) * K)] }); if (x.L.go) x.stage.el.classList.add('later'); x.el.firstElementChild.append(x.stage.el); near(); } if (c.opens || c.wall) { x.wall = wall(c.needs.map(art.of).filter(Boolean), TINTS[c.part] || THEMES[c.theme][2], { calm, at: () => [X, V] }); x.el.firstElementChild.append(x.wall.el); } } x.el.firstElementChild.append(x.body); return false; }
-    if (x.wall?.more()) return false; const l = x.L.find(l => !l.c); if (!l) return true; const tt0 = performance.now(); try { paint(l, fine()); } catch { l.c ||= document.createElement('canvas'); l.ops = l.st = null; } /* one broken piece never stops the scroll */ l.c.style.cssText = place(l); x.body.append(l.c); window.PP?.push([Math.round((performance.now() - tt0) * 10) / 10, x.card.id + '/' + l.kind + ' ' + l.c.width + 'x' + l.c.height]); if (x.L.some(l => !l.c)) return false; if (!x.stage) for (const [p, X0, Y0, w, h] of spots(x.card)) { const u = post(p.link); if (!u) continue; const s = document.createElement('a'); s.className = 'shot'; s.href = u; s.target = '_blank'; s.rel = 'noopener'; s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.style.cssText = `left:${X0 / 10.8}%;top:${Y0 / 19.2}%;width:${w / 10.8}%;height:${h / 19.2}%`; x.body.append(s); } return true;
+    if (!x.L) { if (x.card.chill?.()) return false; x.L = plan(x.card, true); x.body = document.createElement('div'); x.body.className = 'card'; x.body.setAttribute('aria-hidden', 'true'); fitBody(x); { const c = x.card, pic = c.reel && art.of(c.post); if (pic) { x.stage = stage(c, pic, { calm, sound, press: hush, sky: x.sky, at: () => [X, V, lift(Z, K) + (c.melt || 1300) * K, Math.max(58, lift(Z, K) + (c.melt ? 230 : 318) * K)] }); if (x.L.go) x.stage.el.classList.add('later'); x.el.firstElementChild.append(x.stage.el); near(); } if (c.opens || c.wall) { x.wall = wall(c.needs.map(art.of).filter(Boolean), TINTS[c.part] || THEMES[c.theme][2], { calm, at: () => [X, V] }); x.el.firstElementChild.append(x.wall.el); } } x.el.firstElementChild.append(x.body); return false; }
+    if (x.wall?.more()) return false; const l = x.L.find(l => !l.c); if (!l) return true; try { paint(l, fine()); } catch { l.c ||= document.createElement('canvas'); l.ops = l.st = null; } /* one broken piece never stops the scroll */ l.c.style.cssText = place(l); x.body.append(l.c); if (x.L.some(l => !l.c)) return false; if (!x.stage) for (const [p, X0, Y0, w, h] of spots(x.card)) { const u = post(p.link); if (!u) continue; const s = document.createElement('a'); s.className = 'shot'; s.href = u; s.target = '_blank'; s.rel = 'noopener'; s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.style.cssText = `left:${X0 / 10.8}%;top:${Y0 / 19.2}%;width:${w / 10.8}%;height:${h / 19.2}%`; x.body.append(s); } return true;
   }
   /* the reel of the next screen is fetched while this one is open */
   const near = () => { for (const i of [now, now + 1]) S[Math.max(0, i)]?.stage?.ready(); }, hush = () => { const m = sound.mute(), b = $('.mute'); b?.setAttribute('aria-pressed', m); b?.classList.toggle('off', m); el.classList.toggle('numb', m); };
@@ -96,7 +96,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   function came(x) { x.came = true; ui(); breathe(x); if (x.stale) { x.stale = false; redo(x); } if (x.want) pat(x); }
   const rest = (l, x) => { const hide = l.out || l.kind === 'thap' && !x.pat || l.kind === 'ask' && x.pat, s = l.c.style; s.opacity = hide ? l.to || 0 : 1; s.transform = l.kind === 'lid' && x.lid ? shift(l, -230, 1, -.3) : ''; }; // how a layer stands once it has come in
   function start(x) {
-    if (x.on) return; if (!x.seen) window.TT?.push([x.card.id, Math.round(performance.now() - (x.t0 || performance.now())), done(x) ? '' : 'UNDONE']); whole(x); x.on = true; x.el.classList.remove('late'); const first = !x.seen && !calm; x.seen = true;
+    if (x.on) return; whole(x); x.on = true; x.el.classList.remove('late'); const first = !x.seen && !calm; x.seen = true;
     if (!first) { x.wall?.rest(); x.L.forEach(l => rest(l, x)); x.came = true; x.stage?.rest(); return ui(); }
     if (x.L.go && sound?.beat) { const more = sound.beat(x.L.go) - x.L.go; if (more > .01 && more < .7) { const go = x.L.go - .02; x.L.forEach(l => { if (l.at >= go || l.beat) l.at += more; if (l.out >= go - .2 || l.beat) l.out += more; if (l.kind === 'roll') l.dur += more; }); x.L.go += more; x.L.land += more; } } // the hush holds its breath a little longer, and the big moment lands on the beat
     x.from = performance.now(); if (x.wall) { night(x); x.wall.start(); } if (x.card.opens) { quiet(x.card.opens); } else if (low && x.L.go) back = setTimeout(loud, x.L.go * 1000 - 60); else loud(); if (x.L.go) { lights(x, x.L); above.swell(x.L.go * 1000 - 120); } x.anims = x.L.filter(l => l.kind !== 'thap').flatMap(l => { let A; try { A = moves(l).map(m => l.c.animate(...m)); } catch (e) { console.error(x.card.id, e); rest(l, x); return []; } /* a piece that can't move still shows */ let left = A.length; A.forEach(a => { a.onfinish = () => { if (--left) return; rest(l, x); A.forEach(a => a.cancel()); }; }); if (l.count) { l.from = performance.now() + l.at * 1000; l.count(l.g, 0); counts.add(l); } return A; }); if (x.stage) { x.stage.start(x.L.go || 0); x.anims.push(...x.stage.run); } if (counts.size) wake();
