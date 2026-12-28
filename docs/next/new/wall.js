@@ -1,7 +1,7 @@
 // The screens before a big moment or a new part of the wrap (kind 'before' in best.js): a tilted wall of the friend's own photos drifts past, dark at the bottom, and one line stands on the dark.
 // Six photos or more make the wall. With fewer there is one large photo that comes to rest, and with none only the light of the part. All of them are on the phone already, nothing is loaded for it.
 // Only transform and opacity ever change, and every column is one picture, painted while nothing moves.
-import { grain } from './light.js?v=267'; import { EASE, PACE } from './cards.js?v=267';
+import { grain } from './light.js?v=268'; import { EASE, PACE } from './cards.js?v=268';
 export const FEW = 6; const TILT = -.14, LONG = 24000, clean = c => c.width > 0;
 /* how the wall is laid out on a screen of w by h: the size of a photo, how many columns and rows, and how far a column travels */
 export function lay(w, h) { const t = Math.min(w * .39, h * .235, 250), g = t * .062, b = t * 1.25, s = Math.abs(Math.sin(TILT)), go = b * 1.1; return { t, b, g, go, cols: Math.ceil((w + h * s) / (t + g)), rows: Math.ceil((h + w * s + go) / (b + g)) }; }
