@@ -1,6 +1,6 @@
 // The best 25: what a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file picks the strongest ones, puts them in an order that never lets two of a kind follow each other, and cuts the words down: one big line, and at most one short thing under it.
 // Want a card back? Put its id in KEEP. Want all of them back? Turn SHORT off.
-import { talk } from './engage.js?v=46';
+import { talk } from './engage.js?v=47';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* what is always in when the numbers are there, and what steps in when one of those is missing, the best first */
 export const KEEP = ['hello', 'became1', 'best', 'status', 'audience', 'views', 'talked', 'reel', 'rewind', 'reply', 'besttime', 'brand', 'grew1', 'slept', 'twist', 'flagreport', 'pat', 'verdict', 'from'];
@@ -9,7 +9,7 @@ export const SPARE = ['hearts', 'run', 'late', 'numbers', 'comeback', 'open', 'e
 /* number, photo, joke and question by turns. Who they became and the post people loved most come first, before anybody leaves */
 const ORDER = ['hello', 'became1', 'best', 'status', 'audience', 'late', 'views', 'hearts', 'talked', 'reel', 'numbers', 'rewind', 'open', 'post', 'comeback', 'second', 'reply', 'besttime', 'clock', 'gem', 'emoji', 'tags', 'word', 'slides', 'crowd', 'grew1', 'thennow', 'slept', 'twist', 'brand', 'flagreport', 'pat', 'run', 'verdict', 'from'];
 const SKY = ['open', 'awards', 'loved', 'fun', 'fun', 'fun', 'year', 'year', 'year', 'loved', 'loved', 'built', 'built', 'built', 'awards', 'awards', 'quiet', 'open', 'quiet'];
-export const room = n => n < 3 ? 9 : n < 7 ? 11 : n < 20 ? 14 : n < 60 ? 16 : 18; // cards, without the questions, the song and the last screen
+export const room = n => n < 3 ? 9 : n < 7 ? 11 : n < 20 ? 14 : n < 60 ? 16 : 17; // cards, without the questions, the song and the last screen
 const STATUS = { 'Married': 'It knows how you take chai.', 'Inseparable': 'The friends have noticed.', 'A weekend thing': 'Mostly Saturdays and Sundays.', 'Going steady': 'Your families have met.', 'Seeing each other': 'Regular, but you have a life.', 'Just good friends': 'No labels, no drama.', 'Taking some space': 'No pressure from its side.' };
 const parts = t => String(t || '').match(/[^.!?]+[.!?]+/g)?.map(x => x.trim()) || [String(t || '')], tail = t => parts(t).at(-1), head = t => parts(t)[0];
 /* what stands over the button of the screen before, so the next one is worth a swipe */
@@ -52,7 +52,7 @@ export function best25(C, D, any, kind) {
   const s = D.s, first = String(D.name).split(' ')[0], me = first === 'You' ? '' : [...first].slice(0, 16).join(''), key = c => /^post./.test(c.id) && c.id !== 'poster' ? 'post' : c.id, film = C.filter(c => !c.extra), n = room(s.n);
   const spare = c => { const k = key(c), i = SPARE.indexOf(k); return i >= 0 ? s.n < 7 && k === 'open' ? -2 : i : k === 'post' ? s.n < 7 ? -1 : 50 : 99; }, sure = film.filter(c => KEEP.includes(c.id)), more = film.filter(c => !KEEP.includes(c.id) && spare(c) < 99).sort((a, b) => spare(a) - spare(b)).slice(0, Math.max(0, n - sure.length)); // the strongest fill what is left
   while (sure.length > n) { const i = WEAK.map(id => sure.findIndex(c => c.id === id)).find(i => i >= 0); if (i == null) break; sure.splice(i, 1); }
-  if (D.twin && sure.length + more.length >= 18) { const i = ['reel', 'talked'].map(id => sure.findIndex(c => c.id === id)).find(i => i >= 0); if (i >= 0) sure.splice(i, 1); } // the twin's screen takes the place of one with numbers, so there are never more than 25
+  if (D.twin && sure.length + more.length >= 17) { const i = ['reel', 'talked'].map(id => sure.findIndex(c => c.id === id)).find(i => i >= 0); if (i >= 0) sure.splice(i, 1); } // the twin's screen takes the place of one with numbers, so the wrap stays near 25
   const out = [...sure, ...more].sort((a, b) => ORDER.indexOf(key(a)) - ORDER.indexOf(key(b)) || film.indexOf(a) - film.indexOf(b));
   out.forEach((c, i) => { Object.assign(c, SAY[key(c)]?.(c, { me, s, any, kind }) || {}); c.sky0 = SKY[Math.min(SKY.length - 1, Math.round(i / Math.max(1, out.length - 1) * (SKY.length - 1)))]; const next = out[i + 1]; if (next && CUE[next.id]) c.cue = CUE[next.id]; if (c.id === 'verdict') c.locked = true; }); games(out);
   C.splice(0, C.length, ...out, ...C.filter(c => c.extra)); return C;

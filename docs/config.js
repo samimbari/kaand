@@ -10,3 +10,5 @@ export const SNAPCHAT_CLIENT_ID = '';  // developers.snap.com, the public OAuth 
 
 /* the wrap with only the best 25 screens and few words (best.js). false brings every card and every line back */
 export const SHORT = true;
+/* five questions between the cards, about the friend (you.js). Their answers pick the song and the quote at the end. false brings back the longer quiz about their numbers */
+export const ABOUT = true;

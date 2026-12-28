@@ -1,7 +1,7 @@
 // The song dedicated to a friend at the end, picked for their own year: what they posted about (become.js), or else how their year went. The first half of the reason is always a real fact, the second says why this kind of song.
 // To add a song: id is what stands after /track/ in its Spotify link. All of them well known, and none of them sad, because it's a gift.
-import { become } from './become.js?v=46';
-import { growth } from './stats.js?v=46';
+import { become } from './become.js?v=47';
+import { growth } from './stats.js?v=47';
 const S = (id, name, by) => ({ id, name, by }), LOVE = S('6k3XXCE1ZzwevQlxf8dNaw', 'Love You Zindagi', 'Amit Trivedi and Jasleen Royal'), DIL = S('2r1CHpKRDdzHGJScn5UqjX', 'Dil Chahta Hai', 'Shankar Mahadevan'), DOORON = S('0q5e5KtUOhYQujmhLP0pKd', 'Dooron Dooron', 'Paresh Pahuja'), IKTARA = S('0RJ7HhnQxJEOpGC5Htmez4', 'Iktara', 'Amit Trivedi and Kavita Seth'), SAFAR = S('6w458kA8WOAIZr1ublxnK9', 'Safarnama', 'Lucky Ali'), ZINDA = S('7vZz8oJ5qAqB9MghufRK5k', 'Zinda', 'Siddharth Mahadevan'), FATEH = S('7gZwhDmzciskHbZemjf931', 'Kar Har Maidaan Fateh', 'Sukhwinder Singh and Shreya Ghoshal'), MATAR = S('5GeBgck1MU2tlIkMpsn8uT', 'Matargashti', 'Mohit Chauhan');
 export const GIFTS = {
   sweet: ['So we picked a sweet one.', S('4J9n7thOdqi8gxRGNyQoVC', 'Gal Mitthi Mitthi', 'Tochi Raina'), S('6iFm1CcTrJe7SbZqXMXuDk', 'Meethi Boliyaan', 'Amit Trivedi and Mili Nair'), S('1ZQFkNNTzooW4lThiC8pg2', 'Chashni', 'Abhijeet Srivastava')],
@@ -28,4 +28,17 @@ export function mood(s, last) {
   if (s.body?.part === 'night') return ['night', 'You post when everyone else is asleep.']; if (!s.odd && s.reels > 11 && s.reels / s.n > .6) return ['move', `${s.reels} reels in one year.`];
   const G = growth(s, last); if (G.sides[0] === '2025' && G.up.length > 1) return ['up', 'Your 2026 went higher than your 2025.']; return ['good', s.months > 9 ? `You posted in ${s.months} different months.` : s.odd ? 'A year of posts, all of them yours.' : `${s.n.toLocaleString('en-IN')} posts, all of them yours.`];
 }
-export function gift(D) { const [k, fact] = mood(D.s, D.last), [tail, ...L] = GIFTS[k], n = [...D.handle].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7); return { ...L[n % L.length], why: `${fact} ${tail}`, to: D.name === 'You' ? '' : D.name.split(' ')[0] }; }
+/* When they told us about their Saturday night and their movie (you.js), those two choose: the first one the kind of song, the second the language. Nobody is told that the movie does that */
+export const TOLD = {
+  dance: { why: 'We’d find you on the dance floor. So this one’s to move to.', desi: [S('16kiQQ4BoLHDyj5W2fkfNK', 'Tauba Tauba', 'Karan Aujla'), S('7wW9scVNLYFLsmBb1yAUmS', 'Blue Eyes', 'Yo Yo Honey Singh'), S('0XGiT2TuYldtm59IweKDbg', 'Shararat', 'Madhubanti Bagchi and Jasmine Sandlas'), S('3KeMulXbLDJBQdY5PZbGEh', 'Param Sundari', 'A.R. Rahman and Shreya Ghoshal')], english: [S('39LLxExYz6ewLAcYrzQQyP', 'Levitating', 'Dua Lipa'), S('190jyVPHYjAqEaOGmMzdyk', 'Beauty And A Beat', 'Justin Bieber and Nicki Minaj'), S('4Pgm6BgoYQunMg10eNIMBj', 'Bailando', 'Enrique Iglesias and Sean Paul')] },
+  road: { why: 'We’d find you on the road, no plan. So this one’s for the drive.', desi: [S('1aL9518P5G72N92b48tuKw', 'Summer High', 'AP Dhillon'), S('0XwRlvv3KlOu4HWlOH34XG', 'Lover', 'Diljit Dosanjh'), S('5cgKosPPj5Cs9a2JQufUc1', 'Ilahi', 'Arijit Singh'), S('3ZhV3K4tmdYofyLKPS5KqF', 'Dilruba Dilnasheen', 'Rito Riba and Siddhant Kaushal')], english: [S('0b2G65iYItlMfM9HbNT4Kj', 'ILYSB', 'LANY'), S('7yq4Qj7cqayVTp3FF9CWbm', 'Riptide', 'Vance Joy')] },
+  close: { why: 'We’d find you on a rooftop with someone special. So this one’s for two.', desi: [S('4UMIv5jd9gK98a39BQRD9X', 'Kesariya', 'Arijit Singh'), S('0xIuPDzJSnJywALez8dwKR', 'With You', 'AP Dhillon'), S('0Y6YW1552df031DjV8qBHv', 'Gehra Hua', 'Arijit Singh'), S('3H43T5swYywvcdCBFiDgW6', 'Manwa Laage', 'Shreya Ghoshal and Arijit Singh')], english: [S('0RGUIOZtmOXTWOy5EjvQbP', 'Paris in the Rain', 'Lauv'), S('5XeFesFbtLpXzIVDNQP22n', 'I Wanna Be Yours', 'Arctic Monkeys'), S('3be9ACTxtcL6Zm4vJRUiPG', 'blue', 'yung kai')] },
+  dream: { why: 'We’d find you at home, building your dream. So this one’s to keep you going.', desi: [S('4XxfOvudrnBRdlgzEaq1sd', 'Born to Shine', 'Diljit Dosanjh'), LOVE, DIL], english: [S('1wjzFQodRWrPcQ0AnYnvQ9', 'I Like Me Better', 'Lauv'), S('7MJQ9Nfxzh8LPZ9e9u68Fq', 'Lose Yourself', 'Eminem')] }
+};
+/* which of the four a year belongs to, for someone who only answered the one about the movie */
+const NEAR = { road: 'road', light: 'road', pals: 'road', good: 'road', style: 'dance', move: 'dance', sing: 'dance', home: 'dance', sweet: 'close', slow: 'close', night: 'close', calm: 'close', push: 'dream', back: 'dream', up: 'dream' };
+/* the song, the true reason for it, and in more the others of its kind, in case the player can't play it */
+export function gift(D) {
+  const { where, film } = D.you || {}, [k, fact] = mood(D.s, D.last), n = [...D.handle].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7), told = TOLD[where], [tail, ...own] = GIFTS[k], L = told ? told[film || 'desi'] : film === 'english' ? TOLD[NEAR[k]].english : own, i = n % L.length;
+  return { ...L[i], more: [...L.slice(i + 1), ...L.slice(0, i)], why: told ? told.why : `${fact} ${L === own ? tail : 'So we picked one that sounds like you.'}`, to: D.name === 'You' ? '' : D.name.split(' ')[0] };
+}

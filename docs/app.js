@@ -1,21 +1,23 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=46';
-import { SHORT } from './config.js?v=46';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=46';
-import { gift } from './gift.js?v=46';
-import { games } from './flags.js?v=46';
-import { PLACES, clean } from './words.js?v=46';
-import { sound } from './sound.js?v=46'; import { buckle } from './buckle.js?v=46';
-import { within, nap, again, called, stock } from './ready.js?v=46';
-import { sample } from './sample.js?v=46';
-import { load } from './objects.js?v=46';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=46';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=46';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=46';
-import * as helper from './connect.js?v=46'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=46';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=47';
+import { SHORT, ABOUT } from './config.js?v=47';
+import { sprinkle, heardAs } from './you.js?v=47';
+import { wish } from './quotes.js?v=47';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=47';
+import { gift } from './gift.js?v=47';
+import { games } from './flags.js?v=47';
+import { PLACES, clean } from './words.js?v=47';
+import { sound } from './sound.js?v=47'; import { buckle } from './buckle.js?v=47';
+import { within, nap, again, called, stock } from './ready.js?v=47';
+import { sample } from './sample.js?v=47';
+import { load } from './objects.js?v=47';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=47';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=47';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=47';
+import * as helper from './connect.js?v=47'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=47';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=46';
-import { play, photo, give, canShare } from './player.js?v=46';
+import { scroll, NOTE } from './scroll.js?v=47';
+import { play, photo, give, canShare } from './player.js?v=47';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -112,12 +114,12 @@ async function gather(me, tell = () => { }, back = null) {
   if (demo && SHORT) twin = await ask2('look'); if (!STATES.includes(twin?.state)) twin = null; // the twin (twin.js): only looked up here. Nothing is kept before a yes
   if (left()) return null; tell(.2, 'choose');
   const s = ig ? analyse(ig) : null, mu = sp && music(sp), fo = sw.length >= ENOUGH ? food(sw) : null, empty = real && ig && !s?.n ? `There are no 2026 posts on @${ig.me.username}, so we’ll go by your taps.` : '';
-  D = { empty, short: SHORT, twin: !!twin, name: ig && called(ig.me) || box.get('name') || sc?.name || 'You', full: ig && ig.me.name || '', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, brands: ig?.brands || null };
+  D = { empty, short: SHORT, about: ABOUT, twin: !!twin, name: ig && called(ig.me) || box.get('name') || sc?.name || 'You', full: ig && ig.me.name || '', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, brands: ig?.brands || null };
   D.type = verdict(D); if (!D.s) { await type; return left() ? null : () => taps(me); }
   // with Instagram there is nothing to tap in: the story plays, with a few questions about real facts on the way. Without it, the taps come first, because the cards are made of them
   const pickOf = (k, a) => a[[...(D.handle + k)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % a.length], store = stock(); let film, quiz, W = null;
   const wit = real && Promise.resolve(helper.wittyLines?.(facts(D))).then(a => clean(a, facts(D))).catch(() => null); // free AI lines, asked for early. The written ones stand unless they come
-  const make = () => { art?.shut?.(); art = pictures(store); try { cards = build(D, art); } catch (e) { console.error(e); D.brands = D.last = null; cards = build(D, art); } cards = cards.filter(whole); const has = new Set(cards.map(c => c.id)); film = factual(D, cards.filter(c => !c.extra).map(c => c.id), Math.random, games(D.s, pickOf)).filter(i => i.kind !== 'card' || has.has(i.id)); quiz = film.find(i => i.pics); };
+  const make = () => { art?.shut?.(); art = pictures(store); try { cards = build(D, art); } catch (e) { console.error(e); D.brands = D.last = null; cards = build(D, art); } cards = cards.filter(whole); const has = new Set(cards.map(c => c.id)); film = factual(D, cards.filter(c => !c.extra).map(c => c.id), Math.random, games(D.s, pickOf)).filter(i => i.kind !== 'card' || has.has(i.id)); if (D.about) film = sprinkle(film); quiz = film.find(i => i.pics); };
   const photos = () => { const Q = quiz ? quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])) : []; return [...new Map([...Q, ...pictured(cards), ...cards.flatMap(c => c.mood || []), ...portraits(D, cards)].filter(p => p?.img).map(p => [p.id, p])).values()]; };
   const withTwin = L => { if (!duo) return L; const i = L.findIndex(x => x.id === 'from'); return i < 0 ? L : [...L.slice(0, i), duo, ...L.slice(i)]; };
   make(); if (!demo) { // a picture that can't be had: another post takes its place, twice at most
@@ -129,7 +131,7 @@ async function gather(me, tell = () => { }, back = null) {
   const O = things(cards, !!(D.s?.me.pic || D.moji)), later = Promise.all(O.first.map(load)).then(() => { O.then.forEach(load); }); // the 3D pictures: her own award before the wrap opens, the others while it runs
   await Promise.all([type, tune0, within(later, 4000), wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; put(); tell(1, 'done');
   const duo = twin && twinItem(twin, ask2, { user: D.handle, pic: () => art.pic || art.moji || (demo ? scene(1, 290) : null) }, demo ? async () => scene(2, 160) : picture); again2 = withTwin;
-  F = early = scroll(withSong(withTwin(film), dedicated()), cards, { wait: true, answer, open: share, shoot, art, sound, finale: finale(), from: back, leave: real ? id => spot.set(id) : null, place: real ? helper.place : null, left: real ? helper.left : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } }); for (let i = 0; i < 60 && !F.ready() && !left(); i++) await new Promise(r => setTimeout(r, 40)); if (left()) { forget(); return null; }
+  F = early = scroll(withSong(withTwin(film), dedicated), cards, { wait: true, answer, open: share, shoot, art, sound, finale: finale(), from: back, leave: real ? id => spot.set(id) : null, place: real ? helper.place : null, left: real ? helper.left : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } }); for (let i = 0; i < 60 && !F.ready() && !left(); i++) await new Promise(r => setTimeout(r, 40)); if (left()) { forget(); return null; }
   return () => { early = null; sound.open(); F.begin(); if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
 }
 const whole = c => { try { return plan(c, true).length > 0; } catch (e) { console.error(c.id, e); return false; } }; // draws it once, unseen
@@ -139,7 +141,8 @@ function taps(me) {
 }
 async function roll(back) { const me = ++run; msg = ''; wait('Finding your seat'); const open = await gather(me, undefined, back); if (open) open(back); }
 const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || any() ? step() : start(); };
-function answer(it, v, right) { if (it.kind === 'flag') (D.flags ||= {})[it.key] = it.out[it.opts.findIndex(o => o[0] === v)]; else if (it.kind === 'guess') { if (!it.counted) { it.counted = 1; D.asked++; if (right) D.score++; } } else D.answers[it.key] = v; }
+/* what they say about themselves goes straight to the last card, and the song looks at it when its player is fetched */
+function answer(it, v, right) { if (it.kind === 'you') { (D.you ||= {})[it.key] = heardAs(it.key, v); const w = cards.find(c => c.kind === 'wish'); if (w) Object.assign(w, wish(D)); } else if (it.kind === 'flag') (D.flags ||= {})[it.key] = it.out[it.opts.findIndex(o => o[0] === v)]; else if (it.kind === 'guess') { if (!it.counted) { it.counted = 1; D.asked++; if (right) D.score++; } } else D.answers[it.key] = v; }
 const tiny = c => { const s = document.createElement('canvas'); s.width = 360; s.height = 450; const k = Math.max(360 / c.width, 450 / c.height); s.getContext('2d').drawImage(c, (360 - c.width * k) / 2, (450 - c.height * k) * .4, c.width * k, c.height * k); return s.toDataURL('image/jpeg', .8); };
 // the phone unpacks the photo beside the scroll, not in the middle of it, and it is made small once
 const grab = async (u, max, file) => { if (file && window.createImageBitmap) try { const b = await createImageBitmap(file), k = Math.min(1, max / Math.max(b.width, b.height)); if (k > .95) return b; const s = await createImageBitmap(b, { resizeWidth: Math.max(1, b.width * k | 0), resizeHeight: Math.max(1, b.height * k | 0), resizeQuality: 'medium' }); b.close?.(); return s; } catch { /* the older way below */ } const i = new Image; i.crossOrigin = 'anonymous'; i.src = u; try { await Promise.race([i.decode(), new Promise((_, no) => setTimeout(no, 12e3))]); const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, i.naturalWidth * k | 0); c.height = Math.max(1, i.naturalHeight * k | 0); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; } catch { return null; } };
