@@ -1,13 +1,13 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=237';
-import { heaven } from './sky.js?v=237';
-import { grain } from './light.js?v=237';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=237';
-import { play } from './play.js?v=237';
-import { stage, wakeUp } from './reel.js?v=237';
-import { draw as object, turns } from './objects.js?v=237';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=237';
+import { NAME } from './name.js?v=238';
+import { heaven } from './sky.js?v=238';
+import { grain } from './light.js?v=238';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=238';
+import { play } from './play.js?v=238';
+import { stage, wakeUp } from './reel.js?v=238';
+import { draw as object, turns } from './objects.js?v=238';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=238';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 58; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -86,7 +86,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   /* once a photo stands, it comes closer, very slowly. A reel moves by itself */
   function breathe(x) { const l = x.L?.find(l => ['near', 'picked', 'bloom', 'grand', 'photo'].includes(l.kind) && l.h > 500); if (!l || x.stage || calm) return; x.slow = l.c.animate([{ transform: 'none' }, { transform: 'scale(1.03)' }], { delay: Math.max(0, x.from + (l.at + MOVES[l.kind][2]) * 1000 - performance.now()) || 0, duration: 7000, iterations: 2, direction: 'alternate', easing: 'ease-in-out' }); }
   /* before a big moment a little of it rises from below, blurred, and nods now and then: something is waiting there */
-  const next = x => S[S.indexOf(x) + 1]?.card, promise = x => Z > 599 && next(x)?.tell || ''; function lure(x) { if (x.peek || !promise(x)) return; const d = document.createElement('div'); d.className = 'peek'; d.setAttribute('aria-hidden', 'true'); try { d.append(next(x).glimpse(Math.min(X, 480) - 24, 96)); } catch (e) { console.error(e); return; } x.peek = d; x.el.append(d); }
+  const next = x => S[S.indexOf(x) + 1]?.card, promise = x => Z > 599 && next(x)?.tell || ''; function lure(x) { if (x.peek || !promise(x)) return; const d = document.createElement('div'); d.className = 'peek'; d.setAttribute('aria-hidden', 'true'); try { d.append(next(x).glimpse(Math.min(X, 480) - 24, 102)); } catch (e) { console.error(e); return; } x.peek = d; x.el.append(d); }
   function came(x) { x.came = true; x.stage?.came(); ui(); setTimeout(() => { if (alive && S[now] === x) lure(x); }, 350); breathe(x); if (x.stale) { x.stale = false; redo(x); } if (x.want) pat(x); }
   const rest = (l, x) => { const hide = l.out || l.kind === 'thap' && !x.pat || l.kind === 'ask' && x.pat, s = l.c.style; s.opacity = hide ? l.to || 0 : 1; s.transform = l.kind === 'lid' && x.lid ? shift(l, -230, 1, -.3) : ''; }; // how a layer stands once it has come in
   function start(x) {
