@@ -1,7 +1,7 @@
 // Instagram twins: how alike two people post, as a score out of 100 with its real reasons. No network and no database in here.
 // style() turns a year of posts into a small summary. That summary is all that is kept, and only after a yes. It holds shares and names from the lists below, never a caption, a photo, a post or a date.
 // Only what is on these lists can be matched on or named. So faith, festivals, health, love, family, politics, body and gender can't get in, whatever a caption says. A word that isn't here is thrown away.
-import { HEAVY } from './jokes.js';
+import { HEAVY } from './ai.js';
 // key: [emoji, the reason, what they bring to a pair, words in a caption, parts of a hashtag]
 export const TOPICS = {
   food: ['🍜', 'You both can’t stop posting about food.', 'food', 'food,foodie,foodies,foodgasm,khana,khane,khabar,biryani,momo,momos,dumplings,noodle,restaurant,menu,chef,cook,cooking,cooked,kitchen,phuchka,golgappa,golgappe,pani puri,panipuri,pizza,burger,burgers,pasta,noodles,ramen,sushi,recipe,recipes,yummy,tasty,delicious,lunch,dinner,breakfast,brunch,dessert,desserts,mishti,pakoda,pakodas,thali,maggi,dosa,kebab,kebabs,খাবার,খাওয়া,বিরিয়ানি,ফুচকা,মিষ্টি', 'food|biryani|khana|recipe|dessert'],

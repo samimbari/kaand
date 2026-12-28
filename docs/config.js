@@ -8,7 +8,7 @@ export const SPOTIFY_LOGIN = false; // true brings back the Connect Spotify page
 export const SPOTIFY_CLIENT_ID = '0a3a3b398a9e40cea5985cad4aaeaaf1'; // developer.spotify.com/dashboard
 export const SNAPCHAT_CLIENT_ID = '';  // developers.snap.com, the public OAuth client ID
 
-/* the wrap with only the best 25 screens and few words (best.js). false brings every card and every line back */
+/* the wrap in the owner’s order, with few words (best.js). false brings every card and every line back */
 export const SHORT = true;
 /* five questions between the cards, about the friend (you.js). Their answers pick the song and the note at the end. false brings back the longer quiz about their numbers */
 export const ABOUT = true;

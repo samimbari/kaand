@@ -64,7 +64,7 @@ Where to change things:
 - The phone's browser bars: `measure()` in `docs/scroll.js`. Screens are as tall as the phone without the bars, words fit the room with them.
 - iPhone on silent: `voice()` in `docs/sound.js`.
 - `docs/buckle.js`: the screen while everything loads. The photo beats with the song, their own pictures fly past, and it snaps into "Buckle up". It only watches the loading.
-- `docs/best.js`: the best 25. `SHORT` in `docs/config.js` is on, so a friend sees about 20 cards and a few questions, with few words on each. `story.js` still writes every card: put an id in `KEEP` to bring one back, or make `SHORT` `false` for all of them. A part of the wrap with three cards or more (the numbers, the memories) begins with a short card that says what comes: change its words in `PARTS`.
+- `docs/best.js`: the order of the wrap. `SHORT` in `docs/config.js` is on, so a friend sees the cards in `PARTS`, in that order: hello, memories, numbers, who they became, the end. A card on the list is left out only when there is no real data for it, and then a spare (marked `*`) steps in. `arrange` puts the questions and games between them, in other places for each friend and always the same for one. `story.js` still writes every card: put an id in `PARTS` to bring one back, or make `SHORT` `false` for all of them.
 - `docs/fresh.js`: a page that is still open from before brings itself up to date. When it comes into view, or a username is sent, it asks for the page again, and if that one has a higher `?v=`, it loads itself once and goes on with the same username. Never in the wrap, in the queue or on the last page, where it waits for a tap. So a fix only reaches open pages when the number goes up, also when an older version is put back.
 - `docs/wall.js`: what stands behind the opening cards, a tilted wall of the friend's own photos that drifts past. With fewer than six photos it is one large photo. It only uses photos that are on the phone already.
 - `docs/3d/` and `docs/objects.js`: the 3D objects in place of emojis. `MADE` lists the ones that exist, and each file name is in lower case: `ID-s` on a badge, `ID` large, `ID-turn` and `ID-turn-l` the slow turn. A friend loads only the ones on their own cards, and a missing one shows the emoji. The film grain is added in the browser, so the files stay small.
@@ -188,7 +188,7 @@ At the very end, after the last words, each friend gets one famous song dedicate
 
 ## Privacy
 
-Logins stay in the browser tab, and the Google and Snapchat logins are dropped as soon as they have been read. The Instagram helper keeps a copy of the public posts it looked up for up to two days. When the AI lines are switched on, it sends the longest caption, up to twelve others (without links, tags, names after @ and numbers) and a few counts to a small language model on Cloudflare's own Workers AI, which neither keeps them nor trains on them. It keeps the finished lines for up to two days. No username goes with them. Nothing is sent anywhere else. A friend can ask for their copy to be deleted at any time.
+Logins stay in the browser tab, and the Google and Snapchat logins are dropped as soon as they have been read. The Instagram helper keeps a copy of the public posts it looked up for up to two days. When the AI is switched on, it sends one small sheet with up to nine of their photos, up to 40 short captions (without links, names after @ and numbers) and their title to a small model on Cloudflare's own Workers AI, which neither keeps them nor trains on them. It keeps the finished lines for up to two days. No username goes with them. Nothing is sent anywhere else. A friend can ask for their copy to be deleted at any time.
 
 ## Two extra things the cards can show
 
@@ -197,15 +197,16 @@ Both are optional, and the wrap is whole without them.
 - `brands`, from `/brands`: the public numbers of six known brands, for the card that sets a friend's best reel beside a brand's (`docs/brand.js`). The card shows only when the friend wins or comes close, per follower.
 - `last`, the same friend's 2025 up to today's date: `{ posts, reels, days, likes, comments, views }`. The first three are counts. The others are medians for one post, `views` over reels only, and `null` when there are fewer than 5 to go by. It can come in the same answer, or later from `lastYear()` in `docs/connect.js`, a promise for that object or `null`. The screens about growth then show 2025 against 2026, and only what went up. Without it they show the start of 2026 against the end.
 
-## Free AI lines
+## Free AI
 
-Six screens can carry a line written for that one friend: the longest caption, the latest night, the emoji, the favourite topic, the pat on the back and the verdict. Every one of them has a written line too, which stays when there is no AI line, when it fails a check, or when it comes after the friend has reached that screen.
+Cloudflare's own free model does five small things: jokes about up to three posts, the photo in which they look best (for Photo credit), the line under who they became, places in captions, and the last line of the note. The code picks the cards, finds the easy places and does all the counting. Every line has a written one too, which stays when there is no AI line, when it fails a check, or when it is late.
 
-`docs/words.js` holds all the words side: the instructions for the model, the places, the most letters for each, and the checks. It imports nothing, so the helper can use it as `../docs/words.js`.
+One wrap asks twice at most, both in `worker/ai.js`:
 
-- The page calls `wittyLines(facts)` from `docs/connect.js`, if it exists. It returns a promise for `{ caption, night, emoji, topic, pat, verdict }`, each a string and each optional, or for `null`.
-- The page sends the facts with the friend's ticket, but never the caption: only the id of its post. The helper (`worker/jokes.js`) looks that up in its own copy, takes a title or a topic only from its lists, and adds up to twelve other captions. So nobody can send the model a prompt of their own.
-- `ask(facts)` in `docs/words.js` gives `messages`, or `null` when there is nothing to write about. It keeps only the facts on its own list: no name, username, picture or likes. The helper asks for three options for each place.
-- The first option that passes `clean` and the helper's own list of forbidden subjects is kept with that friend's copy, so one wrap asks once. The page runs `clean` again.
-- To switch the lines on, bind Workers AI to the helper as `AI`. To switch them off, remove it. One wrap takes roughly 25 of the 10,000 free neurons a day, and the helper stops at 8,000.
-- The lines are drawn as text on a canvas, never as HTML.
+- **Photos.** The page (`sheet` in `docs/app.js`) puts up to nine photos on one JPEG under 150 KB. The answer is only tags from the list in `docs/words.js` and the numbers of the best looks. Skipped under three posts.
+- **Text.** Those tags and up to 40 short captions go in, and all lines come out together. A line with a number, a link, a name or a word on the forbidden lists is dropped, and each has its own letter limit (`PLACES`). A place counts only when its name stands in that caption.
+
+The page calls `askAI()` in `docs/connect.js`, which posts to `/ai` with the friend's ticket. It sends ids of posts, never a prompt: the helper reads the captions in its own copy. The answer is kept with the wrap, on the page and in the helper for two days, so opening it again uses nothing.
+
+Limits: 200 neurons for one friend, 8,000 a day of the free 10,000. From 6,000 the photos stay out, at 8,000 the text too. `AI_DAILY` can lower the day's limit, never raise it. To switch the AI off, take `[ai]` out of `worker/wrangler.toml`.
+

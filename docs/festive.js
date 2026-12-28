@@ -1,7 +1,7 @@
 // The festival rewind: the friend's own festival posts of the year, one flowing card with a compliment for each. Friends without any get their best looks instead, and nothing is said about festivals.
 // A festival counts only when a caption or hashtag names it, in the days around it. The date alone is never enough, and nothing here says what anybody believes.
 // The app can't see what is in a picture, so every line has to read well for one person, a group, a pandal or a plate of food. Style, colour and festive mood only: nothing about bodies, and no guessing who is a girl or a boy.
-import { tender, date } from './stats.js?v=65';
+import { tender, date } from './stats.js?v=66';
 // name, [from, to] as month.day in 2026, words that name it, compliments. The days: West Bengal's holiday list and a festival calendar for 2026, with room on both sides
 const FEST = [
   ['New Year', [[1.01, 1.05], [12.30, 12.31]], 'new year|hello 2026|welcome 2026|bye 2025|goodbye 2025|hello 2027', ['First look of the year, and it set the bar.', 'The year had just started. Your style hadn’t waited.', 'January didn’t stand a chance.']],
@@ -18,12 +18,12 @@ const FEST = [
   ['Christmas', [[12.18, 12.31]], 'christmas|xmas|santa|secret santa|boro ?din|বড়দিন', ['The tree had the lights. You had the outfit.', 'Winter, at its best dressed.', 'December has never looked this warm.']]
 ].map(([name, when, w, say]) => ({ name, when, say, rx: new RegExp(`(?<![@\\p{L}\\p{M}\\p{N}_])(${w})(?![\\p{L}\\p{M}])|#[\\p{L}\\p{M}\\p{N}_]*(${w})`, 'iu') }));
 const BIRTHDAY = /\bmy (\d+(st|nd|rd|th) )?(birthday|b'?day)\b(?! (girl|boy|twin|buddy|person|babe|baby|queen|king|bestie))|#mybirthday|birthday (dump|behaviou?r)|\bchapter \d\d\b/iu, CAKE = ['The cake was the second best thing in the room.', 'One year older, and even better at this.', 'Your day, and you dressed like you knew it.'];
-const LOOKS = ['The camera liked this one. So did we.', 'Good light, great taste.', 'This is what saved folders are for.', 'You make getting ready look like a hobby.', 'Effortless. Or very well rehearsed. We can’t tell.', 'Somewhere, a moodboard has this on it.', 'Whoever took this deserves a treat.', 'Style like this doesn’t come with instructions.', 'We zoomed in. Still perfect.', 'If confidence was a colour, it would be this one.'];
+export const LOOKS = ['The camera liked this one. So did we.', 'Good light, great taste.', 'This is what saved folders are for.', 'You make getting ready look like a hobby.', 'Effortless. Or very well rehearsed. We can’t tell.', 'Somewhere, a moodboard has this on it.', 'Whoever took this deserves a treat.', 'Style like this doesn’t come with instructions.', 'We zoomed in. Still perfect.', 'If confidence was a colour, it would be this one.'];
 // the words that name them are words, not people: Puja, Diya and Ganesh are names too
 const day = d => +(d.getMonth() + 1 + d.getDate() / 100).toFixed(2), best = L => [...L].sort((a, b) => (a.type === 'reel') - (b.type === 'reel') || (b.likes ?? 0) - (a.likes ?? 0) || b.comments - a.comments)[0];
 /* { kicker, posts, rows: [[name, compliment]], line, fest }, or null. skip holds the posts that already have a card */
 export function rewind(s, any, skip) {
-  const P = s.posts.filter(p => p.img && !skip.has(p.id) && !tender(p.caption)), taken = new Set, all = [];
+  const P = s.posts.filter(p => (p.img || p.drawn) && !skip.has(p.id) && !tender(p.caption)), taken = new Set, all = [];
   for (const f of FEST) { const p = best(P.filter(p => !taken.has(p.id) && f.when.some(([a, b]) => day(p.d) >= a && day(p.d) <= b) && f.rx.test(p.caption))); if (p) { taken.add(p.id); all.push({ p, name: f.name, line: any('f' + f.name, f.say) }); } }
   const b = best(P.filter(p => !taken.has(p.id) && BIRTHDAY.test(p.caption))); if (b) all.push({ p: b, name: 'Your birthday', line: any('cake', CAKE) });
   const pack = (L, o) => ({ ...o, posts: L.map(q => q.p), rows: L.map(q => [q.name, q.line]) });

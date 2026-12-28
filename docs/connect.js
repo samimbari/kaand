@@ -1,7 +1,7 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { NAME } from './name.js?v=65';
-import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=65';
-import { when, toText, fromText, blend } from './lines.js?v=65';
+import { NAME } from './name.js?v=66';
+import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=66';
+import { when, toText, fromText, blend } from './lines.js?v=66';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
 const here = location.origin + location.pathname;
@@ -27,11 +27,11 @@ let asking = null; export function lastYear(ms = 1500) {
   asking ||= fetch(igServer + '/past', { headers: { 'x-past': ig.ticket, 'x-zone': String(-new Date().getTimezoneOffset()) } }).then(r => r.json()).then(o => { const now = box.get('ig'), last = o.last || null; if (box.era === era && now?.ticket === ig.ticket) box.set('ig', { ...now, last }); return last; }).catch(() => null).finally(() => { asking = null; });
   return Promise.race([asking, new Promise(r => setTimeout(r, ms, null))]);
 }
-/* a few personal lines from a small AI, for the facts the cards show: { caption, night, emoji, topic, pat, verdict }, any of them may be missing. Null when there are none. The caption itself is not sent, only its post's id: the helper has its own copy. The answer is kept with the wrap */
-export async function wittyLines(facts) {
-  const ig = box.get('ig'), said = c => String(c || '').replace(/#[\p{L}\p{N}_]+/gu, '').replace(/\s+/g, ' ').trim(); if (!ig?.ticket || !facts) return null; if (ig.jokes !== undefined) return ig.jokes; const era = box.era, { caption, ...F } = facts; if (caption) F.caption_of = ig.media.find(m => said(m.caption) === caption)?.id;
-  const go = n => fetch(igServer + '/jokes', { headers: { 'x-past': ig.ticket, 'x-facts': encodeURIComponent(JSON.stringify(F)) } }).then(r => r.ok ? r.json() : {}).then(o => o.wait && n ? new Promise(r => setTimeout(r, 4000)).then(() => go(n - 1)) : o); /* the helper may still be saving the wrap */
-  const o = await go(1).catch(() => ({})), now = box.get('ig'), jokes = o.lines && typeof o.lines === 'object' ? o.lines : null; if (box.era === era && now?.ticket === ig.ticket && jokes) box.set('ig', { ...now, jokes }); return jokes;
+/* the free AI: said() gives what to ask ({ sheet, jokes, award, title, topic }) and the sheet of photos. The answer is kept with the wrap, so opening it again asks nothing. Null when there is none */
+export async function askAI(said, jpeg) {
+  const ig = box.get('ig'); if (!ig?.ticket) return null; if (ig.ai) return ig.ai; const era = box.era, body = [ig.ticket, JSON.stringify(said), jpeg || ''].join('\n');
+  const go = n => fetch(igServer + '/ai', { method: 'POST', body }).then(r => r.ok ? r.json() : {}).then(o => o.wait && n ? new Promise(r => setTimeout(r, 3000)).then(() => go(n - 1)) : o); /* the helper may still be saving the wrap */
+  const o = await go(1).catch(() => ({})), now = box.get('ig'), ai = o.lines && typeof o.lines === 'object' ? o.lines : null; if (box.era === era && now?.ticket === ig.ticket && ai) box.set('ig', { ...now, ai }); return ai;
 }
 /* tells the helper that this friend opened their wrap, reached the end or tapped Share: count('open'), count('end'), count('share'). Only that and the username are kept, for the owner. Nobody waits for it, and a failure changes nothing */
 export function count(what) { const t = box.get('ig')?.ticket; if (t) fetch(igServer + '/did', { headers: { 'x-past': t, 'x-did': what + (kept(PASS).startsWith('x-test') ? ' test' : '') }, keepalive: true }).catch(() => { }); }

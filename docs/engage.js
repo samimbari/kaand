@@ -1,17 +1,21 @@
 // The numbers a creator is asked for: how much people react, what a usual reel gets, and when their posts do best. Only from public numbers, and only when they are strong enough to be proud of and rest on enough posts. A weak or thin one gives nothing, and then there is no card.
 // Hidden likes are left out, never counted as zero. Nothing here is a saved, shared or reached number, because Instagram doesn't give those.
-import { DAY } from './stats.js?v=65';
+import { DAY } from './stats.js?v=66';
 const mid = a => { const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; }, avg = a => a.reduce((x, y) => x + y, 0) / a.length;
 /* likes and comments of a usual 2026 post, the middle one, for every 100 followers of today, so one post that flew doesn't make a number nobody would believe, and it fits the "likes on a usual post" beside it. The middle is mostly lower than the average, so the least it takes to be shown is lower too. Posts that followers may never have seen are left out (s.odd, see stats.js) */
 export function rate(s) {
   const f = s.me.followers || 0, L = s.posts.filter(p => p.likes != null && !(s.odd && p.type === 'reel')); if (f < 100 || L.length < 5) return null;
   const pct = mid(L.map(p => p.likes + (p.comments || 0))) / f * 100; return pct < (f < 1e4 ? 2.2 : f < 1e5 ? 1.5 : .8) ? null : { pct, text: (pct < 9.95 ? Math.round(pct * 10) / 10 : Math.round(pct)).toLocaleString('en-IN') + '%', n: L.length, part: L.length < s.n };
 }
+/* is that good? Measured only against a real public benchmark, never a made-up one: instastatistics.com/instagram-engagement-rate-benchmarks, read on 28 December 2026, 236,416 posts. The same sum as rate(): likes and comments on a post, for every 100 followers.
+   [followers from, the middle account, where the best quarter begins, where the best tenth begins]. Below 1,000 followers there is no benchmark, so there is no card. Anything under the middle gives nothing either */
+export const BENCH = [[1e7, .71, 2.32, 5.27], [1e6, .98, 3.34, 8.48], [1e5, .71, 2.71, 9.38], [1e4, .76, 2.61, 8.67], [1e3, 1.61, 4.74, 12.4]];
+export function grade(s) { const f = s.me.followers || 0, b = BENCH.find(b => f >= b[0]), L = s.posts.filter(p => p.likes != null && !(s.odd && p.type === 'reel')); if (!b || L.length < 5) return null; const pct = mid(L.map(p => p.likes + (p.comments || 0))) / f * 100, k = pct >= b[3] ? 2 : pct >= b[2] ? 1 : pct >= b[1] ? 0 : -1; return k < 0 ? null : { pct, word: ['Good', 'Better', 'Best'][k], usual: b[1], text: (pct < 9.95 ? Math.round(pct * 10) / 10 : Math.round(pct)).toLocaleString('en-IN') + '%' }; }
 /* what one reel gets: the average, or the middle one when a single reel flew so far that the average would promise too much */
-export function reel(s) {
-  const R = s.posts.filter(p => p.type === 'reel' && p.views > 0), f = s.me.followers || 0; if (R.length < 5) return null;
-  const V = R.map(p => p.views), one = avg(V) > mid(V) * 1.6, of = one ? mid : avg, views = Math.round(of(V)), some = k => { const a = R.map(p => p[k]).filter(x => x != null); return a.length > 4 ? Math.round(of(a)) : null; };
-  return views < 300 || views < f * .25 && views < 5000 ? null : { views, likes: some('likes'), comments: some('comments'), n: R.length, middle: one };
+export function reel(s, few) { // few: the wrap shows it from three reels on, however small the number
+  const R = s.posts.filter(p => p.type === 'reel' && p.views > 0), f = s.me.followers || 0; if (R.length < (few ? 3 : 5)) return null;
+  const V = R.map(p => p.views), one = avg(V) > mid(V) * 1.6, of = one ? mid : avg, views = Math.round(of(V)), some = k => { const a = R.map(p => p[k]).filter(x => x != null); return a.length > (few ? 2 : 4) ? Math.round(of(a)) : null; };
+  return !few && (views < 300 || views < f * .25 && views < 5000) ? null : { views, likes: some('likes'), comments: some('comments'), n: R.length, middle: one };
 }
 /* the day and the three hours in which their posts did best, in Indian time wherever the phone is. Each post is compared with others of its own kind, so reels don't decide it alone. It takes many posts and a lead that isn't luck, or there is no card */
 const IST = 5.5 * 36e5;
@@ -29,6 +33,6 @@ export function besttime(s) {
 /* the reel that deserved more: fewer people saw it than their other reels, but of those who did, far more liked it or wrote something. Never with its small number of views, only with how much better it did */
 /* 3.4 times, but 203 times: nobody needs the tenths of a big one */
 export const tidy = x => x >= 10 ? Math.round(x) : Math.round(x * 10) / 10;
-export const slept = s => { const R = s.odd ? [] : s.posts.filter(p => p.type === 'reel' && p.views > 0 && p.likes != null), rate = p => (p.likes + p.comments) / p.views; if (R.length < 6) return null; const seen = mid(R.map(p => p.views)), usual = mid(R.map(rate)), L = R.filter(p => p !== s.best && p !== s.talked && p.views < seen && p.likes + p.comments > 4 && rate(p) >= usual * 1.25 && rate(p) < 1).sort((a, b) => rate(b) - rate(a)); if (!L.length) return null; const p = L.find(p => p.clip && rate(p) > rate(L[0]) * .8) || L[0]; /* one that Instagram gives us the video of, when it is nearly as good */ return { post: p, times: tidy(rate(p) / usual) }; };
+export const slept = (s, taken = new Set) => { const R = s.odd ? [] : s.posts.filter(p => p.type === 'reel' && p.views > 0 && p.likes != null), rate = p => (p.likes + p.comments) / p.views; if (R.length < 6) return null; const seen = mid(R.map(p => p.views)), usual = mid(R.map(rate)), L = R.filter(p => (taken.size ? !taken.has(p.id) : p !== s.best && p !== s.talked) && p.views < seen && p.likes + p.comments > 4 && rate(p) >= usual * 1.25 && rate(p) < 1).sort((a, b) => rate(b) - rate(a)); if (!L.length) return null; const p = L.find(p => p.clip && rate(p) > rate(L[0]) * .8) || L[0]; /* one that Instagram gives us the video of, when it is nearly as good */ return { post: p, times: tidy(rate(p) / usual) }; };
 /* how far the most talked about post is above a usual one */
 export const talk = s => { const C = s.posts.map(p => p.comments || 0), m = mid(C); return s.n > 4 && m >= 2 ? tidy(s.talked.comments / m) : 0; };

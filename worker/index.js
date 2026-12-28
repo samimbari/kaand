@@ -1,6 +1,6 @@
 // Kaand's helper, a small Cloudflare Worker. For now friends come by one private invite link: whoever has its key types a username and gets that wrap (see the invite row below). The login with a mailed code is still here, switched off: a friend logs in with Google. This checks that login with Google's own keys, and opens a wrap only when the Gmail, the Instagram username they type and the code they were mailed all match one friend on the owner's list. Then it returns that one person's public 2026 posts.
 // Posts come from Meta's Business Discovery through one connected account. It works for creator and business accounts, and gives posts and counts, never comments or messages.
-// There are five routes for a wrap: /wrap (a key or a Google login in, one person's public fields out), /past (a ticket from /wrap in, that friend's 2025 in six numbers out), /jokes (the same ticket in, a few lines about that friend out), /brands (the same ticket in, six known brands' public numbers out) and /img (pictures this helper handed out itself). Two more are for counting: /did (the same ticket, and open, end, share or the last card) and /seen (the owner's own key in, who has used it out). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
+// There are five routes for a wrap: /wrap (a key or a Google login in, one person's public fields out), /past (a ticket from /wrap in, that friend's 2025 in six numbers out), /ai (the same ticket, ids of posts and one small sheet of photos in, a few checked lines out), /brands (the same ticket in, six known brands' public numbers out) and /img (pictures this helper handed out itself). Two more are for counting: /did (the same ticket, and open, end, share or the last card) and /seen (the owner's own key in, who has used it out). Nothing here can post, comment, message, or be asked for another person, Meta path or field. The login it gets can't read mail.
 // Two for Instagram twins: /twin (the wrap's ticket, then look, yes or no) and /pool (the owner's own key, then friend:name, creator:name, big:name, out:name or back:name). See twins() below, and twin.js for how two people are compared.
 // Settings: SITE (e.g. https://name.github.io/kaand/), ALSO (the address friends get, https://kaand2026.pages.dev if left out), GOOGLE_CLIENT_ID, IG_ID (the connected Instagram account's number), DAILY (new lookups a day, 200 if left out).
 // CODE_CHECK: leave it out, and friends need their code. Only the exact word off turns the check off, and then only OWNER's Gmail gets in.
@@ -9,10 +9,10 @@
 // The owner's page: a row called owner, made by dev/invite.js owner, holds the fingerprint of its key and its last day. Only that key reads who has used Kaand. SEEN: the free D1 database for that. MINE: the owner's own username, whose visits don't count (samimbari if left out).
 // TWINS: how many new names a day may say yes to being matched (60 if left out).
 // Secrets: OWNER (the owner's Gmail, for those tests), IG_TOKEN (the connected account's access token) and, if wanted, APP_SECRET (then Meta refuses the token without it).
-// AI: Cloudflare's own free models, bound under that name, for the jokes. Left out, there are none, and the page's written lines stay. JOKES_DAILY caps what a day may use (8,000 of the free 10,000 neurons if left out). AI_MODEL picks another model. AI_FROM=openrouter asks OpenRouter instead, and then the secret OPENROUTER_KEY and AI_MODEL are needed.
+// AI: Cloudflare's own free models, bound under that name, for the two questions in ai.js. Left out, there are none, and the page's written lines stay. AI_DAILY lowers what a day may use (8,000 of the free 10,000 neurons, and never more). There is no paid model here.
 // ROOM: how much of Meta's hourly allowance to use (150 if left out).
 // KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then " spotify" for the few who also get the Spotify page, then " | " and the owner's line for them; dev/add-friend.js makes all of it), plus copies (key: w2:username, public posts only, gone after two days), locks, and use: the last hour's lookups, for pacing. No code is readable there, and no Gmail stands beside a username.
-import { jokes } from './jokes.js';
+import { lines } from './ai.js';
 import { CATS, SAY, cat, pick, spark, style } from './twin.js';
 const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, GUEST = 30, WRONG = 10, TESTS = 10, memory = new Map(), nope = new Map(), wrong = new Map(), book = { log: {}, who: {}, until: 0, used: 0 }, certs = { at: 0, keys: [] }, going = new Map();
 const same = (a, b) => { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !!b && !d; };
@@ -247,14 +247,18 @@ const sites = env => [env.SITE, ...String(env.ALSO || 'https://kaand2026.pages.d
 async function answer(req, env, ctx) {
   const later = p => { p = Promise.resolve(p).catch(() => { }); ctx?.waitUntil?.(p); }; // the store is written after the answer has gone
   const u = new URL(req.url), site = sites(env).find(x => x === req.headers.get('Origin')) || sites(env)[0], H = { ...SAFE, 'Access-Control-Allow-Origin': site, Vary: 'Origin' }, say = (o, status = 200) => Response.json(o, { status, headers: { ...H, 'Cache-Control': 'no-store' } });
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test, x-invite, x-past, x-zone, x-facts, x-did, x-owner', 'Access-Control-Max-Age': '86400' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test, x-invite, x-past, x-zone, x-did, x-owner', 'Access-Control-Max-Age': '86400' } });
   if (req.method === 'POST' && u.pathname === '/did' && req.headers.get('Origin') === site) { const size = +req.headers.get('Content-Length'), [t, did] = size > 0 && size < 400 ? (await req.text()).split('\n') : [], who = await holder(env, t); if (!who) return say({ error: 'no' }, 403); later(count(env, who, did)); return say({ ok: true }); } // the same as below, in a form that a closing page can still send
   if (req.method === 'POST' && ['/twin', '/pool'].includes(u.pathname) && req.headers.get('Origin') === site) { // the same form: the ticket or the owner's key, then what to do, then the browser's own key for a twin
     const size = +req.headers.get('Content-Length'), [t, what, key] = size > 0 && size < (u.pathname === '/pool' ? 2500 : 400) ? (await req.text()).split('\n') : [], ip = req.headers.get('CF-Connecting-IP') || '?', sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
     try { if (u.pathname === '/pool') { await unlock(env, 'owner', t || '', ip); return say(await pool(env, what)); } const who = await holder(env, t); return who ? say(await twins(env, who, what, key, ip, sign)) : say({ error: 'no' }, 403); } catch (e) { return say({ error: e.why || 'store', ...(e.at && { at: e.at }) }, { key: 401, name: 400, no: 400, personal: 404, locked: 429, slow: 429, full: 429, busy: 429 }[e.why] || 503); }
   }
+  if (req.method === 'POST' && u.pathname === '/ai' && req.headers.get('Origin') === site) { // the ticket, then what the page asks for, then the sheet of photos
+    const size = +req.headers.get('Content-Length'), [t, x, jpeg] = size > 0 && size < 24e4 ? (await req.text()).split('\n') : [], who = await holder(env, t); if (!who) return say({ error: 'no' }, 403); const w = await saved(env, who), k = 'ai ' + who; let said; try { said = JSON.parse(String(x).slice(0, 2000)); } catch { return say({ lines: null }); } if (!w) return say({ lines: null, wait: true });
+    if (!going.has(k)) going.set(k, lines(env, who, w, said, jpeg, later).catch(() => null).finally(() => going.delete(k))); return say({ lines: await going.get(k) });
+  }
   if (req.method !== 'GET') return say({ error: 'no' }, 405);
-  if (!['/wrap', '/past', '/jokes', '/brands', '/did', '/seen', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
+  if (!['/wrap', '/past', '/brands', '/did', '/seen', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
   if (req.headers.get('Origin') !== site) return say({ error: 'no' }, 403); // stops other websites. Scripts can fake this, but they still need a key or a friend's Google login
   if (u.pathname === '/wrap') {
     const ip = req.headers.get('CF-Connecting-IP') || '?';
@@ -264,11 +268,10 @@ async function answer(req, env, ctx) {
     } catch (e) { return say({ error: e.why || 'instagram', ...(e.at && { at: e.at }) }, { login: 401, key: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429, store: 503 }[e.why] || 502); }
   }
   if (u.pathname === '/seen') try { await unlock(env, 'owner', req.headers.get('x-owner') || '', req.headers.get('CF-Connecting-IP') || '?'); return say(await seen(env)); } catch (e) { return say({ error: e.why || 'store' }, { key: 401, locked: 429 }[e.why] || 503); }
-  if (['/past', '/jokes', '/brands', '/did'].includes(u.pathname)) {
+  if (['/past', '/brands', '/did'].includes(u.pathname)) {
     const who = await holder(env, req.headers.get('x-past')), z = Number(req.headers.get('x-zone') || 0), zone = Number.isInteger(z) && Math.abs(z) <= 840 ? z : 0; if (!who) return say({ error: 'no' }, 403);
     if (u.pathname === '/did') { later(count(env, who, req.headers.get('x-did'))); return say({ ok: true }); }
     if (u.pathname === '/brands') return say({ brands: Object.fromEntries(Object.entries(await env.WRAPS.get('brands', 'json').catch(() => null) || {}).filter(([k, b]) => Object.hasOwn(BRANDS, k) && b.best)) }); // only what is saved, so it never waits for Instagram
-    if (u.pathname === '/jokes') { const w = await saved(env, who), k = 'jokes ' + who; let said; try { said = JSON.parse(decodeURIComponent(String(req.headers.get('x-facts') || '').slice(0, 2000))); } catch { said = null; } if (!w) return say({ lines: null, wait: true }); if (!going.has(k)) going.set(k, jokes(env, who, w, said, later).catch(() => null).finally(() => going.delete(k))); return say({ lines: await going.get(k) }); }
     const k = 'past ' + who; if (!going.has(k)) going.set(k, past(env, who, zone, later).finally(() => going.delete(k))); return say({ last: await going.get(k) });
   }
   // pictures: only addresses signed above, or one of the posts in the wrap a ticket names. Only from Instagram's picture servers, only images

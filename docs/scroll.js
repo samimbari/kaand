@@ -1,14 +1,14 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=65';
-import { heaven } from './sky.js?v=65';
-import { grain } from './light.js?v=65';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=65';
-import { play } from './play.js?v=65';
-import { stage, wakeUp, warm } from './reel.js?v=65'; import { wall } from './wall.js?v=65';
-import { draw as object, turns } from './objects.js?v=65';
-import { feel, thumbs, quietWhen } from './feel.js?v=65';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=65';
+import { NAME } from './name.js?v=66';
+import { heaven } from './sky.js?v=66';
+import { grain } from './light.js?v=66';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=66';
+import { play } from './play.js?v=66';
+import { stage, wakeUp, warm } from './reel.js?v=66'; import { wall } from './wall.js?v=66';
+import { draw as object, turns } from './objects.js?v=66';
+import { feel, thumbs, quietWhen } from './feel.js?v=66';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=66';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 74; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -18,14 +18,16 @@ export const lift = (h, k) => Math.max(Math.min(0, h - 1920 * k), Math.min(Math.
 /* on a short, wide screen the card is a little narrower than the phone. What fills the whole card, like a full photo, is made as wide as the phone, so no edge shows at the sides */
 export const place = l => `${l.x < 1 && l.w > 1079 ? 'left:calc(50% - var(--wide,100%)/2);width:var(--wide,100%)' : `left:${l.x / 10.8}%;width:${l.w / 10.8}%`};top:${l.y / 19.2}%;height:${l.h / 19.2}%;transform-origin:${(l.cx - l.x) / l.w * 100}% ${(l.cy - l.y) / l.h * 100}%`;
 /* the light on the opening screen of each part */
-const TINTS = { hello: '#e0457b', numbers: '#f2543d', game: '#e0457b', memories: '#b52fa6', pat: '#ff8a35', verdict: '#7a4af0', twist: '#b52fa6' };
+const TINTS = { hello: '#e0457b', back: '#ff8a35', numbers: '#f2543d', game: '#e0457b', memories: '#b52fa6', pat: '#ff8a35', verdict: '#7a4af0', twist: '#b52fa6' };
 const shift = (l, dy, s = 1, r = 0) => `translate3d(0,${dy / l.h * 100}%,0) rotate(${r}rad) scale(${s})`;
 export function entrance(l) { const [dy, s, dur] = MOVES[l.kind] || MOVES.still, d = l.kind === 'slide' ? l.dur : dur; if (l.out) { const end = l.out + l.gone, at = t => (t - l.at) / (end - l.at); return [[{ opacity: 0, transform: shift(l, dy, s), easing: l.kind === 'intro' ? 'cubic-bezier(.2,.65,.25,1)' : 'ease-out' }, { opacity: 1, transform: shift(l, 0), offset: Math.min(1, at(l.at + d)) }, { opacity: 1, transform: shift(l, 0), offset: Math.min(1, Math.max(at(l.at + d), at(l.out))), easing: 'ease-in-out' }, { opacity: l.to || 0, transform: shift(l, 0) }], { duration: (end - l.at) * 1000, delay: l.at * 1000, fill: 'both' }]; } return [[{ opacity: 0, easing: 'ease-out', offset: 0 }, { transform: shift(l, dy, s), easing: EASE, offset: 0 }, { opacity: 1, offset: SHOWN }, { opacity: 1, transform: shift(l, 0), offset: 1 }], { duration: d * 1000, delay: l.at * 1000, fill: 'both' }]; }
 /* all the movements of a layer. A strip of posts has two, it runs past while it fades in and out, and so has a photo of the hush, which slowly settles */
 /* the objects that shoot out from behind the question: at full speed at once, a long landing, then they float and turn a little, and in the end they drift off. Theirs flies to its place */
 const flight = l => { const { dx, dy, turn, dur, to, mine } = l.fly, all = l.out + l.gone - l.at, k = t => Math.min(1, t / all), at = (x, y, s, r) => `translate3d(${x / l.w * 100}%,${y / l.h * 100}%,0) rotate(${r}rad) scale(${s})`, o = { duration: all * 1000, delay: l.at * 1000, fill: 'both' };
   return [[[{ transform: at(dx, dy, .1, -turn), easing: 'cubic-bezier(.12,.75,.3,1)' }, { transform: at(0, 0, 1, 0), offset: k(dur), easing: 'ease-in-out' }, { transform: at(dx * -.05, dy * -.05, 1.04, turn * .45), offset: k(l.out - l.at - (mine ? .45 : 0)), easing: mine ? 'cubic-bezier(.45,0,.2,1)' : 'ease-in' }, ...(mine ? [{ transform: at(...to, 0), offset: k(l.out - l.at + .05) }] : []), { transform: at(...to, mine ? 0 : turn) }], o], [[{ opacity: 0 }, { opacity: 1, offset: k(.12) }, { opacity: 1, offset: k(l.out - l.at) }, { opacity: 0 }], o]]; };
-export const moves = l => l.kind === 'burst' ? flight(l) : l.kind === 'mood' ? [[[{ transform: shift(l, 0, 1.14) }, { transform: shift(l, 0) }], { duration: (l.out + 1.2 - l.at) * 1000, delay: l.at * 1000, easing: 'ease-out', fill: 'both' }], [entrance(l)[0].map(({ transform, ...f }) => f), entrance(l)[1]]] : l.kind === 'strip' ? [[[{ transform: shift(l, l.far) }, { transform: shift(l, 0) }], { duration: l.dur * 1000, delay: l.at * 1000, easing: EASE, fill: 'both' }], [entrance(l)[0].map(({ transform, ...f }) => f), entrance(l)[1]]] : [entrance(l)];
+/* a photo of the pile: it drops, lies there, and then moves to its own place on the table */
+const lies = (l, [x, y, r, s = 1]) => `translate3d(${x / l.w * 100}%,${y / l.h * 100}%,0) rotate(${r}rad) scale(${s})`, falls = l => { const f = l.fall, all = Math.max(f.stay + f.go, f.drop + .1), at = to => lies(l, to), o = { duration: all * 1000, delay: l.at * 1000, fill: 'both' }; return [[[{ transform: at(f.from), easing: EASE }, { transform: at(f.at), offset: f.drop / all }, { transform: at(f.at), offset: Math.max(f.drop, f.stay) / all, easing: 'ease-in-out' }, { transform: at(f.last) }], o], [[{ opacity: 0 }, { opacity: 1, offset: .15 / all }, { opacity: 1 }], o]]; };
+export const moves = l => l.kind === 'fall' ? falls(l) : l.kind === 'burst' ? flight(l) : l.kind === 'mood' ? [[[{ transform: shift(l, 0, 1.14) }, { transform: shift(l, 0) }], { duration: (l.out + 1.2 - l.at) * 1000, delay: l.at * 1000, easing: 'ease-out', fill: 'both' }], [entrance(l)[0].map(({ transform, ...f }) => f), entrance(l)[1]]] : l.kind === 'strip' ? [[[{ transform: shift(l, l.far) }, { transform: shift(l, 0) }], { duration: l.dur * 1000, delay: l.at * 1000, easing: EASE, fill: 'both' }], [entrance(l)[0].map(({ transform, ...f }) => f), entrance(l)[1]]] : [entrance(l)];
 export const post = u => /^https:\/\/(www\.)?instagram\.com\/[\w./-]+$/.test(u || '') ? u : ''; // only a real Instagram address is ever opened
 export const NOTE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 9a4 4 0 010 6"/><path class="n" d="M3 3l18 18"/></svg>';
 export const UP = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M6.5 11H5.5v9.5h13V11h-1"/></svg>';
@@ -94,7 +96,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   /* once a photo stands, it comes closer, very slowly. A reel moves by itself */
   function breathe(x) { const l = x.L?.find(l => ['near', 'picked', 'bloom', 'grand', 'photo'].includes(l.kind) && l.h > 500); if (!l || x.stage || calm) return; x.slow = l.c.animate([{ transform: 'none' }, { transform: 'scale(1.03)' }], { delay: Math.max(0, x.from + (l.at + MOVES[l.kind][2]) * 1000 - performance.now()) || 0, duration: 7000, iterations: 2, direction: 'alternate', easing: 'ease-in-out' }); }
   function came(x) { x.came = true; ui(); breathe(x); if (x.stale) { x.stale = false; redo(x); } if (x.want) pat(x); }
-  const rest = (l, x) => { const hide = l.out || l.kind === 'thap' && !x.pat || l.kind === 'ask' && x.pat, s = l.c.style; s.opacity = hide ? l.to || 0 : 1; s.transform = l.kind === 'lid' && x.lid ? shift(l, -230, 1, -.3) : ''; }; // how a layer stands once it has come in
+  const rest = (l, x) => { const hide = l.out || l.kind === 'thap' && !x.pat || l.kind === 'ask' && x.pat, s = l.c.style; s.opacity = hide ? l.to || 0 : 1; s.transform = l.kind === 'lid' && x.lid ? shift(l, -230, 1, -.3) : l.kind === 'fall' ? lies(l, l.fall.last) : ''; }; // how a layer stands once it has come in
   function start(x) {
     if (x.on) return; whole(x); x.on = true; x.el.classList.remove('late'); const first = !x.seen && !calm; x.seen = true;
     if (!first) { x.wall?.rest(); x.L.forEach(l => rest(l, x)); x.came = true; x.stage?.rest(); return ui(); }
@@ -147,7 +149,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   art.news = p => { S.forEach(x => { if (x.L && x.card.uses(p)) { if (x.on && x.card.main && x.card.main !== p.id) return; if (x.on && art.has(x.card)) { if (x.came || !x.anims) redo(x); else x.stale = true; } else if (!x.on) drop(x); } else if (x.L && !x.on && x.card.dreams(p)) drop(x); }); later(); wake(); }; // a late picture still finds its place
   /* growth against last year can arrive while the friend is already scrolling. If they haven't got that far, its screens take their place without a jump */
   const number = () => { S.forEach((x, i) => { x.el.dataset.i = i; }); secs = [...el.querySelectorAll('section:not(.wait)')]; paintSkies(); later(); wake(); };
-  const swap = fresh => { const old = S.filter(x => x.card?.id.startsWith('grew')), at = old.length ? S.indexOf(old[0]) : S.findIndex(x => /^(b-)?pat$/.test(x.card?.id)); if (!alive || at < 0 || now > at - 2) return false; const next = S[at + old.length].el, add = fresh.map(card => ({ it: { kind: 'card', id: card.id }, card })); old.forEach(x => { drop(x); x.el.remove(); }); add.forEach(x => { next.insertAdjacentHTML('beforebegin', screen(x.card, 0)); x.el = next.previousElementSibling; }); S.splice(at, old.length, ...add); number(); return true; };
+  const swap = fresh => { const old = S.filter(x => x.card?.id.startsWith('grew')), at = old.length ? S.indexOf(old[0]) : (k => S.findIndex(x => k.includes(x.card?.id)))(['beat', 'flagreport'].some(id => S.some(x => x.card?.id === id)) ? ['beat', 'flagreport'] : ['b-pat', 'pat']); if (!alive || at < 0 || now > at - 2) return false; const next = S[at + old.length].el, add = fresh.map(card => ({ it: { kind: 'card', id: card.id }, card })); old.forEach(x => { drop(x); x.el.remove(); }); add.forEach(x => { next.insertAdjacentHTML('beforebegin', screen(x.card, 0)); x.el = next.previousElementSibling; }); S.splice(at, old.length, ...add); number(); return true; };
   /* the song dedicated to them, near the end, with only the wish after it: its player is fetched a few screens ahead, while nothing moves, and its screen joins the others only once the player is there. No player, or a friend who is faster: no screen. Going on from it keeps the song, going back up stops it, because the music from before returns there */
   /* the beat of the wrap is silent there, and never plays over the song. It comes back, soft, only once the player itself says that it is quiet: the song is over, or it was stopped because the friend went on. A player that never says anything keeps the beat away */
   let free = false, freed = 0, asked = false; function beat() { const k = song?.up ? S.indexOf(song) : 1e9, own = now === k || !!song?.opened; sound?.at(now, { own: own && !free, soft: own && now >= k, tune: tuneAt(now) }); }
