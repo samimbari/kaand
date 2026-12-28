@@ -1,6 +1,6 @@
 // A page that stays open, or that a phone brings back from its memory, would go on showing the Kaand of that day. So it looks which version the address has now, and loads itself again when that one is newer.
 // It only ever happens on a page where nothing is lost (idle() in app.js), and what was typed comes along. No answer, a slow one or an odd one changes nothing.
-import { within } from './ready.js?v=298';
+import { within } from './ready.js?v=299';
 export const MINE = +(new URL(import.meta.url).searchParams.get('v')) || 0, NOTE = 'kaand-next', TRIED = 'kaand-tried', AGAIN = 6e5;
 /* the version a page belongs to, or 0 when it can't be told */
 export const version = html => +(/src="app\.js\?v=(\d+)"/.exec(String(html || ''))?.[1] || 0);

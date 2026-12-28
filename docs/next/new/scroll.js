@@ -1,14 +1,14 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=298';
-import { heaven } from './sky.js?v=298';
-import { grain } from './light.js?v=298';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=298';
-import { play } from './play.js?v=298';
-import { stage, wakeUp, warm } from './reel.js?v=298'; import { wall } from './wall.js?v=298';
-import { draw as object, turns } from './objects.js?v=298';
-import { feel, thumbs, quietWhen } from './feel.js?v=298';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=298';
+import { NAME } from './name.js?v=299';
+import { heaven } from './sky.js?v=299';
+import { grain } from './light.js?v=299';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=299';
+import { play } from './play.js?v=299';
+import { stage, wakeUp, warm } from './reel.js?v=299'; import { wall } from './wall.js?v=299';
+import { draw as object, turns } from './objects.js?v=299';
+import { feel, thumbs, quietWhen } from './feel.js?v=299';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=299';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 74; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -72,7 +72,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
     if (x.wall?.more()) return false; const l = x.L.find(l => !l.c); if (!l) return true; const tt0 = performance.now(); try { paint(l, fine()); } catch { l.c ||= document.createElement('canvas'); l.ops = l.st = null; } /* one broken piece never stops the scroll */ l.c.style.cssText = place(l); x.body.append(l.c); window.PP?.push([Math.round((performance.now() - tt0) * 10) / 10, x.card.id + '/' + l.kind + ' ' + l.c.width + 'x' + l.c.height]); if (x.L.some(l => !l.c)) return false; if (!x.stage) for (const [p, X0, Y0, w, h] of spots(x.card)) { const u = post(p.link); if (!u) continue; const s = document.createElement('a'); s.className = 'shot'; s.href = u; s.target = '_blank'; s.rel = 'noopener'; s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.style.cssText = `left:${X0 / 10.8}%;top:${Y0 / 19.2}%;width:${w / 10.8}%;height:${h / 19.2}%`; x.body.append(s); } return true;
   }
   /* the reel of the next screen is fetched while this one is open */
-  let warming = 0; const near = () => { for (const i of [now, now + 1]) S[Math.max(0, i)]?.stage?.ready(); clearTimeout(warming); warming = setTimeout(() => { if (alive) warm(S.slice(Math.max(0, now), now + 14).map(x => x.card?.clip).filter(Boolean)); }, now < 0 ? 0 : 700); }, hush = () => { const m = sound.mute(), b = $('.mute'); b?.setAttribute('aria-pressed', m); b?.classList.toggle('off', m); el.classList.toggle('numb', m); };
+  let warming = 0; const near = () => { for (const i of [now, now + 1]) S[Math.max(0, i)]?.stage?.ready(); clearTimeout(warming); const soon = () => { if (!alive) return; const x = S[now]; if (x?.card && !x.came && !x.game && !shut) { warming = setTimeout(soon, 400); return; } /* the next reels load once this card has told its story, so nothing on it stutters */ warm(S.slice(Math.max(0, now), now + 14).map(x => x.card?.clip).filter(Boolean)); }; warming = setTimeout(soon, now < 0 || shut ? 0 : 900); }, hush = () => { const m = sound.mute(), b = $('.mute'); b?.setAttribute('aria-pressed', m); b?.classList.toggle('off', m); el.classList.toggle('numb', m); };
   const done = x => !!x.L && x.L.every(l => l.c), whole = x => { while (!step(x)); }, fitBody = x => { if (x.body) x.body.style.cssText = `--wide:${X / 1080 / K < 1.09 ? Math.max(1080 * K, X) : 1080 * K}px;width:${1080 * K}px;height:${1920 * K}px;top:${lift(Z, K)}px;left:${(X - 1080 * K) / 2}px`; };
   const soon = () => { const at = now < 0 ? first : now, L = [at, at + 1, at + 2, at + 3, at - 1].map(i => S[i]).filter(x => x?.card && !(x.L && x.L.every(l => l.c))); return L.find(x => x.L || art.has(x.card) && (art.moody?.(x.card) ?? true)) || null; };
   function work() { todo = 0; if (!alive) return; const t = performance.now(); if (t - moved < 120) { todo = requestAnimationFrame(work); return; } let x; const here = S[now], run = here?.on && !here.came; if (counts.size || run && t < here.from + 900) { x = soon(); if (x !== here && x !== S[now + 1]) x = null; if (!x) { clearTimeout(rested); rested = setTimeout(later, 150); return; } } /* while a card plays, only the very next one is made, a little at a time */ while ((x = soon()) && performance.now() - t < (run ? 2 : 6)) step(x); if (x) todo = requestAnimationFrame(work); }
