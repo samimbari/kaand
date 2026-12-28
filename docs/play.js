@@ -1,6 +1,6 @@
 // The screens a friend does something on: hold, swipe or scratch, and then the card comes. best.js says which cards have one, about one in every six.
 // Nothing here can hold anyone up: scrolling goes on past it, a tap works too, and after a while the answer comes by itself. With "reduce motion" on there are none, and the card just shows.
-import { cv } from './cards.js?v=59'; import { feel, grain } from './feel.js?v=59';
+import { cv } from './cards.js?v=60'; import { feel, grain } from './feel.js?v=60';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), EASE = 'cubic-bezier(.25,.7,.25,1)', IDLE = 9000;
 const HAND = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V11m0-.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 14.6a1.5 1.5 0 012.4-1.8L9 15.5V11"/></svg>';
 export const WAYS = { hold: 'Press and hold the circle', swipe: 'Swipe them away', scratch: 'Scratch it with your finger', light: 'Tap to open' };
@@ -45,7 +45,7 @@ const GAMES = {
     const up = () => { if (!P) return; cancelAnimationFrame(due); draw(); keep(); P = null; sound?.rub?.(0); look(); if (over || part < .7) return; over = true; p.style.opacity = 1; c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, easing: 'ease-in-out', fill: 'forwards' }); setTimeout(done, 1900); };
     mine(f); f.addEventListener('pointerdown', e => { if (over || P) return; still(); say('Keep scratching'); o1 = f.getBoundingClientRect(); try { f.setPointerCapture(e.pointerId); } catch { } P = [point(e)]; long = 0; last = [performance.now(), ...P[0]]; chip(...P[0], 3); due ||= requestAnimationFrame(draw); }); f.addEventListener('pointermove', rub); for (const e of ['pointerup', 'pointercancel']) f.addEventListener(e, up);
   },
-  /* a small, dark light that breathes. One tap, and it comes apart into sparks, and the sparks become the letters of the quote, line by line. The screen stays dark. The letters themselves are ordinary layers that come in at a set moment (l.at), so on a slow phone a few sparks are missing and never a word */
+  /* a small, dark light that breathes. One tap, and it comes apart into sparks, and the sparks become the letters of the note, line by line. The screen stays dark. The letters themselves are ordinary layers that come in at a set moment (l.at), so on a slow phone a few sparks are missing and never a word */
   light(stage, { el, done, words, clock }) {
     stage.innerHTML = '<button class="sun" aria-label="Open it"><i></i><i></i><b></b></button>'; const sun = stage.firstChild; let gone = false, aims = null; const aim = () => aims ||= letters(words(), el), early = setTimeout(aim, 900);
     const go = () => { if (gone) return; gone = true; clearTimeout(early); feel('tap'); const A = aim(), a = sun.querySelector('b').getBoundingClientRect(), p = el.getBoundingClientRect(), R = a.width / 2; el.classList.add('lit'); done('stay'); if (!A.length) return void setTimeout(() => el.remove(), 900);

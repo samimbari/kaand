@@ -1,16 +1,16 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=59';
-import { NAME } from './name.js?v=59';
-import { SONG } from './songs.js?v=59';
-import { beside } from './brand.js?v=59';
-import { become } from './become.js?v=59';
-import { flags, status, twist } from './flags.js?v=59';
-import { rewind } from './festive.js?v=59';
-import { shares, records } from './share.js?v=59';
-import { wish } from './quotes.js?v=59';
-import { rate, reel, besttime, talk, slept, tidy } from './engage.js?v=59';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=59';
+import { best25 } from './best.js?v=60';
+import { NAME } from './name.js?v=60';
+import { SONG } from './songs.js?v=60';
+import { beside } from './brand.js?v=60';
+import { become } from './become.js?v=60';
+import { flags, status, twist } from './flags.js?v=60';
+import { rewind } from './festive.js?v=60';
+import { shares, records } from './share.js?v=60';
+import { wish } from './quotes.js?v=60';
+import { rate, reel, besttime, talk, slept, tidy } from './engage.js?v=60';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=60';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -225,7 +225,7 @@ function insta(D, me, any) {
     built.push(...grew(D)); const tw = twist(s); if (tw) put('twist', 'twist', { kicker: 'The plot twist of your year', theme: 'pink', label: 'Plot twist', hush: 2.4, ...tw, post: tw.post && use(tw.post) });
     // what their posts and their answers say about them, always more green than red, and then one flag that everybody gets
     const F = flags(s, any); if (fun.some(c => c.id === 'late')) F.red = F.red.filter(f => f.id !== 'late'); if (F.green.length > 1) put('flagreport', 'flags', { intro: 'Your red and green flags, from how you post', kicker: 'Your red and green flags', live: true, theme: 'mint', label: 'Flag report', rows: () => { const A = Object.values(D.flags || {}).filter(Boolean), mine = ok => A.filter(a => a.green === ok).slice(0, 1).map(a => ({ head: a.head, why: 'Your own answer. We only wrote it down.' })), G = [...mine(true), ...F.green].slice(0, 3), Rd = [...mine(false), ...F.red].slice(0, Math.min(2, G.length - 1)); return [...Rd.map(f => [false, f.head, f.why]), ...G.map(f => [true, f.head, f.why])]; }, line: '' });
-    const [hero, line] = n === 1 ? ['One post, out of a whole year.', 'You don’t owe anyone the rest. What you shared was enough.'] : n < 7 ? [`${n} moments, out of a whole year.`, 'You don’t owe anyone the rest. What you shared was enough.'] : s.streak > 4 ? [`${s.streak} days in a row.`, 'You did one thing every day for that long. You can do it again, with anything you like.'] : s.months === 12 ? ['Twelve months. You were here in every one.', 'Nobody made you. Remember that when something feels too big to start.'] : s.months > 8 ? [`You were here in ${s.months} months out of 12.`, 'You kept at it without anyone asking. That works for bigger things too.'] : s.openDay > 100 ? [`You started on ${date(first.d)}.`, 'And you still have a year to look back on. Late is allowed.'] : [s.odd ? 'Again and again, you pressed post.' : `${n} times, you pressed post.`, 'Every one of them could have stayed in your drafts.'];
+    const [hero, line] = n === 1 ? ['One post, out of a whole year.', 'What you shared was enough. So are you.'] : n < 7 ? [`${n} moments, out of a whole year.`, 'What you shared was enough. So are you.'] : s.streak > 4 ? [`${s.streak} days in a row.`, 'Day after day, you came back to something you love.'] : s.months === 12 ? ['Twelve months. You were here in every one.', 'Nobody asked you to. You just kept showing up.'] : s.months > 8 ? [`You were here in ${s.months} months out of 12.`, 'Nobody asked you to keep going. You did it anyway.'] : s.openDay > 100 ? [`You started on ${date(first.d)}.`, 'And look at the year you made out of it.'] : [s.odd ? 'Again and again, you pressed post.' : `${n} times, you pressed post.`, 'Every one of them could have stayed in your drafts.'];
     put('warm', 'warm', { kicker: F.green.length > 1 ? 'One last green flag, whatever the others said' : 'A green flag, just for you', hero, line, theme: 'dawn', label: 'The last green flag' });
     put('pat', 'pat', { hero: `You did good this year${me ? ', ' + me : ''}.`, line: s.odd ? `You turned up on ${s.daysOn} days. Not one post wrote itself.` : s.reels > 4 ? `${s.reels} reels, and not one of them edited itself.` : n < 7 ? `${n === 1 ? 'One post' : n + ' posts'}, made by you and nobody else.` : s.daysOn > 19 ? `You turned up on ${s.daysOn} days. Not one post wrote itself.` : `${n} posts, and not one of them wrote itself.`, theme: 'summer', label: 'A pat on the back' }); }
 
