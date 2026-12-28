@@ -1,6 +1,6 @@
 // The best 25: what a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file picks the strongest ones, puts them in an order that never lets two of a kind follow each other, and cuts the words down: one big line, and at most one short thing under it.
 // Want a card back? Put its id in KEEP. Want all of them back? Turn SHORT off.
-import { talk } from './engage.js?v=286';
+import { talk } from './engage.js?v=287';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* what is always in when the numbers are there, and what steps in when one of those is missing, the best first */
 export const KEEP = ['hello', 'became1', 'best', 'status', 'audience', 'views', 'talked', 'reel', 'rewind', 'reply', 'besttime', 'brand', 'grew1', 'slept', 'twist', 'flagreport', 'pat', 'verdict', 'from'];
@@ -23,7 +23,7 @@ const OPENS = {
   verdict: s => [s.n < 12 || s.more || s.odd ? 'A whole year of you.' : `${nice(s.n)} posts later,`, 'Now we know who you are.']
 };
 /* what the flag game says before its first question. It goes only where there are two questions or more */
-const GAME = ['While we go through your year, let’s play a game.', 'Green flag or red flag?', 'Answer honestly. We’ve seen your posts.'];
+const GAME = ['While we go through your year, let’s play a game.', 'Green flag or red flag?', 'Answer honestly.\nWe’ve seen your posts.'];
 /* something to do on a few cards, never two close together: what is done, and the first of these cards that is there gets it (play.js). under is what the foil hides */
 const PLAY = [['hold', ['audience', 'reel', 'numbers', 'hearts']], ['swipe', ['rewind']], ['scratch', ['twist', 'besttime', 'comeback', 'numbers']]], APART = 3;
 export const games = out => { const at = []; for (const [how, ids] of PLAY) { const i = ids.map(id => out.findIndex(c => c.id === id)).find(i => i > 2 && at.every(k => Math.abs(k - i) >= APART) && (how !== 'swipe' || out[i].posts.length > 1)); if (i == null || at.length > 1 && out.length < 12) continue; at.push(i); const c = out[i]; c.play = how; if (how === 'scratch') c.under = [c.hero, c.when].filter(Boolean).join(' '); } return at; };
@@ -70,5 +70,5 @@ export function best25(C, D, any, kind) {
   const before = (i, id, opens, says, part = id) => out.splice(i, 0, { id: 'b-' + id, kind: 'before', part, tease: true, opens, says, hero: says[0], line: says.slice(1).join(' '), theme: out[i].theme, sky0: 'quiet' }), begun = new Set();
   for (const [ids, says] of PARTS) { const has = c => ids.includes(key(c)), i = out.findIndex(has); if (i > 1 && out.filter(has).length > 2) { before(i, out[i].id, ids === MEMORIES ? 2 : 1, says, ids === MEMORIES ? 'memories' : 'numbers'); begun.add(ids); } }
   for (const id in OPENS) { const i = out.findIndex(c => c.id === id); if (i > 1 && !out[i].play && !(id === 'twist' && begun.has(MEMORIES))) before(i, id, 2, OPENS[id](s)); }
-  tuned(out); C.splice(0, C.length, ...out, ...C.filter(c => c.extra)); if (s.n > 2 && out.some(c => c.id === 'flagreport')) C.push({ id: 'game', kind: 'before', part: 'game', tease: true, extra: true, opens: 1, says: GAME, hero: GAME[0], line: GAME.slice(1).join(' '), theme: 'mint', sky0: 'quiet', flags: 1 }); return C; // it stands aside until factual() in stats.js knows where the first flag question goes
+  tuned(out); C.splice(0, C.length, ...out, ...C.filter(c => c.extra)); if (s.n > 2 && out.some(c => c.id === 'flagreport')) C.push({ id: 'game', kind: 'before', part: 'game', tease: true, extra: true, opens: 1, says: GAME, hero: GAME[0], line: GAME.slice(1).join(' ').replace('\n', ' '), theme: 'mint', sky0: 'quiet', flags: 1 }); return C; // it stands aside until factual() in stats.js knows where the first flag question goes
 }
