@@ -40,6 +40,7 @@ export function star(D, any) {
 /* the photos looked at, a few at a time: the ones on top first */
 export const look = (b, most = 26) => { const L = b.posts.slice(0, most), i = b.posts.find(p => p.id === b.stat.id); return i && !L.includes(i) ? [i, ...L] : L; };
 /* m is what the worker measured: { w, h, faces: [{ x, y, s, q }], sharp, light, hash }. This says what the photo is good for, or null */
+const W = 1080, H = 1920, NONE = [.5, .4, 0];
 const near = (a, b) => a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
 export function weigh(p, m) {
   if (!m || Math.min(m.w, m.h) < 480 || m.w > m.h * 1.12 || m.sharp < 3 || m.light < 28 || m.light > 235) return null; const F = m.faces.filter(f => f.q >= 9), sure = F.filter(f => f.q >= 14 && f.q >= F[0].q * .16), one = sure[0]; let face = null, group = false;
@@ -48,7 +49,6 @@ export function weigh(p, m) {
 }
 /* the same moment twice is one photo */
 export const apart = L => { const out = []; for (const a of [...L].sort((a, b) => b.score - a.score)) if (!out.some(b => a.hash && b.hash && near(a.hash, b.hash) < 7)) out.push(a); return out; };
-const W = 1080, H = 1920, NONE = [.5, .4, 0];
 /* finds a place for one photo in one shot: how close, and where on the screen the face stands, so that nothing is cut and no word lies over it. big is how tall the face should be, half of it, in pixels. The camera moves a little all the time. null when there is no such place */
 export function fit(x, s, p, big, sharpest = 2.3) {
   const cover = Math.max(W / p.pic.width, H / p.pic.height), most = Math.max(1.03, sharpest / cover), drift = s.beats >= 4 ? .09 : .03, photo = { pic: p.pic, face: p.face || NONE, id: p.id };
@@ -59,7 +59,7 @@ export function fit(x, s, p, big, sharpest = 2.3) {
 }
 /* the whole plan. x measures the words. words may be missing: then the parts that wait for the answers are left open (late: true), and all others come out the same as they will with them */
 export function cut(x, b, photos, words = null) {
-  const P = apart(photos.filter(Boolean)); if (P.length < FEW) return null; const faces = P.filter(p => p.face), used = new Map, own = P.find(p => p.id === b.stat.id) || photos.find(p => p?.id === b.stat.id), top = P[0], size = t => t.length < 23 ? 132 : t.length < 32 ? 112 : 92, year = () => ({ rows: [['name', '2026', -9, 250]], y: 1500, dark: .4 }), name = (z, a, c) => [['name', b.name, a, z], ...(b.at ? [['at', b.at, c, z < 200 ? 44 : 50]] : [])];
+  const P = apart(photos.filter(Boolean)); if (P.length < FEW) return null; const faces = P.filter(p => p.face), used = new Map, own = P.find(p => p.id === b.stat.id) || photos.find(p => p?.id === b.stat.id), top = P[0], size = t => { for (const z of [132, 118, 106, 94]) { x.font = `800 ${z}px Syne,"Syne Ext",system-ui,sans-serif`; let n = 1, row = ''; for (const w of t.split(' ')) { const r = row ? row + ' ' + w : w; if (row && x.measureText(r).width > W - 144) { n++; row = w; } else row = r; } if (n < 4) return z; } return 84; }, year = () => ({ rows: [['name', '2026', -9, 250]], y: 1500, dark: .4 }), name = (z, a, c) => [['name', b.name, a, z], ...(b.at ? [['at', b.at, c, z < 200 ? 44 : 50]] : [])];
   /* takes the best photo that fits: not one of its neighbours, and rather one that wasn't seen yet */
   const pick = (s, big, { not = [], want = () => 0, from = P, close = 2.3 } = {}) => { const L = from.map(p => ({ p, v: p.score + want(p) - (used.get(p.id) || 0) * .7 - (not.includes(p.id) ? 5 : 0) - (p === own ? .6 : 0) })).sort((a, c) => c.v - a.v); for (const { p } of L) { const t = fit(x, s, p, big, close); if (t) { used.set(p.id, (used.get(p.id) || 0) + 1); return t; } } return null; };
   const tall = p => p.face ? p.face[2] * p.pic.height * Math.max(W / p.pic.width, H / p.pic.height) : 90, wide = p => p.face ? -tall(p) / 700 : -.1, tight = p => p.face ? Math.min(.3, tall(p) / 700) : -.6, id = s => s?.photo.id;

@@ -12,3 +12,5 @@ export const SNAPCHAT_CLIENT_ID = '';  // developers.snap.com, the public OAuth 
 export const SHORT = true;
 /* five questions between the cards, about the friend (you.js). Their answers pick the song and the note at the end. false brings back the longer quiz about their numbers */
 export const ABOUT = true;
+/* their year as a story video, made on their own phone while they watch (making.js). false: the last screen has only the card */
+export const VIDEO = true;
