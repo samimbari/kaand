@@ -265,3 +265,10 @@ test('the flag questions: seven themes, one from each, at most one from their ow
   const D = who(YEARS.lots), sides = new Set, heard = new Set; for (let i = 0; i < 210; i++) { const pick = (_, a) => a[i % a.length], G = [0, 1, 2].map(r => games(D.s, pick, r)); for (const g of G) { assert.equal(g.length, 3); const own = g.filter(x => !theme.has(x.key)), T = g.filter(x => theme.has(x.key)).map(x => theme.get(x.key)); assert.ok(own.length < 2); assert.equal(new Set(T).size, T.length); const first = g.map(x => x.out[0].green); assert.ok(first.includes(true) && first.includes(false)); first.forEach(x => sides.add(x)); g.forEach(x => heard.add(x.key)); } for (let r = 1; r < 3; r++) assert.ok(!G[r].some(x => G[r - 1].some(y => y.key === x.key)), 'another round, other questions'); }
   assert.equal(heard.size, All.length + 2, 'every question has its turn');
 });
+test('the hook: after hello comes the most loved post, then who they became, with at most one question on the way, and a change of beat is never close to the next one', async () => {
+  const { sprinkle } = await import('../docs/you.js'), { games } = await import('../docs/flags.js'); let n = 0;
+  for (const [k, m] of Object.entries(YEARS)) { const D = who(m, { followers: 900 }); D.short = D.about = true; const C = film(D), F = sprinkle(factual(D, C.map(c => c.id), Math.random, games(D.s, (_, a) => a[0]))), ids = F.map(x => x.id || x.kind), b = ids.indexOf('best'), w = ids.indexOf('became1'); assert.equal(ids[0], 'hello');
+    if (b > 0) { n++; assert.ok(b < 3, `${k}: ${ids}`); if (w > 0) assert.equal(w, b + 1, `${k}: ${ids}`); }
+    const T = C.filter(c => !c.opens).map(c => c.tune || 'main'), runs = T.reduce((L, t) => { if (L.at(-1)?.[0] === t) L.at(-1)[1]++; else L.push([t, 1]); return L; }, []); assert.ok(runs.length < 5, `${k}: ${runs}`); runs.forEach(([t, l], i) => { if (i && t === 'memories') assert.ok(l > (runs[i - 1][0] === 'festival' ? 2 : 1), `${k}: ${runs}`); }); assert.ok(C.filter(c => c.opens === 2).length < 3, k); }
+  assert.ok(n > 3);
+});
