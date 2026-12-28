@@ -1,7 +1,7 @@
 // The song dedicated to a friend at the end, picked for their own year: what they posted about (become.js), or else how their year went. The first half of the reason is always a real fact, the second says why this kind of song.
 // To add a song: id is what stands after /track/ in its Spotify link. All of them well known, and none of them sad, because it's a gift.
-import { become } from './become.js?v=61';
-import { growth } from './stats.js?v=61';
+import { become } from './become.js?v=62';
+import { growth } from './stats.js?v=62';
 const S = (id, name, by) => ({ id, name, by }), LOVE = S('6k3XXCE1ZzwevQlxf8dNaw', 'Love You Zindagi', 'Amit Trivedi and Jasleen Royal'), DIL = S('2r1CHpKRDdzHGJScn5UqjX', 'Dil Chahta Hai', 'Shankar Mahadevan'), DOORON = S('0q5e5KtUOhYQujmhLP0pKd', 'Dooron Dooron', 'Paresh Pahuja'), IKTARA = S('0RJ7HhnQxJEOpGC5Htmez4', 'Iktara', 'Amit Trivedi and Kavita Seth'), SAFAR = S('6w458kA8WOAIZr1ublxnK9', 'Safarnama', 'Lucky Ali'), ZINDA = S('7vZz8oJ5qAqB9MghufRK5k', 'Zinda', 'Siddharth Mahadevan'), FATEH = S('7gZwhDmzciskHbZemjf931', 'Kar Har Maidaan Fateh', 'Sukhwinder Singh and Shreya Ghoshal'), MATAR = S('5GeBgck1MU2tlIkMpsn8uT', 'Matargashti', 'Mohit Chauhan');
 export const GIFTS = {
   sweet: ['So we picked a sweet one.', S('4J9n7thOdqi8gxRGNyQoVC', 'Gal Mitthi Mitthi', 'Tochi Raina'), S('6iFm1CcTrJe7SbZqXMXuDk', 'Meethi Boliyaan', 'Amit Trivedi and Mili Nair'), S('1ZQFkNNTzooW4lThiC8pg2', 'Chashni', 'Abhijeet Srivastava')],
@@ -39,6 +39,6 @@ export const TOLD = {
 const NEAR = { road: 'road', light: 'road', pals: 'road', good: 'road', style: 'dance', move: 'dance', sing: 'dance', home: 'dance', sweet: 'close', slow: 'close', night: 'close', calm: 'close', push: 'dream', back: 'dream', up: 'dream' };
 /* the song, the true reason for it, and in more the others of its kind, in case the player can't play it */
 export function gift(D) {
-  const { where, film } = D.you || {}, [k, fact] = mood(D.s, D.last), n = [...D.handle].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7), told = TOLD[where], [tail, ...own] = GIFTS[k], L = told ? told[film || 'desi'] : film === 'english' ? TOLD[NEAR[k]].english : own, i = n % L.length;
-  return { ...L[i], more: [...L.slice(i + 1), ...L.slice(0, i)], why: told ? told.why : `${fact} ${L === own ? tail : 'So we picked one that sounds like you.'}`, to: D.name === 'You' ? '' : D.name.split(' ')[0] };
+  const { where, film, said } = D.you || {}, [k, fact] = mood(D.s, D.last), n = [...D.handle].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7), told = TOLD[where], [tail, ...own] = GIFTS[k], L = told ? told[film || 'desi'] : film === 'english' ? TOLD[NEAR[k]].english : own, i = n % L.length;
+  return { ...L[i], more: [...L.slice(i + 1), ...L.slice(0, i)], why: told ? said?.where ? told.why.replace(/^.*?\. /, () => said.where + ' ') : told.why : `${fact} ${L === own ? tail : 'So we picked one that sounds like you.'}`, to: D.name === 'You' ? '' : D.name.split(' ')[0] };
 }

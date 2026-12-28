@@ -1,6 +1,6 @@
 // The songs behind Kaand, named in songs.js: one for nearly everything, and two more that take over for a stretch. Phones allow no sound before a touch, so it starts with the first touch on the first page, quietly, runs on without a break while the wrap gets ready, and lifts when the wrap opens.
 // It is fetched and unpacked as soon as the page is there, loops without a gap, goes quiet for the song dedicated to the friend, comes back softly when that one is over, and stops when the wrap is closed or the page is out of sight. Whoever mutes it finds it muted next time.
-import { TRACK, BEATS } from './songs.js?v=61';
+import { TRACK, BEATS } from './songs.js?v=62';
 const KEY = 'kaand-mute', LOUD = .5, SOFT = .28; // SOFT on the pages before the wrap, once the song's own quiet beginning is over
 /* every song: its file and sound once they are here, and spot, the second it left off. cur plays, want is the one this part of the wrap asks for */
 const T = { main: { t: TRACK, spot: 0 } }; for (const k in BEATS) T[k] = { t: BEATS[k], spot: 0 };

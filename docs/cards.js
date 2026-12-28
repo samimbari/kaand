@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=61';
-import { CREDIT } from './name.js?v=61';
-import { TRACK } from './songs.js?v=61';
-import { OBJECT, MADE, solid } from './objects.js?v=61';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=61';
-import { story, spread, pictured } from './story.js?v=61';
+import { MON, tender, said } from './stats.js?v=62';
+import { CREDIT } from './name.js?v=62';
+import { TRACK } from './songs.js?v=62';
+import { OBJECT, MADE, solid } from './objects.js?v=62';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=62';
+import { story, spread, pictured } from './story.js?v=62';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -208,7 +208,7 @@ const DRAW = {
 /* the very first card: her name on her own photos */
   front(x, c, T) { const o = { lh: 1.06, max: 3 }, s = { w: 860, max: 2, lh: 1.3 }, h = tall(x, c.hero, B, 150, o), l = tall(x, c.line, M, 56, s), y = 1540 - h - 34 - l; put(x, c.hero, y, B, 150, '#fff8f2', { ...o, o: { own: .5 } }); put(x, c.line, y + h + 34, M, 56, '#fff8f2', { ...s, alpha: .86, o: { own: 1.4 } }); },
 /* one line at a time, on the dark below their photos (wall.js). The one before is gone when the next one comes, so only one thing is ever read */
-  before(x, c, T) { const o = { lh: 1.1, max: 3 }, last = c.says.length - 1, S = x.flat ? [c.says.join(' ')] : c.says; S.forEach((t, i) => { const own = .5 + i * 1.3; put(x, t, 1540 - tall(x, t, B, 124, o), B, 124, '#fff8f2', { ...o, o: { own, ...(i < last && !x.flat && { end: own + 1, gone: .45 }) } }); }); },
+  before(x, c, T) { const o = { lh: 1.1, max: 3 }, z = c.flags ? 112 : 124, last = c.says.length - 1, S = x.flat ? [c.says.join(' ')] : c.says, at = c.flags ? [.5, 2, 3.1] : S.map((_, i) => .5 + i * 1.3); if (c.flags && !x.flat) for (const [X, side] of [[330, -1], [750, 1]]) { x.step('burst', X, 830, { own: at[1] + .1, end: 600, gone: 1, to: 1, fly: { dx: side * 900, dy: 120, turn: side * .5, dur: 1.5, to: [0, 0, 1] } }); flag(x, X - 134, 830 - 160, 320, side < 0); } /* the two flags, one from each side, and there they stay */ S.forEach((t, i) => { const own = at[i], R = t.split('\n'); let y = 1540 - R.reduce((h, r) => h + tall(x, r, B, z, o), 0); for (const r of R) y = put(x, r, y, B, z, '#fff8f2', { ...o, o: { own, ...(i < last && !x.flat && { end: at[i + 1] - .3, gone: .45 }) } }); }); },
   tease(x, c, T) { const h = tall(x, c.hero, B, 138, { lh: 1.04, max: 4 }), y = put(x, c.hero, 900 - h / 2, B, 138, T[1], { lh: 1.04, max: 4 }); x.hush(); put(x, c.line, y + 40, M, 54, T[1], { w: 820, lh: 1.28, alpha: .8 }); },
   /* from the end of the year back to the first month, one month for each beat, each with a photo from it */
   back(x, c, T, art) { const y = 760, S = c.months; if (!x.flat) S.forEach(([m], i) => { const at = (i - S.length) * SWAP; x.step('flip', 540, y + 90, { own: at, end: at + SWAP - .12, gone: .16 }); x.hold(() => put(x, m, y, B, 170, T[1], { max: 1, alpha: .9 })); }); x.hush(); const b = put(x, c.hero, y, B, 170, T[1], { max: 2, lh: 1.02, kind: 'slam' }); put(x, c.line, b + 36, M, 54, T[1], { w: 820, lh: 1.28, alpha: .85 }); },

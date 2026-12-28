@@ -255,14 +255,16 @@ export function flow(D, ids, r = Math.random) {
   return out;
 }
 /* the whole story for someone with Instagram: the cards, with a few questions about real facts in between, each right before its answer and never two close together */
-const SHORT = ['best', 'views', 'hearts', 'reply', 'numbers', 'late', 'open', 'emoji', 'clock'], GAMES = ['reel', 'brand', 'grew1', 'twist', 'besttime', 'rewind', 'numbers', 'pat', 'hearts', 'thennow', 'late'];
+const SHORT = ['best', 'views', 'hearts', 'reply', 'numbers', 'late', 'open', 'emoji', 'clock'];
 const FIRST = ['best', 'reply', 'numbers', 'year', 'emoji', 'clock', 'late', 'missing', 'music', 'open', 'swiggy', 'long', 'fans'];
 export function factual(D, ids, r = Math.random, games = []) {
   const F = flow(D, ids, r).filter(x => x.kind === 'card' || x.kind === 'guess' && (!D.short || SHORT.includes(x.at))), n = D.s.n, most = n === 1 || D.about ? 1 : n < 7 ? 2 : D.short ? 3 : 4, by = D.short ? SHORT : FIRST, far = D.short ? 1 : 2, at = [], pos = q => ids.indexOf(q.at), dark = p => /^b-/.test(ids[p - 1]); // nothing comes between a dark screen and what it opens
   F.filter(x => x.kind === 'guess').sort((a, b) => by.indexOf(a.at) - by.indexOf(b.at)).forEach(q => { if (at.length < most && !dark(pos(q)) && at.every(k => Math.abs(pos(k) - pos(q)) > 2)) at.push(q); });
   // and the flag games, away from the other questions and from each other, all of them before the flag report
-  const play = [...games].slice(0, D.about ? 1 : D.short ? 2 : 9), end = ids.indexOf('flagreport'), spots = []; if (end > 0) for (const id of D.short ? GAMES : ['status', 'pivot', 'wall', 'work', 'reply', 'became1', 'box', 'monsoon', 'talked', 'thennow', 'tags', 'open', 'winter', 'finale', 'summer', 'year', 'best', 'hearts', 'numbers']) { const p = ids.indexOf(id); if (play.length > spots.length && p > 1 && p < end - 1 && !dark(p) && [...at.map(pos), ...spots].every(k => Math.abs(k - p) > far)) spots.push(p); }
-  spots.sort((a, b) => a - b); return F.filter(x => x.kind === 'card' || at.includes(x)).flatMap(x => { const k = x.kind === 'card' ? spots.indexOf(ids.indexOf(x.id)) : -1; return k < 0 ? [x] : [play[k], x]; });
+  const play = [...games].slice(0, D.short ? 3 : 9), end = ids.indexOf('flagreport'), spots = []; if (end > 0 && !D.short) for (const id of ['status', 'pivot', 'wall', 'work', 'reply', 'became1', 'box', 'monsoon', 'talked', 'thennow', 'tags', 'open', 'winter', 'finale', 'summer', 'year', 'best', 'hearts', 'numbers']) { const p = ids.indexOf(id); if (play.length > spots.length && p > 1 && p < end - 1 && !dark(p) && [...at.map(pos), ...spots].every(k => Math.abs(k - p) > far)) spots.push(p); }
+  // in the short wrap the game runs along with the year: its questions stand evenly between the numbers and the report, and leave room for the others
+  if (D.short) { spots.length = 0; const free = ids.map((_, p) => p).filter(p => p > 2 && p < end && !dark(p) && at.every(q => Math.abs(pos(q) - p) > 1)), n = Math.min(play.length, free.length > 4 ? 3 : free.length > 2 ? 2 : 1), lo = free.find(p => p >= end * .36) ?? free[0], hi = free.at(-1); for (let k = 0; k < n && free.length; k++) { const to = n < 2 ? lo : lo + k * (hi - lo) / (n - 1), p = free.filter(p => !spots.length || p - spots.at(-1) > 1).sort((a, b) => Math.abs(a - to) - Math.abs(b - to) || a - b)[0]; if (p != null) spots.push(p); } }
+  spots.sort((a, b) => a - b); return F.filter(x => x.kind === 'card' || at.includes(x)).flatMap(x => { const k = x.kind === 'card' ? spots.indexOf(ids.indexOf(x.id)) : -1; return k < 0 ? [x] : [...(k || !D.short || spots.length < 2 ? [] : [{ kind: 'card', id: 'game' }]), play[k], x]; }); // before the first one, a screen that says what the game is
 }
 // verdicts for people who only tapped: the strongest answer wins
 const TAPPED = [ // score, the title, and the answer that won it
