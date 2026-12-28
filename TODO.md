@@ -26,3 +26,13 @@ What Kaand doesn't do yet, as of 27 December 2026. Nothing here is needed for th
 - **Cards left out of the best 25:** they are still written. `docs/best.js` says which ones are in.
 - **2027:** the year is written into the cards, so a new year needs its own pass over the words and the dates.
 - A 3D trophy is drawn too, for the awards box. That card only shows when `SHORT` is off, so it still has the flat gift box.
+
+## Ready-made packages, compared on December 28
+
+Already in: the letters (@fontsource) and Spotify's own icon (simple-icons). The rest stays our own for now:
+
+- Motion (72 KB zipped, our whole code is 170 KB): 14 lines moved with it and with ours looked the same and were equally smooth, so it would only make the first load bigger.
+- Lenis (7 KB): it leaves a phone's own touch scrolling alone unless told otherwise, so phones would gain nothing.
+- howler (8 KB): it has nothing for an iPhone on silent, which our sound code takes care of.
+- Paper Shaders (about 30 KB): a grainy, moving light. It needs WebGL, which the test browser doesn't have, so it was never seen here. To try on a real phone first.
+- canvas-confetti (7 KB): runs smoothly. An idea for the moment the secret title opens.
