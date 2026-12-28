@@ -2,7 +2,7 @@
 @font-face{font-family:"Google Sans";font-weight:500;font-display:swap;src:url(fonts/google-sans-latin-500-normal.woff2) format('woff2')}
 .gsi{justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;width:min(100%,280px);padding:0 12px;border:1px solid #747775;border-radius:22px;background:#fff;color:#1f1f1f;font:500 14px/20px "Google Sans",Roboto,Arial,sans-serif;letter-spacing:.25px;white-space:nowrap}
 .gsi svg{flex:none;display:block}.gsi:active{background:#f2f2f2}.gsi:disabled{opacity:.6}.gsi:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.join{text-align:center}.join .note{text-align:left}.join a,.joined a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.join a,.joined a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .mine{margin:0;display:grid;gap:1px;border-radius:18px;overflow:hidden;background:var(--line)}.mine div{background:var(--soft);padding:12px 18px}.mine dt{font-size:14px;color:var(--mut)}.mine dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .joined label{font-size:14px;font-weight:600;color:var(--mut)}#prove{display:grid;gap:10px}#prove .go{margin-top:2px}
 .code{font:600 26px/1.3 ui-monospace,Menlo,Consolas,monospace;text-align:center;color:var(--ink)!important;background:var(--soft);border-radius:18px;padding:18px 8px;user-select:all;-webkit-user-select:all}
