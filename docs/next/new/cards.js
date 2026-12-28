@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=263';
-import { CREDIT } from './name.js?v=263';
-import { TRACK } from './songs.js?v=263';
-import { OBJECT, MADE, solid } from './objects.js?v=263';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=263';
-import { story, spread, pictured } from './story.js?v=263';
+import { MON, tender, said } from './stats.js?v=264';
+import { CREDIT } from './name.js?v=264';
+import { TRACK } from './songs.js?v=264';
+import { OBJECT, MADE, solid } from './objects.js?v=264';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=264';
+import { story, spread, pictured } from './story.js?v=264';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -31,7 +31,7 @@ function fit(x, t, font, size, w, max) { if (font === B) size = Math.round(size 
 function even(x, t, L, w) { if (L.length < 2 || x.measureText(L.at(-1)).width > w * .45) return L; const least = Math.max(w * .55, ...String(t).split(/\s+/).map(q => x.measureText(q).width)); for (let k = w * .95; k > least; k -= w * .05) { const N = lines(x, t, k); if (N.length !== L.length) break; L = N; if (x.measureText(L.at(-1)).width > k * .55) break; } return L; } // no lonely last word
 /* A number on its way up can be wider than the one it ends on: 1.2M goes through 999.9K first. So the size is right for the widest one, and it stays that size from the first digit to the last.
    ways gives one text for each form the number takes, wide says how much room the widest needs. All digits count as equally wide */
-export function ways([n, say]) { const part = n % 1 ? 10 : 1, seen = new Map, put = v => { const t = String(say(Math.round(Math.min(n, v) * part) / part)), k = t.replace(/\d/g, '0'); if (!seen.has(k)) seen.set(k, t); }; put(n); for (let p = 1; p <= n * 10; p *= 10) for (const m of [.1, .123, .5, .55, .994, .999, .9994, .9999]) if (p * m < n) put(p * m); return [...seen.values()]; }
+export function ways([n, say]) { const part = n % 1 ? 10 : 1, seen = new Map, put = v => { const t = String(say(Math.round(Math.min(n, v) * part) / part)), k = t.replace(/\d/g, '0'); if (!seen.has(k)) seen.set(k, t); }; put(n); for (const m of [.96, .99, .999]) put(n * m); for (let p = 1; p <= n; p *= 10) for (const m of [1, 1.002, 1.02, 1.23, 9.94, 9.994, 9.9994]) if (p * m < n) put(p * m); return [...seen.values()]; }
 const ROOMY = .94, wide = (x, count, font, size) => { x.font = font(size); const cell = Math.max(...[...'0123456789'].map(c => x.measureText(c).width)) * ROOMY; return Math.max(...ways(count).map(t => [...t].reduce((s, c) => s + (/\d/.test(c) ? cell : x.measureText(c).width), 0))); };
 const free = (al, X) => al === 'center' ? 2 * Math.min(X, W - X) - 60 : W - 40 - X, held = (x, f, count, font, al = 'left', X = X0) => count && f.L.length === 1 ? { ...f, size: Math.floor(f.size * Math.min(1, free(al, X) / wide(x, count, font, f.size))) } : f;
 /* writes text from y down and returns where it ends */
@@ -63,7 +63,7 @@ function counting(text, [n, say], steps, X, Y, size, font, col, al, cheer, top) 
   return (g, v) => {
     g.clearRect(0, 0, W, H); const s = steps.length ? counted(n, steps, v * all) : { v: n * settle(v), i: 0, t: 9, last: true, end: v }, many = steps.length > 0, k = many ? Math.min(1, s.t / .25) : 1, hue = i => many ? HUES[Math.max(0, i + HUES.length - 1 - steps.length)] : col; g.fillStyle = many ? s.i ? blend(hue(s.i - 1), hue(s.i), k) : hue(0) : col;
     if (cheer) { word(g, s.i, s.i ? Math.min(1, Math.max(0, (s.t - .1) / .2)) : 1); if (s.i && s.t < .1) word(g, s.i - 1, 1 - s.t / .1); } g.font = font(size); if (v >= 1) { g.textAlign = al; return g.fillText(text, X, Y); }
-    if (!dw) { dw = [...'0123456789'].map(c => g.measureText(c).width); cell = Math.max(...dw) * ROOMY; tight = Math.min(1, free(al, X) / wide(g, [n, say], font, size)); } const L = [...say(Math.round(s.v * part) / part)], near = s.last ? Math.max(0, (s.end - .7) / .3) : 0, w = L.map(c => { const m = g.measureText(c).width; return [m, /\d/.test(c) ? cell + (m - cell) * near * near * (3 - 2 * near) : m]; }), sum = w.reduce((a, b) => a + b[1], 0); const q = tight + (1 - tight) * near; let x = (al === 'center' ? -sum / 2 : al === 'right' ? -sum : (w[0][0] - w[0][1]) / 2); g.save(); g.translate(X, 0); if (q < 1) g.scale(q, 1); /* wide digits in the middle of a count are pressed together a little */ g.textAlign = 'left'; L.forEach((c, i) => { g.fillText(c, x + (w[i][1] - w[i][0]) / 2, Y); x += w[i][1]; }); g.restore();
+    if (!dw) { dw = [...'0123456789'].map(c => g.measureText(c).width); cell = Math.max(...dw) * ROOMY; tight = Math.min(1, free(al, X) / wide(g, [n, say], font, size)); } const L = [...say(Math.round(s.v * part) / part)], same = t => t.replace(/\d/g, '0'), near = s.last && same(L.join('')) === same(text) ? Math.max(0, (s.end - .7) / .3) : 0, w = L.map(c => { const m = g.measureText(c).width; return [m, /\d/.test(c) ? cell + (m - cell) * near * near * (3 - 2 * near) : m]; }), sum = w.reduce((a, b) => a + b[1], 0); const q = tight + (1 - tight) * near; let x = (al === 'center' ? -sum / 2 : al === 'right' ? -sum : (w[0][0] - w[0][1]) / 2); g.save(); g.translate(X, 0); if (q < 1) g.scale(q, 1); /* wide digits in the middle of a count are pressed together a little */ g.textAlign = 'left'; L.forEach((c, i) => { g.fillText(c, x + (w[i][1] - w[i][0]) / 2, Y); x += w[i][1]; }); g.restore();
   };
 }
 /* word by word, two for each beat of the song, so the eye reads along. beat is when the first one comes, after the hush */
