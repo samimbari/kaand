@@ -1,16 +1,16 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=246';
-import { NAME } from './name.js?v=246';
-import { SONG } from './songs.js?v=246';
-import { beside } from './brand.js?v=246';
-import { become } from './become.js?v=246';
-import { flags, status, twist } from './flags.js?v=246';
-import { rewind } from './festive.js?v=246';
-import { shares, records } from './share.js?v=246';
-import { wish } from './quotes.js?v=246';
-import { rate, reel, besttime, talk, slept } from './engage.js?v=246';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=246';
+import { best25 } from './best.js?v=247';
+import { NAME } from './name.js?v=247';
+import { SONG } from './songs.js?v=247';
+import { beside } from './brand.js?v=247';
+import { become } from './become.js?v=247';
+import { flags, status, twist } from './flags.js?v=247';
+import { rewind } from './festive.js?v=247';
+import { shares, records } from './share.js?v=247';
+import { wish } from './quotes.js?v=247';
+import { rate, reel, besttime, talk, slept } from './engage.js?v=247';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=247';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };

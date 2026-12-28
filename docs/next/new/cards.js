@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=246';
-import { CREDIT } from './name.js?v=246';
-import { TRACK } from './songs.js?v=246';
-import { OBJECT, MADE, solid } from './objects.js?v=246';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=246';
-import { story, spread, pictured } from './story.js?v=246';
+import { MON, tender, said } from './stats.js?v=247';
+import { CREDIT } from './name.js?v=247';
+import { TRACK } from './songs.js?v=247';
+import { OBJECT, MADE, solid } from './objects.js?v=247';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=247';
+import { story, spread, pictured } from './story.js?v=247';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -196,7 +196,7 @@ const SIGN = [
 const sub = t => [...String(t || '')].length < 40 ? 64 : 54, loud = t => [...String(t || '')].length < 16 ? 116 : 78; // few words may stand larger
 const SOFT = { alpha: .92 }; // small words stay white, so they can be read on any colour of the sky
 /* the page with all of them: [post, x, y, width, height] */
-export const tiles = (c, top = start(c)) => { const S = c.posts, n = S.length, g = 20, half = (WIDE - g) / 2, t = top - 336; return S.map((p, i) => [p, ...(n === 3 ? i ? [X0 + (i - 1) * (half + g), 926, half, 470] : [X0, top, WIDE, 520 - t] : n === 2 ? [X0 + i * (half + g), top, half, 760 - t] : [X0 + i % 2 * (half + g), top + (i >> 1) * (555 - t / 2), half, 485 - t / 2])]); };
+export const tiles = (c, top = start(c)) => { const S = c.posts, n = S.length, g = 20, half = (WIDE - g) / 2, t = top - 336; return S.map((p, i) => [p, ...(n === 3 ? i ? [X0 + (i - 1) * (half + g), 896, half, 450] : [X0, top, WIDE, 490 - t] : n === 2 ? [X0 + i * (half + g), top, half, 760 - t] : [X0 + i % 2 * (half + g), top + (i >> 1) * (540 - t / 2), half, 465 - t / 2])]); };
 const DRAW = {
   poster(x, c, T, art) { const p = art.of(c.post) || art.lead, o = { max: 3, lh: 1 }, q = { max: 2, lh: 1.28 }, y = 1570 - tall(x, c.line, M, 44, q) - 40 - tall(x, c.hero, B, 170, o); x.hush(); above(x, p, y - 80); put(x, c.kicker, y - 80, M, 50, T[1], { max: 1, o: { early: 1 } }); const e = put(x, c.hero, y, B, 170, T[1], o); put(x, c.line, e + 40, M, 44, T[1], { ...q, alpha: .8 }); },
   /* a screen of its own before a big moment: dark and quiet, a few short lines, one after the other, and a small light that grows behind them. It says that something is coming, never what */
