@@ -1,10 +1,10 @@
 // The cards made for sharing. They wait on the last page, so the film stays short: a question for followers to vote on, a creator card, a dare with her best number, a thank you to whoever holds the camera, and one promise for 2027.
 // Each one gives followers something to do. Their words are in her own voice, because she is the one who posts them, so nothing here claims what she didn't say: "Open to collabs" is hers to switch on.
 // at the top and bottom of a story Instagram lays its own bars, and a sticker needs an empty place in between, so each card says where one goes (see poll, credit and dare in cards.js).
-import { date, tender } from './stats.js?v=54';
-import { flags } from './flags.js?v=54';
-import { become } from './become.js?v=54';
-import { rate, reel } from './engage.js?v=54';
+import { date, tender } from './stats.js?v=55';
+import { flags } from './flags.js?v=55';
+import { become } from './become.js?v=55';
+import { rate, reel } from './engage.js?v=55';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), sum = a => a.reduce((x, y) => x + y, 0);
 export const FIELD = { food: 'Food', cafe: 'Café', gym: 'Fitness', travel: 'Travel', fashion: 'Fashion', makeup: 'Beauty', dance: 'Dance', music: 'Music', books: 'Books', pets: 'Pets', photo: 'Photography', family: 'Family', art: 'Art', sport: 'Sports', comedy: 'Comedy' };
 const seen = s => s.odd ? s.posts.filter(p => p.type !== 'reel') : s.posts; // reels that may never have been shown to followers are not shown off to them

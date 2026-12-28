@@ -1,8 +1,8 @@
 // A reel on a card plays with its own sound. It opens on the whole screen with nothing written on it, and after two seconds it slides up, melts into the dark, and the words and the button come on the dark below. The song of the wrap steps aside for it and comes back with the next card.
 // The picture of the reel lies under the video all the time, so nothing is empty while the video loads, and a reel that Instagram gives no video for makes the same moves as a still picture.
 // Only transform and opacity ever change. The video is never cut, masked or resized while it moves: what melts it is a dark layer on top.
-import { BASE, UNDER, DEEP, light, spot, grain } from './light.js?v=54';
-import { wander, spell } from './sky.js?v=54';
+import { BASE, UNDER, DEEP, light, spot, grain } from './light.js?v=55';
+import { wander, spell } from './sky.js?v=55';
 export const REEL = { full: 2.2, up: 1.3 }; // how long it has the whole screen, and how long it slides, in seconds
 const TRAVEL = 'cubic-bezier(.45,0,.2,1)', OK = u => /^https:\/\/[\w.-]+\.(cdninstagram\.com|fbcdn\.net)\//.test(u || '');
 const slow = () => { const net = navigator.connection; return !!net && (net.saveData || /2g|3g/.test(net.effectiveType || '')); };
@@ -12,14 +12,14 @@ export const wakeUp = () => { if (slow() || !globalThis.document) return; if (!p
 const free = v => { v.onplaying = v.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); v.remove(); v.host = null; };
 const BARS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8.5 7v10"/><path d="M13 9v6"/><path d="M17.5 5v14"/><path d="M21.5 10v4"/></svg>';
 /* what one screen needs. card says how it opens, pic is the still, at() gives [width, height, where the words begin, where the label goes], sound is the song */
-export function stage(card, pic, { calm, sound, press, at, link, sky }) {
-  const el = document.createElement('div'), open = card.reel === 'open' && !calm; el.className = 'reel'; el.innerHTML = `<div class="mv"><canvas></canvas></div><i class="melt"></i><canvas class="lo"></canvas><button class="snd" hidden>${BARS}<span></span></button>${link ? `<a class="again" href="${link}" target="_blank" rel="noopener" hidden>Share this reel again</a>` : ''}`;
+export function stage(card, pic, { calm, sound, press, at, sky }) {
+  const el = document.createElement('div'), open = card.reel === 'open' && !calm; el.className = 'reel'; el.innerHTML = `<div class="mv"><canvas></canvas></div><i class="melt"></i><canvas class="lo"></canvas><button class="snd" hidden>${BARS}<span></span></button>`;
   const $ = s => el.querySelector(s), mv = $('.mv'), melt = $('.melt'), lo = $('.lo'), snd = $('.snd'), from = light(sky, false, UNDER), run = []; lo.width = from.width; lo.height = from.height; lo.getContext('2d').drawImage(from, 0, 0); melt.style.setProperty('--grain', `url(${grain().toDataURL()})`);
   let v = null, on = false, begun = false, playing = false, heard = false, t = 0, how = '';
   const url = OK(card.clip) && !slow() ? card.clip : '';
   const fit = () => {
     const [W, H, m, y] = at(), c = mv.firstChild, d = Math.min(2, window.devicePixelRatio || 1), k = Math.max(W / pic.width, H / pic.height), [X, , a, b] = spot(false, W, H); c.width = Math.min(W * d, 900); c.height = c.width * H / W; const q = c.width / W; c.getContext('2d').drawImage(pic, (W - pic.width * k) / 2 * q, (H - pic.height * k) * .4 * q, pic.width * k * q, pic.height * k * q);
-    el.style.setProperty('--up', `${-Math.round((H - m) * .36)}px`); el.style.setProperty('--m', `${m}px`); snd.style.top = `${y}px`; lo.style.cssText = `left:${X}px;width:${a}px;bottom:${-b * UNDER / DEEP}px;height:${b * (1 + UNDER / DEEP)}px;transform-origin:50% 100%`; const g = $('.again'); if (g) g.style.top = `${Math.min(H - 58 - 62, m + (H - m) * .56)}px`;
+    el.style.setProperty('--up', `${-Math.round((H - m) * .36)}px`); el.style.setProperty('--m', `${m}px`); snd.style.top = `${y}px`; lo.style.cssText = `left:${X}px;width:${a}px;bottom:${-b * UNDER / DEEP}px;height:${b * (1 + UNDER / DEEP)}px;transform-origin:50% 100%`;
   };
   const say = s => { how = s; snd.hidden = !s; if (s) { snd.lastChild.textContent = s; snd.classList.toggle('still', s !== 'Sound on'); } };
   const tell = () => { if (!v || !playing) return; if (!heard) return say(''); say(v.muted ? (sound?.muted ? 'Sound off' : 'Tap for sound') : 'Sound on'); sound?.duck?.(v.muted ? 0 : 2); };
@@ -42,10 +42,9 @@ export function stage(card, pic, { calm, sound, press, at, link, sky }) {
       setTimeout(() => { if (on) go(); }, Math.max(0, w - 150)); on = true;
     },
     /* it has been here before: everything stands where it ended */
-    rest() { begun = true; el.classList.add('set'); el.classList.remove('later'); me.came(); me.play(); },
+    rest() { begun = true; el.classList.add('set'); el.classList.remove('later'); me.play(); },
     play() { if (on && playing && !v?.paused) return; on = true; take(); go(); },
     pause() { if (!on) return; on = false; clearTimeout(t); v?.pause(); playing = false; say(''); sound?.duck?.(0); },
-    came() { const g = $('.again'); if (g) g.hidden = false; },
     off() { me.pause(); me.lose(); off?.(); run.forEach(a => a.cancel()); el.remove(); }
   };
   if (!calm) { const a = lo.animate(wander(sky, 0).map(([x, y, s, o]) => ({ transform: `translate3d(${x.toFixed(2)}%,${y.toFixed(2)}%,0) scale(${s.toFixed(3)})`, easing: 'ease-in-out' })), { duration: spell(0), iterations: Infinity }); }

@@ -70,7 +70,7 @@ Where to change things:
 - **The pace** of all animations is set in one place, above `MOVES` in `docs/cards.js`: `PACE` 1.2 makes everything a fifth slower. The big numbers use `C` near the top of that file, today the headline's letter. All other words go through one size scale, `sized`, in the same file. `CLIMB` and `HUES` set how a big number climbs and its colours, and `CHEERS` holds the words at its stops.
 - **Opening:** `docs/app.js` builds the wrap behind the Buckle up page (`wait: true` in `docs/scroll.js`), so the button only has to fade it in.
 - `docs/play.js`: the cards where a friend does something first: hold, swipe or scratch. `PLAY` in `docs/best.js` says which cards, never two close together. Scrolling past always works, a tap works too, and after nine seconds the answer comes by itself.
-- `docs/reel.js`: a card whose post is a reel plays it, with its own sound. The best ones have the whole screen for two seconds (`REEL`), then slide up and make room for the words and “Share this reel again”. The song sinks away for it and comes back with the next card. Without a video from Instagram the cover makes the same moves.
+- `docs/reel.js`: a card whose post is a reel plays it, with its own sound. The best ones have the whole screen for two seconds (`REEL`), then slide up and make room for the words. “Share this reel” stands in the row at the bottom, where “See the post” is on other cards. The song sinks away for it and comes back with the next card. Without a video from Instagram the cover makes the same moves.
 - Pictures: all of them are on the phone before the wrap opens. What is still hidden is shown through `frost()` in `docs/cards.js`, a smooth blur made once, never a tiny picture stretched. A picture that a slow phone is still unpacking leaves its title and a soft moving light (`.late` in `docs/style.css`). `DEEP` sets how dark the backgrounds are, and every emoji goes through `art3()`, so other artwork can take its place.
 - `docs/cards.js`: how the cards look. A card says large what it shows, their own photos change on the beat behind it, and after about a second the answer lands. `HUSH` sets how long.
 - `docs/scroll.js`: how the wrap scrolls. `docs/player.js` shows one card for sharing.
@@ -84,7 +84,7 @@ Where to change things:
 - `docs/feel.js`: the few small vibrations. `PULSE` sets how long each one is. An iPhone gives only a tick, on a real tap.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=54`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
+After changing a file in `docs`, raise the number in every `?v=55`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
 
 ### Google
 

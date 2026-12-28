@@ -1,16 +1,16 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=54';
-import { NAME } from './name.js?v=54';
-import { SONG } from './songs.js?v=54';
-import { beside } from './brand.js?v=54';
-import { become } from './become.js?v=54';
-import { flags, status, twist } from './flags.js?v=54';
-import { rewind } from './festive.js?v=54';
-import { shares, records } from './share.js?v=54';
-import { wish } from './quotes.js?v=54';
-import { rate, reel, besttime, talk, slept } from './engage.js?v=54';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=54';
+import { best25 } from './best.js?v=55';
+import { NAME } from './name.js?v=55';
+import { SONG } from './songs.js?v=55';
+import { beside } from './brand.js?v=55';
+import { become } from './become.js?v=55';
+import { flags, status, twist } from './flags.js?v=55';
+import { rewind } from './festive.js?v=55';
+import { shares, records } from './share.js?v=55';
+import { wish } from './quotes.js?v=55';
+import { rate, reel, besttime, talk, slept, tidy } from './engage.js?v=55';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=55';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -143,7 +143,7 @@ const others = (all, own, h) => { const L = all.filter(n => n !== own), out = []
    Tease habits only. Never looks, small numbers, or how hard someone tried. */
 function insta(D, me, any) {
   const s = D.s, n = s.n, P = s.posts, L = s.likes, few = n < 7, used = new Set, use = p => (used.add(p.id), p), first = P[0];
-  const words = (p, k = 58) => tender(p.caption) ? '' : cutTo(said(p), k), likes = p => p.likes > 19 ? many(p.likes, 'like') : '' /* a small number is left out, the post itself is what counts */, x = p => s.usual >= 5 && n > 4 && p.likes != null ? Math.round(p.likes / s.usual * 10) / 10 : 0;
+  const words = (p, k = 58) => tender(p.caption) ? '' : cutTo(said(p), k), likes = p => p.likes > 19 ? many(p.likes, 'like') : '' /* a small number is left out, the post itself is what counts */, x = p => s.usual >= 5 && n > 4 && p.likes != null ? tidy(p.likes / s.usual) : 0;
   const pause = n > 1 && s.gap > 9 && (s.gap > 20 || s.gap >= s.every * 2.5), back = s.back && pause && s.gap > 13 ? s.back : null, longish = s.gap > 44, ranks = s.ranked.length > 4 ? s.ranked.slice(0, 3) : [];
   const turn = Math.min(back ? +back.d : 1e15, +new Date(2026, 5, 1)), warm = d => +d >= turn; // from the comeback on, or from June, the year gets warmer
 

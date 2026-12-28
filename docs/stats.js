@@ -41,7 +41,7 @@ function deeper(s, P) { // the parts of the year that make a story
   // these come only if the helper sends them. Without them the cards are left out
   s.slides = sum(P.map(p => p.slides || 0)) || null; s.usualViews = vs.length > 4 ? median(vs.map(p => p.views)) : null; s.reposted = [...P].filter(p => p.reposts > 0).sort((a, b) => b.reposts - a.reposts)[0] || null;
   s.ranked = s.likes > 0 ? [...liked].sort((a, b) => b.likes - a.likes || b.comments - a.comments) : [];
-  s.bestX = s.usual >= 5 && n > 4 && s.best.likes != null ? Math.round(s.best.likes / s.usual * 10) / 10 : 0;
+  s.bestX = s.usual >= 5 && n > 4 && s.best.likes != null ? times(s.best.likes / s.usual) : 0;
   const quiet = P.filter(p => !tender(p.caption)), late = quiet.filter(p => p.d.getHours() < 5), at = p => p.d.getHours() * 60 + p.d.getMinutes(); s.latest = late.sort((a, b) => at(b) - at(a))[0] || null; s.lateN = P.filter(p => p.d.getHours() < 5).length;
   s.double = null; P.forEach((p, i) => { const m = i ? Math.round((p.d - P[i - 1].d) / 6e4) : 1e9; if (m >= 0 && m < 60 && (!s.double || m < s.double.min)) s.double = { min: Math.max(1, m), post: p }; });
   // liked far less than usual, and old enough to have had its chance
