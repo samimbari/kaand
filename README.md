@@ -81,9 +81,10 @@ Where to change things:
 - `docs/festive.js`: the festival rewind, only from festivals the friend's own captions name, or their best looks of the year. `docs/share.js`: the cards made for sharing, on the last page.
 - `docs/light.js`: the light at the edges of every card and shared picture. `LIGHTS` gives each chapter its two lights, and their strength. A test checks that the words stay readable.
 - `docs/sky.js`: how that light moves.
+- `docs/feel.js`: the few small vibrations. `PULSE` sets how long each one is. An iPhone gives only a tick, on a real tap.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=52`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
+After changing a file in `docs`, raise the number in every `?v=53`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
 
 ### Google
 
