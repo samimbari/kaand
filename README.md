@@ -22,6 +22,8 @@ The invite link carries a key after the `#`. The page takes it off the address b
 
 **Sharing:** every card has a Share button, and the wrap ends on the creator card (`finale()` in `docs/app.js`), with followers, average views, engagement rate and best reel. "Open to collabs" is theirs to switch on. It hands a finished 1080 x 1920 picture to the phone's share sheet. Inside another app's browser, where there is none, the picture opens to be held and saved.
 
+**Tagging:** `docs/tag.js`. No website can put a tag into a story, so `@kaand.wrap` (`TAG` in `docs/name.js`) is copied in the same tap that opens the share sheet. The first time, a small sheet says so. If the phone doesn't copy, the sheet says to type the name. Later shares copy it quietly. The same name stands small at the bottom of every shared picture.
+
 **The picture under a shared link:** `docs/preview.jpg`, named in `og:image` in `docs/index.html`. WhatsApp wants the whole address there, so change it if the friends' address ever changes. Every other path in `docs` is relative, so the site works from any address the helper allows.
 
 **Counting:** the page tells the helper, in the background, when a wrap is opened, watched to the end, or a card is shared (`count()` in `docs/connect.js`, `/did` on the helper). Each call carries the ticket that came with the wrap, so nobody can count for somebody else. The helper keeps the username, the first and last time, opens, whether they reached the end, and share taps. It also keeps how far they got: `place('best', 7, 25)` in `docs/connect.js` notes the card's short name, its place and how many there are, and the furthest one is sent once, when the page is left or by `left()` when the wrap is closed. The owner's page shows it for each person, with the cards where most people stop. Name a new card there with a line in `NAMES` in `docs/seen/seen.js`; without one its short name is shown. No address, device, posts, pictures or captions. The owner's own username and the test link are marked and don't count. The page never waits for it, and a wrap works the same without it.
@@ -86,7 +88,7 @@ Where to change things:
 - `docs/feel.js`: the few small vibrations. `PULSE` sets how long each one is. An iPhone gives only a tick, on a real tap.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=63`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
+After changing a file in `docs`, raise the number in every `?v=64`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
 
 ### Google
 
