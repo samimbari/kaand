@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=243';
-import { SHORT, ABOUT } from './config.js?v=243';
-import { sprinkle, heardAs } from './you.js?v=243';
-import { wish } from './quotes.js?v=243';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=243';
-import { gift } from './gift.js?v=243';
-import { games } from './flags.js?v=243';
-import { PLACES, clean } from './words.js?v=243';
-import { sound } from './sound.js?v=243'; import { buckle } from './buckle.js?v=243';
-import { within, nap, again, called, stock } from './ready.js?v=243';
-import { sample } from './sample.js?v=243';
-import { load } from './objects.js?v=243';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=243';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=243';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=243';
-import * as helper from './connect.js?v=243'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=243';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=244';
+import { SHORT, ABOUT } from './config.js?v=244';
+import { sprinkle, heardAs } from './you.js?v=244';
+import { wish } from './quotes.js?v=244';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=244';
+import { gift } from './gift.js?v=244';
+import { games } from './flags.js?v=244';
+import { PLACES, clean } from './words.js?v=244';
+import { sound } from './sound.js?v=244'; import { buckle } from './buckle.js?v=244';
+import { within, nap, again, called, stock } from './ready.js?v=244';
+import { sample } from './sample.js?v=244';
+import { load } from './objects.js?v=244';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=244';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=244';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=244';
+import * as helper from './connect.js?v=244'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=244';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=243';
-import { play, photo, give, canShare } from './player.js?v=243';
+import { scroll, NOTE } from './scroll.js?v=244';
+import { play, photo, give, canShare } from './player.js?v=244';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -167,10 +167,9 @@ async function share(c, b) { const o = shoot(c), round = b.querySelector('span')
 /* the last screen of the wrap: the card to show around, ready to share. A creator card can say "Open to collabs", and only she switches that on */
 const swap = c => { c.on = !c.on; shelf.delete(c); if (c === main()) vf = null; c.changed?.(); }, finale = () => { const c = main(); return c && { card: c, title: pitch() ? 'Your numbers, on one card. Show them off.' : 'That was your 2026. Show it off.', label: LABEL(), swap: c.swap && (() => swap(c)), picture: async () => { await art.ahead([c]); const x = flat(c, .5); x.setAttribute('aria-hidden', 'true'); return x; } }; };
 const BEST = () => `${canShare ? 'Share' : 'Save'} my best ${best().length}`, best = () => ['creator', 'proud', 'verdict', 'became1', 'beat', 'rewind', 'best'].map(id => cards.find(c => c.id === id)).filter(Boolean).slice(0, 5);
-async function results(stop) {
+async function results() {
   const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => (b === pitch()) - (a === pitch()) || !!b.extra - !!a.extra), star = pitch(), gifts = keep.filter(c => c.extra && c !== star), rest = keep.filter(c => !c.extra), tile = c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`; pack = vf = null;
   show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p>${D.type.why ? `<p class="small">Why this title? ${esc(D.type.why)}</p>` : ''}</header>${star ? `<div class="part star"><p class="small">For brands: your real numbers on one card. Put it on your story, or send it to a brand you like.</p><div class="cards one"><div>${tile(star)}</div></div><div class="acts">${btn('pitch', LABEL(), 'go waves')}${btn('collab', star.swap[+!!star.on], 'go line')}</div></div>` : ''}<div class="part"><div class="acts">${star ? '' : btn('verdict', LABEL(), 'go waves')}${best().length > 2 ? btn('all', BEST(), 'go line') : ''}${btn('replay', 'Play again', 'txt')}</div></div></div>${gifts.length ? `<div class="part"><h3>Made for your story</h3><p class="small">Each one gives your followers something to do.</p><div class="cards lead">${gifts.map(c => `<div>${tile(c)}<p aria-hidden="true">${esc(c.label)}</p></div>`).join('')}</div></div>` : ''}<div class="part"><h3>All ${rest.length} cards</h3><p class="small">Tap one to share it. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${rest.map(tile).join('')}</div><div class="acts">${btn('home', 'Back to start', 'txt')}</div><p class="small by">${NAME}, for friends. Not made by Instagram.</p></div>`);
-  tune = stop;
   const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (me === run) vf = f; }); // ready before the tap, or iPhones refuse to share
   for (const c of keep) { await art.ahead([c]); await new Promise(r => setTimeout(r)); if (me !== run) return; const b = $(`[data-a="one"][data-i="${cards.indexOf(c)}"]`), i = new Image, size = c === star ? .6 : c.extra ? .45 : .3; i.alt = ''; i.src = flat(c, size).toDataURL('image/jpeg', .84); b?.append(i); if (c.swap) c.changed = () => { i.src = flat(c, size).toDataURL('image/jpeg', .84); const b = $('[data-a=collab]'); if (b) b.textContent = c.swap[+!!c.on]; shelf.delete(c); vf = pack = null; }; }
   const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); if (me !== run) return; } pack = P;

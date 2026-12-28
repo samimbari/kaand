@@ -1,13 +1,13 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=243';
-import { heaven } from './sky.js?v=243';
-import { grain } from './light.js?v=243';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=243';
-import { play } from './play.js?v=243';
-import { stage, wakeUp } from './reel.js?v=243';
-import { draw as object, turns } from './objects.js?v=243';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=243';
+import { NAME } from './name.js?v=244';
+import { heaven } from './sky.js?v=244';
+import { grain } from './light.js?v=244';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=244';
+import { play } from './play.js?v=244';
+import { stage, wakeUp } from './reel.js?v=244';
+import { draw as object, turns } from './objects.js?v=244';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=244';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 74; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -87,7 +87,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   /* a tap goes straight to the end of it, and the bar with it, for whoever has seen enough suspense */
   function hurry(x) { const skip = x.due - 150 - (performance.now() - x.from); if (!(skip > 60)) return; x.from -= skip; for (const a of [...x.anims, dimmed === x && dimming]) if (a && a.playState !== 'finished' && a.currentTime != null) a.currentTime += skip; x.L.forEach(l => { if (l.count && counts.has(l)) l.from -= skip; }); clearTimeout(x.t); x.t = setTimeout(() => came(x), 150); if (!x.card.opens) loud(); ui(); }
   /* a game first, and the card right after it. Whoever scrolls on finds it waiting */
-  function game(x) { if (x.game) return; x.el.classList.remove('late'); x.game = play(x.card, x.el.firstElementChild, art, () => { x.game = null; x.played = true; if (!alive) return; if (x.card.play !== 'light') above.swell(0); start(x); }, { words: () => (x.L || []).filter(l => l.kind === 'spark' && l.c), clock: () => (performance.now() - x.from) / 1000 }); ui(); }
+  function game(x) { if (x.game) return; x.el.classList.remove('late'); x.game = play(x.card, x.el.firstElementChild, art, () => { x.game = null; x.played = true; if (!alive) return; if (x.card.play !== 'light') above.swell(0); start(x); }, { words: () => (x.L || []).filter(l => l.kind === 'spark' && l.c), clock: () => (performance.now() - x.from) / 1000, sound }); ui(); }
   /* once a photo stands, it comes closer, very slowly. A reel moves by itself */
   function breathe(x) { const l = x.L?.find(l => ['near', 'picked', 'bloom', 'grand', 'photo'].includes(l.kind) && l.h > 500); if (!l || x.stage || calm) return; x.slow = l.c.animate([{ transform: 'none' }, { transform: 'scale(1.03)' }], { delay: Math.max(0, x.from + (l.at + MOVES[l.kind][2]) * 1000 - performance.now()) || 0, duration: 7000, iterations: 2, direction: 'alternate', easing: 'ease-in-out' }); }
   function came(x) { x.came = true; x.stage?.came(); ui(); breathe(x); if (x.stale) { x.stale = false; redo(x); } if (x.want) pat(x); }
@@ -133,6 +133,8 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   const layer = (x, kind) => x.L?.find(l => l.kind === kind), run = (l, frames, ms, done) => { if (!l) return done?.(); const a = l.c.animate(frames, { duration: calm ? 1 : ms, easing: 'ease-in-out', fill: 'both' }); a.onfinish = () => { done?.(); a.cancel(); }; };
   function pat(x) { if (!x.came) { x.want = true; return; } if (x.busy) return; x.busy = true; const h = layer(x, 'hand'), t = layer(x, 'thap'), q = layer(x, 'ask'), first = !x.pat, m = x.L.find(l => l.turn); if (m) spin(m); x.pat = true; try { navigator.vibrate?.([30, 330, 45]); } catch { } run(h, [0, -90, 0, -90, 0].map((d, i) => ({ transform: shift(h, d, 1, i % 2 ? -.12 : 0) })), 1300, () => { x.busy = false; }); if (!first) return; if (t) run(t, [{ opacity: 0 }, { opacity: 1 }], 500, () => rest(t, x)); if (q) run(q, [{ opacity: 1 }, { opacity: 0 }], 450, () => rest(q, x)); }
   function unbox(x, i) { if (x.lid || !x.on) return; x.lid = true; const l = layer(x, 'lid'); if (l) run(l, [{ transform: shift(l, 0) }, { transform: shift(l, -230, 1, -.3) }], 800, () => rest(l, x)); setTimeout(() => { if (alive && now === i) go(i + 1); }, 1100); }
+  /* a long press never opens the browser's own menu in the wrap, and nothing in it can be dragged away. Saving a picture has its own page (player.js) */
+  for (const e of ['contextmenu', 'dragstart', 'selectstart']) el.addEventListener(e, v => v.preventDefault());
   el.addEventListener('click', e => { const sec = e.target.closest('section'), i = sec ? +sec.dataset.i : -1, x = S[i]; const gone = e.target.closest('.see, .shot, a.again'); if (gone && x && !x.came) e.preventDefault(); else if (gone) { leave?.((S[now]?.card || S[now - 1]?.card)?.id || null); return; } if (x?.on && !x.came && x.anims && !e.target.closest('button')) { if (x.card.kind === 'pat') x.want = true; return hurry(x); } if (x?.card?.kind === 'pat' && !e.target.closest('button')) return pat(x); if (x?.card?.kind === 'box' && !x.lid) return unbox(x, i); const o = e.target.closest('[data-o]'), p = e.target.closest('[data-p]')?.dataset.p; if (x?.it.kind === 'twin') return p ? void x.it.tap(p) : undefined; if (o) { const it = x.it, j = +o.dataset.o; if (it.done) return go(i + 1); it.done = true; try { navigator.vibrate?.(12); } catch { } const show = () => { answer(it, it.opts[j][0], reveal(x.el, it, j)); if (!alive) return; ui(); setTimeout(() => { if (alive && now === i) go(i + 1); }, QUIZ[it.kind] * 1000 || 1500); if (it.kind === 'flag' || it.kind === 'you') { S.forEach(x => { if (x.card && !x.on && (it.kind === 'you' ? x.card.kind === 'wish' : x.card.live)) { if (x.L) drop(x); x.el.setAttribute('aria-label', x.card.alt); x.el.querySelector('.read').textContent = x.card.alt; } }); later(); } }; if (calm || it.kind !== 'guess' && it.kind !== 'flag') show(); else { o.classList.add('wait'); setTimeout(show, QUIZ.wait * 1000); } } else if (x && !x.card && x.it.done && !p) go(i + 1); else if (p === 'gift') unwrap(); else if (p === 'mute') hush(); else if (p === 'close') close(false); else if (p === 'end') close(true); else if (p === 'next') { const x = S[now]; if (x?.card && x.on && !x.came) hurry(x); else go(now + 1); } else if (p === 'swap') { finale.swap(); showcase(); shoot?.(finale.card); } else if (p === 'best') open(finale.card, e.target.closest('button')); else if (p === 'share') open(S[now].card || S[now].it.card, S[now].go && !S[now].go.hidden ? S[now].go : $('.share')); });
 
   /* a screen that is already up gets a fresh copy, which fades in over the old one */
