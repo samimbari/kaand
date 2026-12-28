@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=277';
-import { CREDIT } from './name.js?v=277';
-import { TRACK } from './songs.js?v=277';
-import { OBJECT, MADE, solid } from './objects.js?v=277';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=277';
-import { story, spread, pictured } from './story.js?v=277';
+import { MON, tender, said } from './stats.js?v=282';
+import { CREDIT } from './name.js?v=282';
+import { TRACK } from './songs.js?v=282';
+import { OBJECT, MADE, solid } from './objects.js?v=282';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=282';
+import { story, spread, pictured } from './story.js?v=282';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -227,7 +227,7 @@ const DRAW = {
   },
   /* a hand on the shoulder. The tap that moves it is in scroll.js. Without one the picture is whole */
   /* the last one: a little note, and then the new year. Its lines come out of the light that the friend taps (light in play.js), one after another, and everything else flows in behind the last of them */
-  wish(x, c, T, art) { const mid = { X: 540, al: 'center' }, live = !x.flat, p = art.pic, R = 124, lh = 1.2, w = 912, room1 = 640; let z = sized(B, 116, x.flat); while (z > 60 && fit(x, c.text, B, z, w, 7).L.length * z * lh > room1) z -= 2;
+  wish(x, c, T, art) { const mid = { X: 540, al: 'center' }, live = !x.flat, p = art.pic, R = 124, lh = 1.2, w = 912, room1 = 520; /* as large as fits, on lines of a similar length, and never with one short word alone on a line */ const neat = z => { const f = fit(x, c.text, B, z, w, 7), W = f.L.map(l => (x.font = B(f.size), x.measureText(l).width)); return f.L.length * f.size * lh <= room1 && Math.min(...W) >= Math.max(...W) * .5; }; let z = live ? 108 : 130; const most = z; while (z > most * .7 && !neat(z)) z -= 2; if (!neat(z)) { z = most; while (z > 60 && (f => f.L.length * f.size * lh)(fit(x, c.text, B, z, w, 7)) > room1) z -= 2; }
     const f = fit(x, c.text, B, z, w, 7), q = f.L.length * f.size * lh, all = 2 * R + 44 + 60 + 62 + q + 104 + 136 + (c.after ? 74 : 0) + 66, top = live ? Math.max(236, 236 + (1236 - all) / 2) : 250 + Math.max(0, (1330 - all) / 2), end = COMES(f.L.length - 1), at = s => ({ own: (end + s) / SLOW }); let y = top + R;
     x.step('bloom', 540, y, at(.35)); const g = x.createRadialGradient(540, y, 0, 540, y, 320); [[0, '99'], [.38, '66'], [.6, '26'], [1, '00']].forEach(([t, a]) => g.addColorStop(t, '#ff7a4c' + a)); x.fillStyle = g; x.fillRect(220, y - 320, 640, 640);
     x.step('pop', 540, y, at(.35)); dot(x, 540, y, R, '#ffc9a0'); x.save(); x.beginPath(); x.arc(540, y, R - 6, 0, 7); x.clip(); if (p) cover(x, p, 540 - R, y - R, 2 * R, 2 * R); else { const q = x.createLinearGradient(540 - R, y - R, 540 + R, y + R); q.addColorStop(0, '#d92c6e'); q.addColorStop(1, '#d64f1c'); x.fillStyle = q; x.fillRect(540 - R, y - R, 2 * R, 2 * R); x.fillStyle = T[1]; x.textAlign = 'center'; x.font = B(112); x.fillText([...String(c.to || c.by)][0].toUpperCase(), 540, y + 40); } x.restore();

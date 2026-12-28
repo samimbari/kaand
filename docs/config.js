@@ -10,7 +10,7 @@ export const SNAPCHAT_CLIENT_ID = '';  // developers.snap.com, the public OAuth 
 
 /* the wrap with only the best 25 screens and few words (best.js). false brings every card and every line back */
 export const SHORT = true;
-/* five questions between the cards, about the friend (you.js). Their answers pick the song and the quote at the end. false brings back the longer quiz about their numbers */
+/* five questions between the cards, about the friend (you.js). Their answers pick the song and the note at the end. false brings back the longer quiz about their numbers */
 export const ABOUT = true;
 
 /* signing up with Google, for name and email only (join.js, and worker/join.js on the helper). 'after' puts it on the last page, after the wrap. 'before' asks for it before the username. 'off' leaves it out. The helper has its own switch, JOIN */

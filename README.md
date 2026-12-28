@@ -77,7 +77,7 @@ Where to change things:
 - `docs/cards.js`: how the cards look. A card says large what it shows, their own photos change on the beat behind it, and after about a second the answer lands. `HUSH` sets how long.
 - `docs/scroll.js`: how the wrap scrolls. `docs/player.js` shows one card for sharing.
 - `docs/stats.js`: the numbers and the questions. Posts about loss, illness or a breakup are never quoted, joked about or asked about (`TENDER`).
-- `docs/you.js`: "Tell us about you", five questions between the cards. The first picks the kind of song at the end, the movie one its language (nobody is told), and the others the quote and the line under "Happy 2027". Skipped ones leave it to their year. The answers stay on the phone and are never sent or shown to anyone. `ABOUT` in `docs/config.js` switches them off. A song the player can't show makes room for the next one of its kind.
+- `docs/you.js`: "Tell us about you", five questions between the cards. The first picks the kind of song at the end, the movie one its language (nobody is told), and the others the note and the line under "Happy 2027". Skipped ones leave it to their year. The answers stay on the phone and are never sent or shown to anyone. `ABOUT` in `docs/config.js` switches them off. A song the player can't show makes room for the next one of its kind.
 - `docs/songs.js`: the song behind the scroll, and one to suggest with each card. `docs/gift.js`: the song dedicated to each friend at the end.
 - `docs/flags.js`: the little flag games, the flag report, the plot twist. `docs/become.js`: who they became this year. `docs/brand.js`: their best reel beside a brand's.
 - `docs/festive.js`: the festival rewind, only from festivals the friend's own captions name, or their best looks of the year. `docs/share.js`: the cards made for sharing, on the last page.
@@ -86,7 +86,7 @@ Where to change things:
 - `docs/feel.js`: the few small vibrations. `PULSE` sets how long each one is. An iPhone gives only a tick, on a real tap.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=59`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
+After changing a file in `docs`, raise the number in every `?v=60`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
 
 ### Google
 
