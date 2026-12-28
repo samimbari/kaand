@@ -1,13 +1,13 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=213';
-import { heaven } from './sky.js?v=213';
-import { grain } from './light.js?v=213';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=213';
-import { play } from './play.js?v=213';
-import { stage, wakeUp } from './reel.js?v=213';
-import { draw as object, turns } from './objects.js?v=213';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=213';
+import { NAME } from './name.js?v=214';
+import { heaven } from './sky.js?v=214';
+import { grain } from './light.js?v=214';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=214';
+import { play } from './play.js?v=214';
+import { stage, wakeUp } from './reel.js?v=214';
+import { draw as object, turns } from './objects.js?v=214';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=214';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 58; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -100,7 +100,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   let shot = 0; const shootSoon = c => { clearTimeout(shot); shot = setTimeout(() => { if (!alive || (S[now]?.card || S[now]?.it.card) !== c) return; if (performance.now() - moved < 700) return shootSoon(c); shoot(c); }, 1300); };
   /* the thin bar at the bottom: it fills while a card tells its story */
   let filling = null; function bar(x) { const b = $('.bar'), full = filling && filling.currentTime > filling.effect.getTiming().duration - 200; b.classList.toggle('on', !!x); b.classList.toggle('cut', !x && !full); filling?.cancel(); filling = null; if (!x) return; filling = b.firstChild.animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: x.due, fill: 'both' }); filling.currentTime = Math.min(x.due, performance.now() - x.from); }
-  function ui() { if (now < 0) return; const here = S[now], end = now >= S.length, c = here?.card, two = !end && here?.it.kind === 'twin' ? here.it : null, u = two ? post(two.link) : c && !end && here.came && !(here.stage && !here.low) ? post((c.post || c.ref)?.link) : '', see = $('.see'); see.hidden = !u; if (u) { see.href = u; see.dataset.id = c?.id || 'twin'; see.firstChild.textContent = two ? two.word : here.stage ? 'Share this reel' : 'See the post'; } const pic = two ? two.card : c, can = !end && !!pic && !pic.tease && (two || here.came), sh = $('.share'); if (end && finale && shoot) shoot(finale.card); if (can && sh.card !== pic) { sh.card = pic; sh.lastElementChild.textContent = 'Share'; sh.classList.remove('say'); if (shoot) shootSoon(pic); } const mine = can && here.go && !here.tight; if (here?.go) here.go.hidden = !mine; sh.hidden = !can || !!mine; { const q = $('.cue'), t = !end && here.came && Z > 599 && c?.cue || ''; if (q.textContent !== t) { q.textContent = t; q.hidden = !t; } } $('.hint').classList.toggle('gone', end); $('.hint').hidden = end || (c ? !here.came && !here.game : !here.it.done); bar(c && here.on && !here.came && here.due ? here : null); el.style.setProperty('--ac', c ? THEMES[c.theme][2] : THEMES.dark[2]); }
+  function ui() { if (now < 0) return; const here = S[now], end = now >= S.length, c = here?.card, two = !end && here?.it.kind === 'twin' ? here.it : null, u = two ? post(two.link) : c && !end && here.came && !(here.stage && !here.low) ? post((c.post || c.ref)?.link) : '', see = $('.see'); see.hidden = !u; if (u) { see.href = u; see.dataset.id = c?.id || 'twin'; see.firstChild.textContent = two ? two.word : here.stage ? 'Share this reel' : 'See the post'; } const pic = two ? two.card : c, can = !end && !!pic && !pic.tease && (two || here.came), sh = $('.share'); if (end && finale && shoot) shoot(finale.card); if (can && sh.card !== pic) { sh.card = pic; sh.lastElementChild.textContent = 'Share'; sh.classList.remove('say'); if (shoot) shootSoon(pic); } const mine = can && here.go && !here.tight; if (here?.go) here.go.hidden = !mine; sh.hidden = !can || !!mine; { const q = $('.cue'), t = !end && here.came && Z > 599 && c?.cue || ''; if (q.textContent !== t) { q.textContent = t; q.hidden = !t; } } $('.hint').classList.toggle('gone', end); $('.hint').hidden = end || (c ? !here.came && !here.game : !here.it.done); bar(c && here.on && !here.came && here.due ? here : null); el.classList.toggle('lined', here === song && !!song); el.style.setProperty('--ac', c ? THEMES[c.theme][2] : THEMES.dark[2]); }
   function draw(n) {
     raf = 0; if (!alive || shut) return; const top = box.scrollTop / V, still = n - moved > 160, i = Math.round(top); let busy = !still;
     if (i !== now) { S[now]?.stage?.pause(); S[now]?.game?.pause(); now = i; S[i]?.game?.wake(); if (S[i]?.on) S[i].stage?.play(); near(); $('.lock')?.classList.toggle('told', i > 0); { const k = S.findIndex(x => x.card?.locked); if (k >= 0 && i > k) $('.lock')?.classList.add('open'); } { const x = S[i], n = secs.length; seen?.(x ? x.card?.id || (x === song ? 'song' : x.it.kind === 'twin' ? 'twin' : (x.it.kind === 'flag' ? 'flag-' : 'quiz-') + (x.it.no || 1)) : 'last', Math.min(i + 1, n), n); } if (S[i]?.card) leave?.(i > 2 ? S[i].card.id : null); else if (i >= S.length) leave?.(null); ui(); if (dimmed && dimmed !== S[i]) dusk(0); beat(); art.ahead(S.slice(Math.max(0, now), now + 6).map(x => x.card).filter(Boolean)); S.forEach((x, j) => { if (x.L && (j - now > 3 || now - j > 1)) drop(x); }); if (!shown && i > S.length - 6) showcase(); later(); }

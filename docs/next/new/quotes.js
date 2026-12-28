@@ -1,6 +1,6 @@
 // The last card: a quote dedicated to the friend, the way the song before it is, and a wish for 2027. All its words are here. The 24 quotes are Sam's own choice, each checked against the author's text. Nothing else goes on the card.
-import { become } from './become.js?v=213';
-import { growth } from './stats.js?v=213';
+import { become } from './become.js?v=214';
+import { growth } from './stats.js?v=214';
 /* three for each answer to the two questions that pick a quote (you.js) */
 export const QUOTES = {
   softer: [['If I can stop one heart from breaking, I shall not live in vain.', 'Emily Dickinson'], ['What do we live for, if it is not to make life less difficult to each other?', 'George Eliot'], ['It is when you give of yourself that you truly give.', 'Kahlil Gibran']],
