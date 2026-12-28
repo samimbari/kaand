@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=247';
-import { SHORT, ABOUT } from './config.js?v=247';
-import { sprinkle, heardAs } from './you.js?v=247';
-import { wish } from './quotes.js?v=247';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=247';
-import { gift } from './gift.js?v=247';
-import { games } from './flags.js?v=247';
-import { PLACES, clean } from './words.js?v=247';
-import { sound } from './sound.js?v=247'; import { buckle } from './buckle.js?v=247';
-import { within, nap, again, called, stock } from './ready.js?v=247';
-import { sample } from './sample.js?v=247';
-import { load } from './objects.js?v=247';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=247';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=247';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=247';
-import * as helper from './connect.js?v=247'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=247';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=248';
+import { SHORT, ABOUT } from './config.js?v=248';
+import { sprinkle, heardAs } from './you.js?v=248';
+import { wish } from './quotes.js?v=248';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=248';
+import { gift } from './gift.js?v=248';
+import { games } from './flags.js?v=248';
+import { PLACES, clean } from './words.js?v=248';
+import { sound } from './sound.js?v=248'; import { buckle } from './buckle.js?v=248';
+import { within, nap, again, called, stock } from './ready.js?v=248';
+import { sample } from './sample.js?v=248';
+import { load } from './objects.js?v=248';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=248';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=248';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=248';
+import * as helper from './connect.js?v=248'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=248';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=247';
-import { play, photo, give, canShare } from './player.js?v=247';
+import { scroll, NOTE } from './scroll.js?v=248';
+import { play, photo, give, canShare } from './player.js?v=248';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -44,7 +44,7 @@ const SMALL = `<p class="small by">${NAME}, for friends. Not made by Instagram.<
 /* first screen: one main button, and seven taps for everyone else. Until the helper is set up, the logins that are ready come first. */
 function start() { sound.wait();
   if (testing()) { box.set('own', true); box.set('next', ['ig']); return who(); }
-  if (!canLogin('google')) return show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${NAME} is invite only. Open the link a friend sent you, type your Instagram username, and your year starts.</p></header><div class="part">${note()}<div class="acts">${btn('demo', 'See a sample')}${btn('ask', 'No link? Answer seven questions', 'txt')}</div>${SMALL}</div></div>`);
+  if (!canLogin('google')) return show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${NAME} is invite only. Open the link from your chat again, type your Instagram username, and your year starts.</p></header><div class="part">${note()}<div class="acts">${btn('demo', 'See a sample')}${btn('ask', 'No link? Answer seven questions', 'txt')}</div>${SMALL}</div></div>`);
   const other = ['sp', 'google', 'sc'].some(canLogin);
   show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? `<details><summary>What ${NAME} can see</summary><p>Google will ask to let ${NAME} read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. A few of your captions go to an AI at Cloudflare, which writes some of the lines. The last screen plays a song in Spotify’s own player, which comes straight from Spotify and needs no login. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>` : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}${SMALL}</div></div>`);
 }
