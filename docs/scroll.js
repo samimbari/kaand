@@ -1,14 +1,14 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=53';
-import { heaven } from './sky.js?v=53';
-import { grain } from './light.js?v=53';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=53';
-import { play } from './play.js?v=53';
-import { stage, wakeUp } from './reel.js?v=53';
-import { draw as object, turns } from './objects.js?v=53';
-import { feel, thumbs, quietWhen } from './feel.js?v=53';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=53';
+import { NAME } from './name.js?v=54';
+import { heaven } from './sky.js?v=54';
+import { grain } from './light.js?v=54';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=54';
+import { play } from './play.js?v=54';
+import { stage, wakeUp } from './reel.js?v=54';
+import { draw as object, turns } from './objects.js?v=54';
+import { feel, thumbs, quietWhen } from './feel.js?v=54';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=54';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 74; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -124,7 +124,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   const probe = unit => { const d = document.createElement('i'); d.style.cssText = `position:absolute;top:0;left:0;width:0;visibility:hidden;height:100${unit}`; el.append(d); return d; }, most = probe('lvh'), least = probe('svh'), finger = matchMedia('(pointer:coarse)').matches;
   const measure = () => {
     const at = now, w = box.clientWidth, seen = window.innerHeight, within = V > 1 ? box.scrollTop / V - at : 0, keep = finger && w === X, v = Math.max(seen, most.offsetHeight, keep ? V : 0), z = Math.min(seen, least.offsetHeight || seen, keep ? Z : 1e9), fresh = w !== X || v !== V || z !== Z; if (!fresh && seen === U) return;
-    U = seen; el.style.setProperty('--u', U + 'px'); if (!fresh) return; const turned = V > 1; X = w; V = v; Z = z; K = size(X, Z); el.style.setProperty('--v', V + 'px'); el.style.setProperty('--z', Z + 'px'); S.forEach(x => { fitBody(x); x.stage?.fit(); }); if (song?.up) { dress(song.el, song.pic); if (!song.opened) ready1(song.el); } above.fit(); if (turned) box.scrollTop = (at + within) * V; wake();
+    U = seen; el.style.setProperty('--u', U + 'px'); if (!fresh) return; const turned = V > 1; X = w; V = v; Z = z; K = size(X, Z); el.style.setProperty('--v', V + 'px'); el.style.setProperty('--z', Z + 'px'); el.style.setProperty('--side', (X > 1080 * K * 1.3 ? Math.round((X - Math.max(1080 * K, 420)) / 2) : 0) + 'px'); /* on a wide screen the buttons stay with the card */ S.forEach(x => { fitBody(x); x.stage?.fit(); }); if (song?.up) { dress(song.el, song.pic); if (!song.opened) ready1(song.el); } above.fit(); if (turned) box.scrollTop = (at + within) * V; wake();
   };
   box.addEventListener('scroll', () => { moved = performance.now(); wake(); }, { passive: true }); const ro = new ResizeObserver(measure), eye = window.visualViewport; ro.observe(box); addEventListener('resize', measure); eye?.addEventListener('resize', measure);
   /* Chrome on an iPhone can shrink its address bar and leave the page hanging a little too low. Once all is still, the film goes up by what the browser says it hangs. Where the browser says nothing, its light fills the gap (sky.js) */

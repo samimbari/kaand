@@ -1,6 +1,6 @@
 // The best 25: what a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file picks the strongest ones, puts them in an order that never lets two of a kind follow each other, and cuts the words down: one big line, and at most one short thing under it.
 // Want a card back? Put its id in KEEP. Want all of them back? Turn SHORT off.
-import { talk } from './engage.js?v=53';
+import { talk } from './engage.js?v=54';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* what is always in when the numbers are there, and what steps in when one of those is missing, the best first */
 export const KEEP = ['hello', 'became1', 'best', 'status', 'audience', 'views', 'talked', 'reel', 'rewind', 'reply', 'besttime', 'brand', 'grew1', 'slept', 'twist', 'flagreport', 'pat', 'verdict', 'from'];

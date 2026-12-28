@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=53';
-import { SHORT, ABOUT } from './config.js?v=53';
-import { sprinkle, heardAs } from './you.js?v=53';
-import { wish } from './quotes.js?v=53';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=53';
-import { gift } from './gift.js?v=53';
-import { games } from './flags.js?v=53';
-import { PLACES, clean } from './words.js?v=53';
-import { sound } from './sound.js?v=53'; import { buckle } from './buckle.js?v=53';
-import { within, nap, again, called, stock } from './ready.js?v=53';
-import { sample } from './sample.js?v=53';
-import { load } from './objects.js?v=53';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=53';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=53';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=53';
-import * as helper from './connect.js?v=53'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=53';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=54';
+import { SHORT, ABOUT } from './config.js?v=54';
+import { sprinkle, heardAs } from './you.js?v=54';
+import { wish } from './quotes.js?v=54';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=54';
+import { gift } from './gift.js?v=54';
+import { games } from './flags.js?v=54';
+import { PLACES, clean } from './words.js?v=54';
+import { sound } from './sound.js?v=54'; import { buckle } from './buckle.js?v=54';
+import { within, nap, again, called, stock } from './ready.js?v=54';
+import { sample } from './sample.js?v=54';
+import { load } from './objects.js?v=54';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=54';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=54';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=54';
+import * as helper from './connect.js?v=54'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=54';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=53';
-import { play, photo, give, canShare } from './player.js?v=53';
+import { scroll, NOTE } from './scroll.js?v=54';
+import { play, photo, give, canShare } from './player.js?v=54';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -85,7 +85,7 @@ const sorry = (typed, why, text = '') => show(`<div class="con"><header><h1 tabi
 /* Instagram answers Kaand only so many times an hour. The helper keeps this friend's place, and the page opens by itself when their time comes */
 function queue(name, code, at) {
   const me = run, t = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), left = () => Math.max(1, Math.ceil((at - Date.now()) / 6e4)), mins = () => `${left()} ${left() === 1 ? 'minute' : 'minutes'} to go`; msg = '';
-  show(`<div class="con"><header><h1 tabindex="-1">You’re in at ${esc(t)}</h1><p>A lot of friends are here right now, so we’ve kept your place. Leave this page open and your year starts by itself.</p></header><div class="part"><p class="small" id="left">${mins()}</p><p class="small">If you close it, come back after ${esc(t)} and log in again. Your place stays for an hour.</p><div class="acts">${btn('skip', 'Skip to the questions', 'txt')}</div></div></div>`);
+  show(`<div class="con"><header><h1 tabindex="-1">You’re in at ${esc(t)}</h1><p>A lot of friends are here right now, so we’ve kept your place. Leave this page open and your year starts by itself.</p></header><div class="part"><p class="small" id="left">${mins()}</p><p class="small">If you close it, come back after ${esc(t)} and type your username again. Your place stays for an hour.</p><div class="acts">${btn('skip', 'Skip to the questions', 'txt')}</div></div></div>`);
   const tick = setInterval(() => { if (me !== run || !$('#left')) return clearInterval(tick); if (Date.now() > at + 1500) { clearInterval(tick); look(name, code); } else $('#left').textContent = mins(); }, 2000);
 }
 // something to read while Instagram answers
