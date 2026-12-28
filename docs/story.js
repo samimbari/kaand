@@ -1,16 +1,16 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=63';
-import { NAME } from './name.js?v=63';
-import { SONG } from './songs.js?v=63';
-import { beside } from './brand.js?v=63';
-import { become } from './become.js?v=63';
-import { flags, status, twist } from './flags.js?v=63';
-import { rewind } from './festive.js?v=63';
-import { shares, records } from './share.js?v=63';
-import { wish } from './quotes.js?v=63';
-import { rate, reel, besttime, talk, slept, tidy } from './engage.js?v=63';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=63';
+import { best25 } from './best.js?v=64';
+import { NAME } from './name.js?v=64';
+import { SONG } from './songs.js?v=64';
+import { beside } from './brand.js?v=64';
+import { become } from './become.js?v=64';
+import { flags, status, twist } from './flags.js?v=64';
+import { rewind } from './festive.js?v=64';
+import { shares, records } from './share.js?v=64';
+import { wish } from './quotes.js?v=64';
+import { rate, reel, besttime, talk, slept, tidy } from './engage.js?v=64';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=64';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -90,7 +90,7 @@ const EXACT = [
   [/\b(?:gym|workout|post.?workout) (?:selfie|mirror|pic|fit)\b/i, sweet('Now we want the same gym. No reason.', 'The gym mirror has the best job in town.', 'Which gym? Asking for a very lazy friend.')],
   [/\bleg day\b/i, fun('The stairs tomorrow will want a word.', 'Sitting down tomorrow: a film in three parts.', 'The lift has been informed. It’s waiting for you.')],
   [/\b(?:chai|coffee|tea|cha) (?:for (?:two|2)|and chill|dates?|with me|\?)/i, sweet('Is the second cup for us, or should we be jealous?', 'Two cups? We’re already putting on our shoes.', 'Say when. We’ll bring the biscuits.')],
-  [/\b(?:but )?first,? (chai|coffee|tea|lunch|breakfast|dessert)\b|\b(chai|coffee|tea|lunch|breakfast|dessert) first\b/i, named('dry', m => [`${cap(m[1] || m[2])} first. Words later. We know the rules.`, `${cap(m[1] || m[2])} first. The rest of the plan was never found.`, 'And second? There was never a second.'])],
+  [/\b(?:but )?first,? (chai|coffee|tea|lunch|breakfast|dessert)\b|\b(chai|coffee|tea|lunch|breakfast|dessert) first\b/i, named('dry', m => [`${cap(m[1] || m[2])} first. Words later. We know the rules.`, `${cap(m[1] || m[2])} first. The rest of the plan was never found.`, 'Everything else has been told to wait outside.'])],
   [/\bneeds? (?:a |an |some |another |this |my |more )*(?:vacation|holiday|break|vacay|chutti)\b/i, dry('Approved by us. Please show this to your boss.', 'Request received. Forwarded to nobody.', 'We checked the calendar. It’s laughing.')],
   [/\bneeds? (?:a |some |my |more )*(?:coffee|chai|tea)\b/i, fun('One cup is on its way. The next is brewing.', 'Please don’t speak until it arrives.', 'We felt this before the first sip.')],
   [/\btake me back\b/i, fun('The time machine is out of service. We asked.', 'And who will take us?', 'Pack quickly. We’re already in the car.')],
