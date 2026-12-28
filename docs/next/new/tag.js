@@ -1,6 +1,6 @@
 // Kaand's own name on Instagram, for whoever shares a card. No website can put a tag into a story, so the name waits on the clipboard, and the first time a small sheet says what to do with it.
 // Both happen in one and the same tap: the name is copied at once, without waiting for anything, and then the phone's share sheet opens. A phone only opens it right after a tap.
-import { TAG } from './name.js?v=302';
+import { TAG } from './name.js?v=303';
 const KEY = 'kaandtagged'; let told = false, open = null;
 const knows = () => { try { return told || !!localStorage.getItem(KEY); } catch { return told; } }, learn = () => { told = true; try { localStorage.setItem(KEY, 1); } catch { /* then it is asked again another day */ } };
 /* true when the name really is on the clipboard. It is the old way of copying on purpose: it is done before the next line runs, so it can't get in the way of the share sheet */
