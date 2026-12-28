@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=231';
-import { SHORT, ABOUT } from './config.js?v=231';
-import { sprinkle, heardAs } from './you.js?v=231';
-import { wish } from './quotes.js?v=231';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=231';
-import { gift } from './gift.js?v=231';
-import { games } from './flags.js?v=231';
-import { PLACES, clean } from './words.js?v=231';
-import { sound } from './sound.js?v=231'; import { buckle } from './buckle.js?v=231';
-import { within, nap, again, called, stock } from './ready.js?v=231';
-import { sample } from './sample.js?v=231';
-import { load } from './objects.js?v=231';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=231';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=231';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=231';
-import * as helper from './connect.js?v=231'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=231';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=232';
+import { SHORT, ABOUT } from './config.js?v=232';
+import { sprinkle, heardAs } from './you.js?v=232';
+import { wish } from './quotes.js?v=232';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=232';
+import { gift } from './gift.js?v=232';
+import { games } from './flags.js?v=232';
+import { PLACES, clean } from './words.js?v=232';
+import { sound } from './sound.js?v=232'; import { buckle } from './buckle.js?v=232';
+import { within, nap, again, called, stock } from './ready.js?v=232';
+import { sample } from './sample.js?v=232';
+import { load } from './objects.js?v=232';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=232';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=232';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=232';
+import * as helper from './connect.js?v=232'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=232';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=231';
-import { play, photo, give, canShare } from './player.js?v=231';
+import { scroll, NOTE } from './scroll.js?v=232';
+import { play, photo, give, canShare } from './player.js?v=232';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
