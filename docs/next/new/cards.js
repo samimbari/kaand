@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=233';
-import { CREDIT } from './name.js?v=233';
-import { TRACK } from './songs.js?v=233';
-import { OBJECT, MADE, solid } from './objects.js?v=233';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=233';
-import { story, spread, pictured } from './story.js?v=233';
+import { MON, tender, said } from './stats.js?v=234';
+import { CREDIT } from './name.js?v=234';
+import { TRACK } from './songs.js?v=234';
+import { OBJECT, MADE, solid } from './objects.js?v=234';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=234';
+import { story, spread, pictured } from './story.js?v=234';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
