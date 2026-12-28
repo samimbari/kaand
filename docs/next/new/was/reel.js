@@ -1,0 +1,53 @@
+// A reel on a card plays with its own sound. It opens on the whole screen with nothing written on it, and after two seconds it slides up, melts into the dark, and the words and the button come on the dark below. The song of the wrap steps aside for it and comes back with the next card.
+// The picture of the reel lies under the video all the time, so nothing is empty while the video loads, and a reel that Instagram gives no video for makes the same moves as a still picture.
+// Only transform and opacity ever change. The video is never cut, masked or resized while it moves: what melts it is a dark layer on top.
+import { BASE, UNDER, DEEP, light, spot, grain } from './light.js?v=47';
+import { wander, spell } from './sky.js?v=47';
+export const REEL = { full: 2, up: .8 }; // how long it has the whole screen, and how long it slides, in seconds
+const TRAVEL = 'cubic-bezier(.45,0,.2,1)', OK = u => /^https:\/\/[\w.-]+\.(cdninstagram\.com|fbcdn\.net)\//.test(u || '');
+const slow = () => { const net = navigator.connection; return !!net && (net.saveData || /2g|3g/.test(net.effectiveType || '')); };
+/* Two players for the whole wrap, one for the reel on the screen and one for the next. A phone lets a page play sound only after a touch, and it remembers that for the player that was touched, so these two are woken by the tap that opens the wrap and used again and again */
+let pool = []; const player = () => { const v = document.createElement('video'); Object.assign(v, { playsInline: true, loop: true, preload: 'auto', disableRemotePlayback: true }); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); return v; };
+export const wakeUp = () => { if (slow() || !globalThis.document) return; if (!pool.length) pool = [player(), player()]; pool.forEach(v => { if (!v.src) { v.load(); v.play()?.catch?.(() => { }); } }); };
+const free = v => { v.onplaying = v.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); v.remove(); v.host = null; };
+const BARS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8.5 7v10"/><path d="M13 9v6"/><path d="M17.5 5v14"/><path d="M21.5 10v4"/></svg>';
+/* what one screen needs. card says how it opens, pic is the still, at() gives [width, height, where the words begin, where the label goes], sound is the song */
+export function stage(card, pic, { calm, sound, press, at, link, sky }) {
+  const el = document.createElement('div'), open = card.reel === 'open' && !calm; el.className = 'reel'; el.innerHTML = `<div class="mv"><canvas></canvas></div><i class="melt"></i><canvas class="lo"></canvas><button class="snd" hidden>${BARS}<span></span></button>${link ? `<a class="again" href="${link}" target="_blank" rel="noopener" hidden>Share this reel again</a>` : ''}`;
+  const $ = s => el.querySelector(s), mv = $('.mv'), melt = $('.melt'), lo = $('.lo'), snd = $('.snd'), from = light(sky, false, UNDER), run = []; lo.width = from.width; lo.height = from.height; lo.getContext('2d').drawImage(from, 0, 0); melt.style.setProperty('--grain', `url(${grain().toDataURL()})`);
+  let v = null, on = false, begun = false, playing = false, heard = false, t = 0, how = '';
+  const url = OK(card.clip) && !slow() ? card.clip : '';
+  const fit = () => {
+    const [W, H, m, y] = at(), c = mv.firstChild, d = Math.min(2, window.devicePixelRatio || 1), k = Math.max(W / pic.width, H / pic.height), [X, , a, b] = spot(false, W, H); c.width = Math.min(W * d, 900); c.height = c.width * H / W; const q = c.width / W; c.getContext('2d').drawImage(pic, (W - pic.width * k) / 2 * q, (H - pic.height * k) * .4 * q, pic.width * k * q, pic.height * k * q);
+    el.style.setProperty('--up', `${-Math.round((H - m) * .36)}px`); el.style.setProperty('--m', `${m}px`); snd.style.top = `${y}px`; lo.style.cssText = `left:${X}px;width:${a}px;bottom:${-b * UNDER / DEEP}px;height:${b * (1 + UNDER / DEEP)}px;transform-origin:50% 100%`; const g = $('.again'); if (g) g.style.top = `${Math.min(H - 58 - 62, m + (H - m) * .56)}px`;
+  };
+  const say = s => { how = s; snd.hidden = !s; if (s) { snd.lastChild.textContent = s; snd.classList.toggle('still', s !== 'Sound on'); } };
+  const tell = () => { if (!v || !playing) return; if (!heard) return say(''); say(v.muted ? (sound?.muted ? 'Sound off' : 'Tap for sound') : 'Sound on'); sound?.duck?.(v.muted ? 0 : 2); };
+  /* does this one have any sound at all? Without it the song may go on */
+  const listen = () => { const a = v.audioTracks, n = v.webkitAudioDecodedByteCount; heard = a ? a.length > 0 : v.mozHasAudio ?? (n == null || n > 0); tell(); };
+  const go = () => { if (!v || !on) return; sound?.duck?.(1); v.muted = !!sound?.muted; const p = v.play(); p?.catch?.(e => { if (!on || !v) return; if (e?.name === 'AbortError') return; if (v.muted) { heard = true; sound?.duck?.(0); return say('Tap to play'); } v.muted = true; v.play().catch(() => { sound?.duck?.(0); say('Tap to play'); }); }); clearTimeout(t); t = setTimeout(() => { if (!playing) sound?.duck?.(0); }, 5000); };
+  const take = () => { if (!url || v || !pool.length) return; const p = pool.find(p => !p.host) || pool.find(p => !p.host.on); if (!p) return; if (p.host) p.host.lose(); v = p; v.host = me; v.style.opacity = 0; v.muted = true; v.onplaying = () => { playing = true; v.style.opacity = 1; setTimeout(() => { if (v && on) listen(); }, 350); }; v.onerror = () => { if (v?.src) me.lose(); }; v.src = url; mv.append(v); v.load(); };
+  const anim = (e, frames, o) => { const a = e.animate(frames, { fill: 'backwards', ...o }); run.push(a); return a; };
+  snd.onclick = e => { e.stopPropagation(); if (!v) return; if (how === 'Tap to play') { v.muted = !!sound?.muted; v.play().catch(() => { }); } else if (how === 'Tap for sound') { v.muted = false; tell(); } else press(); };
+  const off = sound?.watch?.(() => { if (v && on && playing) { v.muted = !!sound.muted; tell(); } });
+  const me = {
+    el, open, run, fit, get on() { return on; }, get up() { return playing; },
+    ready: take,
+    lose() { if (!v) return; const p = v; v = null; playing = false; free(p); say(''); if (on) sound?.duck?.(0); },
+    /* go is the moment it comes, in seconds from now. A pick has shown its run of posts before that */
+    start(wait) {
+      if (begun) return me.play(); begun = true; el.classList.add('set'); el.classList.remove('later'); const w = wait * 1000, a = w + REEL.full * 1000, up = REEL.up * 1000;
+      if (calm) return me.play(); if (w) anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: w, easing: 'ease-out' });
+      if (open) { anim(mv, [{ transform: `translate3d(0,0,0) scale(${w ? 1.08 : 1})`, easing: 'cubic-bezier(.16,1,.3,1)' }, { transform: 'translate3d(0,0,0)' }], { duration: REEL.full * 1000, delay: w }); anim(mv, [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(0,var(--up),0)' }], { duration: up, delay: a, easing: TRAVEL, fill: 'none' }); anim(melt, [{ opacity: 0 }, { opacity: 1 }], { duration: up, delay: a, easing: 'ease-in-out' }); anim(lo, [{ opacity: 0 }, { opacity: 1 }], { duration: 1200, delay: a + 150, easing: 'ease-out' }); }
+      setTimeout(() => { if (on) go(); }, Math.max(0, w - 150)); on = true;
+    },
+    /* it has been here before: everything stands where it ended */
+    rest() { begun = true; el.classList.add('set'); el.classList.remove('later'); me.came(); me.play(); },
+    play() { if (on && playing && !v?.paused) return; on = true; take(); go(); },
+    pause() { if (!on) return; on = false; clearTimeout(t); v?.pause(); playing = false; say(''); sound?.duck?.(0); },
+    came() { const g = $('.again'); if (g) g.hidden = false; },
+    off() { me.pause(); me.lose(); off?.(); run.forEach(a => a.cancel()); el.remove(); }
+  };
+  if (!calm) { const a = lo.animate(wander(sky, 0).map(([x, y, s, o]) => ({ transform: `translate3d(${x.toFixed(2)}%,${y.toFixed(2)}%,0) scale(${s.toFixed(3)})`, easing: 'ease-in-out' })), { duration: spell(0), iterations: Infinity }); }
+  fit(); if (!open) el.classList.add('set'); return me;
+}
