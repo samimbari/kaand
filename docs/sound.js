@@ -1,10 +1,10 @@
 // The one song behind Kaand, named in songs.js. Phones allow no sound before a touch, so it starts with the first touch on the first page, quietly, runs on without a break while the wrap gets ready, and lifts when the wrap opens.
-// It is fetched and unpacked as soon as the page is there, loops without a gap, goes quiet at the song dedicated to the friend, and stops when the wrap is closed or the page is out of sight. Whoever mutes it finds it muted next time.
-import { TRACK } from './songs.js?v=45';
+// It is fetched and unpacked as soon as the page is there, loops without a gap, goes quiet for the song dedicated to the friend, comes back softly when that one is over, and stops when the wrap is closed or the page is out of sight. Whoever mutes it finds it muted next time.
+import { TRACK } from './songs.js?v=46';
 const KEY = 'kaand-mute', LOUD = .5, SOFT = .28; // SOFT on the pages before the wrap, once the song's own quiet beginning is over
-let ctx = null, gain = null, data = null, src = null, old = null, born = 0, fresh = false, on = false, lobby = false, low = false, muted = false, aside = 0, spot = 0; try { muted = localStorage.getItem(KEY) === '1'; } catch { }
+let ctx = null, gain = null, data = null, src = null, old = null, born = 0, fresh = false, on = false, lobby = false, low = false, faint = false, muted = false, aside = 0, spot = 0; try { muted = localStorage.getItem(KEY) === '1'; } catch { }
 const news = new Set, tell = () => news.forEach(f => f()), running = () => ctx?.state === 'running';
-const level = s => { if (!ctx) return; const t = ctx.currentTime, g = gain.gain, left = src && TRACK.intro ? born + TRACK.intro - t : 0, all = on && !muted && !low && aside < 2, k = aside ? .3 : 1; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(!all ? 0 : (lobby && left < s + .1 ? SOFT : LOUD) * k, t + s); if (all && lobby && left >= s + .1) { g.setValueAtTime(LOUD, t + left - .1); g.linearRampToValueAtTime(SOFT, t + left); } };
+const level = s => { if (!ctx) return; const t = ctx.currentTime, g = gain.gain, left = src && TRACK.intro ? born + TRACK.intro - t : 0, all = on && !muted && !low && aside < 2, k = aside ? .3 : 1; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(!all ? 0 : (faint || lobby && left < s + .1 ? SOFT : LOUD) * k, t + s); if (all && lobby && left >= s + .1) { g.setValueAtTime(LOUD, t + left - .1); g.linearRampToValueAtTime(SOFT, t + left); } };
 const quit = s => { try { s?.stop(); } catch { } };
 const play = () => { if (!on || src || !data || !ctx || aside > 1) return; quit(old); old = null; src = ctx.createBufferSource(); src.buffer = data; src.loop = true; src.loopStart = TRACK.from || 0; src.loopEnd = TRACK.long ? src.loopStart + TRACK.long : data.duration; src.connect(gain); const at = ctx.currentTime + .05, r = src.playbackRate; src.start(at, src.loopStart + spot); born = at - spot; if (spot) { r.setValueAtTime(SLOW, at); r.linearRampToValueAtTime(1, at + BACK); born += BACK * (1 - SLOW) / 2; } /* it gets back to speed like a record under a hand, and the beat is counted from where it really is */ spot = 0; level(1.2); };
 const SLOW = .6, BACK = 1;
@@ -26,12 +26,12 @@ const make = () => { if (ctx) return true; try { ctx = new (window.AudioContext 
 const begin = () => { if (!on || muted) return; voice('playback'); const cold = !running(); if (!make()) return; if (cold) { fresh = true; revive(); tell(); } load(); play(); }; // some browsers run at once when made inside a touch
 const touched = () => ctx || navigator.userActivation?.hasBeenActive;
 /* the pages before the wrap: from here on, any touch starts it */
-const wait = () => { if (!TRACK) return; const was = on && lobby; on = lobby = true; low = false; if (!was) { if (touched()) begin(); level(1.2); } tell(); };
+const wait = () => { if (!TRACK) return; const was = on && lobby; on = lobby = true; low = faint = false; if (!was) { if (touched()) begin(); level(1.2); } tell(); };
 /* the wrap */
-const open = () => { if (!TRACK) return; on = true; lobby = low = false; if (touched()) begin(); level(1.6); tell(); };
+const open = () => { if (!TRACK) return; on = true; lobby = low = faint = false; if (touched()) begin(); level(1.6); tell(); };
 const close = () => { if (!on) return; on = lobby = false; aside = spot = 0; level(.8); const s = old = src; src = null; setTimeout(() => { quit(s); if (!on) { ctx?.suspend(); voice('auto'); } }, 900); tell(); };
-/* the screen the friend is on */
-const at = (i, card) => { if (!on || !ctx) return; const q = !!card?.own; if (q !== low) { low = q; level(q ? 1.2 : 2); } };
+/* the screen the friend is on. own: the dedicated song has it to itself. soft: that song is over, and this one comes back under the last screens, quieter than before */
+const at = (i, card) => { if (!on || !ctx) return; const q = !!card?.own, f = !q && !!card?.soft; if (q === low && f === faint) return; const quick = faint; low = q; faint = f; level(q ? quick ? .4 : 1.2 : 2); };
 /* how many seconds until the first beat that is at least t seconds away, so a big moment can land on it. t itself when there is no beat to hear */
 export const onBeat = (t, now, bpm, first = 0) => { const b = 60 / bpm, k = Math.ceil((now + t - first) / b - 1e-6); return first + k * b - now; };
 const beat = t => TRACK?.bpm && src && running() && !muted && !low ? onBeat(t, ctx.currentTime - born - (ctx.outputLatency || 0), TRACK.bpm) : t;

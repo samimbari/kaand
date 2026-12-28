@@ -14,7 +14,7 @@ test('the song starts with the first touch on the first page, runs on into the w
   sound.wait(); sound.open(); touch(); assert.equal(starts, 1, 'no second start'); assert.equal(stops, 0); assert.ok(ctx.vol.value > soft, 'louder in the wrap'); assert.ok(!sound.lobby);
   allowed = false; ctx.go('interrupted'); await wait(350); assert.ok(!sound.heard); allowed = true; touch(); await wait(5); assert.ok(sound.heard, 'back with the next touch'); assert.equal(starts, 1);
   allowed = false; ctx.go('interrupted'); allowed = true; await wait(350); assert.ok(sound.heard, 'or by itself');
-  sound.at(9, { own: true }); assert.equal(ctx.vol.value, 0, 'quiet for the dedicated song'); sound.at(8, {}); assert.ok(ctx.vol.value > soft);
+  sound.at(9, { own: true }); assert.equal(ctx.vol.value, 0, 'quiet for the dedicated song'); sound.at(9, { own: false, soft: true }); assert.equal(ctx.vol.value, soft, 'back, softly, once that song is over'); sound.at(9, { own: true }); assert.equal(ctx.vol.value, 0, 'and away again when it plays on'); sound.at(8, {}); assert.ok(ctx.vol.value > soft);
   touch(); assert.equal(sound.mute(), true); assert.equal(ctx.vol.value, 0); touch(); assert.equal(sound.mute(), false); assert.equal(starts, 1);
   sound.close(); touch(); await wait(950); assert.equal(starts, 1, 'over is over'); assert.equal(stops, 1); assert.ok(!sound.heard); assert.equal(navigator.audioSession.type, 'auto', 'and then lets go');
 });

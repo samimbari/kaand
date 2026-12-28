@@ -20,6 +20,8 @@ export const LIGHTS = {
   loved: { low: ['leak', 'ember', 2.2, .7], high: ['burn', 'sun', 4.2, .62] },
   built: { low: ['sun', 'ember', 5.2, .82], high: ['burn', 'dusk', .9, .62] },
   quiet: { low: ['sun', 'night', 2.9, .6], high: ['sun', 'dusk', 5, .42] },
+  song: { low: ['sun', 'ember', 5.2, .34], high: ['leak', 'dusk', 2, .24] }, // almost dark, because their photo is the light there
+  gift: { low: ['sun', 'ember', 5.2, .3], high: ['sun', 'ember', 1.4, .62] }, // the same screen without a photo: the light comes from above
   wish: { low: ['sun', 'ember', 5.2, .5], high: ['leak', 'dusk', 2, .3] } // the last card, darker than the others, because its words are made of light
 };
 export const UNDER = .3; // the one along the bottom goes on this far below the screen, for a phone that hides its bars and suddenly shows more
