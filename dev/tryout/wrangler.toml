@@ -1,4 +1,4 @@
-# The try-out of the sign-up, apart from the live site. Its database is made on the first deploy, and it is free
+# The try-out of the sign-up, apart from the live site. one-file.js is the same thing in one file, for pasting in Cloudflare's own editor: esbuild dev/tryout/index.js --bundle --format=esm --minify --charset=ascii --outfile=dev/tryout/one-file.js. Its database is made on the first deploy, and it is free
 name = "kaand-try"
 main = "index.js"
 compatibility_date = "2026-11-01"
