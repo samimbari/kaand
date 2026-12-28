@@ -1,13 +1,13 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=220';
-import { heaven } from './sky.js?v=220';
-import { grain } from './light.js?v=220';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=220';
-import { play } from './play.js?v=220';
-import { stage, wakeUp } from './reel.js?v=220';
-import { draw as object, turns } from './objects.js?v=220';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=220';
+import { NAME } from './name.js?v=221';
+import { heaven } from './sky.js?v=221';
+import { grain } from './light.js?v=221';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=221';
+import { play } from './play.js?v=221';
+import { stage, wakeUp } from './reel.js?v=221';
+import { draw as object, turns } from './objects.js?v=221';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=221';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 58; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -32,7 +32,7 @@ const spots = c => c.kind === 'rewind' ? c.posts.length === 1 ? [[c.posts[0], 96
 
 /* the answers have to look like something to press: light buttons with a letter, and a line above them that says so */
 const HAND = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V11m0-.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 14.6a1.5 1.5 0 012.4-1.8L9 15.5V11"/></svg>';
-export const question = it => it.kind === 'you' ? `<div class="qin you"><p class="no">Tell us about you</p><h2 tabindex="-1">${esc(it.q)}</h2><div class="pills">${it.opts.map((o, j) => `<button data-o="${j}" style="--d:${j}"><span>${esc(o[0])}</span></button>`).join('')}</div></div>` : `<div class="qin"><p class="no">${it.no ? `Question ${it.no} of ${it.of}. ` : ''}${it.kind === 'guess' ? 'How well do you know your 2026?' : it.kind === 'flag' ? 'Green flag or red flag?' : 'Be honest'}</p><h2 tabindex="-1">${esc(it.q)}</h2><p class="ask">${HAND}<span>${it.kind === 'multi' ? 'Tap all that fit' : 'Tap your answer'}</span></p><div class="opts ${it.kind}${it.opts[0][3] ? ' pics' : ''}">${it.opts.map((o, j) => `<button data-o="${j}" style="--d:${j}">${o[3] ? `<span class="ph"><img src="${o[3]}" alt="">${o[4] ? `<img class="ice" src="${o[4]}" alt="">` : ''}</span>` : ''}<i aria-hidden="true">${'ABCDEFGHIJKL'[j] || ''}</i><span>${esc(o[0])}</span></button>`).join('')}</div>${it.kind === 'multi' ? '<button class="go" data-p="done">Done</button>' : ''}<div class="tell" role="status"></div></div>`;
+export const question = it => it.kind === 'you' ? `<div class="qin you"><p class="no">Tell us about you</p><h2 tabindex="-1"${it.q.includes('. ') ? ' class="two"' : ''}>${esc(it.q).replace('. ', '.<br>')}</h2><div class="pills">${it.opts.map((o, j) => `<button data-o="${j}" style="--d:${j}"><span>${esc(o[0])}</span></button>`).join('')}</div></div>` : `<div class="qin"><p class="no">${it.no ? `Question ${it.no} of ${it.of}. ` : ''}${it.kind === 'guess' ? 'How well do you know your 2026?' : it.kind === 'flag' ? 'Green flag or red flag?' : 'Be honest'}</p><h2 tabindex="-1">${esc(it.q)}</h2><p class="ask">${HAND}<span>${it.kind === 'multi' ? 'Tap all that fit' : 'Tap your answer'}</span></p><div class="opts ${it.kind}${it.opts[0][3] ? ' pics' : ''}">${it.opts.map((o, j) => `<button data-o="${j}" style="--d:${j}">${o[3] ? `<span class="ph"><img src="${o[3]}" alt="">${o[4] ? `<img class="ice" src="${o[4]}" alt="">` : ''}</span>` : ''}<i aria-hidden="true">${'ABCDEFGHIJKL'[j] || ''}</i><span>${esc(o[0])}</span></button>`).join('')}</div>${it.kind === 'multi' ? '<button class="go" data-p="done">Done</button>' : ''}<div class="tell" role="status"></div></div>`;
 /* after a tap: how long until the answer, and how long the answer stays before the wrap goes on by itself, in seconds */
 const QUIZ = { wait: .55, guess: 2.4, flag: 3, you: 1 };
 const FLAG = c => `<svg viewBox="0 0 44 56" aria-hidden="true"><path d="M7 4v48" stroke="#fff8f2" stroke-width="4" stroke-linecap="round"/><path d="M9 7c9-5 16 5 30 0v22c-14 5-21-5-30 0z" fill="${c}"/></svg>`;
