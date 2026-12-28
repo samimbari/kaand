@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=49';
-import { SHORT, ABOUT } from './config.js?v=49';
-import { sprinkle, heardAs } from './you.js?v=49';
-import { wish } from './quotes.js?v=49';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=49';
-import { gift } from './gift.js?v=49';
-import { games } from './flags.js?v=49';
-import { PLACES, clean } from './words.js?v=49';
-import { sound } from './sound.js?v=49'; import { buckle } from './buckle.js?v=49';
-import { within, nap, again, called, stock } from './ready.js?v=49';
-import { sample } from './sample.js?v=49';
-import { load } from './objects.js?v=49';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=49';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=49';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=49';
-import * as helper from './connect.js?v=49'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=49';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=50';
+import { SHORT, ABOUT } from './config.js?v=50';
+import { sprinkle, heardAs } from './you.js?v=50';
+import { wish } from './quotes.js?v=50';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=50';
+import { gift } from './gift.js?v=50';
+import { games } from './flags.js?v=50';
+import { PLACES, clean } from './words.js?v=50';
+import { sound } from './sound.js?v=50'; import { buckle } from './buckle.js?v=50';
+import { within, nap, again, called, stock } from './ready.js?v=50';
+import { sample } from './sample.js?v=50';
+import { load } from './objects.js?v=50';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=50';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=50';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=50';
+import * as helper from './connect.js?v=50'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=50';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=49';
-import { play, photo, give, canShare } from './player.js?v=49';
+import { scroll, NOTE } from './scroll.js?v=50';
+import { play, photo, give, canShare } from './player.js?v=50';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -30,7 +30,7 @@ const spot = { get() { try { return sessionStorage.getItem('kaand-at') || null; 
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0, again2 = L => L; // again2 puts the twin's screen in
 const dedicated = () => ({ ...gift(D), photos: portraits(D, cards) }); // the song at the end, with a photo of theirs behind it
 let early = null; const forget = () => { early?.off(); early = null; }; // the wrap, built behind the Buckle up page and not opened yet
-const show = (h, f = true) => { forget(); hush(); const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
+const show = (h, f = true) => { forget(); const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
 
 const APPS = [['google', 'Google'], ['ig', 'Instagram'], ['sp', 'Spotify'], ['sc', 'Snapchat']], INAPP = /Instagram|FBAN|FBAV|Snapchat|\bLine\//.test(navigator.userAgent);
 const progress = (f, t) => { if (!busy) return; busy.f = f; busy.t = t; const e = $('#scan'); if (e) { e.textContent = t; $('.load i').style.width = f * 100 + '%'; } };
@@ -44,7 +44,7 @@ const SMALL = `<p class="small by">${NAME}, for friends. Not made by Instagram.<
 /* first screen: one main button, and seven taps for everyone else. Until the helper is set up, the logins that are ready come first. */
 function start() { sound.wait();
   if (testing()) { box.set('own', true); box.set('next', ['ig']); return who(); }
-  if (!canLogin('google')) return show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${NAME} is invite only. Open the link a friend sent you, type your Instagram username, and your year starts.</p></header><div class="part">${note()}<div class="acts">${btn('demo', 'See a sample')}${btn('ask', 'No link? Answer seven questions', 'txt')}</div>${SMALL}</div></div>`);
+  if (!canLogin('google')) return show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${NAME} is invite only. Open the link from your chat again, type your Instagram username, and your year starts.</p></header><div class="part">${note()}<div class="acts">${btn('demo', 'See a sample')}${btn('ask', 'No link? Answer seven questions', 'txt')}</div>${SMALL}</div></div>`);
   const other = ['sp', 'google', 'sc'].some(canLogin);
   show(`<div class="con"><header><h1 tabindex="-1">${OPENING}</h1><p>${linked ? 'Your Instagram year, as a short film about you.' : 'Your year, as a few honest cards.'}</p></header><div class="part">${note()}${linked ? inapp() : ''}<div class="acts">${linked ? btn('google', 'Continue with Google') : other ? btn('apps', 'Connect my apps') : ''}${btn('ask', 'Just ask me instead', linked || other ? 'txt' : 'go')}${btn('demo', 'See a sample', 'txt')}</div>${linked ? `<details><summary>What ${NAME} can see</summary><p>Google will ask to let ${NAME} read your mail. It opens only Swiggy order mails, and sees just the first line of Uber receipts, right here on your phone. You can leave that box empty and still get your Instagram cards. A few of your captions go to an AI at Cloudflare, which writes some of the lines. The last screen plays a song in Spotify’s own player, which comes straight from Spotify and needs no login. Nothing is posted anywhere, and your logins are forgotten when you close the tab.</p></details>` : '<p class="small">Nothing is posted anywhere. Your logins are forgotten when you close the tab.</p>'}${SMALL}</div></div>`);
 }
@@ -101,7 +101,6 @@ function step() {
 function ready() {
   const ig = !!box.get('ig'); show(`<div class="con"><header><h1 tabindex="-1">Your film is ready</h1><p>${ig ? 'Scroll, and your year comes in.' : 'A few quick taps, then the cards.'}</p></header><div class="part">${note()}<ul class="src">${APPS.filter(([k]) => box.get(k)).map(([k, n]) => `<li><div><h3>${n}</h3><p>${esc(ON[k](box.get(k)))}</p></div><button class="b" data-a="src" data-k="${k}" aria-label="Switch ${n} account">Switch</button></li>`).join('')}</ul><div class="acts">${btn('roll', SHOW)}</div><div class="acts">${btn('clear', 'Disconnect everything', 'txt')}</div></div></div>`);
 }
-let tune = null; const hush = () => { tune?.(); tune = null; }; // the dedicated song, when it is still playing after the film
 /* everything the wrap needs, before it opens. Only the posts are a must. What doesn't come in time is left out, and a card that breaks is skipped. tell(how far, words) as it goes. Gives back what opens it, or null when somebody left meanwhile */
 async function gather(me, tell = () => { }, back = null) {
   const real = !demo && any(), left = () => me !== run; let ig = null, sp = null, sw = [], sc = null, gm = null, twin = null; const ask2 = demo ? sampleTwin() : helper.twin;
@@ -112,7 +111,7 @@ async function gather(me, tell = () => { }, back = null) {
   };
   // with Instagram there is nothing to tap in: the story plays, with a few questions about real facts on the way. Without it, the taps come first, because the cards are made of them
   const pickOf = (k, a) => a[[...(D.handle + k)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % a.length], store = stock(); let film, quiz, W = null, wit = null;
-  const make = () => { art?.shut?.(); art = pictures(store); try { cards = build(D, art); } catch (e) { console.error(e); D.brands = D.last = null; cards = build(D, art); } cards = cards.filter(whole); const has = new Set(cards.map(c => c.id)); film = factual(D, cards.filter(c => !c.extra).map(c => c.id), Math.random, games(D.s, pickOf)).filter(i => i.kind !== 'card' || has.has(i.id)); if (D.about) film = sprinkle(film); quiz = film.find(i => i.pics); };
+  const make = () => { art?.shut?.(); art = pictures(store); try { cards = build(D, art); } catch (e) { console.error(e); D.brands = D.last = null; cards = build(D, art); } cards = cards.filter(whole); const has = new Set(cards.map(c => c.id)); film = factual(D, cards.filter(c => !c.extra).map(c => c.id), Math.random, games(D.s, pickOf)).filter(i => i.kind !== 'card' || has.has(i.id)); if (D.about) film = sprinkle(film); quiz = film.find(i => i.pics); things(cards, !!(D.s?.me.pic || D.moji)).first.forEach(load); /* the six objects of the first award set out at once, so they are here long before it is their turn */ };
   const photos = () => { const Q = quiz ? quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])) : []; return [...new Map([...Q, ...pictured(cards), ...cards.flatMap(c => c.mood || []), ...portraits(D, cards)].filter(p => p?.img).map(p => [p.id, p])).values()]; };
   const lines = () => real && Promise.resolve(helper.wittyLines?.(facts(D))).then(a => clean(a, facts(D))).catch(() => null); // free AI lines, asked for as soon as the posts are there. The written ones stand unless they come
   const type = within(fonts(), 6000), tune0 = within(sound.ready(), 12e3); tell(.1, 'posts');
@@ -135,10 +134,10 @@ async function gather(me, tell = () => { }, back = null) {
   const put = (say = (c, line) => { c.alt = c.alt.replace(c.line, () => line); c.line = line; }) => { for (const k in W || {}) { const c = [PLACES[k].card, PLACES[k].or].map(id => id && cards.find(c => c.id === id)).find(Boolean); if (c && typeof c.line === 'string' && (!SHORT || c.line && W[k].split(' ').length < 9)) say(c, W[k]); } };
   let F = null; if (wit) wit.then(w => { W = w; if (F && me === run) put(F.say); }); // late ones still get in, on screens nobody has seen yet
   const O = things(cards, !!(D.s?.me.pic || D.moji)), later = Promise.all(O.first.map(load)).then(() => { O.then.forEach(load); }); // the 3D pictures: her own award before the wrap opens, the others while it runs
-  await Promise.all([type, tune0, within(later, 4000), wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; put(); tell(1, 'done');
+  await Promise.all([type, tune0, within(later, 6000), wit && within(wit, 7000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; put(); tell(1, 'done');
   const duo = twin && twinItem(twin, ask2, { user: D.handle, pic: () => art.pic || art.moji || (demo ? scene(1, 290) : null) }, demo ? async () => scene(2, 160) : picture); again2 = withTwin;
   F = early = scroll(withSong(withTwin(film), dedicated), cards, { wait: true, answer, open: share, shoot, art, sound, finale: finale(), from: back, leave: real ? id => spot.set(id) : null, place: real ? helper.place : null, left: real ? helper.left : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } }); for (let i = 0; i < 60 && !F.ready() && !left(); i++) await new Promise(r => setTimeout(r, 40)); if (left()) { forget(); return null; }
-  return () => { early = null; sound.open(); F.begin(); if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => c.id === 'pat'), old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
+  return () => { early = null; sound.open(); F.begin(); if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : cards.findIndex(c => /^(b-)?pat$/.test(c.id)), old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
 }
 const whole = c => { try { return plan(c, true).length > 0; } catch (e) { console.error(c.id, e); return false; } }; // draws it once, unseen
 function taps(me) {
@@ -168,10 +167,9 @@ async function share(c, b) { const o = shoot(c), round = b.querySelector('span')
 /* the last screen of the wrap: the card to show around, ready to share. A creator card can say "Open to collabs", and only she switches that on */
 const swap = c => { c.on = !c.on; shelf.delete(c); if (c === main()) vf = null; c.changed?.(); }, finale = () => { const c = main(); return c && { card: c, title: pitch() ? 'Your numbers, on one card. Show them off.' : 'That was your 2026. Show it off.', label: LABEL(), swap: c.swap && (() => swap(c)), picture: async () => { await art.ahead([c]); const x = flat(c, .5); x.setAttribute('aria-hidden', 'true'); return x; } }; };
 const BEST = () => `${canShare ? 'Share' : 'Save'} my best ${best().length}`, best = () => ['creator', 'proud', 'verdict', 'became1', 'beat', 'rewind', 'best'].map(id => cards.find(c => c.id === id)).filter(Boolean).slice(0, 5);
-async function results(stop) {
+async function results() {
   const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => (b === pitch()) - (a === pitch()) || !!b.extra - !!a.extra), star = pitch(), gifts = keep.filter(c => c.extra && c !== star), rest = keep.filter(c => !c.extra), tile = c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`; pack = vf = null;
   show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p>${D.type.why ? `<p class="small">Why this title? ${esc(D.type.why)}</p>` : ''}</header>${star ? `<div class="part star"><p class="small">For brands: your real numbers on one card. Put it on your story, or send it to a brand you like.</p><div class="cards one"><div>${tile(star)}</div></div><div class="acts">${btn('pitch', LABEL(), 'go waves')}${btn('collab', star.swap[+!!star.on], 'go line')}</div></div>` : ''}<div class="part"><div class="acts">${star ? '' : btn('verdict', LABEL(), 'go waves')}${best().length > 2 ? btn('all', BEST(), 'go line') : ''}${btn('replay', 'Play again', 'txt')}</div></div></div>${gifts.length ? `<div class="part"><h3>Made for your story</h3><p class="small">Each one gives your followers something to do.</p><div class="cards lead">${gifts.map(c => `<div>${tile(c)}<p aria-hidden="true">${esc(c.label)}</p></div>`).join('')}</div></div>` : ''}<div class="part"><h3>All ${rest.length} cards</h3><p class="small">Tap one to share it. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${rest.map(tile).join('')}</div><div class="acts">${btn('home', 'Back to start', 'txt')}</div><p class="small by">${NAME}, for friends. Not made by Instagram.</p></div>`);
-  tune = stop;
   const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (me === run) vf = f; }); // ready before the tap, or iPhones refuse to share
   for (const c of keep) { await art.ahead([c]); await new Promise(r => setTimeout(r)); if (me !== run) return; const b = $(`[data-a="one"][data-i="${cards.indexOf(c)}"]`), i = new Image, size = c === star ? .6 : c.extra ? .45 : .3; i.alt = ''; i.src = flat(c, size).toDataURL('image/jpeg', .84); b?.append(i); if (c.swap) c.changed = () => { i.src = flat(c, size).toDataURL('image/jpeg', .84); const b = $('[data-a=collab]'); if (b) b.textContent = c.swap[+!!c.on]; shelf.delete(c); vf = pack = null; }; }
   const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); if (me !== run) return; } pack = P;
@@ -184,7 +182,7 @@ const A = {
   start: () => openIt?.(), notme() { run++; box.set('ig', null); spot.set(null); openIt = null; msg = ''; who(); },
   google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; if (testing() && !any()) return A.ask(); step(); }, src: b => testing() ? (box.clear(), start()) : go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
   ask() { box.clear(); spot.set(null); demo = false; roll(); }, roll() { demo = false; roll(); }, demo() { demo = true; roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
-  replay: () => { hush(); sound.open(); scroll(withSong(again2(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id }))), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), end(done, stop) { tune = stop; } }); }, one: b => one(+b.dataset.i), pitch: b => A.verdict(b), collab() { swap(pitch()); const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (v === main()) vf = f; }); },
+  replay: () => { sound.open(); scroll(withSong(again2(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id }))), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), end() { } }); }, one: b => one(+b.dataset.i), pitch: b => A.verdict(b), collab() { swap(pitch()); const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (v === main()) vf = f; }); },
   async verdict(b) { const v = main(); if (!vf) { b.textContent = 'Getting it ready'; await art.ahead([v]); vf = await photo(v, cards.indexOf(v)); } const r = await give([vf]); if (r) count('share', v.id); b.textContent = r === null ? 'Ready. Tap again' : LABEL(); },
   async all(b) { if (!pack) { b.textContent = 'Getting them ready'; const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); } pack = P; } const r = await give(pack); if (r) count('share', 'best'); b.textContent = r === null ? 'Ready. Tap again' : BEST(); }
 };

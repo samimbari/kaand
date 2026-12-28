@@ -1,7 +1,7 @@
 // The festival rewind: the friend's own festival posts of the year, one flowing card with a compliment for each. Friends without any get their best looks instead, and nothing is said about festivals.
 // A festival counts only when a caption or hashtag names it, in the days around it. The date alone is never enough, and nothing here says what anybody believes.
 // The app can't see what is in a picture, so every line has to read well for one person, a group, a pandal or a plate of food. Style, colour and festive mood only: nothing about bodies, and no guessing who is a girl or a boy.
-import { tender, date } from './stats.js?v=49';
+import { tender, date } from './stats.js?v=50';
 // name, [from, to] as month.day in 2026, words that name it, compliments. The days: West Bengal's holiday list and a festival calendar for 2026, with room on both sides
 const FEST = [
   ['New Year', [[1.01, 1.05], [12.30, 12.31]], 'new year|hello 2026|welcome 2026|bye 2025|goodbye 2025|hello 2027', ['First look of the year, and it set the bar.', 'The year had just started. Your style hadn’t waited.', 'January didn’t stand a chance.']],
@@ -27,7 +27,7 @@ export function rewind(s, any, skip) {
   for (const f of FEST) { const p = best(P.filter(p => !taken.has(p.id) && f.when.some(([a, b]) => day(p.d) >= a && day(p.d) <= b) && f.rx.test(p.caption))); if (p) { taken.add(p.id); all.push({ p, name: f.name, line: any('f' + f.name, f.say) }); } }
   const b = best(P.filter(p => !taken.has(p.id) && BIRTHDAY.test(p.caption))); if (b) all.push({ p: b, name: 'Your birthday', line: any('cake', CAKE) });
   const pack = (L, o) => ({ ...o, posts: L.map(q => q.p), rows: L.map(q => [q.name, q.line]) });
-  if (all.length) { const L = [...all].sort((a, b) => (b.p.likes ?? 0) - (a.p.likes ?? 0)).slice(0, 4).sort((a, b) => a.p.d - b.p.d); return pack(L, { fest: true, kicker: L.length > 1 ? 'Your 2026, one celebration at a time' : L[0].name === 'Your birthday' ? 'Your birthday post' : `Your ${L[0].name} post`, line: L.length > 1 ? any('fl', ['Every time there was a reason to dress up, you did.', 'You never once arrived underdressed.', 'We’d like to borrow the wardrobe.']) : '' }); }
+  if (all.length) { const L = [...all].sort((a, b) => (b.p.likes ?? 0) - (a.p.likes ?? 0)).slice(0, 4).sort((a, b) => a.p.d - b.p.d); const day1 = L[0].name; if (L.length === 1) L[0].name = date(L[0].p.d); /* the heading names the day already, so the date stands below */ return pack(L, { fest: true, kicker: L.length > 1 ? 'Your 2026, one celebration at a time' : day1 === 'Your birthday' ? 'Your birthday post' : `Your ${day1} post`, line: L.length > 1 ? any('fl', ['Every time there was a reason to dress up, you did.', 'You never once arrived underdressed.', 'We’d like to borrow the wardrobe.']) : '' }); }
   const G = P.filter(p => p.type !== 'reel').sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)).slice(0, 3); if (G.length < 3) return null;
   const k = LOOKS.indexOf(any('look', LOOKS)); return pack(G.sort((a, b) => a.d - b.d).map((p, i) => ({ p, name: date(p.d), line: LOOKS[(k + i * 3) % LOOKS.length] })), { kicker: 'Your best looks of 2026', line: any('ll', ['Three looks. No notes.', 'We tried to pick one. We couldn’t.', 'Best dressed. The jury agreed quickly.']) });
 }

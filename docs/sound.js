@@ -1,6 +1,6 @@
 // The one song behind Kaand, named in songs.js. Phones allow no sound before a touch, so it starts with the first touch on the first page, quietly, runs on without a break while the wrap gets ready, and lifts when the wrap opens.
 // It is fetched and unpacked as soon as the page is there, loops without a gap, goes quiet for the song dedicated to the friend, comes back softly when that one is over, and stops when the wrap is closed or the page is out of sight. Whoever mutes it finds it muted next time.
-import { TRACK } from './songs.js?v=49';
+import { TRACK } from './songs.js?v=50';
 const KEY = 'kaand-mute', LOUD = .5, SOFT = .28; // SOFT on the pages before the wrap, once the song's own quiet beginning is over
 let ctx = null, gain = null, data = null, src = null, old = null, born = 0, fresh = false, on = false, lobby = false, low = false, faint = false, muted = false, aside = 0, spot = 0; try { muted = localStorage.getItem(KEY) === '1'; } catch { }
 const news = new Set, tell = () => news.forEach(f => f()), running = () => ctx?.state === 'running';
@@ -43,4 +43,6 @@ if (TRACK && globalThis.document) {
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else revive(); });
   for (const e of ['focus', 'pageshow']) window.addEventListener(e, revive); window.visualViewport?.addEventListener('resize', revive);
 }
-export const sound = { has: !!TRACK, ready, wait, open, close, at, beat, duck, mute, watch: f => { news.add(f); return () => news.delete(f); }, get muted() { return muted; }, get lobby() { return on && lobby; }, get heard() { return on && !muted && running(); } };
+/* scratching foil: a soft hiss made here, no file. v is how fast the finger goes, 0 to 1. It fades by itself when no more word comes, and mute silences it too */
+let hiss = null; const rub = v => { if (muted || !running()) return hiss?.g.gain.setTargetAtTime(0, ctx?.currentTime || 0, .03); if (hiss?.ctx !== ctx) { const n = ctx.sampleRate, b = ctx.createBuffer(1, n, n), d = b.getChannelData(0); let k = 0; for (let i = 0; i < n; i++) { if (i % 90 === 0) k = .35 + Math.random() * .65; d[i] = (Math.random() * 2 - 1) * k; } const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = .7; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(); hiss = { ctx, g, f }; } const t = ctx.currentTime, a = hiss.g.gain; a.cancelScheduledValues(t); a.setTargetAtTime(v * .16, t, .02); if (v) a.setTargetAtTime(0, t + .09, .05); hiss.f.frequency.setTargetAtTime(2400 + v * 2200, t, .04); };
+export const sound = { has: !!TRACK, rub, ready, wait, open, close, at, beat, duck, mute, watch: f => { news.add(f); return () => news.delete(f); }, get muted() { return muted; }, get lobby() { return on && lobby; }, get heard() { return on && !muted && running(); } };

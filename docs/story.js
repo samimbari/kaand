@@ -1,16 +1,16 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=49';
-import { NAME } from './name.js?v=49';
-import { SONG } from './songs.js?v=49';
-import { beside } from './brand.js?v=49';
-import { become } from './become.js?v=49';
-import { flags, status, twist } from './flags.js?v=49';
-import { rewind } from './festive.js?v=49';
-import { shares, records } from './share.js?v=49';
-import { wish } from './quotes.js?v=49';
-import { rate, reel, besttime, talk, slept } from './engage.js?v=49';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=49';
+import { best25 } from './best.js?v=50';
+import { NAME } from './name.js?v=50';
+import { SONG } from './songs.js?v=50';
+import { beside } from './brand.js?v=50';
+import { become } from './become.js?v=50';
+import { flags, status, twist } from './flags.js?v=50';
+import { rewind } from './festive.js?v=50';
+import { shares, records } from './share.js?v=50';
+import { wish } from './quotes.js?v=50';
+import { rate, reel, besttime, talk, slept } from './engage.js?v=50';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=50';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -61,39 +61,82 @@ const withPic = L => { const g = L.filter(p => p.img); return g.length ? g : L; 
 const adder = L => (id, kind, o) => L.push({ id, kind, ...o }), teaser = L => (id, hero, line, theme, o) => L.push({ id, kind: 'tease', tease: true, hero, line, theme, ...o }); // a tease only sets up the next screen. It is never saved or shared
 const DUR = 864e5, WHEN = ['the winter', 'the summer', 'the monsoon', 'the last months of the year'];
 
-/* A funny answer to one of their own captions. The answer has to be true for any caption of its kind, so each kind says how it is recognised. Anything sad, sick, angry or in love is left alone, and so is anything we can't be sure of: then there is no such card */
+/* An answer to one of their own captions, from a friend who is on their side. Every line here was written and read by us, none comes from the AI. Rules: it picks up something that is really in the caption, it compliments or plays along, and it never calls the caption, the photo or the person dull, late, lazy or too much. When a caption jokes about itself, we say it worked.
+   It has to be true for any caption of its kind. Sad, sick, angry or in love is left alone, and what sounds like a bad day gets no joke at all */
 const SAD = /\b(dukh|sad\w*|cry\w*|cried|tears?|alone|lonely|loneliness|hurts?|hurting|pain\w*|dard|rona|broken?|lost|empty|hate|angry|sorry|regret\w*|goodbye|alvida|heal\w*|surviv\w*|toxic|betray\w*|trust|tanha\w*|akel[ai]|judaa?i|bewafa\w*|maut|marna|god|allah|bhagwan|prayer\w*|dua|love|loved|pyaa?r|ishq|mohabbat|dil|heart|body|weight|fat|slim|skin|sexy|hot)\b|[😢😭😔💔🥺😞😥❤♥💕💘💖💗😍🥰]/iu;
-const REPLY = [
-  [/\bget(?:ting)? over (january|february|march|april|may|june|july|august|september|october|november|december)\b/i, (p, m) => [`And then it was ${m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()} again.`]],
-  [/\b(nobody|no ?one) (asked|cares?)\b/i, () => ['And yet, here we all are.', 'We didn’t ask. We stayed.']],
-  [/\boverthink/i, () => ['And then you overthought the caption.']],
-  [/\bmain character\b/i, () => ['The extras would like a raise.']],
-  [/\b(last minute|unplanned|no plans?)\b/i, () => ['So, exactly as planned.']],
-  [/\b(one last|last one|one more|ek aur|just one)\b/i, () => ['It was not the last one.', 'It is never just one.']],
-  [/\b(effect|filter|edit(?:ed|ing)?|lightroom|preset)\b/i, () => ['The edit took longer than the evening.', 'Somewhere, the original photo is asking questions.']],
-  [/\b(no caption|caption this|caption)\b/i, () => ['That was the caption. We checked.']],
-  [/\bmonday\b/i, () => ['Monday did not find this funny.']],
-  [/\b(sunday|weekend)\b/i, () => ['Monday saw this and smiled.']],
-  [/\b(new me|new year|fresh start)\b/i, () => ['The old you still knows the password.']],
-  [/\b(mirror|selfie)\b/i, () => ['The mirror would like to be tagged.']],
-  [/\b(chai|coffee|tea|latte|cappuccino)\b|[☕🍵]/iu, () => ['The cup went cold for this photo.', 'And then one more cup, for balance.']],
-  [/\b(food|biryani|momos?|pizza|lunch|dinner|breakfast|khana|dessert|cake|maggi)\b|[🍜🍕🍔🍰🍛]/iu, () => ['Nobody was allowed to eat until this was taken.']],
-  [/\b(sunset|sunrise|golden hour|sky)\b|[🌅🌇]/iu, () => ['The sun would like photo credit.']],
-  [/\b(rain\w*|baarish|monsoon)\b|[🌧☔]/iu, () => ['Your shoes remember it differently.']],
-  [/\b(trip|travel\w*|mountains?|hills?|beach|pahad|vacation|holiday|wander\w*)\b|[⛰🏔🏖✈]/iu, () => ['The suitcase is still not unpacked.']],
-  [/\b(sleep\w*|nap|neend|tired)\b|[😴]/iu, () => ['And you posted instead of sleeping.']],
-  [/\b(office|deadlines?|meetings?|work)\b/i, () => ['If your boss asks, we saw nothing.']],
-  [/\b(vibes?|mood)\b/i, () => ['The mood has changed four times since.', 'Forecast: more of the same.']],
-  [/\bboth\b/i, () => ['Typical. You couldn’t pick one.']],
-  [/^(ok|okay|bye|ok bye|hmm+|hi|hello|yes|no|nope|well|so|oops|wait)[\s.!🫠🙂]*$/iu, () => ['And that was the whole speech.']],
-  [/\?\s*$/, () => ['We’re still thinking about the answer.', 'Nobody has answered this yet.']],
-  [/(\.\.\.|…)\s*$/, () => ['We waited. The rest never came.']]
-];
+const LOW = /\b(worst|bad|awful|terrible|horrible|fail(?:s|ed|ure|ing)?|miss(?:ed|ing)?|stress\w*|struggl\w*|tough|sick|ill|fever|exams?|results?|war|protest\w*|justice|rape|attack\w*|accident|police|never again|over it|give up|gave up|done with|end of|fake|jealous\w*|enem(?:y|ies)|haters?|revenge|karma|ugly|broke|scam\w*|fight\w*|bekar|bura|gussa|thak \w+|udaas|yaad\w*|used to|anymore|no longer|farewell|last day|leaving|sponsored|collab\w*|giveaway|discount|promo|code|offer|link in|dm|order now|shop)\b|#ad\b|%/i;
+const cap = w => w[0].toUpperCase() + w.slice(1).toLowerCase();
+const REPLY = [ // [what it says, our answers, true when a word from LOW is part of the joke]
+  [/(?=.*\b(?:caption|interesting|creative)\b)(?=.*\b(?:merry christmas|christmas|xmas)\b)/i, () => ['Santa read it. Best caption on his list.'], true],
+  [/\b(?:merry (?:christmas|xmas|chrysler)|christmas|xmas|santa)\b|[🎅🤶🎄]/iu, () => ['Straight to the nice list.', 'Santa would double tap this.']],
+  [/\bno captions? (?:needed|required|necessary)\b/i, () => ['Agreed. The post did the talking.']],
+  [/\boverthink/i, () => ['All that thinking paid off.'], true],
+  [/\b(?:(?:no|insert|need(?:ed)? an?|some|random|cool|cute|witty|deep|good|better|interesting|creative|funny|bad|worst) (?:\w+ )?captions?|captions? (?:this|here|pending|later|loading|needed|goes here|ideas?)|imagine (?:this|an?|there)|(?:can|could)(?:n.?t| not) think of|idk what to (?:write|say|caption|post)|out of captions|what do i (?:write|caption))\b/i, () => ['And you still nailed it.', 'That is the caption. Full marks.'], true],
+  [/\bcaptions?\b/i, () => ['Best caption in the room.', 'Full marks for this one.'], true],
+  [/\b(?:nobody|no ?one) asked\b/i, () => ['We were just about to ask.'], true],
+  [/\b(?:nobody|no ?one) cares?\b/i, () => ['We care. Now it’s in writing.'], true],
+  [/\bdelete (?:this )?(?:later|soon)\b/i, () => ['Please don’t. This one stays.'], true],
+  [/\bpotato\b/i, () => ['Best potato we’ve ever seen.'], true],
+  [/\bdo ?n.?t (?:look|mind|judge)\b/i, () => ['Too late. We looked. Ten on ten.'], true],
+  [/^not me\b/i, () => ['It was you. And it was great.'], true],
+  [/\b(?:photo ?dump|dump|camera ?roll)\b/i, () => ['That’s not a dump. That’s an exhibition.']],
+  [/\b(?:late (?:post|upload|to the party)|posting (?:this )?late|better late)\b/i, () => ['Not late. That’s a grand entry.', 'Worth the wait.'], true],
+  [/\b(?:throwback|tbt|flashback|old (?:pic|photo)s?|from (?:the|my) (?:gallery|archives?|drafts?))\b/i, () => ['Aged like good achaar.', 'So glad this left the gallery.']],
+  [/\bget(?:ting)? over (january|february|march|april|may|june|july|august|september|october|november|december)\b/i, (p, m) => [`We’re not over ${cap(m[1])} either.`], true],
+  [/\blazy\b/i, () => ['Saving energy for greatness. Smart.'], true],
+  [/\bmain character\b/i, () => ['The extras are honoured.']],
+  [/\b(?:last minute|unplanned|no plans?|not planned)\b/i, () => ['The best plans have no plan.']],
+  [/\bno ?filter\b/i, () => ['The filter had nothing left to do.']],
+  [/\b(?:edit(?:ed|ing)?|lightroom|preset)\b/i, () => ['The edit deserves its own applause.']],
+  [/\b(?:one last|last one|one more|ek aur|just one)\b/i, () => ['Take ten more. We’re watching.']],
+  [/\b(?:diwali|deepavali|diyas?)\b|🪔/iu, () => ['The diyas had competition.']],
+  [/\b(?:durga ?puja?|pujo|pandal\w*|ashtami|dashami|navami|bijoya|asche bochor|dhunuchi|maa asche)\b/i, () => ['Pujo starts when you show up.']],
+  [/\b(?:navratri|garba|dandiya)\b/i, () => ['The dance floor still talks about you.']],
+  [/\b(?:holi|rang barse)\b/i, () => ['Holi called. You won.']],
+  [/\beid\b/i, () => ['Eid Mubarak. Save us a plate.']],
+  [/\b(?:rakhi|raksha ?bandhan|bhai ?(?:dooj|phonta))\b/i, () => ['Sibling goals. Paid in chocolate.']],
+  [/\b(?:ganpati|ganesh\w*|modak)\b/i, () => ['Save us a modak. Or five.']],
+  [/\b(?:onam|pongal|lohri|bihu|baisakhi|vaisakhi|ugadi|poh?ela boishakh|nobo ?borsho|shubho \w+|subho \w+|festive)\b/i, () => ['Festive mode suits you.']],
+  [/\bhalloween\b|🎃/iu, () => ['Scary good.']],
+  [/\b(?:shaadi|wedding|sangeet|haldi|mehendi|mehndi|baraat|bridesmaids?)\b/i, () => ['The wedding album called. It wants this.']],
+  [/\b(?:happy birthday|birthday|b.?day|cake day)\b|[🎂]/iu, () => ['Save us a slice.', 'Whoever has the cake, we’re coming.']],
+  [/\b(?:new me|fresh start|new chapter)\b/i, () => ['The old you was already great.']],
+  [/\bnew year\b/i, () => ['The year got lucky with you.']],
+  [/\bmondays?\b/i, () => ['You made Monday look easy.'], true],
+  [/\b(sunday|weekend)s?\b/i, (p, m) => [`${cap(m[1])}, done right.`]],
+  [/\b(?:gym|workout|leg day|deadlift|squats?|gains)\b|[🏋💪]/iu, () => ['The dumbbells are scared of you.']],
+  [/\b(?:ootd|outfit|fit check|saree|sari|lehenga|kurta|dress(?:ed)?|drip)\b/i, () => ['Fit check: passed with honours.']],
+  [/\b(?:mirror|selfie)\b/i, () => ['The mirror had a great day.']],
+  [/\b(?:dog|doggo|puppy|cat|kitten|kitty|paws?)\b|[🐶🐱🐾🐕🐈]/iu, () => ['One extra treat. From us.']],
+  [/\b(?:chai|coffee|tea|latte|cappuccino|cha)\b|[☕🍵]/iu, () => ['That cup got the best seat.', 'Now we want one too.']],
+  [/\b(?:food|foodie|biryani|momos?|pizza|lunch|dinner|breakfast|brunch|khana|dessert|cake|maggi|phuchka|pani ?puri)\b|[🍜🍕🍔🍰🍛]/iu, () => ['Now everyone is hungry. Well done.', 'You had us at the first bite.']],
+  [/\b(?:sunset|sunrise|golden hour|sky|clouds?)\b|[🌅🌇]/iu, () => ['The sun showed up just for this.']],
+  [/\b(?:rain\w*|baarish|barish|brishti|monsoon)\b|[🌧☔]/iu, () => ['The rain came for the photo.']],
+  [/\b(?:trip|travel\w*|mountains?|hills?|beach|pahad|vacation|holidays?|wander\w*|roadtrip|goa|manali|darjeeling)\b|[⛰🏔🏖✈]/iu, () => ['The view got lucky.', 'Pack us next time.']],
+  [/\b(?:sleep\w*|nap|neend|3 ?am|insomnia)\b|[😴]/iu, () => ['Sleep can wait. This couldn’t.']],
+  [/\b(?:office|deadlines?|meetings?|work|hustle)\b/i, () => ['Employee of the year. Ask us.']],
+  [/\b(?:danc\w*|nach\w*|reh?earsal)\b|[💃🕺]/iu, () => ['We tried this at home. Yours is better.']],
+  [/\b(?:song|music|playlist|on repeat|on loop|singing)\b|[🎶🎵🎧]/iu, () => ['On repeat here as well.']],
+  [/\b(?:besties?|gang|gng|squad|friends?|dost|yaaron|yaari|fam|girls|boys|us)\b/i, () => ['Cast of the year, right here.']],
+  [/\b(?:flowers?|bloom\w*|roses?|sunflowers?)\b|[🌸🌻🌹🌷🌼💐]/iu, () => ['The flowers are taking notes.']],
+  [/\b(?:kolkata|calcutta|mumbai|bombay|delhi|bangalore|bengaluru|pune|hyderabad|chennai|city)\b/i, () => ['The city is lucky to have you.']],
+  [/\b(vibes?|mood)\b/i, (p, m) => [`${/^v/i.test(m[1]) ? 'Vibe' : 'Mood'} approved. Unanimously.`]],
+  [/\bboth\b/i, () => ['Both. Always both.']],
+  [/^(?:ok|okay|bye|ok bye|hmm+|hi|hello|hey|yes|no|nope|well|so|oops|wait|same|idk|lol|haha\w*)[\s.!🫠🙂]*$/iu, () => ['Said it all. No notes.', 'Short, and we got every word.']],
+  [/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\u200d\ufe0f\s])+$/u, () => ['Who needs words?', 'We understood completely.']],
+  [/\?\s*$/, () => ['Good question. Great post.']],
+  [/(?:\.\.\.|…)\s*$/, () => ['And just like that, we were hooked.']]];
+/* and when nothing in it gives a hint: warm, and true for anything short or long. Only for captions in letters we can read */
+const ANY = [[c => c.k < 4, ['Few words. All the right ones.', 'Short, and we got every word.']], [c => c.k > 9, ['We’d read the whole book.']], [() => true, ['This one stays on the fridge.', 'No notes. Keep this one.', 'We’d frame this.']]];
 export function comeback(s, any) {
-  const seen = new Set, L = s.quotes.filter(c => { const k = c.x.toLowerCase(), n = [...c.x].length; return n > 1 && n < 76 && !SAD.test(c.x) && !/https?:|@|"|“/.test(c.x) && !seen.has(k) && seen.add(k); }); if (!L.length) return null;
-  const pics = withPic(L.map(c => c.p)), order = L.filter(c => pics.includes(c.p)).sort((a, b) => (b.p.likes ?? b.p.comments) - (a.p.likes ?? a.p.comments)); // of one kind, the one people liked most
-  for (const [re, say] of REPLY) for (const c of order) { const m = re.exec(c.x); if (m) return { p: c.p, raw: c.x, x: c.x.replace(/^\p{Ll}/u, q => q.toUpperCase()), say: any('re' + c.p.id, say(c.p, m)) }; } return null;
+  const seen = new Set, face = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\u200d\ufe0f\s])+$/u, L = s.quotes.filter(c => { const k = c.x.toLowerCase(), n = [...c.x].length; return n > (face.test(c.x) ? 0 : 1) && n < 76 && !SAD.test(c.x) && !/https?:|@|"|“/.test(c.x) && !seen.has(k) && seen.add(k); }); if (!L.length) return null;
+  const pics = withPic(L.map(c => c.p)), order = L.filter(c => pics.includes(c.p)).sort((a, b) => (b.p.likes ?? b.p.comments) - (a.p.likes ?? a.p.comments)), out = (c, say) => ({ p: c.p, raw: c.x, x: c.x.replace(/^\p{Ll}/u, q => q.toUpperCase()), say: any('re' + c.p.id, say) }); // of one kind, the one people liked most
+  for (const [re, say, joke] of REPLY) for (const c of order) { if (!joke && LOW.test(c.x)) continue; const m = re.exec(c.x); if (m) return out(c, say(c.p, m)); }
+  for (const [fits, say] of ANY) for (const c of order) if (c.k > 0 && !LOW.test(c.x) && !/[^\p{Script=Latin}\p{Script=Common}\p{M}]/u.test(c.x) && fits(c)) return out(c, say); return null;
 }
+/* the same, for one caption: the tests read every answer with it */
+export const answer = (text, any = (k, a) => a[0]) => comeback({ quotes: [{ p: { id: 'x', caption: text, img: 'x', likes: 1 }, x: text, k: (text.match(/[\p{L}\p{N}]+/gu) || []).length }] }, any)?.say || null;
+export const REPLIES = () => [...REPLY.flatMap(([, say]) => say(null, ['', 'x'])), ...ANY.flatMap(a => a[1])];
 const others = (all, own, h) => { const L = all.filter(n => n !== own), out = []; for (let i = 0; out.length < 4 && i < 40; i++) { const n = L[(hash(h + 'title') + i * 7) % L.length]; if (!out.includes(n) && !(/ (Release|Special)$/.test(n) && out.some(o => / (Release|Special)$/.test(o)))) out.push(n); } return out; };
 
 /* The arc for someone with Instagram: first the funny numbers, then the year in their own pictures and words, then what they built, and a quiet end.
@@ -104,7 +147,7 @@ function insta(D, me, any) {
   const pause = n > 1 && s.gap > 9 && (s.gap > 20 || s.gap >= s.every * 2.5), back = s.back && pause && s.gap > 13 ? s.back : null, longish = s.gap > 44, ranks = s.ranked.length > 4 ? s.ranked.slice(0, 3) : [];
   const turn = Math.min(back ? +back.d : 1e15, +new Date(2026, 5, 1)), warm = d => +d >= turn; // from the comeback on, or from June, the year gets warmer
 
-  const R0 = comeback(s, any); // one caption with a funny answer. It takes the place of the longest caption, so there is only one joke about captions
+  let R0 = comeback(s, any); // one caption with a funny answer. It takes the place of the longest caption, so there is only one joke about captions
 
   // ---- 1. the funny part: numbers and habits
   const fun = []; { const put = adder(fun), kinds = [[s.albums, 'carousel'], [s.reels, 'reel'], [s.photos, 'photo']].filter(k => k[0]).sort((a, b) => b[0] - a[0]).map(([k, w]) => many(k, w)).join(', ');
@@ -123,7 +166,7 @@ function insta(D, me, any) {
     if (s.views > 999) put('views', 'big', { kicker: 'All the views on your 2026 reels', hero: nice(s.views), count: [s.views, nice], theme: 'night', label: 'Views', line: s.views >= 136e3 ? `Enough to fill Eden Gardens ${Math.floor(s.views / 68e3)} times.` : s.views >= 68e3 ? 'Enough to fill Eden Gardens.' : s.views >= 33e3 ? 'Enough to fill Wankhede.' : any('v', ['And how many of those were you, checking?', 'That’s a lot of thumbs stopping for you.']) });
     if (ur) put('reel', 'crowd', { kicker: `What ${ur.middle ? 'a usual' : 'an average'} reel of yours gets`, hero: nice(ur.views), unit: 'views', count: [ur.views, nice], rows: [ur.likes && ['Likes', nice(ur.likes)], ur.comments && ['Comments', nice(ur.comments)]].filter(Boolean), line: any('ur', ['And that’s on a normal day.', 'Just a regular Tuesday for you.']), foot: ur.middle ? 'The middle one of your 2026 reels, because one of them flew.' : 'The average of your 2026 reels.', theme: 'lilac', label: 'Average reel' });
     const f = s.me.followers, W = { photo: 'Photos', album: 'Carousels', reel: 'Reels' }, clear = s.byType.length > 1 && s.byType[0].avg > s.byType[1].avg, chat = s.comments > 9 && s.likes > s.comments && !s.hiddenLikes ? Math.round(s.likes / s.comments) : 0;
-    if (er) put('audience', 'crowd', { kicker: 'Your engagement rate', hero: er.text, count: [er.pct, v => v + '%'], rows: [['Followers', nice(f)], clear && ['What they like most', W[s.byType[0].t]]].filter(Boolean), theme: 'mint', label: 'Engagement rate', line: any('er', ['They don’t just follow you. They answer.', 'These people actually show up.']), foot: `Average likes and comments on a 2026 post${er.part ? ', where we can see them' : ''}, for every 100 followers you have today.` });
+    if (er) put('audience', 'crowd', { kicker: 'Your engagement rate', hero: er.text, count: [er.pct, v => v + '%'], rows: [['Followers', nice(f)], clear && ['What they like most', W[s.byType[0].t]]].filter(Boolean), theme: 'mint', label: 'Engagement rate', line: any('er', ['They don’t just follow you. They answer.', 'These people actually show up.']), foot: `Likes and comments on a usual 2026 post${er.part ? ', where we can see them' : ''}, for every 100 followers you have today.` });
     else if (f > 99 && (clear || chat)) put('audience', 'crowd', { kicker: 'The people who follow you', hero: nice(f), count: [f, nice], rows: [clear && ['What they like most', W[s.byType[0].t]], chat && ['How often they comment', chat < 2 ? 'As much as they like' : `Once for every ${nice(chat)} likes`]].filter(Boolean), theme: 'mint', label: 'Your audience', line: under(f, [[2000, 'If they all came for dinner, book the big hall.'], [1e4, 'A full college fest. You’re the headliner.'], [NO, 'That’s a small town. You’re basically the mayor.']]) });
     else if (clear) { const b = s.byType[0], made = [...s.byType].sort((x, y) => y.n - x.n)[0]; put('crowd', 'bars', { kicker: 'The kind of post that gets you the most likes', hero: W[b.t], bars: s.byType.map(x => [W[x.t], x.avg]), theme: 'mint', label: 'Your audience', line: made.t !== b.t ? `You mostly make ${W[made.t].toLowerCase()}. They’re here for the ${W[b.t].toLowerCase()}.` : 'And that’s what you make the most. You know your people.' }); }
     // a full year has more of these than anyone wants before the story starts
@@ -157,6 +200,7 @@ function insta(D, me, any) {
       if (s.gap > 20) ev(+back.d - 1, 'again', 'say', { hero: `You stopped for ${s.gap} days. Then you started again.`, line: any('ag', ['Starting again is the hard part, and you did it.', 'Coming back is harder than starting. You came back.']), theme: 'dawn', label: 'Starting again' }); }
     year.push(...T.sort((a, b) => a.d - b.d));
     if (rw) put('rewind', 'rewind', { ...rw, posts: rw.posts.map(use), theme: 'summer', label: rw.fest ? 'Festival rewind' : 'Best looks', len: Math.min(9.4, 3 + rw.posts.length * 1.8) });
+    { const shown = new Set([...kept, ...used]), other = R0 && shown.has(R0.p.id) && comeback({ quotes: s.quotes.filter(c => !shown.has(c.p.id)) }, any); if (other) R0 = other; if (R0) use(R0.p); } // not a photo that another card shows, as long as there is another caption
     if (R0) put('reply', 'reply', { kicker: 'A caption you wrote, and our reply', post: R0.p, text: R0.x, line: R0.say, theme: 'summer', label: 'Caption and reply' });
     // what they kept coming back to, month after month
     const m = s.mention;
@@ -218,8 +262,8 @@ const n6 = s => s.n > 6;
 const SAME = { chai: 'cafe', food: 'food', sky: 'photo', trip: 'travel', home: 'family', pets: 'pets' }; // the award that a topic belongs to
 /* what the free AI lines may know: a few facts, with no name, no likes and no pictures. words.js says which places they are for */
 export function facts(D) {
-  const s = D.s, l = s.longest, o = { title: D.type.name, days_posted: s.daysOn, ...(!s.odd && { posts: s.n, reels: s.reels, carousels: s.albums }) };
-  const c = comeback(s, (k, a) => a[0]); if (c) o.caption = c.raw; else if (l.words > 14 && !tender(l.text)) Object.assign(o, { caption: l.text, caption_words: l.words }); if (s.latest) o.latest_post_time = time(s.latest.d); if (s.emoji[0]?.[1] > 2) Object.assign(o, { top_emoji: s.emoji[0][0], top_emoji_times: s.emoji[0][1] }); const z = become(s, (k, a) => a[0])[0]; if (s.topic && (!z || SAME[s.topic[0]] === z.id)) Object.assign(o, { topic: TOPIC[s.topic[0]][0], topic_captions: s.topic[1] }); return o;
+  const s = D.s, o = { title: D.type.name, days_posted: s.daysOn, ...(!s.odd && { posts: s.n, reels: s.reels, carousels: s.albums }) };
+  /* the captions are not in here: the answers to them are all written by us, see REPLY */ if (s.latest) o.latest_post_time = time(s.latest.d); if (s.emoji[0]?.[1] > 2) Object.assign(o, { top_emoji: s.emoji[0][0], top_emoji_times: s.emoji[0][1] }); const z = become(s, (k, a) => a[0])[0]; if (s.topic && (!z || SAME[s.topic[0]] === z.id)) Object.assign(o, { topic: TOPIC[s.topic[0]][0], topic_captions: s.topic[1] }); return o;
 }
 
 /* D: {name, handle, s, last, music, food, swiggy, rides, answers, score, asked, type} -> the cards, in order. Lines given as functions are read when the card is drawn */
@@ -259,7 +303,7 @@ export function story(D) {
   C.forEach(c => { if (!c.tease) c.song = SONG[c.id === 'clock' ? s.body.part : c.id.replace(/^post.*|\d+$/, m => m.startsWith('post') && c.id !== 'poster' ? 'moment' : '')] || SONG.poster; const t = [c.rank, c.kicker, c.hero, c.unit, c.when, c.head, c.text, typeof c.line === 'function' ? '' : c.line, c.why, ...(typeof c.rows === 'function' ? c.rows().flatMap(f => [f[0] ? 'Green flag:' : 'Red flag:', f[1] + '.', f[2]]) : (c.rows || []).flat().filter(v => typeof v === 'string'))].filter(Boolean).join(' '); if (c.intro && c.kind === 'twist') c.alt ||= [c.kicker + '.', c.intro, t.slice(c.kicker.length).trim()].join(' '); c.len ||= Math.round(Math.min(9.5, Math.max(4.4, 2.6 + t.split(/\s+/).length * .24 + (/photo|full|duo|days/.test(c.kind) ? .8 : 0))) * 10) / 10; c.alt ||= t; }); return C;
 }
 /* their own photos in the hush of a card, one for each beat. Never one that is about to be revealed as a favourite, never a sad one, and where it fits, one that belongs to the card: a reel for the reels, a post with that emoji. Only photos that the wrap brings anyway, so nothing extra has to load */
-const MOOD = { tease: 3, big: 3, crowd: 3, ranks: 3, clock: 3, emoji: 3, rows: 3, bars: 3, flags: 3, award: 3, verdict: 3, list: 2, versus: 3, days: 3, badge: 2, warm: 2, quote: 2, interval: 2, say: 2, note: 2, pat: 1, letter: 1, box: 1, chapter: 1 };
+const MOOD = { tease: 3, big: 3, crowd: 3, ranks: 3, clock: 3, emoji: 3, rows: 3, bars: 3, flags: 3, award: 3, verdict: 3, list: 2, versus: 3, days: 3, badge: 2, warm: 2, quote: 2, interval: 2, say: 2, note: 2, letter: 1, box: 1, chapter: 1 };
 function dream(C, s) {
   const top = new Set([s.best, s.talked, s.reposted, s.gem, ...s.ranked.slice(0, 3)].filter(Boolean).map(p => p.id)), ok = p => p.img && !tender(p.caption), all = [...new Map([...pictured(C), ...spread(withPic(s.posts), 16)].map(p => [p.id, p])).values()].filter(ok), rest = all.filter(p => !top.has(p.id)), pool = rest.length > 2 || s.n > 4 ? rest : all; if (!pool.length) return; let k = 0;
   const tag = s.tagTop[0]?.[0], fits = { views: p => p.type === 'reel', reel: p => p.type === 'reel', slides: p => p.type === 'album', emoji: p => p.caption.includes(s.emoji[0]?.[0]), tags: p => p.caption.toLowerCase().includes(tag) };
