@@ -1,18 +1,21 @@
 // The best 25: what a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file picks the strongest ones, puts them in an order that never lets two of a kind follow each other, and cuts the words down: one big line, and at most one short thing under it.
 // Want a card back? Put its id in KEEP. Want all of them back? Turn SHORT off.
-import { talk } from './engage.js?v=50';
+import { talk } from './engage.js?v=51';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* what is always in when the numbers are there, and what steps in when one of those is missing, the best first */
 export const KEEP = ['hello', 'became1', 'best', 'status', 'audience', 'views', 'talked', 'reel', 'rewind', 'reply', 'besttime', 'brand', 'grew1', 'slept', 'twist', 'flagreport', 'pat', 'verdict', 'from'];
 export const WEAK = ['reel', 'besttime', 'status']; // when there are too many, these leave first
 export const SPARE = ['hearts', 'run', 'late', 'numbers', 'comeback', 'open', 'emoji', 'thennow', 'gem', 'clock', 'second', 'crowd', 'slides', 'tags', 'word'];
-/* number, photo, joke and question by turns. Who they became and the post people loved most come first, before anybody leaves */
-const ORDER = ['hello', 'became1', 'best', 'status', 'audience', 'late', 'views', 'hearts', 'talked', 'reel', 'numbers', 'rewind', 'open', 'post', 'comeback', 'second', 'reply', 'besttime', 'clock', 'gem', 'emoji', 'tags', 'word', 'slides', 'crowd', 'grew1', 'thennow', 'slept', 'twist', 'brand', 'flagreport', 'pat', 'run', 'verdict', 'from'];
+/* who they became and the post people loved most come first, before anybody leaves. Then the numbers, then the memories, then what it all says about them */
+const ORDER = ['hello', 'became1', 'best', 'status', 'audience', 'late', 'views', 'hearts', 'talked', 'reel', 'numbers', 'grew1', 'rewind', 'open', 'post', 'comeback', 'second', 'reply', 'besttime', 'clock', 'gem', 'emoji', 'tags', 'word', 'slides', 'crowd', 'thennow', 'slept', 'twist', 'brand', 'flagreport', 'pat', 'run', 'verdict', 'from'];
 const SKY = ['open', 'awards', 'loved', 'fun', 'fun', 'fun', 'year', 'year', 'year', 'loved', 'loved', 'built', 'built', 'built', 'awards', 'awards', 'quiet', 'open', 'quiet'];
 export const room = n => n < 3 ? 9 : n < 7 ? 11 : n < 20 ? 13 : 15; // cards, without the questions, the dark screens before the big moments, the song and the last screen
 const STATUS = { 'Married': 'It knows how you take chai.', 'Inseparable': 'The friends have noticed.', 'A weekend thing': 'Mostly Saturdays and Sundays.', 'Going steady': 'Your families have met.', 'Seeing each other': 'Regular, but you have a life.', 'Just good friends': 'No labels, no drama.', 'Taking some space': 'No pressure from its side.' };
 const parts = t => String(t || '').match(/[^.!?]+[.!?]+/g)?.map(x => x.trim()) || [String(t || '')], tail = t => parts(t).at(-1), head = t => parts(t)[0];
 /* a dark screen of its own before the few biggest moments. The lines hold for a big year and a small one, and never say what is coming. opens is how far the song goes down: 1 is softer, 2 is silence */
+const NUMBERS = ['audience', 'late', 'views', 'hearts', 'talked', 'reel', 'numbers', 'grew1'], MEMORIES = ['rewind', 'open', 'post', 'comeback', 'second', 'reply', 'gem', 'thennow', 'slept', 'run'];
+/* and one where a new part of the wrap begins, so a friend knows what comes next. Only for a part with three cards or more */
+const PARTS = [[NUMBERS, ['Time for your numbers.', 'You earned every one.']], [MEMORIES, ['Now, the memories.', 'Some days deserve a second look.']]];
 const OPENS = {
   twist: () => ['You think you know your year.', 'Wait for it.'],
   pat: () => ['Everyone saw the posts.', 'Nobody saw the work.', 'Someone noticed.'],
@@ -59,6 +62,8 @@ export function best25(C, D, any, kind) {
   if (D.twin && sure.length + more.length >= 15) { const i = ['reel', 'talked'].map(id => sure.findIndex(c => c.id === id)).find(i => i >= 0); if (i >= 0) sure.splice(i, 1); } // the twin's screen takes the place of one with numbers, so the wrap stays near 25
   const out = [...sure, ...more].sort((a, b) => ORDER.indexOf(key(a)) - ORDER.indexOf(key(b)) || film.indexOf(a) - film.indexOf(b));
   out.forEach((c, i) => { Object.assign(c, SAY[key(c)]?.(c, { me, s, any, kind }) || {}); c.sky0 = SKY[Math.min(SKY.length - 1, Math.round(i / Math.max(1, out.length - 1) * (SKY.length - 1)))]; if (c.id === 'verdict') c.locked = true; }); games(out);
-  for (const id in OPENS) { const i = out.findIndex(c => c.id === id); if (i > 1 && !out[i].play) { const says = OPENS[id](s); out.splice(i, 0, { id: 'b-' + id, kind: 'before', tease: true, opens: id === 'twist' ? 1 : 2, says, hero: says[0], line: says.slice(1).join(' '), theme: out[i].theme, sky0: 'quiet' }); } }
+  const before = (i, id, opens, says) => out.splice(i, 0, { id: 'b-' + id, kind: 'before', tease: true, opens, says, hero: says[0], line: says.slice(1).join(' '), theme: out[i].theme, sky0: 'quiet' }), begun = new Set();
+  for (const [ids, says] of PARTS) { const has = c => ids.includes(key(c)), i = out.findIndex(has); if (i > 1 && out.filter(has).length > 2) { before(i, out[i].id, 1, says); begun.add(ids); } }
+  for (const id in OPENS) { const i = out.findIndex(c => c.id === id); if (i > 1 && !out[i].play && !(id === 'twist' && begun.has(MEMORIES))) before(i, id, id === 'twist' ? 1 : 2, OPENS[id](s)); }
   C.splice(0, C.length, ...out, ...C.filter(c => c.extra)); return C;
 }

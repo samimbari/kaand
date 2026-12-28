@@ -64,7 +64,7 @@ Where to change things:
 - The phone's browser bars: `measure()` in `docs/scroll.js`. Screens are as tall as the phone without the bars, words fit the room with them.
 - iPhone on silent: `voice()` in `docs/sound.js`.
 - `docs/buckle.js`: the screen while everything loads. The photo beats with the song, their own pictures fly past, and it snaps into "Buckle up". It only watches the loading.
-- `docs/best.js`: the best 25. `SHORT` in `docs/config.js` is on, so a friend sees at most 25 screens, questions included, with few words on each. `story.js` still writes every card: put an id in `KEEP` to bring one back, or make `SHORT` `false` for all of them.
+- `docs/best.js`: the best 25. `SHORT` in `docs/config.js` is on, so a friend sees at most 25 screens, questions included, with few words on each. `story.js` still writes every card: put an id in `KEEP` to bring one back, or make `SHORT` `false` for all of them. A part of the wrap with three cards or more (the numbers, the memories) begins with a short dark card that says what comes: change its words in `PARTS`.
 - `docs/3d/` and `docs/objects.js`: the 3D objects in place of emojis. `MADE` lists the ones that exist, and each file name is in lower case: `ID-s` on a badge, `ID` large, `ID-turn` and `ID-turn-l` the slow turn. A friend loads only the ones on their own cards, and a missing one shows the emoji. The film grain is added in the browser, so the files stay small.
 - `docs/twin.js`: the Instagram twin's screen, just before the last words. It only looks up where things stand, and sends nothing to be kept before a yes. When there is no answer from the helper, the screen is left out. In a long wrap it takes the place of the average reel, so there are never more than 25 screens. "See a sample" shows a made-up match.
 - **The pace** of all animations is set in one place, above `MOVES` in `docs/cards.js`: `PACE` 1.2 makes everything a fifth slower. The big numbers use `C` near the top of that file, today the headline's letter. All other words go through one size scale, `sized`, in the same file. `CLIMB` and `HUES` set how a big number climbs and its colours, and `CHEERS` holds the words at its stops.
@@ -83,7 +83,7 @@ Where to change things:
 - `docs/sky.js`: how that light moves.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=50`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
+After changing a file in `docs`, raise the number in every `?v=51`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
 
 ### Google
 

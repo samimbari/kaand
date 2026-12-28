@@ -199,8 +199,14 @@ test('the first page asks for every file it needs at once: all modules, and the 
 test('a dark screen of its own before the biggest moments, and no preview of the next card anywhere', async () => {
   const js = f => fs.readFileSync(new URL('../docs/' + f, import.meta.url), 'utf8'); assert.doesNotMatch(js('scroll.js') + js('style.css') + js('cards.js') + js('best.js'), /\bpeek|glimpse|class="cue"|about to open/);
   const { sprinkle } = await import('../docs/you.js'), { games } = await import('../docs/flags.js');
-  for (const [k, m] of Object.entries(YEARS)) { const D = who(m, { followers: 900 }); D.short = D.about = true; const C = film(D), F = sprinkle(factual(D, C.map(c => c.id), Math.random, games(D.s, (_, a) => a[0]))); assert.ok(C.some(c => c.id === 'b-pat') && C.some(c => c.id === 'b-verdict'), k); assert.ok(C.filter(c => c.opens).length < 4);
+  for (const [k, m] of Object.entries(YEARS)) { const D = who(m, { followers: 900 }); D.short = D.about = true; const C = film(D), F = sprinkle(factual(D, C.map(c => c.id), Math.random, games(D.s, (_, a) => a[0]))); assert.ok(C.some(c => c.id === 'b-pat') && C.some(c => c.id === 'b-verdict'), k); assert.ok(C.filter(c => c.opens).length < 5);
     C.forEach((c, i) => { if (!c.opens) return; assert.equal('b-' + C[i + 1].id, c.id); assert.ok(c.tease && c.says.length < 4 && c.says.every(t => t.split(' ').length < 8)); assert.ok(!c.alt.includes(C[i + 1].hero), 'it never gives the answer away'); const f = F.findIndex(x => x.id === c.id); assert.equal(F[f + 1].id, C[i + 1].id, 'nothing comes between the two'); if (D.s.n < 12) assert.doesNotMatch(c.alt, /\d/, 'a small number stays out of it'); }); }
+});
+test('each part begins with one short dark screen that says what comes: only for a part with three cards or more, about four in all', async () => {
+  const { games } = await import('../docs/flags.js');
+  let n = 0; for (const [k, m] of Object.entries(YEARS)) { const D = who(m, { followers: 900 }); D.short = D.about = true; const C = film(D), F = factual(D, C.map(c => c.id), Math.random, games(D.s, (_, a) => a[0])), at = t => C.findIndex(c => c.hero === t), num = at('Time for your numbers.'), mem = at('Now, the memories.'), end = C.findIndex(c => ['b-twist', 'twist', 'brand', 'flagreport', 'b-pat'].includes(c.id)); assert.ok(C.filter(c => c.opens).length < 5, k);
+    if (num >= 0) { n++; assert.ok(num > 0 && (mem < 0 ? end : mem) - num > 3, `${k}: ${C.map(c => c.id)}`); } if (mem >= 0) { n++; assert.ok(mem > num && !C.some(c => c.id === 'b-twist')); } F.forEach((x, i) => { if (/^b-/.test(x.id)) assert.equal('b-' + F[i + 1].id, x.id, k); }); }
+  assert.ok(n > 3);
 });
 test('one calm pace: a card begins only when it stands, and nothing rushes', async () => {
   const { PACE, MOVES, COUNT, EASE } = await import('../docs/cards.js'), js = fs.readFileSync(new URL('../docs/scroll.js', import.meta.url), 'utf8'); assert.ok(PACE >= 1.3 && MOVES.up[2] >= 1.1 && COUNT >= 2.6); assert.match(js, /close > \.985 && n - moved > 70/); const [a, b] = EASE.match(/[\d.]+/g).map(Number); assert.ok(b < .85 && a >= .2, 'no jump at the start');
