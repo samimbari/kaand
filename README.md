@@ -186,6 +186,24 @@ At the very end, after the last words, each friend gets one famous song dedicate
 
 `node dev/server.js` shows a QR code for a phone on the same Wi-Fi. Spotify login needs the https address. Run the tests with `npm test`.
 
+## Signing up with Google
+
+People can make an account with **Sign up with Google**. It asks for the name and the email, and for nothing else. `docs/join.js` is the page's side, `worker/join.js` the helper's. It stands apart from the older Google login above, which reads receipts and stays off.
+
+- **Where it shows:** `SIGNUP` in `docs/config.js`. `'after'` is a part of the last page, after the wrap. `'before'` asks before the username. `'off'` leaves it out.
+- **The helper's switch:** the variable `JOIN` set to exactly `on`. Without it the helper refuses every sign-up, so putting this code live changes nothing by itself. `JOINS` caps the new accounts in a day (300).
+- **What is kept,** in the free D1 database `SEEN`: a fingerprint of Google's account number, name, email, the day, and a username once it is proven. Signed-in browsers keep a key for 60 days, and only its fingerprint is stored. *Delete my account* removes the row and every key at once. The owner's page lists who signed up. Unlike the other tables, these are not emptied on 25 February.
+- **How it is checked:** the helper gives out a number for one browser, good for ten minutes. Google puts it in its signed answer (`nonce`). The helper checks Google's signature, the app, the maker, the times, that number, and a secret only that browser has, and takes each answer once.
+- **Who can make an account:** somebody with the invite link or an open wrap. Anybody else with a Google account can only open an account that is already there.
+- **Inside Instagram and other apps** Google refuses to sign people in. There the page offers a sign-up link to copy, good for an hour. It opens the sign-up page and nothing else.
+- **What it doesn't prove:** that an Instagram username is theirs. No screen says so. For that there is `PROVE`: `true` in `docs/config.js`, and `PROVE=bio` on the helper. The person puts a short code in their Instagram bio, the helper reads that bio once, and links the username that Instagram gives back. One code for one account, 15 minutes, six looks. It needs a creator or business account, and one question to Instagram for each look.
+
+**At Google:** in the Cloud console, under Google Auth Platform and Clients, add each address that signs people in as an authorised redirect address, exactly: `https://kaand2026.pages.dev/`, and `https://kaand-try.kaand-app.workers.dev/` for the try-out. An app that asks only for name, email and profile needs no test users and no review.
+
+**Look at the screens** with made-up answers: serve the repository's folder and open `dev/look/?at=end`. Also `done`, `gate`, `inapp`, `code`, `linked`, `delete`, `cancel`.
+
+**Try it for real, away from the live site:** `npx wrangler deploy -c dev/tryout/wrangler.toml` puts up `kaand-try`, a free Worker with its own database. Open `/go` on it. Google's login is real there, Instagram is made up.
+
 ## Privacy
 
 Logins stay in the browser tab, and the Google and Snapchat logins are dropped as soon as they have been read. The Instagram helper keeps a copy of the public posts it looked up for up to two days. When the AI lines are switched on, it sends the longest caption, up to twelve others (without links, tags, names after @ and numbers) and a few counts to a small language model on Cloudflare's own Workers AI, which neither keeps them nor trains on them. It keeps the finished lines for up to two days. No username goes with them. Nothing is sent anywhere else. A friend can ask for their copy to be deleted at any time.

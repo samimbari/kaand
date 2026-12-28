@@ -5,6 +5,7 @@ compatibility_date = "2026-11-01"
 keep_vars = true
 [vars]
 SITE = "https://samimbari.github.io/kaand/"
+# signing up with Google (join.js): JOIN = "on" opens it, PROVE = "bio" lets people show that a profile is theirs. Left out, both are off
 GOOGLE_CLIENT_ID = "1097975767539-b5us4rf5r7d9m4e1u82g6bhc96c0mqpf.apps.googleusercontent.com"
 # keeps the friends' list, copies and the daily count. Wrangler makes this free store on the first deploy
 [[kv_namespaces]]

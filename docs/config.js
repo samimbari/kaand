@@ -12,3 +12,8 @@ export const SNAPCHAT_CLIENT_ID = '';  // developers.snap.com, the public OAuth 
 export const SHORT = true;
 /* five questions between the cards, about the friend (you.js). Their answers pick the song and the quote at the end. false brings back the longer quiz about their numbers */
 export const ABOUT = true;
+
+/* signing up with Google, for name and email only (join.js, and worker/join.js on the helper). 'after' puts it on the last page, after the wrap. 'before' asks for it before the username. 'off' leaves it out. The helper has its own switch, JOIN */
+export const SIGNUP = 'after';
+/* a signed-up friend can show that an Instagram profile is theirs, with a short code in its bio. false leaves that part out. The helper has its own switch, PROVE */
+export const PROVE = false;

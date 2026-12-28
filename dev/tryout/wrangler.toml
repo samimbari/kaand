@@ -1,0 +1,20 @@
+# The try-out of the sign-up, apart from the live site. Its database is made on the first deploy, and it is free
+name = "kaand-try"
+main = "index.js"
+compatibility_date = "2026-11-01"
+[vars]
+GOOGLE_CLIENT_ID = "1097975767539-b5us4rf5r7d9m4e1u82g6bhc96c0mqpf.apps.googleusercontent.com"
+JOIN = "on"
+JOINS = "20"
+[assets]
+directory = "../../docs"
+binding = "ASSETS"
+run_worker_first = ["/go", "/config.js", "/wrap", "/past", "/jokes", "/brands", "/did", "/seen", "/img", "/twin", "/pool", "/join"]
+[[d1_databases]]
+binding = "SEEN"
+database_name = "kaand-try"
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = false

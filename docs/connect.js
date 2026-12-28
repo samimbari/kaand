@@ -27,6 +27,8 @@ let asking = null; export function lastYear(ms = 1500) {
   asking ||= fetch(igServer + '/past', { headers: { 'x-past': ig.ticket, 'x-zone': String(-new Date().getTimezoneOffset()) } }).then(r => r.json()).then(o => { const now = box.get('ig'), last = o.last || null; if (box.era === era && now?.ticket === ig.ticket) box.set('ig', { ...now, last }); return last; }).catch(() => null).finally(() => { asking = null; });
   return Promise.race([asking, new Promise(r => setTimeout(r, ms, null))]);
 }
+/* for signing up (join.js): the helper's address, and what this browser may show to be let in: the wrap it has open, or its private link. Null when it has neither */
+export const helperAt = igServer || TRY_SERVER.replace(/\/$/, ''), entry = () => { const t = box.get('ig')?.ticket, p = kept(PASS); return t ? ['ticket', t] : p ? p.split(' ') : null; };
 /* a few personal lines from a small AI, for the facts the cards show: { caption, night, emoji, topic, pat, verdict }, any of them may be missing. Null when there are none. The caption itself is not sent, only its post's id: the helper has its own copy. The answer is kept with the wrap */
 export async function wittyLines(facts) {
   const ig = box.get('ig'), said = c => String(c || '').replace(/#[\p{L}\p{N}_]+/gu, '').replace(/\s+/g, ' ').trim(); if (!ig?.ticket || !facts) return null; if (ig.jokes !== undefined) return ig.jokes; const era = box.era, { caption, ...F } = facts; if (caption) F.caption_of = ig.media.find(m => said(m.caption) === caption)?.id;
