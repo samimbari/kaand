@@ -5,7 +5,7 @@
 export const TRACK = { name: 'Fashion Electro', by: 'Sub_Clair', file: 'fashion-electro.mp3', bpm: 126, from: .25, long: 48 * 4 * 60 / 126, intro: 8 * 4 * 60 / 126, drops: [8, 16, 24, 32, 40].map(b => b * 4 * 60 / 126) };
 // intro is its quiet opening, heard only once, on the pages before the wrap: from its end on it goes round and round, always at full strength. drops are the seconds, after from, where it can begin on a strong first beat.
 // BEATS are two more for a stretch of the wrap: the memories, and the festivals among them. They are fetched only once the wrap is open, and only when a friend has such cards. When one is not there yet, the first song plays on. To add another: cut the file to a whole number of bars, name it here, and give its cards that name as tune (tuned in best.js).
-// EONA by Rockot and Midnight Dhol Swagger by tictac, both from Pixabay under the same licence.
+// EONA by Rockot and Midnight Dhol Swagger by tictac, both from Pixabay under the same licence. The drums had four short stops, which sounded like the music had gone, so those beats are filled with beats of their own.
 export const BEATS = {
   memories: { name: 'EONA', by: 'Rockot', file: 'eona.mp3', bpm: 123, from: .25, long: 24 * 4 * 60 / 123 },
   festival: { name: 'Midnight Dhol Swagger', by: 'tictac', file: 'dhol-swagger.mp3', bpm: 105, from: .25, long: 16 * 4 * 60 / 105 }
