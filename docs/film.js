@@ -4,7 +4,7 @@
 // Every picture lands on the beat. A photo comes with the place of its face, and the camera keeps that face whole, on the screen and clear of the words: clear() lists every shot where it doesn't.
 // Instagram lays its own bars over the top 250 and the bottom 340 pixels of a story, so words stay between them.
 export const W = 1080, H = 1920, FPS = 30, TOP = 250, LOW = 1580;
-const L0 = 72, WIDE = W - 2 * L0, INK = '#fffaf3', SYNE = z => `800 ${z}px Syne,system-ui,sans-serif`, FIG = z => `600 ${z}px Figtree,system-ui,sans-serif`;
+const L0 = 72, WIDE = W - 2 * L0, INK = '#fffaf3', SYNE = z => `800 ${z}px Syne,"Syne Ext",system-ui,sans-serif`, FIG = z => `600 ${z}px Figtree,"Figtree Ext",system-ui,sans-serif`;
 /* how each mood moves. push: how long one picture takes to push the last one away, and how much of that is before the beat. punch: how close the camera starts. rise: how long a letter takes, and the wait before the next one */
 export const MOODS = {
   soft: { bpm: 123, push: [.95, .4], punch: .06, settle: 1.6, rise: [1.05, .035], blur: 9, power: 3 },
