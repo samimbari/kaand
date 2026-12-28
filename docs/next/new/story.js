@@ -1,16 +1,16 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=242';
-import { NAME } from './name.js?v=242';
-import { SONG } from './songs.js?v=242';
-import { beside } from './brand.js?v=242';
-import { become } from './become.js?v=242';
-import { flags, status, twist } from './flags.js?v=242';
-import { rewind } from './festive.js?v=242';
-import { shares, records } from './share.js?v=242';
-import { wish } from './quotes.js?v=242';
-import { rate, reel, besttime, talk, slept } from './engage.js?v=242';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=242';
+import { best25 } from './best.js?v=243';
+import { NAME } from './name.js?v=243';
+import { SONG } from './songs.js?v=243';
+import { beside } from './brand.js?v=243';
+import { become } from './become.js?v=243';
+import { flags, status, twist } from './flags.js?v=243';
+import { rewind } from './festive.js?v=243';
+import { shares, records } from './share.js?v=243';
+import { wish } from './quotes.js?v=243';
+import { rate, reel, besttime, talk, slept } from './engage.js?v=243';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=243';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -147,7 +147,7 @@ function insta(D, me, any) {
   const pause = n > 1 && s.gap > 9 && (s.gap > 20 || s.gap >= s.every * 2.5), back = s.back && pause && s.gap > 13 ? s.back : null, longish = s.gap > 44, ranks = s.ranked.length > 4 ? s.ranked.slice(0, 3) : [];
   const turn = Math.min(back ? +back.d : 1e15, +new Date(2026, 5, 1)), warm = d => +d >= turn; // from the comeback on, or from June, the year gets warmer
 
-  const R0 = comeback(s, any); // one caption with a funny answer. It takes the place of the longest caption, so there is only one joke about captions
+  let R0 = comeback(s, any); // one caption with a funny answer. It takes the place of the longest caption, so there is only one joke about captions
 
   // ---- 1. the funny part: numbers and habits
   const fun = []; { const put = adder(fun), kinds = [[s.albums, 'carousel'], [s.reels, 'reel'], [s.photos, 'photo']].filter(k => k[0]).sort((a, b) => b[0] - a[0]).map(([k, w]) => many(k, w)).join(', ');
@@ -200,6 +200,7 @@ function insta(D, me, any) {
       if (s.gap > 20) ev(+back.d - 1, 'again', 'say', { hero: `You stopped for ${s.gap} days. Then you started again.`, line: any('ag', ['Starting again is the hard part, and you did it.', 'Coming back is harder than starting. You came back.']), theme: 'dawn', label: 'Starting again' }); }
     year.push(...T.sort((a, b) => a.d - b.d));
     if (rw) put('rewind', 'rewind', { ...rw, posts: rw.posts.map(use), theme: 'summer', label: rw.fest ? 'Festival rewind' : 'Best looks', len: Math.min(9.4, 3 + rw.posts.length * 1.8) });
+    { const shown = new Set([...kept, ...used]), other = R0 && shown.has(R0.p.id) && comeback({ quotes: s.quotes.filter(c => !shown.has(c.p.id)) }, any); if (other) R0 = other; if (R0) use(R0.p); } // not a photo that another card shows, as long as there is another caption
     if (R0) put('reply', 'reply', { kicker: 'A caption you wrote, and our reply', post: R0.p, text: R0.x, line: R0.say, theme: 'summer', label: 'Caption and reply' });
     // what they kept coming back to, month after month
     const m = s.mention;
@@ -302,7 +303,7 @@ export function story(D) {
   C.forEach(c => { if (!c.tease) c.song = SONG[c.id === 'clock' ? s.body.part : c.id.replace(/^post.*|\d+$/, m => m.startsWith('post') && c.id !== 'poster' ? 'moment' : '')] || SONG.poster; const t = [c.rank, c.kicker, c.hero, c.unit, c.when, c.head, c.text, typeof c.line === 'function' ? '' : c.line, c.why, ...(typeof c.rows === 'function' ? c.rows().flatMap(f => [f[0] ? 'Green flag:' : 'Red flag:', f[1] + '.', f[2]]) : (c.rows || []).flat().filter(v => typeof v === 'string'))].filter(Boolean).join(' '); if (c.intro && c.kind === 'twist') c.alt ||= [c.kicker + '.', c.intro, t.slice(c.kicker.length).trim()].join(' '); c.len ||= Math.round(Math.min(9.5, Math.max(4.4, 2.6 + t.split(/\s+/).length * .24 + (/photo|full|duo|days/.test(c.kind) ? .8 : 0))) * 10) / 10; c.alt ||= t; }); return C;
 }
 /* their own photos in the hush of a card, one for each beat. Never one that is about to be revealed as a favourite, never a sad one, and where it fits, one that belongs to the card: a reel for the reels, a post with that emoji. Only photos that the wrap brings anyway, so nothing extra has to load */
-const MOOD = { tease: 3, big: 3, crowd: 3, ranks: 3, clock: 3, emoji: 3, rows: 3, bars: 3, flags: 3, award: 3, verdict: 3, list: 2, versus: 3, days: 3, badge: 2, warm: 2, quote: 2, interval: 2, say: 2, note: 2, pat: 1, letter: 1, box: 1, chapter: 1 };
+const MOOD = { tease: 3, big: 3, crowd: 3, ranks: 3, clock: 3, emoji: 3, rows: 3, bars: 3, flags: 3, award: 3, verdict: 3, list: 2, versus: 3, days: 3, badge: 2, warm: 2, quote: 2, interval: 2, say: 2, note: 2, letter: 1, box: 1, chapter: 1 };
 function dream(C, s) {
   const top = new Set([s.best, s.talked, s.reposted, s.gem, ...s.ranked.slice(0, 3)].filter(Boolean).map(p => p.id)), ok = p => p.img && !tender(p.caption), all = [...new Map([...pictured(C), ...spread(withPic(s.posts), 16)].map(p => [p.id, p])).values()].filter(ok), rest = all.filter(p => !top.has(p.id)), pool = rest.length > 2 || s.n > 4 ? rest : all; if (!pool.length) return; let k = 0;
   const tag = s.tagTop[0]?.[0], fits = { views: p => p.type === 'reel', reel: p => p.type === 'reel', slides: p => p.type === 'album', emoji: p => p.caption.includes(s.emoji[0]?.[0]), tags: p => p.caption.toLowerCase().includes(tag) };

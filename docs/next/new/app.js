@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=242';
-import { SHORT, ABOUT } from './config.js?v=242';
-import { sprinkle, heardAs } from './you.js?v=242';
-import { wish } from './quotes.js?v=242';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=242';
-import { gift } from './gift.js?v=242';
-import { games } from './flags.js?v=242';
-import { PLACES, clean } from './words.js?v=242';
-import { sound } from './sound.js?v=242'; import { buckle } from './buckle.js?v=242';
-import { within, nap, again, called, stock } from './ready.js?v=242';
-import { sample } from './sample.js?v=242';
-import { load } from './objects.js?v=242';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=242';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=242';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=242';
-import * as helper from './connect.js?v=242'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=242';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=243';
+import { SHORT, ABOUT } from './config.js?v=243';
+import { sprinkle, heardAs } from './you.js?v=243';
+import { wish } from './quotes.js?v=243';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=243';
+import { gift } from './gift.js?v=243';
+import { games } from './flags.js?v=243';
+import { PLACES, clean } from './words.js?v=243';
+import { sound } from './sound.js?v=243'; import { buckle } from './buckle.js?v=243';
+import { within, nap, again, called, stock } from './ready.js?v=243';
+import { sample } from './sample.js?v=243';
+import { load } from './objects.js?v=243';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=243';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=243';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=243';
+import * as helper from './connect.js?v=243'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=243';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=242';
-import { play, photo, give, canShare } from './player.js?v=242';
+import { scroll, NOTE } from './scroll.js?v=243';
+import { play, photo, give, canShare } from './player.js?v=243';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -30,7 +30,7 @@ const spot = { get() { try { return sessionStorage.getItem('kaand-at') || null; 
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0, again2 = L => L; // again2 puts the twin's screen in
 const dedicated = () => ({ ...gift(D), photos: portraits(D, cards) }); // the song at the end, with a photo of theirs behind it
 let early = null; const forget = () => { early?.off(); early = null; }; // the wrap, built behind the Buckle up page and not opened yet
-const show = (h, f = true) => { forget(); hush(); const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
+const show = (h, f = true) => { forget(); const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
 
 const APPS = [['google', 'Google'], ['ig', 'Instagram'], ['sp', 'Spotify'], ['sc', 'Snapchat']], INAPP = /Instagram|FBAN|FBAV|Snapchat|\bLine\//.test(navigator.userAgent);
 const progress = (f, t) => { if (!busy) return; busy.f = f; busy.t = t; const e = $('#scan'); if (e) { e.textContent = t; $('.load i').style.width = f * 100 + '%'; } };
@@ -101,7 +101,6 @@ function step() {
 function ready() {
   const ig = !!box.get('ig'); show(`<div class="con"><header><h1 tabindex="-1">Your film is ready</h1><p>${ig ? 'Scroll, and your year comes in.' : 'A few quick taps, then the cards.'}</p></header><div class="part">${note()}<ul class="src">${APPS.filter(([k]) => box.get(k)).map(([k, n]) => `<li><div><h3>${n}</h3><p>${esc(ON[k](box.get(k)))}</p></div><button class="b" data-a="src" data-k="${k}" aria-label="Switch ${n} account">Switch</button></li>`).join('')}</ul><div class="acts">${btn('roll', SHOW)}</div><div class="acts">${btn('clear', 'Disconnect everything', 'txt')}</div></div></div>`);
 }
-let tune = null; const hush = () => { tune?.(); tune = null; }; // the dedicated song, when it is still playing after the film
 /* everything the wrap needs, before it opens. Only the posts are a must. What doesn't come in time is left out, and a card that breaks is skipped. tell(how far, words) as it goes. Gives back what opens it, or null when somebody left meanwhile */
 async function gather(me, tell = () => { }, back = null) {
   const real = !demo && any(), left = () => me !== run; let ig = null, sp = null, sw = [], sc = null, gm = null, twin = null; const ask2 = demo ? sampleTwin() : helper.twin;
@@ -184,7 +183,7 @@ const A = {
   start: () => openIt?.(), notme() { run++; box.set('ig', null); spot.set(null); openIt = null; msg = ''; who(); },
   google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; if (testing() && !any()) return A.ask(); step(); }, src: b => testing() ? (box.clear(), start()) : go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
   ask() { box.clear(); spot.set(null); demo = false; roll(); }, roll() { demo = false; roll(); }, demo() { demo = true; roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
-  replay: () => { hush(); sound.open(); scroll(withSong(again2(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id }))), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), end(done, stop) { tune = stop; } }); }, one: b => one(+b.dataset.i), pitch: b => A.verdict(b), collab() { swap(pitch()); const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (v === main()) vf = f; }); },
+  replay: () => { sound.open(); scroll(withSong(again2(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id }))), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), end() { } }); }, one: b => one(+b.dataset.i), pitch: b => A.verdict(b), collab() { swap(pitch()); const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (v === main()) vf = f; }); },
   async verdict(b) { const v = main(); if (!vf) { b.textContent = 'Getting it ready'; await art.ahead([v]); vf = await photo(v, cards.indexOf(v)); } const r = await give([vf]); if (r) count('share', v.id); b.textContent = r === null ? 'Ready. Tap again' : LABEL(); },
   async all(b) { if (!pack) { b.textContent = 'Getting them ready'; const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); } pack = P; } const r = await give(pack); if (r) count('share', 'best'); b.textContent = r === null ? 'Ready. Tap again' : BEST(); }
 };

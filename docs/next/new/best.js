@@ -1,6 +1,6 @@
 // The best 25: what a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file picks the strongest ones, puts them in an order that never lets two of a kind follow each other, and cuts the words down: one big line, and at most one short thing under it.
 // Want a card back? Put its id in KEEP. Want all of them back? Turn SHORT off.
-import { talk } from './engage.js?v=242';
+import { talk } from './engage.js?v=243';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* what is always in when the numbers are there, and what steps in when one of those is missing, the best first */
 export const KEEP = ['hello', 'became1', 'best', 'status', 'audience', 'views', 'talked', 'reel', 'rewind', 'reply', 'besttime', 'brand', 'grew1', 'slept', 'twist', 'flagreport', 'pat', 'verdict', 'from'];
@@ -34,7 +34,7 @@ const SAY = {
   talked: (c, { s }) => ({ line: talk(s) >= 1.5 ? `${talk(s)} times your usual.` : 'More chatter than the family group.' }),
   reel: c => ({ kicker: /usual/.test(c.kicker) ? 'Your usual reel' : 'Your average reel', rows: [], foot: '' }),
   numbers: c => ({ kicker: 'Posts you shared', line: tail(c.line) }),
-  rewind: c => ({ ...(c.fest && c.posts.length > 1 && { kicker: 'Your 2026 celebrations', line: 'You never arrived underdressed.' }), rows: c.rows.map(([n]) => [n, '']) }),
+  rewind: c => ({ ...(c.fest && c.posts.length > 1 && { kicker: 'Your 2026 celebrations', line: 'You never arrived underdressed.' }), rows: c.posts.length > 1 ? c.rows.map(([n]) => [n, '']) : c.rows }),
   reply: () => ({ kicker: 'Your caption, our reply' }),
   besttime: c => { const m = /got ([\d.]+) times/.exec(c.line); return { line: m ? `${m[1]} times your usual response.` : c.line, foot: 'In Indian time.' }; },
   clock: () => ({ intro: 'The hour you post most' }),
