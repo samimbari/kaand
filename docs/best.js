@@ -1,6 +1,6 @@
 // The best 25: what a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file picks the strongest ones, puts them in an order that never lets two of a kind follow each other, and cuts the words down: one big line, and at most one short thing under it.
 // Want a card back? Put its id in KEEP. Want all of them back? Turn SHORT off.
-import { talk } from './engage.js?v=48';
+import { talk } from './engage.js?v=49';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* what is always in when the numbers are there, and what steps in when one of those is missing, the best first */
 export const KEEP = ['hello', 'became1', 'best', 'status', 'audience', 'views', 'talked', 'reel', 'rewind', 'reply', 'besttime', 'brand', 'grew1', 'slept', 'twist', 'flagreport', 'pat', 'verdict', 'from'];
@@ -13,7 +13,7 @@ export const room = n => n < 3 ? 9 : n < 7 ? 11 : n < 20 ? 14 : n < 60 ? 16 : 17
 const STATUS = { 'Married': 'It knows how you take chai.', 'Inseparable': 'The friends have noticed.', 'A weekend thing': 'Mostly Saturdays and Sundays.', 'Going steady': 'Your families have met.', 'Seeing each other': 'Regular, but you have a life.', 'Just good friends': 'No labels, no drama.', 'Taking some space': 'No pressure from its side.' };
 const parts = t => String(t || '').match(/[^.!?]+[.!?]+/g)?.map(x => x.trim()) || [String(t || '')], tail = t => parts(t).at(-1), head = t => parts(t)[0];
 /* what stands over the button of the screen before, so the next one is worth a swipe */
-const CUE = { twist: 'The next one surprised us', slept: 'Instagram missed this one', verdict: 'Your title is about to open', views: 'A big number is next', brand: 'You against a brand. Ready?', rewind: 'Look at you, next', flagreport: 'The red flags are in' };
+const CUE = { twist: 'The next one surprised us', slept: 'Instagram missed this one', verdict: 'Your title is about to open', views: 'A big number is next', brand: 'You against a brand. Ready?', rewind: 'Look at you, next', flagreport: 'The red flags are in', grew1: 'Now you against 2025' };
 /* something to do on a few cards, never two close together: what is done, and the first of these cards that is there gets it (play.js). under is what the foil hides */
 const PLAY = [['hold', ['audience', 'reel', 'numbers', 'hearts']], ['swipe', ['rewind']], ['scratch', ['twist', 'besttime', 'comeback', 'numbers']]], APART = 3;
 export const games = out => { const at = []; for (const [how, ids] of PLAY) { const i = ids.map(id => out.findIndex(c => c.id === id)).find(i => i > 2 && at.every(k => Math.abs(k - i) >= APART) && (how !== 'swipe' || out[i].posts.length > 1)); if (i == null || at.length > 1 && out.length < 12) continue; at.push(i); const c = out[i]; c.play = how; if (how === 'scratch') c.under = [c.hero, c.when].filter(Boolean).join(' '); } return at; };
@@ -54,6 +54,6 @@ export function best25(C, D, any, kind) {
   while (sure.length > n) { const i = WEAK.map(id => sure.findIndex(c => c.id === id)).find(i => i >= 0); if (i == null) break; sure.splice(i, 1); }
   if (D.twin && sure.length + more.length >= 17) { const i = ['reel', 'talked'].map(id => sure.findIndex(c => c.id === id)).find(i => i >= 0); if (i >= 0) sure.splice(i, 1); } // the twin's screen takes the place of one with numbers, so the wrap stays near 25
   const out = [...sure, ...more].sort((a, b) => ORDER.indexOf(key(a)) - ORDER.indexOf(key(b)) || film.indexOf(a) - film.indexOf(b));
-  out.forEach((c, i) => { Object.assign(c, SAY[key(c)]?.(c, { me, s, any, kind }) || {}); c.sky0 = SKY[Math.min(SKY.length - 1, Math.round(i / Math.max(1, out.length - 1) * (SKY.length - 1)))]; const next = out[i + 1]; if (next && CUE[next.id]) c.cue = CUE[next.id]; if (c.id === 'verdict') c.locked = true; }); games(out);
+  out.forEach((c, i) => { Object.assign(c, SAY[key(c)]?.(c, { me, s, any, kind }) || {}); c.sky0 = SKY[Math.min(SKY.length - 1, Math.round(i / Math.max(1, out.length - 1) * (SKY.length - 1)))]; if (CUE[c.id]) c.tell = CUE[c.id]; if (c.id === 'verdict') c.locked = true; }); games(out);
   C.splice(0, C.length, ...out, ...C.filter(c => c.extra)); return C;
 }

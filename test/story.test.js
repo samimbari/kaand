@@ -196,3 +196,7 @@ test('the first page asks for every file it needs at once: all modules, and the 
   const v = page.match(/style\.css(\?v=\d+)/)[1], fonts = [...css.matchAll(/url\((fonts\/[\w-]+\.woff2)(\?v=\d+)\)/g)]; assert.equal(fonts.length, 6); for (const [, f, w] of fonts) { assert.ok(fs.existsSync(at(f)), f); assert.equal(w, v, 'raise the number in style.css too'); }
   for (const m of page.matchAll(/as="font"[^>]*href="([^"]+)"/g)) assert.ok(css.includes(`url(${m[1]})`), m[1]);
 });
+test('a tease before a big moment: only right before the card it speaks of, and it never tells what is on it', async () => {
+  const { build } = await import('../docs/cards.js'), css = fs.readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8'), js = fs.readFileSync(new URL('../docs/scroll.js', import.meta.url), 'utf8'); assert.match(js, /next\(x\)\?\.tell/); assert.doesNotMatch(js, /\.cue \|\|/); assert.match(css, /@keyframes peek\{from\{transform:translateY\(100%\)\}\}/);
+  const D = who(YEARS.lots, { followers: 900 }); D.short = true; const C = build(D, { of: () => null }), T = C.filter(c => c.tell); assert.ok(T.length > 1); for (const c of T) { assert.equal(typeof c.glimpse, 'function'); assert.ok(c.tell.split(' ').length < 7); for (const x of [c.hero, c.from]) if (/\d/.test(x || '')) assert.ok(!c.tell.includes(x)); } assert.equal(C.find(c => c.id === 'verdict').tell, 'Your title is about to open');
+});
