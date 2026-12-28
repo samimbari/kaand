@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=57';
-import { CREDIT } from './name.js?v=57';
-import { TRACK } from './songs.js?v=57';
-import { OBJECT, MADE, solid } from './objects.js?v=57';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=57';
-import { story, spread, pictured } from './story.js?v=57';
+import { MON, tender, said } from './stats.js?v=58';
+import { CREDIT } from './name.js?v=58';
+import { TRACK } from './songs.js?v=58';
+import { OBJECT, MADE, solid } from './objects.js?v=58';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=58';
+import { story, spread, pictured } from './story.js?v=58';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -205,8 +205,10 @@ export const tiles = (c, top = start(c)) => { const S = c.posts, n = S.length, g
 const DRAW = {
   poster(x, c, T, art) { const p = art.of(c.post) || art.lead, o = { max: 3, lh: 1 }, q = { max: 2, lh: 1.28 }, y = 1570 - tall(x, c.line, M, 44, q) - 40 - tall(x, c.hero, B, 170, o); x.hush(); above(x, p, y - 80); put(x, c.kicker, y - 80, M, 50, T[1], { max: 1, o: { early: 1 } }); const e = put(x, c.hero, y, B, 170, T[1], o); put(x, c.line, e + 40, M, 44, T[1], { ...q, alpha: .8 }); },
   /* a screen of its own before a big moment: dark and quiet, a few short lines, one after the other, and a small light that grows behind them. It says that something is coming, never what */
+/* the very first card: her name on her own photos */
+  front(x, c, T) { const o = { lh: 1.06, max: 3 }, s = { w: 860, max: 2, lh: 1.3 }, h = tall(x, c.hero, B, 150, o), l = tall(x, c.line, M, 56, s), y = 1540 - h - 34 - l; put(x, c.hero, y, B, 150, '#fff8f2', { ...o, o: { own: .5 } }); put(x, c.line, y + h + 34, M, 56, '#fff8f2', { ...s, alpha: .86, o: { own: 1.4 } }); },
 /* one line at a time, on the dark below their photos (wall.js). The one before is gone when the next one comes, so only one thing is ever read */
-  before(x, c, T) { const o = { lh: 1.1, max: 3, w: 940 }, last = c.says.length - 1, S = x.flat ? [c.says.join(' ')] : c.says; S.forEach((t, i) => { const own = .5 + i * 1.3; put(x, t, 1540 - tall(x, t, B, 124, o), B, 124, '#fff8f2', { ...o, o: { own, ...(i < last && !x.flat && { end: own + 1, gone: .45 }) } }); }); },
+  before(x, c, T) { const o = { lh: 1.1, max: 3 }, last = c.says.length - 1, S = x.flat ? [c.says.join(' ')] : c.says; S.forEach((t, i) => { const own = .5 + i * 1.3; put(x, t, 1540 - tall(x, t, B, 124, o), B, 124, '#fff8f2', { ...o, o: { own, ...(i < last && !x.flat && { end: own + 1, gone: .45 }) } }); }); },
   tease(x, c, T) { const h = tall(x, c.hero, B, 138, { lh: 1.04, max: 4 }), y = put(x, c.hero, 900 - h / 2, B, 138, T[1], { lh: 1.04, max: 4 }); x.hush(); put(x, c.line, y + 40, M, 54, T[1], { w: 820, lh: 1.28, alpha: .8 }); },
   /* from the end of the year back to the first month, one month for each beat, each with a photo from it */
   back(x, c, T, art) { const y = 760, S = c.months; if (!x.flat) S.forEach(([m], i) => { const at = (i - S.length) * SWAP; x.step('flip', 540, y + 90, { own: at, end: at + SWAP - .12, gone: .16 }); x.hold(() => put(x, m, y, B, 170, T[1], { max: 1, alpha: .9 })); }); x.hush(); const b = put(x, c.hero, y, B, 170, T[1], { max: 2, lh: 1.02, kind: 'slam' }); put(x, c.line, b + 36, M, 54, T[1], { w: 820, lh: 1.28, alpha: .85 }); },

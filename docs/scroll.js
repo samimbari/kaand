@@ -1,14 +1,14 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=57';
-import { heaven } from './sky.js?v=57';
-import { grain } from './light.js?v=57';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=57';
-import { play } from './play.js?v=57';
-import { stage, wakeUp } from './reel.js?v=57'; import { wall } from './wall.js?v=57';
-import { draw as object, turns } from './objects.js?v=57';
-import { feel, thumbs, quietWhen } from './feel.js?v=57';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=57';
+import { NAME } from './name.js?v=58';
+import { heaven } from './sky.js?v=58';
+import { grain } from './light.js?v=58';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=58';
+import { play } from './play.js?v=58';
+import { stage, wakeUp } from './reel.js?v=58'; import { wall } from './wall.js?v=58';
+import { draw as object, turns } from './objects.js?v=58';
+import { feel, thumbs, quietWhen } from './feel.js?v=58';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=58';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 74; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -18,7 +18,7 @@ export const lift = (h, k) => Math.max(Math.min(0, h - 1920 * k), Math.min(Math.
 /* on a short, wide screen the card is a little narrower than the phone. What fills the whole card, like a full photo, is made as wide as the phone, so no edge shows at the sides */
 export const place = l => `${l.x < 1 && l.w > 1079 ? 'left:calc(50% - var(--wide,100%)/2);width:var(--wide,100%)' : `left:${l.x / 10.8}%;width:${l.w / 10.8}%`};top:${l.y / 19.2}%;height:${l.h / 19.2}%;transform-origin:${(l.cx - l.x) / l.w * 100}% ${(l.cy - l.y) / l.h * 100}%`;
 /* the light on the opening screen of each part */
-const TINTS = { numbers: '#f2543d', memories: '#b52fa6', pat: '#ff8a35', verdict: '#7a4af0', twist: '#b52fa6' };
+const TINTS = { hello: '#e0457b', numbers: '#f2543d', memories: '#b52fa6', pat: '#ff8a35', verdict: '#7a4af0', twist: '#b52fa6' };
 const shift = (l, dy, s = 1, r = 0) => `translate3d(0,${dy / l.h * 100}%,0) rotate(${r}rad) scale(${s})`;
 export function entrance(l) { const [dy, s, dur] = MOVES[l.kind] || MOVES.still, d = l.kind === 'slide' ? l.dur : dur; if (l.out) { const end = l.out + l.gone, at = t => (t - l.at) / (end - l.at); return [[{ opacity: 0, transform: shift(l, dy, s), easing: l.kind === 'intro' ? 'cubic-bezier(.2,.65,.25,1)' : 'ease-out' }, { opacity: 1, transform: shift(l, 0), offset: Math.min(1, at(l.at + d)) }, { opacity: 1, transform: shift(l, 0), offset: Math.min(1, Math.max(at(l.at + d), at(l.out))), easing: 'ease-in-out' }, { opacity: l.to || 0, transform: shift(l, 0) }], { duration: (end - l.at) * 1000, delay: l.at * 1000, fill: 'both' }]; } return [[{ opacity: 0, easing: 'ease-out', offset: 0 }, { transform: shift(l, dy, s), easing: EASE, offset: 0 }, { opacity: 1, offset: SHOWN }, { opacity: 1, transform: shift(l, 0), offset: 1 }], { duration: d * 1000, delay: l.at * 1000, fill: 'both' }]; }
 /* all the movements of a layer. A strip of posts has two, it runs past while it fades in and out, and so has a photo of the hush, which slowly settles */
@@ -68,7 +68,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   const drop = x => { x.stage?.off(); x.stage = null; x.wall?.off(); x.wall = null; x.anims?.forEach(a => a.cancel()); x.L?.forEach(l => { counts.delete(l); if (l.c) l.c.width = 0; }); x.body?.remove(); x.L = x.body = x.anims = null; x.on = false; clearTimeout(x.t); if (dimmed === x) lights(null); };
   const fine = () => Math.min(1, K * (window.devicePixelRatio || 1));
   function step(x) { // one bit of work. True when the screen is ready
-    if (!x.L) { if (x.card.chill?.()) return false; x.L = plan(x.card, true); x.body = document.createElement('div'); x.body.className = 'card'; x.body.setAttribute('aria-hidden', 'true'); fitBody(x); { const c = x.card, pic = c.reel && art.of(c.post); if (pic) { x.stage = stage(c, pic, { calm, sound, press: hush, sky: x.sky, at: () => [X, V, lift(Z, K) + (c.melt || 1300) * K, Math.max(58, lift(Z, K) + (c.melt ? 230 : 318) * K)] }); if (x.L.go) x.stage.el.classList.add('later'); x.el.firstElementChild.append(x.stage.el); near(); } if (c.opens) { x.wall = wall(c.needs.map(art.of).filter(Boolean), TINTS[c.part] || THEMES[c.theme][2], { calm, at: () => [X, V] }); x.el.firstElementChild.append(x.wall.el); } } x.el.firstElementChild.append(x.body); return false; }
+    if (!x.L) { if (x.card.chill?.()) return false; x.L = plan(x.card, true); x.body = document.createElement('div'); x.body.className = 'card'; x.body.setAttribute('aria-hidden', 'true'); fitBody(x); { const c = x.card, pic = c.reel && art.of(c.post); if (pic) { x.stage = stage(c, pic, { calm, sound, press: hush, sky: x.sky, at: () => [X, V, lift(Z, K) + (c.melt || 1300) * K, Math.max(58, lift(Z, K) + (c.melt ? 230 : 318) * K)] }); if (x.L.go) x.stage.el.classList.add('later'); x.el.firstElementChild.append(x.stage.el); near(); } if (c.opens || c.wall) { x.wall = wall(c.needs.map(art.of).filter(Boolean), TINTS[c.part] || THEMES[c.theme][2], { calm, at: () => [X, V] }); x.el.firstElementChild.append(x.wall.el); } } x.el.firstElementChild.append(x.body); return false; }
     if (x.wall?.more()) return false; const l = x.L.find(l => !l.c); if (!l) return true; try { paint(l, fine()); } catch { l.c ||= document.createElement('canvas'); l.ops = l.st = null; } /* one broken piece never stops the scroll */ l.c.style.cssText = place(l); x.body.append(l.c); if (x.L.some(l => !l.c)) return false; if (!x.stage) for (const [p, X0, Y0, w, h] of spots(x.card)) { const u = post(p.link); if (!u) continue; const s = document.createElement('a'); s.className = 'shot'; s.href = u; s.target = '_blank'; s.rel = 'noopener'; s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.style.cssText = `left:${X0 / 10.8}%;top:${Y0 / 19.2}%;width:${w / 10.8}%;height:${h / 19.2}%`; x.body.append(s); } return true;
   }
   /* the reel of the next screen is fetched while this one is open */
@@ -99,7 +99,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
     if (x.on) return; whole(x); x.on = true; x.el.classList.remove('late'); const first = !x.seen && !calm; x.seen = true;
     if (!first) { x.wall?.rest(); x.L.forEach(l => rest(l, x)); x.came = true; x.stage?.rest(); return ui(); }
     if (x.L.go && sound?.beat) { const more = sound.beat(x.L.go) - x.L.go; if (more > .01 && more < .7) { const go = x.L.go - .02; x.L.forEach(l => { if (l.at >= go || l.beat) l.at += more; if (l.out >= go - .2 || l.beat) l.out += more; if (l.kind === 'roll') l.dur += more; }); x.L.go += more; x.L.land += more; } } // the hush holds its breath a little longer, and the big moment lands on the beat
-    x.from = performance.now(); if (x.card.opens) { quiet(x.card.opens); night(x); x.wall?.start(); } else if (low && x.L.go) back = setTimeout(loud, x.L.go * 1000 - 60); else loud(); if (x.L.go) { lights(x, x.L); above.swell(x.L.go * 1000 - 120); } x.anims = x.L.filter(l => l.kind !== 'thap').flatMap(l => { let A; try { A = moves(l).map(m => l.c.animate(...m)); } catch (e) { console.error(x.card.id, e); rest(l, x); return []; } /* a piece that can't move still shows */ let left = A.length; A.forEach(a => { a.onfinish = () => { if (--left) return; rest(l, x); A.forEach(a => a.cancel()); }; }); if (l.count) { l.from = performance.now() + l.at * 1000; l.count(l.g, 0); counts.add(l); } return A; }); if (x.stage) { x.stage.start(x.L.go || 0); x.anims.push(...x.stage.run); } if (counts.size) wake();
+    x.from = performance.now(); if (x.wall) { night(x); x.wall.start(); } if (x.card.opens) { quiet(x.card.opens); } else if (low && x.L.go) back = setTimeout(loud, x.L.go * 1000 - 60); else loud(); if (x.L.go) { lights(x, x.L); above.swell(x.L.go * 1000 - 120); } x.anims = x.L.filter(l => l.kind !== 'thap').flatMap(l => { let A; try { A = moves(l).map(m => l.c.animate(...m)); } catch (e) { console.error(x.card.id, e); rest(l, x); return []; } /* a piece that can't move still shows */ let left = A.length; A.forEach(a => { a.onfinish = () => { if (--left) return; rest(l, x); A.forEach(a => a.cancel()); }; }); if (l.count) { l.from = performance.now() + l.at * 1000; l.count(l.g, 0); counts.add(l); } return A; }); if (x.stage) { x.stage.start(x.L.go || 0); x.anims.push(...x.stage.run); } if (counts.size) wake();
     for (const l of x.L) if (l.kind === 'land') setTimeout(() => { if (x.on && S[now] === x) feel('land'); }, l.at * 1000 + 950); for (const l of x.L) if (l.turn) setTimeout(() => { if (x.on) spin(l); }, l.at * 1000 + 120); if (x.card.locked) $('.lock')?.classList.add('open'); x.due = Math.max(.9, Math.min(12, seconds(x.L) - .35)) * 1000; ui(); x.t = setTimeout(() => came(x), x.due); // the bar at the bottom runs for exactly this long, and then the buttons take its place. Scrolling on is possible all the time
   }
   const ready = x => !x.card || x.on || calm || art.has(x.card) || performance.now() - (x.since ||= performance.now()) > 2600; // the picture first, but not for ever. All of them are on the phone already, so this is only the time a slow phone needs to unpack one

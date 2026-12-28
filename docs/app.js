@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=57';
-import { SHORT, ABOUT } from './config.js?v=57';
-import { sprinkle, heardAs } from './you.js?v=57';
-import { wish } from './quotes.js?v=57';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=57';
-import { gift } from './gift.js?v=57';
-import { games } from './flags.js?v=57';
-import { PLACES, clean } from './words.js?v=57';
-import { sound } from './sound.js?v=57'; import { buckle } from './buckle.js?v=57';
-import { within, nap, again, called, stock } from './ready.js?v=57';
-import { sample } from './sample.js?v=57';
-import { load } from './objects.js?v=57';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=57';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=57';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=57';
-import * as helper from './connect.js?v=57'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=57';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=58';
+import { SHORT, ABOUT } from './config.js?v=58';
+import { sprinkle, heardAs } from './you.js?v=58';
+import { wish } from './quotes.js?v=58';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=58';
+import { gift } from './gift.js?v=58';
+import { games } from './flags.js?v=58';
+import { PLACES, clean } from './words.js?v=58';
+import { sound } from './sound.js?v=58'; import { buckle } from './buckle.js?v=58';
+import { within, nap, again, called, stock } from './ready.js?v=58'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=58';
+import { sample } from './sample.js?v=58';
+import { load } from './objects.js?v=58';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=58';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=58';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=58';
+import * as helper from './connect.js?v=58'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=58';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=57';
-import { play, photo, give, canShare } from './player.js?v=57';
+import { scroll, NOTE } from './scroll.js?v=58';
+import { play, photo, give, canShare } from './player.js?v=58';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -63,12 +63,22 @@ async function look(name, code) {
 /* an invite link: a username, then her photo and a word while everything gets ready, and one button that opens it all */
 const FUN = { find: ['Asking Instagram nicely.', 'Knocking on Instagram’s door.', 'Bribing the watchman with chai.'], posts: ['Reading your captions. No judgement yet.', 'Counting likes, one by one.', 'Asking the watchman about your late nights.'], choose: ['Deciding what to tease you about.', 'The jury has ordered samosas.'], photos: ['Ironing the outfits.', 'Choosing your good side. There are many.', 'Dusting off the golden hour ones.', 'Finding the one where your eyes are open.', 'Arguing over the best one.'], last: ['Dimming the lights.', 'Tuning the speakers.'] };
 let openIt = null;
+/* a page that has been open for a while brings itself up to date (fresh.js), but only where nobody loses anything: on the first page, on the username page unless she is typing, and on the Buckle up page. Never in the wrap, in the queue, while something loads or on the last page, where she may be sharing one card after the other. There it waits for "Play again" or "Back to start" */
+let typed = 0, resume = null;
+function idle() {
+  if (busy || document.querySelector('.film:not(.early),.player') || $('.help,.end,#left,#k')) return null;
+  if (resume && $('.mid')) return { do: 'at', at: resume }; const u = $('#u'); if (u) return Date.now() - typed < 5000 ? null : { do: 'who', name: u.value };
+  if ($('.buckle')) return openIt && !$('[data-a=start]')?.disabled && box.get('ig') ? { do: 'meet', name: box.get('ig').me.username } : null; return $('[data-a=demo]') ? { do: 'start' } : null;
+}
+const glance = () => latest(1e4).then(n => { const to = n && idle(); if (to) { if (to.at) spot.set(to.at); jump(to); } });
+app.addEventListener('input', () => { typed = Date.now(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) glance(); }); addEventListener('pageshow', e => { if (e.persisted) glance(); });
 async function meet(name) {
   const me = ++run, bare = name.replace(/^\s*@/, '').trim(), old = box.get('ig'), saved = old && old.me.username.toLowerCase() === bare.toLowerCase(), back = saved && spot.get() || null; openIt = null; msg = ''; demo = false; clearInterval(talk); sound.wait();
   if (!bare) { msg = 'Type your Instagram username first.'; who(''); return $('#u')?.focus(); } if (!saved) { box.set('ig', null); spot.set(null); }
   show(`<div class="con buckle"><div class="orbit" aria-hidden="true"><div class="face"><span>${esc([...bare][0].toUpperCase())}</span></div></div><header><h1 tabindex="-1">Looking for @${esc(bare)}</h1><p id="hi">One moment.</p></header><div class="part"><div class="load wide"><i></i></div><p class="small" id="say" role="status"></p><div class="acts">${btn('start', 'Getting it ready')}${btn('notme', 'Not you?', 'txt')}</div></div></div>`); const b = $('[data-a=start]'); b.disabled = true; b.hidden = true; const show1 = buckle($('.orbit'), sound);
   let stage = 'find', k = Math.random() * 9 | 0, far = 0, tally = ''; const bar = f => { far = Math.max(far, f); const i = $('.load i'); if (i) i.style.transform = `scaleX(${far})`; }, line = () => { const e = $('#say'); if (e) e.textContent = FUN[stage][k % FUN[stage].length] + tally; }, began = Date.now(); line();
   const tick = setInterval(() => { if (me !== run || !$('.buckle')) return clearInterval(tick); if (stage === 'find') bar(.28 * (1 - Math.exp((began - Date.now()) / 7000))); }, 400), chat = setInterval(() => { if (me !== run || !$('.buckle')) return clearInterval(chat); k++; line(); }, 2600), over = () => { clearInterval(tick); clearInterval(chat); };
+  { const n = await soon(); if (me !== run || n && jump({ do: 'meet', name: bare })) return; } // the newest Kaand first, or a second at most and on with this one
   if (!saved) {
     const r = await again(() => within(findIg(bare), 13e4, { why: 'net' }), r => me === run && ['net', 'x', 'instagram', 'store'].includes(r.why), [1500, 4000]); if (me !== run) return; if (!r.ok) { over(); if (r.why === 'key') { box.set('next', null); msg = r.msg; return start(); } if (r.why === 'personal') return switchOver(bare); if (r.why === 'busy' && r.at) return queue(bare, '', r.at); return sorry(bare, r.why, r.msg); }
   }
@@ -145,7 +155,7 @@ function taps(me) {
   play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); sound.open(); scroll(withSong(cards.map(c => ({ kind: 'card', id: c.id })), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), end: (done, stop) => results(stop) }); } });
 }
 async function roll(back) { const me = ++run; msg = ''; wait('Finding your seat'); const open = await gather(me, undefined, back); if (open) open(back); }
-const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || any() ? step() : start(); };
+const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || any() ? step() : start(); glance(); };
 /* what they say about themselves goes straight to the last card, and the song looks at it when its player is fetched */
 function answer(it, v, right) { if (it.kind === 'you') { (D.you ||= {})[it.key] = heardAs(it.key, v); const w = cards.find(c => c.kind === 'wish'); if (w) Object.assign(w, wish(D)); } else if (it.kind === 'flag') (D.flags ||= {})[it.key] = it.out[it.opts.findIndex(o => o[0] === v)]; else if (it.kind === 'guess') { if (!it.counted) { it.counted = 1; D.asked++; if (right) D.score++; } } else D.answers[it.key] = v; }
 const tiny = c => { const s = document.createElement('canvas'); s.width = 360; s.height = 450; const k = Math.max(360 / c.width, 450 / c.height); s.getContext('2d').drawImage(c, (360 - c.width * k) / 2, (450 - c.height * k) * .4, c.width * k, c.height * k); return s.toDataURL('image/jpeg', .8); };
@@ -168,7 +178,7 @@ async function share(c, b) { const o = shoot(c), round = b.querySelector('span')
 const swap = c => { c.on = !c.on; shelf.delete(c); if (c === main()) vf = null; c.changed?.(); }, finale = () => { const c = main(); return c && { card: c, title: pitch() ? 'Your numbers, on one card. Show them off.' : 'That was your 2026. Show it off.', label: LABEL(), swap: c.swap && (() => swap(c)), picture: async () => { await art.ahead([c]); const x = flat(c, .5); x.setAttribute('aria-hidden', 'true'); return x; } }; };
 const BEST = () => `${canShare ? 'Share' : 'Save'} my best ${best().length}`, best = () => ['creator', 'proud', 'verdict', 'became1', 'beat', 'rewind', 'best'].map(id => cards.find(c => c.id === id)).filter(Boolean).slice(0, 5);
 async function results() {
-  const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => (b === pitch()) - (a === pitch()) || !!b.extra - !!a.extra), star = pitch(), gifts = keep.filter(c => c.extra && c !== star), rest = keep.filter(c => !c.extra), tile = c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`; pack = vf = null;
+  latest(); /* so "Play again" knows at once */ const me = ++run, keep = cards.filter(c => !c.tease).sort((a, b) => (b === pitch()) - (a === pitch()) || !!b.extra - !!a.extra), star = pitch(), gifts = keep.filter(c => c.extra && c !== star), rest = keep.filter(c => !c.extra), tile = c => `<button data-a="one" data-i="${cards.indexOf(c)}" aria-label="Open ${esc(c.alt)}" style="background:${THEMES[c.theme][0]}"></button>`; pack = vf = null;
   show(`<div class="con end"><header><h1 tabindex="-1">${D.name === 'You' ? 'You are' : esc(D.name.split(' ')[0]) + ' is'} ${esc(D.type.name)}</h1><p>${demo ? 'Made-up sample. ' : D.empty ? esc(D.empty) + ' ' : ''}${esc(D.type.line)}</p>${D.type.why ? `<p class="small">Why this title? ${esc(D.type.why)}</p>` : ''}</header>${star ? `<div class="part star"><p class="small">For brands: your real numbers on one card. Put it on your story, or send it to a brand you like.</p><div class="cards one"><div>${tile(star)}</div></div><div class="acts">${btn('pitch', LABEL(), 'go waves')}${btn('collab', star.swap[+!!star.on], 'go line')}</div></div>` : ''}<div class="part"><div class="acts">${star ? '' : btn('verdict', LABEL(), 'go waves')}${best().length > 2 ? btn('all', BEST(), 'go line') : ''}${btn('replay', 'Play again', 'txt')}</div></div></div>${gifts.length ? `<div class="part"><h3>Made for your story</h3><p class="small">Each one gives your followers something to do.</p><div class="cards lead">${gifts.map(c => `<div>${tile(c)}<p aria-hidden="true">${esc(c.label)}</p></div>`).join('')}</div></div>` : ''}<div class="part"><h3>All ${rest.length} cards</h3><p class="small">Tap one to share it. Add a Hindi song with Instagram’s music sticker.</p><div class="cards">${rest.map(tile).join('')}</div><div class="acts">${btn('home', 'Back to start', 'txt')}</div><p class="small by">${NAME}, for friends. Not made by Instagram.</p></div>`);
   const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (me === run) vf = f; }); // ready before the tap, or iPhones refuse to share
   for (const c of keep) { await art.ahead([c]); await new Promise(r => setTimeout(r)); if (me !== run) return; const b = $(`[data-a="one"][data-i="${cards.indexOf(c)}"]`), i = new Image, size = c === star ? .6 : c.extra ? .45 : .3; i.alt = ''; i.src = flat(c, size).toDataURL('image/jpeg', .84); b?.append(i); if (c.swap) c.changed = () => { i.src = flat(c, size).toDataURL('image/jpeg', .84); const b = $('[data-a=collab]'); if (b) b.textContent = c.swap[+!!c.on]; shelf.delete(c); vf = pack = null; }; }
@@ -182,12 +192,13 @@ const A = {
   start: () => openIt?.(), notme() { run++; box.set('ig', null); spot.set(null); openIt = null; msg = ''; who(); },
   google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; if (testing() && !any()) return A.ask(); step(); }, src: b => testing() ? (box.clear(), start()) : go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
   ask() { box.clear(); spot.set(null); demo = false; roll(); }, roll() { demo = false; roll(); }, demo() { demo = true; roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
-  replay: () => { sound.open(); scroll(withSong(again2(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id }))), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), end() { } }); }, one: b => one(+b.dataset.i), pitch: b => A.verdict(b), collab() { swap(pitch()); const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (v === main()) vf = f; }); },
+  replay: () => { const real = testing() && !demo && D.s && box.get('ig'); if (known() && (real || demo)) { spot.set(null); if (jump(real ? { do: 'meet', name: real.me.username } : { do: 'demo' })) return; } sound.open(); scroll(withSong(again2(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id }))), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), end() { } }); }, one: b => one(+b.dataset.i), pitch: b => A.verdict(b), collab() { swap(pitch()); const v = main(); art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (v === main()) vf = f; }); },
   async verdict(b) { const v = main(); if (!vf) { b.textContent = 'Getting it ready'; await art.ahead([v]); vf = await photo(v, cards.indexOf(v)); } const r = await give([vf]); if (r) count('share', v.id); b.textContent = r === null ? 'Ready. Tap again' : LABEL(); },
   async all(b) { if (!pack) { b.textContent = 'Getting them ready'; const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); } pack = P; } const r = await give(pack); if (r) count('share', 'best'); b.textContent = r === null ? 'Ready. Tap again' : BEST(); }
 };
 app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a](b); });
 app.addEventListener('submit', e => { if (e.target.id === 'who') { e.preventDefault(); look($('#u').value, $('#k')?.value || ''); } });
 if (/access_token=|[?&]code=/.test(location.search + location.hash)) busy = { f: 0, t: linked ? 'Finding your year' : 'Finishing the login' };
-const left = spot.get(); if (testing()) { box.set('own', true); step(); } /* no knock at the helper first: the box is there at once, and a link that has run out says so after the name */ else if (left && box.get('ig') && !busy) { spot.set(null); roll(left); } else { spot.set(null); step(); }
+const left = spot.get(), next = noted(); if (testing()) { box.set('own', true); next?.do === 'meet' && next.name ? meet(next.name) : next?.do === 'who' ? (box.set('next', ['ig']), who(next.name || '')) : step(); } else if (next?.do === 'demo') A.demo(); /* no knock at the helper first: the box is there at once, and a link that has run out says so after the name */ else if (left && box.get('ig') && !busy) { spot.set(null); resume = left; roll(left).then(() => { resume = null; }); } else { spot.set(null); step(); }
 if (!testing() && (!left || busy)) returning((f, n) => progress(f, n ? `Read ${n} Swiggy ${n === 1 ? 'order' : 'orders'} so far` : 'Finding your receipts')).then(r => { const was = busy; busy = null; if (r) { msg = r.msg; if (r.ok || r.shut) done(r.k); } if (r || was) step(); });
+glance(); // a phone may have brought back an old copy
