@@ -190,3 +190,9 @@ test('tell us about you: five questions with four answers each, apart from each 
   for (const w of ['softer', 'braver', 'louder', 'patient']) assert.ok(QUOTES[w].some(q => wish({ ...D, you: { taught: w } }).text.includes(q[0] || q.text)), w);
   const h = question({ kind: 'you', q: ASKS[0].q, opts: ASKS[0].opts.map(o => [o[0], null]) }); assert.equal(h.match(/data-o=/g).length, 4); assert.match(h, /Tell us about you/); const js = f => fs.readFileSync(new URL('../docs/' + f, import.meta.url), 'utf8'); for (const f of ['connect.js', 'scroll.js', 'share.js']) assert.doesNotMatch(js(f), /D\.you|\.you\b(?!\w)/, f);
 });
+test('the first page asks for every file it needs at once: all modules, and the letters, which are the same ones the style sheet uses', () => {
+  const at = f => new URL('../docs/' + f, import.meta.url), read = f => fs.readFileSync(at(f), 'utf8'), page = read('index.html'), css = read('style.css'), need = new Set, go = f => { if (need.has(f)) return; need.add(f); for (const m of read(f).matchAll(/(?:from|import) '\.\/([\w-]+\.js)\?v=/g)) go(m[1]); }; go('app.js');
+  assert.deepEqual([...page.matchAll(/rel="modulepreload" href="([\w-]+\.js)\?v=/g)].map(m => m[1]).sort(), [...need].sort()); assert.doesNotMatch(page + css, /fonts\.g(oogleapis|static)\.com/);
+  const v = page.match(/style\.css(\?v=\d+)/)[1], fonts = [...css.matchAll(/url\((fonts\/[\w-]+\.woff2)(\?v=\d+)\)/g)]; assert.equal(fonts.length, 6); for (const [, f, w] of fonts) { assert.ok(fs.existsSync(at(f)), f); assert.equal(w, v, 'raise the number in style.css too'); }
+  for (const m of page.matchAll(/as="font"[^>]*href="([^"]+)"/g)) assert.ok(css.includes(`url(${m[1]})`), m[1]);
+});

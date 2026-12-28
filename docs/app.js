@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=47';
-import { SHORT, ABOUT } from './config.js?v=47';
-import { sprinkle, heardAs } from './you.js?v=47';
-import { wish } from './quotes.js?v=47';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=47';
-import { gift } from './gift.js?v=47';
-import { games } from './flags.js?v=47';
-import { PLACES, clean } from './words.js?v=47';
-import { sound } from './sound.js?v=47'; import { buckle } from './buckle.js?v=47';
-import { within, nap, again, called, stock } from './ready.js?v=47';
-import { sample } from './sample.js?v=47';
-import { load } from './objects.js?v=47';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=47';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=47';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=47';
-import * as helper from './connect.js?v=47'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=47';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=48';
+import { SHORT, ABOUT } from './config.js?v=48';
+import { sprinkle, heardAs } from './you.js?v=48';
+import { wish } from './quotes.js?v=48';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=48';
+import { gift } from './gift.js?v=48';
+import { games } from './flags.js?v=48';
+import { PLACES, clean } from './words.js?v=48';
+import { sound } from './sound.js?v=48'; import { buckle } from './buckle.js?v=48';
+import { within, nap, again, called, stock } from './ready.js?v=48';
+import { sample } from './sample.js?v=48';
+import { load } from './objects.js?v=48';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=48';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=48';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=48';
+import * as helper from './connect.js?v=48'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=48';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=47';
-import { play, photo, give, canShare } from './player.js?v=47';
+import { scroll, NOTE } from './scroll.js?v=48';
+import { play, photo, give, canShare } from './player.js?v=48';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -105,22 +105,28 @@ let tune = null; const hush = () => { tune?.(); tune = null; }; // the dedicated
 /* everything the wrap needs, before it opens. Only the posts are a must. What doesn't come in time is left out, and a card that breaks is skipped. tell(how far, words) as it goes. Gives back what opens it, or null when somebody left meanwhile */
 async function gather(me, tell = () => { }, back = null) {
   const real = !demo && any(), left = () => me !== run; let ig = null, sp = null, sw = [], sc = null, gm = null, twin = null; const ask2 = demo ? sampleTwin() : helper.twin;
+  /* what is known about this friend by now. Asked twice: once with the posts alone, and again when the rest is in */
+  const know = () => {
+    const s = ig ? analyse(ig) : null, mu = sp && music(sp), fo = sw.length >= ENOUGH ? food(sw) : null, empty = real && ig && !s?.n ? `There are no 2026 posts on @${ig.me.username}, so we’ll go by your taps.` : '';
+    D = { empty, short: SHORT, about: ABOUT, twin: !!twin, name: ig && called(ig.me) || box.get('name') || sc?.name || 'You', full: ig && ig.me.name || '', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, brands: ig?.brands || null };
+  };
+  // with Instagram there is nothing to tap in: the story plays, with a few questions about real facts on the way. Without it, the taps come first, because the cards are made of them
+  const pickOf = (k, a) => a[[...(D.handle + k)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % a.length], store = stock(); let film, quiz, W = null, wit = null;
+  const make = () => { art?.shut?.(); art = pictures(store); try { cards = build(D, art); } catch (e) { console.error(e); D.brands = D.last = null; cards = build(D, art); } cards = cards.filter(whole); const has = new Set(cards.map(c => c.id)); film = factual(D, cards.filter(c => !c.extra).map(c => c.id), Math.random, games(D.s, pickOf)).filter(i => i.kind !== 'card' || has.has(i.id)); if (D.about) film = sprinkle(film); quiz = film.find(i => i.pics); };
+  const photos = () => { const Q = quiz ? quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])) : []; return [...new Map([...Q, ...pictured(cards), ...cards.flatMap(c => c.mood || []), ...portraits(D, cards)].filter(p => p?.img).map(p => [p.id, p])).values()]; };
+  const lines = () => real && Promise.resolve(helper.wittyLines?.(facts(D))).then(a => clean(a, facts(D))).catch(() => null); // free AI lines, asked for as soon as the posts are there. The written ones stand unless they come
   const type = within(fonts(), 6000), tune0 = within(sound.ready(), 12e3); tell(.1, 'posts');
   if (demo) { ig = sample(7 + Math.random() * 90 | 0); ig.media.forEach(m => { m.list = []; }); /* Instagram gives friends no comment texts, so the sample has none either */ }
   else {
-    ig = box.get('ig') || null; if (ig) { const [last, brands, t] = await Promise.all([within(lastYear(9000), 9500), within(brandNumbers(6000), 6500), SHORT && ask2 ? within(ask2('look'), 5000).catch(() => null) : null]); twin = t; ig = { ...ig, last, brands }; } // 2025 and the brands, or null
+    ig = box.get('ig') || null; if (ig) { const rest = Promise.all([within(lastYear(9000), 9500), within(brandNumbers(6000), 6500), SHORT && ask2 ? within(ask2('look'), 5000).catch(() => null) : null]);
+      try { know(); if (D.s) { D.type = verdict(D); wit = lines(); make(); store.fill(photos(), (k, n, u) => { if (u && !left()) tell(.1 + .1 * k / n, 'posts', 0, 0, u); }); } } catch (e) { console.error(e); } /* the photos don't wait for the numbers of 2025: nearly all of them are the same with and without */
+      const [last, brands, t] = await rest; twin = t; ig = { ...ig, last, brands }; } // 2025 and the brands, or null
     sp = canLogin('sp') && box.get('sp') || null; sw = orders(box.get('swiggy') || ''); sc = box.get('sc') || null; gm = box.get('google') || null;
   }
   if (demo && SHORT) twin = await ask2('look'); if (!STATES.includes(twin?.state)) twin = null; // the twin (twin.js): only looked up here. Nothing is kept before a yes
-  if (left()) return null; tell(.2, 'choose');
-  const s = ig ? analyse(ig) : null, mu = sp && music(sp), fo = sw.length >= ENOUGH ? food(sw) : null, empty = real && ig && !s?.n ? `There are no 2026 posts on @${ig.me.username}, so we’ll go by your taps.` : '';
-  D = { empty, short: SHORT, about: ABOUT, twin: !!twin, name: ig && called(ig.me) || box.get('name') || sc?.name || 'You', full: ig && ig.me.name || '', handle: ig?.me.username || box.get('name') || 'you', s: s?.n ? s : null, music: mu, food: fo, swiggy: fo, rides: rides(gm?.rides), moji: sc?.pic || null, answers: {}, score: 0, asked: 0, commentsOk: ig?.commentsOk !== false, last: ig?.last || null, brands: ig?.brands || null };
+  if (left()) return null; tell(.2, 'choose'); know();
   D.type = verdict(D); if (!D.s) { await type; return left() ? null : () => taps(me); }
-  // with Instagram there is nothing to tap in: the story plays, with a few questions about real facts on the way. Without it, the taps come first, because the cards are made of them
-  const pickOf = (k, a) => a[[...(D.handle + k)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % a.length], store = stock(); let film, quiz, W = null;
-  const wit = real && Promise.resolve(helper.wittyLines?.(facts(D))).then(a => clean(a, facts(D))).catch(() => null); // free AI lines, asked for early. The written ones stand unless they come
-  const make = () => { art?.shut?.(); art = pictures(store); try { cards = build(D, art); } catch (e) { console.error(e); D.brands = D.last = null; cards = build(D, art); } cards = cards.filter(whole); const has = new Set(cards.map(c => c.id)); film = factual(D, cards.filter(c => !c.extra).map(c => c.id), Math.random, games(D.s, pickOf)).filter(i => i.kind !== 'card' || has.has(i.id)); if (D.about) film = sprinkle(film); quiz = film.find(i => i.pics); };
-  const photos = () => { const Q = quiz ? quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])) : []; return [...new Map([...Q, ...pictured(cards), ...cards.flatMap(c => c.mood || []), ...portraits(D, cards)].filter(p => p?.img).map(p => [p.id, p])).values()]; };
+  wit ||= lines();
   const withTwin = L => { if (!duo) return L; const i = L.findIndex(x => x.id === 'from'); return i < 0 ? L : [...L.slice(0, i), duo, ...L.slice(i)]; };
   make(); if (!demo) { // a picture that can't be had: another post takes its place, twice at most
     const end = Date.now() + 5e4; for (let go = 0; go < 3; go++) { await within(store.fill(photos(), (k, n, u) => { if (!left() && n) tell(.25 + .65 * k / n, 'photos', k, n, u); }), Math.max(3000, end - Date.now())); if (left()) return null; const gone = D.s.posts.filter(p => store.lost.has(p.id) && p.img); if (!gone.length || go > 1) break; const down = gone.length > 5 && gone.length > photos().length * .8; (down ? D.s.posts : gone).forEach(p => { p.img = null; }); make(); if (down) break; }
