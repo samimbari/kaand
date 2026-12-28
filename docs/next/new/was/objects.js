@@ -17,7 +17,7 @@ const ready = new Map; export const FRAMES = 8;
 /* draws an object that has been loaded, X, Y the middle, z the width. t from 0 to 1 is how far it has turned. False when it isn't there yet */
 export function draw(x, id, X, Y, z, { small = true, t = 1 } = {}) {
   const strip = t < 1 && ready.get(id + (z > 260 ? '-turn-l' : '-turn')), c = strip || solid(id, small); if (!c) return false;
-  if (strip) { const w = c.height, k = Math.min(FRAMES - 1, Math.floor(t * FRAMES)); x.drawImage(c, k * w, 0, w, w, X - z / 2, Y - z / 2, z, z); } else x.drawImage(c, X - z / 2, Y - z / 2, z, z); return true;
+  if (strip) { const w = c.height, at = t * (FRAMES - 1), k = Math.min(FRAMES - 2, Math.floor(at)), f = at - k, one = (i, a) => { x.globalAlpha = a; x.drawImage(c, i * w, 0, w, w, X - z / 2, Y - z / 2, z, z); }, was = x.globalAlpha; one(k, 1); if (f > .02) one(k + 1, f); x.globalAlpha = was; } /* one picture melts into the next */ else x.drawImage(c, X - z / 2, Y - z / 2, z, z); return true;
 }
 /* the picture itself, the small one or the large one, or nothing when it didn't come */
 export const solid = (id, small) => id && (ready.get(id + (small ? '-s' : '')) || ready.get(id) || ready.get(id + '-s')) || null;

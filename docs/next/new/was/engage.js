@@ -1,6 +1,6 @@
 // The numbers a creator is asked for: how much people react, what a usual reel gets, and when their posts do best. Only from public numbers, and only when they are strong enough to be proud of and rest on enough posts. A weak or thin one gives nothing, and then there is no card.
 // Hidden likes are left out, never counted as zero. Nothing here is a saved, shared or reached number, because Instagram doesn't give those.
-import { DAY } from './stats.js?v=36';
+import { DAY } from './stats.js?v=47';
 const mid = a => { const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; }, avg = a => a.reduce((x, y) => x + y, 0) / a.length;
 /* average likes and comments of a 2026 post, for every 100 followers of today. Posts that followers may never have seen are left out (s.odd, see stats.js) */
 export function rate(s) {
@@ -26,5 +26,7 @@ export function besttime(s) {
   const say = k => (k % 12 || 12), half = k => k % 24 < 12 ? 'AM' : 'PM', to = (h[0] + 3) % 24, hours = Array.from({ length: 24 }, (_, i) => { const L = A.filter(a => a.h === i); return L.length > 1 ? mid(L.map(a => a.x)) : 0; });
   return { from: h[0], hot: [0, 1, 2].map(k => (h[0] + k) % 24), day: d ? DAY[d[0]] : '', when: `${say(h[0])}${half(h[0]) === half(to) ? '' : ' ' + half(h[0])} to ${say(to)} ${half(to)}`, x: Math.round(h[1] * 10) / 10, n: A.length, hours };
 }
+/* the reel that deserved more: fewer people saw it than their other reels, but of those who did, far more liked it or wrote something. Never with its small number of views, only with how much better it did */
+export const slept = s => { const R = s.odd ? [] : s.posts.filter(p => p.type === 'reel' && p.views > 0 && p.likes != null), rate = p => (p.likes + p.comments) / p.views; if (R.length < 6) return null; const seen = mid(R.map(p => p.views)), usual = mid(R.map(rate)), L = R.filter(p => p !== s.best && p !== s.talked && p.views < seen && p.likes + p.comments > 4 && rate(p) >= usual * 1.25 && rate(p) < 1).sort((a, b) => rate(b) - rate(a)); if (!L.length) return null; const p = L.find(p => p.clip && rate(p) > rate(L[0]) * .8) || L[0]; /* one that Instagram gives us the video of, when it is nearly as good */ return { post: p, times: Math.round(rate(p) / usual * 10) / 10 }; };
 /* how far the most talked about post is above a usual one */
 export const talk = s => { const C = s.posts.map(p => p.comments || 0), m = mid(C); return s.n > 4 && m >= 2 ? Math.round(s.talked.comments / m * 10) / 10 : 0; };
