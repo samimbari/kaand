@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=304';
-import { SHORT, ABOUT } from './config.js?v=304';
-import { sprinkle, asked } from './you.js?v=304';
-import { wish } from './quotes.js?v=304';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=304';
-import { gift } from './gift.js?v=304';
-import { games } from './flags.js?v=304';
-import { PLACES, clean } from './words.js?v=304';
-import { sound } from './sound.js?v=304'; import { buckle } from './buckle.js?v=304';
-import { within, nap, again, called, stock } from './ready.js?v=304'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=304';
-import { sample } from './sample.js?v=304';
-import { load } from './objects.js?v=304';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=304';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=304';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=304';
-import * as helper from './connect.js?v=304'; // wittyLines may not be there yet
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=304';
+import { analyse, music, orders, food, flow, factual, verdict, growth, rides, ENOUGH } from './stats.js?v=305';
+import { SHORT, ABOUT } from './config.js?v=305';
+import { sprinkle, asked } from './you.js?v=305';
+import { wish } from './quotes.js?v=305';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=305';
+import { gift } from './gift.js?v=305';
+import { games } from './flags.js?v=305';
+import { PLACES, clean } from './words.js?v=305';
+import { sound } from './sound.js?v=305'; import { buckle } from './buckle.js?v=305';
+import { within, nap, again, called, stock } from './ready.js?v=305'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=305';
+import { sample } from './sample.js?v=305';
+import { load } from './objects.js?v=305';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=305';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=305';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=305';
+import * as helper from './connect.js?v=305'; // wittyLines may not be there yet
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=305';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=304';
-import { play, photo, give, canShare } from './player.js?v=304';
+import { scroll, NOTE } from './scroll.js?v=305';
+import { play, photo, give, canShare } from './player.js?v=305';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -174,7 +174,7 @@ function pictures(store = null) {
 const again3 = () => { try { const n = +sessionStorage.getItem('kaandround') || 0; sessionStorage.setItem('kaandround', n + 1); return n; } catch { return 0; } };
 const pitch = () => cards.find(c => c.id === 'creator'), main = () => pitch() || cards.find(c => c.extra && !c.tease) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (pitch() ? 'my creator card' : cards.some(c => c.extra && !c.tease) ? 'my story card' : 'my verdict');
 /* a card's picture is made while she looks at it, so it is there when she taps: iPhones refuse to share something that takes long after the tap */
-const shelf = new Map; const shoot = c => { if (!shelf.has(c)) { if (shelf.size > 7) shelf.delete(shelf.keys().next().value); const o = { file: null }; o.job = art.ahead([c]).then(() => photo(c, cards.indexOf(c))).then(f => o.file = f); o.job.catch(e => { window.note?.('JOB ' + (e?.stack || e)); shelf.delete(c); }); shelf.set(c, o); } return shelf.get(c); };
+const shelf = new Map; const shoot = c => { if (!shelf.has(c)) { if (shelf.size > 7) shelf.delete(shelf.keys().next().value); const o = { file: null }; o.job = art.ahead([c]).then(() => photo(c, cards.indexOf(c))).then(f => o.file = f); o.job.catch(() => shelf.delete(c)); shelf.set(c, o); } return shelf.get(c); };
 async function share(c, b) { const o = shoot(c), round = b.querySelector('span'), t = round || b, was = b.dataset.t || 'Share', tell = w => { t.textContent = w; if (round) b.classList.toggle('say', w !== was); }; if (!o.file) { tell('One moment'); try { await o.job; } catch { tell(was); return; } } const r = await give([o.file]); if (r) count('share', c.id); tell(r === null ? 'Ready. Tap again' : was); }
 /* the last screen of the wrap: the card to show around, ready to share. A creator card can say "Open to collabs", and only she switches that on */
 const swap = c => { c.on = !c.on; shelf.delete(c); if (c === main()) vf = null; c.changed?.(); }, finale = () => { const c = main(); return c && { card: c, title: pitch() ? 'Your numbers, on one card. Show them off.' : 'That was your 2026. Show it off.', label: LABEL(), swap: c.swap && (() => swap(c)), picture: async () => { await art.ahead([c]); const x = flat(c, .5); x.setAttribute('aria-hidden', 'true'); return x; } }; };

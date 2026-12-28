@@ -10,6 +10,13 @@ export function grab(text = TAG) {
   try { a.focus({ preventScroll: true }); a.setSelectionRange(0, text.length); ok = d.execCommand('copy') && ok; } catch { ok = false; } d.removeEventListener('copy', put, true); a.remove(); was?.focus?.({ preventScroll: true }); return ok;
 }
 const line = ok => ok ? `${TAG} is copied. Paste it in your story.` : `Type ${TAG} in your story.`;
+/* the sheet stands where a card can have its last line, so the card makes room: up by just what is hidden, and never so far that its first line leaves the screen */
+export const room = (words, low) => { if (!words.length) return 0; const end = Math.max(...words.map(r => r.bottom)), first = Math.min(...words.map(r => r.top)); return Math.max(0, Math.min(end + 14 - low, first - 46)); };
+function lift(low, calm) {
+  const h = innerHeight, pin = [...document.querySelectorAll('.film .pin')].find(p => { const r = p.getBoundingClientRect(); return r.top < h / 2 && r.bottom > h / 2; }); if (!pin) return null;
+  const by = room([...pin.querySelectorAll('.card canvas')].filter(c => +c.style.opacity && c.offsetHeight < h * .4).map(c => c.getBoundingClientRect()), low); if (by < 4) return null;
+  const a = pin.animate([{ transform: 'none' }, { transform: `translateY(${-by}px)` }], { duration: calm ? 1 : 360, easing: 'cubic-bezier(.25,.7,.25,1)', fill: 'both' }); return { down() { a.onfinish = () => a.cancel(); a.reverse(); } };
+}
 /* give(files) opens the share sheet: true, false or null, see player.js. label is what the button says */
 export function tagged(files, give, label) {
   if (knows()) { grab(); return give(files); } if (open) return open;
@@ -18,11 +25,11 @@ export function tagged(files, give, label) {
     el.innerHTML = `<button class="veil" aria-label="Close"></button><div class="low"><h2 id="tagh" tabindex="-1">Tag us, get a repost</h2><p role="status"></p><button class="pill"><span>${label}</span></button></div>`;
     let ok = grab(), busy = false, done = false; const $ = s => el.querySelector(s), say = () => { $('p').textContent = line(ok); }, low = $('.low'); say();
     if (!ok) navigator.clipboard?.writeText?.(TAG).then(() => { ok = true; if (!done) say(); }).catch(() => { }); // the new way, for a browser that has stopped knowing the old one
-    const off = r => { if (done) return; done = true; open = null; removeEventListener('keydown', key, true); el.classList.add('off'); setTimeout(() => el.remove(), calm ? 0 : 240); before?.focus?.({ preventScroll: true }); end(r); };
+    let up = null; const off = r => { if (done) return; done = true; up?.down(); open = null; removeEventListener('keydown', key, true); el.classList.add('off'); setTimeout(() => el.remove(), calm ? 0 : 240); before?.focus?.({ preventScroll: true }); end(r); };
     const key = e => { if (e.key === 'Escape') off(false); else if (e.key === 'Tab') { e.preventDefault(); const F = [$('.pill'), $('.veil')]; F[document.activeElement === F[0] ? 1 : 0].focus(); } else if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); return; } else e.preventDefault(); e.stopPropagation(); };
     $('.veil').onclick = () => { if (!busy) off(false); };
     $('.pill').onclick = async () => { if (busy) return; busy = true; if (grab()) ok = true; const r = await give(files); busy = false; if (r === null) { $('span').textContent = 'Ready. Tap again'; return; } if (!done) say(); if (r) learn(); off(r); };
     let y0 = null; low.onpointerdown = e => { y0 = e.clientY; }; low.onpointerup = e => { if (y0 != null && e.clientY - y0 > 46 && !busy) off(false); y0 = null; }; low.onpointercancel = () => { y0 = null; }; // a swipe down puts it away
-    document.body.append(el); addEventListener('keydown', key, true); $('h2').focus({ preventScroll: true });
+    document.body.append(el); addEventListener('keydown', key, true); $('h2').focus({ preventScroll: true }); up = lift(innerHeight - (el.offsetHeight - low.offsetTop), calm);
   });
 }
