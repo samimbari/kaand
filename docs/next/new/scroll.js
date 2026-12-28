@@ -1,13 +1,13 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME } from './name.js?v=226';
-import { heaven } from './sky.js?v=226';
-import { grain } from './light.js?v=226';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=226';
-import { play } from './play.js?v=226';
-import { stage, wakeUp } from './reel.js?v=226';
-import { draw as object, turns } from './objects.js?v=226';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=226';
+import { NAME } from './name.js?v=227';
+import { heaven } from './sky.js?v=227';
+import { grain } from './light.js?v=227';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles } from './cards.js?v=227';
+import { play } from './play.js?v=227';
+import { stage, wakeUp } from './reel.js?v=227';
+import { draw as object, turns } from './objects.js?v=227';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=227';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 58; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
@@ -60,7 +60,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
   const drop = x => { x.stage?.off(); x.stage = null; x.anims?.forEach(a => a.cancel()); x.L?.forEach(l => { counts.delete(l); if (l.c) l.c.width = 0; }); x.body?.remove(); x.go?.remove(); x.go = null; x.L = x.body = x.anims = null; x.on = false; clearTimeout(x.t); if (dimmed === x) lights(null); };
   const fine = () => Math.min(1, K * (window.devicePixelRatio || 1));
   function step(x) { // one bit of work. True when the screen is ready
-    if (!x.L) { const tp = performance.now(); x.L = plan(x.card, true); window.PP?.push([Math.round((performance.now() - tp) * 10) / 10, x.card.id + '/PLAN']); x.body = document.createElement('div'); x.body.className = 'card'; x.body.setAttribute('aria-hidden', 'true'); fitBody(x); { const c = x.card, pic = c.reel && art.of(c.post); if (pic) { x.low = !!c.melt || V - lift(Z, K) - 1300 * K < 190; /* no room for a button of its own: the row at the bottom has it then */ x.stage = stage(c, pic, { calm, sound, press: hush, link: x.low ? '' : post(c.post.link), sky: x.sky, at: () => [X, V, lift(Z, K) + (c.melt || 1300) * K, Math.max(58, lift(Z, K) + (c.melt ? 230 : 318) * K)] }); if (x.L.go) x.stage.el.classList.add('later'); x.el.firstElementChild.append(x.stage.el); near(); } } x.el.firstElementChild.append(x.body); if (x.card.button) button(x); return false; }
+    if (!x.L) { const tc = performance.now(); if (x.card.chill?.()) { window.PP?.push([Math.round((performance.now() - tc) * 10) / 10, x.card.id + '/CHILL']); return false; } const tp = performance.now(); x.L = plan(x.card, true); window.PP?.push([Math.round((performance.now() - tp) * 10) / 10, x.card.id + '/PLAN']); x.body = document.createElement('div'); x.body.className = 'card'; x.body.setAttribute('aria-hidden', 'true'); fitBody(x); { const c = x.card, pic = c.reel && art.of(c.post); if (pic) { x.low = !!c.melt || V - lift(Z, K) - 1300 * K < 190; /* no room for a button of its own: the row at the bottom has it then */ x.stage = stage(c, pic, { calm, sound, press: hush, link: x.low ? '' : post(c.post.link), sky: x.sky, at: () => [X, V, lift(Z, K) + (c.melt || 1300) * K, Math.max(58, lift(Z, K) + (c.melt ? 230 : 318) * K)] }); if (x.L.go) x.stage.el.classList.add('later'); x.el.firstElementChild.append(x.stage.el); near(); } } x.el.firstElementChild.append(x.body); if (x.card.button) button(x); return false; }
     const l = x.L.find(l => !l.c); if (!l) return true; const tt0 = performance.now(); try { paint(l, fine()); } catch { l.c ||= document.createElement('canvas'); l.ops = l.st = null; } /* one broken piece never stops the scroll */ l.c.style.cssText = place(l); x.body.append(l.c); window.PP?.push([Math.round((performance.now() - tt0) * 10) / 10, x.card.id + '/' + l.kind + ' ' + l.c.width + 'x' + l.c.height]); if (x.L.some(l => !l.c)) return false; if (!x.stage) for (const [p, X0, Y0, w, h] of spots(x.card)) { const u = post(p.link); if (!u) continue; const s = document.createElement('a'); s.className = 'shot'; s.href = u; s.target = '_blank'; s.rel = 'noopener'; s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.style.cssText = `left:${X0 / 10.8}%;top:${Y0 / 19.2}%;width:${w / 10.8}%;height:${h / 19.2}%`; x.body.append(s); } return true;
   }
   /* the reel of the next screen is fetched while this one is open */
