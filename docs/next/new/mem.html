@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>going</title><style>body{margin:8px;background:#ccc;font:13px monospace}iframe{border:0;width:393px;height:660px;float:left;margin-right:10px}</style><pre id="o"></pre><script>
+const nap = t => new Promise(r => setTimeout(r, t)), q = new URLSearchParams(location.search), o = document.querySelector('#o');
+(async () => { const f = document.createElement('iframe'); f.src = 'friend.html?n=293m&fail='; document.body.prepend(f); await new Promise(r => f.onload = r); const W = f.contentWindow, D = f.contentDocument, $ = s => D.querySelector(s);
+  let made = 0; for (let k = 0; k < 40 && !$('#u'); k++) await nap(200); $('#u').value = q.get('u'); $('#who button').click(); for (let k = 0; k < 200 && ($('[data-a=start]')?.disabled ?? true); k++) await nap(200);
+  const mb = () => { let px = 0, n = 0; D.querySelectorAll('canvas').forEach(c => { px += c.width * c.height; n++; }); return `canvases ${n}, ${Math.round(px * 4 / 1048576)} MB of pictures, page memory ${Math.round((performance.memory?.usedJSHeapSize || 0) / 1048576)} MB, elements ${D.querySelectorAll('*').length}, animations ${D.getAnimations().length}\n`; };
+  o.textContent += 'before: ' + mb(); $('[data-a=start]').click(); await nap(2500); const L = () => [...D.querySelectorAll('.roll section:not(.wait)')];
+  for (let r = 0; r < 2; r++) { for (let k = 0; k < L().length; k++) { $('.roll').scrollTo({ top: L()[k].offsetTop, behavior: 'smooth' }); await nap(+q.get('ms') || 900); if (k % 7 === 6) o.textContent += `run ${r + 1}, screen ${k}: ` + mb(); } o.textContent += `run ${r + 1}, end: ` + mb(); $('.roll').scrollTo({ top: 0, behavior: 'instant' }); await nap(1500); }
+  await nap(3000); o.textContent += 'back at the top: ' + mb(); document.title = 'ready'; })();
+</script>
