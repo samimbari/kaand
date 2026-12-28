@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=256';
-import { CREDIT } from './name.js?v=256';
-import { TRACK } from './songs.js?v=256';
-import { OBJECT, MADE, solid } from './objects.js?v=256';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=256';
-import { story, spread, pictured } from './story.js?v=256';
+import { MON, tender, said } from './stats.js?v=257';
+import { CREDIT } from './name.js?v=257';
+import { TRACK } from './songs.js?v=257';
+import { OBJECT, MADE, solid } from './objects.js?v=257';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=257';
+import { story, spread, pictured } from './story.js?v=257';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -314,7 +314,7 @@ const DRAW = {
   /* the award for what they became: the trophy lands, then the name, then the proof */
   /* first a question, and six objects shoot out from behind it, their own among them. Then the others drift off, and theirs flies to its place on the award */
   award(x, c, T, art) { const own = OBJECT[c.e], six = !x.flat && x.hushed && flies(c) ? c.burst.filter(id => solid(id)) : null; /* one that didn't come is left out, the others still fly */ if (six) { const face = !!art.pic, at = -c.hush + .1; six.forEach((id, i) => { const [X, Y, w, r] = AROUND[i], mine = id === own; x.step('burst', X, Y, { own: at, end: mine ? .55 : -.3, gone: mine ? .3 : .5, fly: { dx: 540 - X, dy: 880 - Y, turn: r, dur: 1.45 + i % 3 * .2, to: mine ? [540 + (face ? 163 : 0) - X, 620 + (face ? 163 : 0) - Y, (face ? 124 : 210) * 1.62 / w] : [(X - 540) * .5, (Y - 880) * .5, .8], mine } }); thing(x, id, X, Y, w); });
-      x.step('band', 540, 880, { own: at, end: -.2, gone: .4 }); x.save(); x.translate(540, 880); x.scale(1, .34); { const g = x.createRadialGradient(0, 0, 0, 0, 0, 540); g.addColorStop(0, clear(.94)); g.addColorStop(.68, clear(.84)); g.addColorStop(1, clear(0)); x.fillStyle = g; } x.fillRect(-540, -540 / .34, 1080, 1080 / .34); /* it ends inside the card, so a wide screen shows no edge */ x.restore(); put(x, 'So who did you become?', 800, B, 150, T[1], { max: 2, lh: 1.08, kind: 'ask1', o: { own: at + .35, end: -.3, gone: .3 } }); }
+      x.step('band', 540, 880, { own: at, end: -.2, gone: .4 }); x.save(); x.translate(540, 880); x.scale(1, .34); { const g = x.createRadialGradient(0, 0, 0, 0, 0, 540); for (const [k, v] of [[0, .94], [.68, .84], [1, 0]]) g.addColorStop(k, `rgba(14,10,11,${v})`); /* as dark as the hush around it */ x.fillStyle = g; } x.fillRect(-540, -540 / .34, 1080, 1080 / .34); /* it ends inside the card, so a wide screen shows no edge */ x.restore(); put(x, 'So who did you become?', 800, B, 150, T[1], { max: 2, lh: 1.08, kind: 'ask1', o: { own: at + .35, end: -.3, gone: .3 } }); }
     put(x, c.kicker, 250, F, 48, T[1], six ? { ...SOFT, o: { own: .15 } } : SOFT); x.step('bloom', 540, 620); const g = x.createRadialGradient(540, 620, 0, 540, 620, 430); g.addColorStop(0, T[2] + '66'); g.addColorStop(1, T[2] + '00'); x.fillStyle = g; x.fillRect(110, 190, 860, 860); medal(x, 540, 620, 200, c.e, T, art.pic);
     let y = put(x, c.hero, 930, B, 150, T[1], { max: 3, lh: 1.04, beat: .75 }) + 36; const e = after(c.hero, .75); y = put(x, c.why, y, F, 56, T[2], { w: 860, max: 2, lh: 1.24, o: { own: e } }) + 18; put(x, c.line, y, M, 50, T[1], { w: 840, max: 3, lh: 1.28, alpha: .85, o: { own: e + .5 } }); },
   list(x, c, T) { let y = put(x, c.kicker, 250, F, 48, T[1], SOFT) + 70; const g = Math.min(150, 1060 / c.rows.length); c.rows.forEach(([e, n]) => { x.step('up', 540, y); x.fillStyle = T[1]; x.textAlign = 'left'; x.font = E(60); x.fillText(e, X0, y + 66); x.hold(() => put(x, n, y + 8, B, 68, T[1], { X: X0 + 120, w: WIDE - 120, max: 1 })); y += g; }); put(x, c.line, Math.max(1480, y + 20), M, 46, T[1], { lh: 1.28, alpha: .82 }); },
@@ -333,7 +333,7 @@ const CHEERS = { views: ['Okay', 'Oh', 'Arre wah', 'Kya baat hai'], reel: ['Nice
 export const cheered = c => { const k = c.count && c.count[0] >= 1000 && !c.cheer && CHEERS[c.id] ? stops(c.count[0]).length : 0; return k ? { ...c, cheer: CHEERS[c.id].slice(-k - 1) } : c; };
 /* D is everything known about this person, art holds the pictures: of(post), lead, pic, moji, artist */
 /* which cards play a reel. The first ones have the whole screen for a moment, and of a few in a row only the biggest, so it stays special */
-const AROUND = [[176, 400, 430, -.35], [600, 300, 330, .3], [985, 500, 460, .4], [90, 1290, 460, .35], [560, 1430, 400, -.3], [985, 1230, 440, -.4]];
+const AROUND = [[176, 400, 430, -.35], [590, 372, 320, .3], [985, 500, 460, .4], [90, 1290, 460, .35], [560, 1430, 400, -.3], [985, 1230, 440, -.4]];
 /* six objects from six different titles for the first award, in an order that gives nothing away */
 export const mixed = (e, seed = 0) => { const mine = OBJECT[e]; if (!MADE.includes(mine)) return null; const all = ['gym', 'dance', 'travel', 'music', 'cafe', 'photo', 'fashion', 'sport', 'food', 'art', 'pets', 'books'].filter(id => id !== mine && MADE.includes(id)), L = Array.from({ length: 5 }, (_, i) => all[(seed + i * 5) % all.length]), six = [...new Set(L)]; if (six.length < 5) return null; six.splice(seed % 6, 0, mine); return six; };
 const rolling = C => { let last = -9, n = 0; const one = c => c?.kind === 'rewind' && c.posts.length === 1 ? c.posts[0] : c?.post, is = c => ['pick', 'photo', 'reply', 'full', 'rewind'].includes(c?.kind) && one(c)?.type === 'reel' && !c.play, whole = c => is(c) && !['reply', 'full'].includes(c.kind); return C.map((c, i) => { if (!is(c)) return c; const top = c.rank === '#1', near = !top && C.slice(i + 1, i + 3).some(q => q.rank === '#1' && is(q)), full = whole(c) && (top || !near && i - last > 2 && n < 3), word = t => t?.replace(/^((#1\.? )?Your most (?:loved|liked|talked about|watched)) post\b/, '$1 reel'); if (full) { last = i; n++; } return { ...c, reel: full ? 'open' : 'up', kicker: word(c.kicker), intro: word(c.intro), alt: word(c.alt), post: one(c), clip: one(c).clip || null }; }); };
