@@ -1,6 +1,6 @@
 // Who they became this year: an award for what a friend really posts about, read from captions, hashtags, their bio and the posts people loved most, in English, Hindi in English letters and Bengali. The title says how somebody posts, this says what about.
 // A wrong title is worse than none. So it takes a clear signal, and when nothing is clear there is no award. Words with two meanings (train, cut, song, book now) don't count. Nothing about looks or body, and no guessing who is a girl or a boy.
-import { tender } from './stats.js?v=289';
+import { tender } from './stats.js?v=290';
 // name, emoji, what the proof calls it, the line under it, words in a caption, hashtags: parts that stand at the start or the end of one, hashtags that count only whole, softer words that count for less, words only a bio needs, and one word for "your bio says ..."
 const KINDS = {
   food: ['Best Food Influencer', '🍜', 'about food', ['The camera eats first. We eat cold, and we thank you.', 'We came for the photos and left hungry.'], 'food(?! for thought)|foodies?|foodgasm|khana|khane|khabar|biryani|momos?|phuchka|golgappa|pani ?puri|pizza|burgers?|pasta|noodles|ramen|sushi|recipes?|yummy|tasty|delicious|lunch|dinner|breakfast|brunch|desserts?|mishti|pakod[ae]s?|thali|maggi|dosa|kebabs?|খাবার|খাওয়া|বিরিয়ানি|ফুচকা|মিষ্টি', 'food|foodies?|biryani|recipes?|desserts?', 'khana|gharkakhana|foodporn|foodgasm|momos?|phuchka|baking', '', 'chef|baker', 'food'],
