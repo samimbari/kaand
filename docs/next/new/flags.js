@@ -1,6 +1,6 @@
 // Green flags and red flags, written the way people write them on a profile, and a relationship status with Instagram itself. All from how someone posts, each with its own number.
 // Never about looks, body, love life, money or beliefs. Captions that sound sad are left out before anything is read.
-import { DAY, date, time, tender, said } from './stats.js?v=232';
+import { DAY, date, time, tender, said } from './stats.js?v=233';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`, DUR = 864e5;
 const mid = L => { const a = L.map(p => p.likes).filter(x => x != null).sort((x, y) => x - y); return a.length > 4 ? a[a.length >> 1] : 0; };
 const ABOUT = { chai: 'Hypes chai more than people', food: 'Always knows where to eat', sky: 'Stops for every sunset', trip: 'Never has to be asked twice for a trip', rain: 'Runs towards the rain', gang: 'Introduces you to the friends', home: 'Talks about home a lot', pets: 'Good with animals' };
