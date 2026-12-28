@@ -2,17 +2,20 @@
 import { NAME } from './name.js?v=63';
 import { layers, flat, frame, seconds } from './cards.js?v=63';
 import { question, reveal } from './scroll.js?v=63';
+import { tagged } from './tag.js?v=63';
 const MOVES = false; // true brings back the Video button. It has never been tried on a real phone, see TODO.md
 const MP4 = MOVES && ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
 export const canShare = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
 export const canVideo = !!(MP4 && HTMLCanvasElement.prototype.captureStream);
 export const photo = async (card, i) => new File([await new Promise(r => flat(card).toBlob(r, 'image/jpeg', .93))], `${NAME.toLowerCase()}-2026-${String(i + 1).padStart(2, '0')}-${card.id}.jpg`, { type: 'image/jpeg' });
 /* hands the pictures over: through the phone's share sheet, or, inside another app's browser that has none, as pictures to hold and save. On a computer they are downloaded. true when it worked, false when she changed her mind, null when the phone wants one more tap */
-export async function give(files) {
+async function hand(files) {
   if (canShare) try { const L = navigator.canShare({ files }) ? files : files.slice(0, 1); await navigator.share({ files: L }); return true; } catch (e) { if (e.name === 'AbortError') return false; if (e.name === 'NotAllowedError') return null; }
   if (matchMedia('(pointer:coarse)').matches) return hold(files);
   files.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3); }, i * 350)); return true;
 }
+/* every share goes this way: the name to tag is copied along, and the first time a small sheet says so (tag.js) */
+export const give = files => tagged(files, hand, canShare ? 'Share to story' : files.length > 1 ? 'Save photos' : 'Save photo');
 const data = f => new Promise(r => { const a = new FileReader; a.onload = () => r(a.result); a.onerror = () => r(''); a.readAsDataURL(f); });
 export async function hold(files) {
   const L = await Promise.all(files.map(data)), el = document.createElement('div'), before = document.activeElement; el.className = 'player hold'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Save the picture');
