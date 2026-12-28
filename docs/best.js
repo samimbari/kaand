@@ -1,6 +1,6 @@
 // The best 25: what a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file picks the strongest ones, puts them in an order that never lets two of a kind follow each other, and cuts the words down: one big line, and at most one short thing under it.
 // Want a card back? Put its id in KEEP. Want all of them back? Turn SHORT off.
-import { talk } from './engage.js?v=51';
+import { talk } from './engage.js?v=52';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* what is always in when the numbers are there, and what steps in when one of those is missing, the best first */
 export const KEEP = ['hello', 'became1', 'best', 'status', 'audience', 'views', 'talked', 'reel', 'rewind', 'reply', 'besttime', 'brand', 'grew1', 'slept', 'twist', 'flagreport', 'pat', 'verdict', 'from'];
@@ -11,6 +11,7 @@ const ORDER = ['hello', 'became1', 'best', 'status', 'audience', 'late', 'views'
 const SKY = ['open', 'awards', 'loved', 'fun', 'fun', 'fun', 'year', 'year', 'year', 'loved', 'loved', 'built', 'built', 'built', 'awards', 'awards', 'quiet', 'open', 'quiet'];
 export const room = n => n < 3 ? 9 : n < 7 ? 11 : n < 20 ? 13 : 15; // cards, without the questions, the dark screens before the big moments, the song and the last screen
 const STATUS = { 'Married': 'It knows how you take chai.', 'Inseparable': 'The friends have noticed.', 'A weekend thing': 'Mostly Saturdays and Sundays.', 'Going steady': 'Your families have met.', 'Seeing each other': 'Regular, but you have a life.', 'Just good friends': 'No labels, no drama.', 'Taking some space': 'No pressure from its side.' };
+const key = c => /^post./.test(c.id) && c.id !== 'poster' ? 'post' : c.id;
 const parts = t => String(t || '').match(/[^.!?]+[.!?]+/g)?.map(x => x.trim()) || [String(t || '')], tail = t => parts(t).at(-1), head = t => parts(t)[0];
 /* a dark screen of its own before the few biggest moments. The lines hold for a big year and a small one, and never say what is coming. opens is how far the song goes down: 1 is softer, 2 is silence */
 const NUMBERS = ['audience', 'late', 'views', 'hearts', 'talked', 'reel', 'numbers', 'grew1'], MEMORIES = ['rewind', 'open', 'post', 'comeback', 'second', 'reply', 'gem', 'thennow', 'slept', 'run'];
@@ -54,16 +55,18 @@ const SAY = {
   gem: c => ({ kicker: 'Our own favourite', line: 'We didn’t look at the likes.' }),
   post: c => ({ line: head(c.line) })
 };
+/* the memories have a beat of their own, and a festival has its drums (BEATS in songs.js). One such card alone keeps the song that plays, unless it is a festival. A dark screen asks for nothing: the change comes with the card after it */
+export const tuned = out => { const real = out.filter(c => !c.opens), i = real.findIndex(c => MEMORIES.includes(key(c))); let j = i; while (i >= 0 && real[j] && MEMORIES.includes(key(real[j]))) j++; const L = i < 0 ? [] : real.slice(i, j); for (const c of L) c.tune = c.fest ? 'festival' : L.length > 1 ? 'memories' : ''; return out; };
 /* all cards in, the best ones out, in their new order. The cards made for sharing stay as they are */
 export function best25(C, D, any, kind) {
-  const s = D.s, first = String(D.name).split(' ')[0], me = first === 'You' ? '' : [...first].slice(0, 16).join(''), key = c => /^post./.test(c.id) && c.id !== 'poster' ? 'post' : c.id, film = C.filter(c => !c.extra), n = room(s.n);
+  const s = D.s, first = String(D.name).split(' ')[0], me = first === 'You' ? '' : [...first].slice(0, 16).join(''), film = C.filter(c => !c.extra), n = room(s.n);
   const spare = c => { const k = key(c), i = SPARE.indexOf(k); return i >= 0 ? s.n < 7 && k === 'open' ? -2 : i : k === 'post' ? s.n < 7 ? -1 : 50 : 99; }, sure = film.filter(c => KEEP.includes(c.id)), more = film.filter(c => !KEEP.includes(c.id) && spare(c) < 99).sort((a, b) => spare(a) - spare(b)).slice(0, Math.max(0, n - sure.length)); // the strongest fill what is left
   while (sure.length > n) { const i = WEAK.map(id => sure.findIndex(c => c.id === id)).find(i => i >= 0); if (i == null) break; sure.splice(i, 1); }
   if (D.twin && sure.length + more.length >= 15) { const i = ['reel', 'talked'].map(id => sure.findIndex(c => c.id === id)).find(i => i >= 0); if (i >= 0) sure.splice(i, 1); } // the twin's screen takes the place of one with numbers, so the wrap stays near 25
   const out = [...sure, ...more].sort((a, b) => ORDER.indexOf(key(a)) - ORDER.indexOf(key(b)) || film.indexOf(a) - film.indexOf(b));
   out.forEach((c, i) => { Object.assign(c, SAY[key(c)]?.(c, { me, s, any, kind }) || {}); c.sky0 = SKY[Math.min(SKY.length - 1, Math.round(i / Math.max(1, out.length - 1) * (SKY.length - 1)))]; if (c.id === 'verdict') c.locked = true; }); games(out);
   const before = (i, id, opens, says) => out.splice(i, 0, { id: 'b-' + id, kind: 'before', tease: true, opens, says, hero: says[0], line: says.slice(1).join(' '), theme: out[i].theme, sky0: 'quiet' }), begun = new Set();
-  for (const [ids, says] of PARTS) { const has = c => ids.includes(key(c)), i = out.findIndex(has); if (i > 1 && out.filter(has).length > 2) { before(i, out[i].id, 1, says); begun.add(ids); } }
-  for (const id in OPENS) { const i = out.findIndex(c => c.id === id); if (i > 1 && !out[i].play && !(id === 'twist' && begun.has(MEMORIES))) before(i, id, id === 'twist' ? 1 : 2, OPENS[id](s)); }
-  C.splice(0, C.length, ...out, ...C.filter(c => c.extra)); return C;
+  for (const [ids, says] of PARTS) { const has = c => ids.includes(key(c)), i = out.findIndex(has); if (i > 1 && out.filter(has).length > 2) { before(i, out[i].id, ids === MEMORIES ? 2 : 1, says); begun.add(ids); } }
+  for (const id in OPENS) { const i = out.findIndex(c => c.id === id); if (i > 1 && !out[i].play && !(id === 'twist' && begun.has(MEMORIES))) before(i, id, 2, OPENS[id](s)); }
+  tuned(out); C.splice(0, C.length, ...out, ...C.filter(c => c.extra)); return C;
 }
