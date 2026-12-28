@@ -86,7 +86,7 @@ Where to change things:
 - `docs/feel.js`: the few small vibrations. `PULSE` sets how long each one is. An iPhone gives only a tick, on a real tap.
 - `docs/name.js`: the app's name, in one place.
 
-After changing a file in `docs`, raise the number in every `?v=60`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
+After changing a file in `docs`, raise the number in every `?v=61`, in the `.js`, `.html` and `.css` files, so phones don't mix old and new files. A test checks that they match. A new module also needs its line in `index.html` (`modulepreload`), so it is asked for at once with the others. The letters (Syne and Figtree) are in `docs/fonts`, from the free packages `@fontsource/syne` and `@fontsource/figtree` 6.0.0.
 
 ### Google
 
@@ -176,7 +176,7 @@ A `vibe` or `wild` can also carry `creator`, or `null`. A reason is `{ k, v, e, 
 
 ## Music
 
-One song can play behind the scroll. It is named as `TRACK` in `docs/songs.js`, next to its file, and it has to be a recording whose licence allows it here. It is fetched as soon as the page opens and starts, softly, with the first touch on the first page, because phones allow no sound before one. It runs on into the film without a break, gets louder there, goes quiet on the song screen, and has a button to mute it. `docs/sound.js` also brings it back after the keyboard, a call or another app.
+One song can play behind the scroll. It is named as `TRACK` in `docs/songs.js`, next to its file, and it has to be a recording whose licence allows it here. It is fetched as soon as the page opens and starts, softly, with the first touch on the first page, because phones allow no sound before one. It runs on into the film without a break, gets louder there, goes quiet on the song screen, and has a button to mute it. `docs/sound.js` also brings it back after the keyboard, a call or another app. It tries a few times over two seconds, first with the engine it has and then with a new one. A phone that still says no gets the words "Tap for sound", and the next tap anywhere does only that.
 
 Two more, `BEATS` in `docs/songs.js`, take over for a stretch: the memories have their own, and a festival has its drums. `tuned` in `docs/best.js` says which cards. They are fetched only once the wrap is open and only when a friend has such cards, a fast scroll never changes the song, and the first one plays on when a file doesn't come. To add another, cut it to a whole number of bars, name it in `BEATS`, and give its cards that name as `tune`.
 
