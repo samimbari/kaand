@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=55';
-import { CREDIT } from './name.js?v=55';
-import { TRACK } from './songs.js?v=55';
-import { OBJECT, MADE, solid } from './objects.js?v=55';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=55';
-import { story, spread, pictured } from './story.js?v=55';
+import { MON, tender, said } from './stats.js?v=56';
+import { CREDIT } from './name.js?v=56';
+import { TRACK } from './songs.js?v=56';
+import { OBJECT, MADE, solid } from './objects.js?v=56';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=56';
+import { story, spread, pictured } from './story.js?v=56';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -160,7 +160,7 @@ export const EASE = 'cubic-bezier(.25,.7,.25,1)', ease = t => 1 - (1 - t) ** 3; 
 export const PACE = 1.5, STEP = .16 * PACE, LINE = .45 * PACE, SLOW = 1.1 * PACE, COUNT = 2 * PACE, SWAP = 1.5 * BEAT; const slow = v => v > 0 ? v * SLOW : v;
 /* when each line of the last quote is there, in seconds after the tap */
 export const COMES = i => 2.9 + i * .5;
-export const MOVES = { up: [52, 1, .9], reveal: [0, 1.06, 1.1], bloom: [0, 1.05, 1.4], pop: [0, .92, 1.1], slam: [0, 1.12, .9], set: [0, 1, .9], halo: [0, .82, 1.8], photo: [52, .985, 1.3], zoom: [0, 1.06, 1.8], grand: [0, 1.25, 1.5], near: [0, 1.18, 1.3], after: [44, 1, .9], drift: [0, 1.08, 3], lid: [52, 1, 1.1], hand: [-50, 1, 1.1], thap: [0, 1, 1], ask: [0, 1, 1], burst: [0, .12, 1.2], band: [0, 1, .5], ask1: [44, 1, .9], still: [0, 1, 1], slide: [0, 1, .7], intro: [70, 1, 1], dot: [0, .4, .5], flip: [40, 1, .3], mood: [0, 1, .45], veil: [0, 1, .45], roll: [0, 1, .45], strip: [0, 1, .45], picked: [0, .385, 1.1], word: [30, 1, .7], spark: [0, 1, .8], gather: [0, .16, 5], land: [0, 1.7, 1.15] }; for (const k in MOVES) MOVES[k][2] *= PACE;
+export const MOVES = { up: [52, 1, .9], reveal: [0, 1.06, 1.1], bloom: [0, 1.05, 1.4], pop: [0, .92, 1.1], slam: [0, 1.12, .9], set: [0, 1, .9], halo: [0, .82, 1.8], photo: [52, .985, 1.3], zoom: [0, 1.06, 1.8], grand: [0, 1.25, 1.5], near: [0, 1.18, 1.3], after: [44, 1, .9], drift: [0, 1.08, 3], lid: [52, 1, 1.1], hand: [-50, 1, 1.1], thap: [0, 1, 1], ask: [0, 1, 1], burst: [0, .12, 1.2], band: [0, 1, .5], ask1: [44, 1, .9], still: [0, 1, 1], slide: [0, 1, .7], intro: [70, 1, 1], dot: [0, .4, .5], flip: [40, 1, .3], mood: [0, 1, .45], veil: [0, 1, .45], roll: [0, 1, .45], strip: [0, 1, .45], picked: [0, .385, 1.1], word: [30, 1, .7], spark: [0, 1, .8], land: [0, 1.7, 1.15] }; for (const k in MOVES) MOVES[k][2] *= PACE;
 /* the plan of a card: its layers, unpainted, with the moment each one comes in. bare leaves out the background, which the scroll has its own of, and the name at the bottom, which only a shared card needs.
    L.go is when the hush ends, L.land when the last surprise of the card is there. A layer that names its own moment counts from the end of the hush */
 export const plan = (card, bare) => {
@@ -205,8 +205,8 @@ export const tiles = (c, top = start(c)) => { const S = c.posts, n = S.length, g
 const DRAW = {
   poster(x, c, T, art) { const p = art.of(c.post) || art.lead, o = { max: 3, lh: 1 }, q = { max: 2, lh: 1.28 }, y = 1570 - tall(x, c.line, M, 44, q) - 40 - tall(x, c.hero, B, 170, o); x.hush(); above(x, p, y - 80); put(x, c.kicker, y - 80, M, 50, T[1], { max: 1, o: { early: 1 } }); const e = put(x, c.hero, y, B, 170, T[1], o); put(x, c.line, e + 40, M, 44, T[1], { ...q, alpha: .8 }); },
   /* a screen of its own before a big moment: dark and quiet, a few short lines, one after the other, and a small light that grows behind them. It says that something is coming, never what */
-  before(x, c, T) { const o = { al: 'center', X: 540, lh: 1.12, max: 3, w: 900 }, H1 = c.says.map(t => tall(x, t, B, 138, o)), gap = 78, last = c.says.length - 1; let y = 930 - (H1.reduce((a, b) => a + b, 0) + gap * last) / 2; if (!x.flat) { x.step('gather', 540, 930, { own: .3 }); const g = x.createRadialGradient(540, 930, 0, 540, 930, 520); g.addColorStop(0, T[2] + '30'); g.addColorStop(1, T[2] + '00'); x.fillStyle = g; x.fillRect(20, 410, 1040, 1040); }
-    c.says.forEach((t, i) => { const at = .3 + i * 1.1; x.step('up', 540, y + H1[i] / 2, { own: at, ...(i < last && { end: at + 1.05, gone: .8, to: .42 }) }); x.hold(() => put(x, t, y, B, 138, T[1], o)); y += H1[i] + gap; }); },
+/* one line at a time, on the dark below their photos (wall.js). The one before is gone when the next one comes, so only one thing is ever read */
+  before(x, c, T) { const o = { lh: 1.1, max: 3, w: 940 }, last = c.says.length - 1, S = x.flat ? [c.says.join(' ')] : c.says; S.forEach((t, i) => { const own = .5 + i * 1.3; put(x, t, 1540 - tall(x, t, B, 124, o), B, 124, '#fff8f2', { ...o, o: { own, ...(i < last && !x.flat && { end: own + 1, gone: .45 }) } }); }); },
   tease(x, c, T) { const h = tall(x, c.hero, B, 138, { lh: 1.04, max: 4 }), y = put(x, c.hero, 900 - h / 2, B, 138, T[1], { lh: 1.04, max: 4 }); x.hush(); put(x, c.line, y + 40, M, 54, T[1], { w: 820, lh: 1.28, alpha: .8 }); },
   /* from the end of the year back to the first month, one month for each beat, each with a photo from it */
   back(x, c, T, art) { const y = 760, S = c.months; if (!x.flat) S.forEach(([m], i) => { const at = (i - S.length) * SWAP; x.step('flip', 540, y + 90, { own: at, end: at + SWAP - .12, gone: .16 }); x.hold(() => put(x, m, y, B, 170, T[1], { max: 1, alpha: .9 })); }); x.hush(); const b = put(x, c.hero, y, B, 170, T[1], { max: 2, lh: 1.02, kind: 'slam' }); put(x, c.line, b + 36, M, 54, T[1], { w: 820, lh: 1.28, alpha: .85 }); },
