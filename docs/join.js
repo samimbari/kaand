@@ -1,9 +1,9 @@
 // Signing up with Google, and the small account page. Where it shows is SIGNUP in config.js. It asks Google for the name and the email and for nothing else, and it says on the screen what is kept.
 // The login goes to Google's own page and comes back here. No script of Google's runs in Kaand. What Google sends back is only passed on: the helper checks it (worker/join.js).
 // Google says whose Google account it is. It says nothing about Instagram, so no words here may sound as if a username were checked, unless the code in the bio was found.
-import { NAME } from './name.js?v=59';
-import { SIGNUP, PROVE, GOOGLE_CLIENT_ID } from './config.js?v=59';
-import { helperAt, entry, box, testing } from './connect.js?v=59';
+import { NAME } from './name.js?v=60';
+import { SIGNUP, PROVE, GOOGLE_CLIENT_ID } from './config.js?v=60';
+import { helperAt, entry, box, testing } from './connect.js?v=60';
 const KEY = 'kaand-me', TRIP = 'kaand-join', PASS = 'kaand-join-pass', keep = (S, k, v) => { try { v == null ? S().removeItem(k) : S().setItem(k, v); return true; } catch { return false; } }, read = (S, k) => { try { return S().getItem(k) || ''; } catch { return ''; } }, tab = () => sessionStorage, phone = () => localStorage;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), b64 = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), random = n => b64(crypto.getRandomValues(new Uint8Array(n))), here = () => location.origin + location.pathname;
 const WHY = { off: `Signing up isn’t open yet. Come back soon.`, login: 'That didn’t go through, and nothing was saved. Please try again.', cancel: 'No problem. Nothing was saved.', invite: `This Google account hasn’t signed up to ${NAME} yet. Open your ${NAME} link, and sign up from there.`, key: 'You’ve been signed out. Sign in again to go on.', full: 'A lot of people signed up today. Come back tomorrow.', slow: 'That was a lot of tries. Come back in an hour.', locked: 'That was a lot of tries. Come back in an hour.', net: `Couldn’t reach ${NAME} just now. Check your connection, and try again.`, store: `${NAME} needs a short break. Try again in a bit.`, old: 'That code has run out. Get a new one.', personal: `Instagram isn’t showing that profile to ${NAME}. Only creator and business accounts can be checked.`, busy: 'Instagram needs a short break. Try again in a few minutes.', instagram: 'Instagram isn’t answering. Try again in a minute.', name: 'That isn’t an Instagram username.' };
@@ -63,4 +63,4 @@ export function join({ show, go, find }) {
     }
   };
 }
-const css = globalThis.document?.createElement?.('link'); if (css) { css.rel = 'stylesheet'; css.href = new URL('join.css?v=59', import.meta.url).href; document.head.append(css); }
+const css = globalThis.document?.createElement?.('link'); if (css) { css.rel = 'stylesheet'; css.href = new URL('join.css?v=60', import.meta.url).href; document.head.append(css); }
