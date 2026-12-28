@@ -1,16 +1,16 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=61';
-import { NAME } from './name.js?v=61';
-import { SONG } from './songs.js?v=61';
-import { beside } from './brand.js?v=61';
-import { become } from './become.js?v=61';
-import { flags, status, twist } from './flags.js?v=61';
-import { rewind } from './festive.js?v=61';
-import { shares, records } from './share.js?v=61';
-import { wish } from './quotes.js?v=61';
-import { rate, reel, besttime, talk, slept, tidy } from './engage.js?v=61';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=61';
+import { best25 } from './best.js?v=64';
+import { NAME } from './name.js?v=64';
+import { SONG } from './songs.js?v=64';
+import { beside } from './brand.js?v=64';
+import { become } from './become.js?v=64';
+import { flags, status, twist } from './flags.js?v=64';
+import { rewind } from './festive.js?v=64';
+import { shares, records } from './share.js?v=64';
+import { wish } from './quotes.js?v=64';
+import { rate, reel, besttime, talk, slept, tidy } from './engage.js?v=64';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=64';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -61,82 +61,184 @@ const withPic = L => { const g = L.filter(p => p.img); return g.length ? g : L; 
 const adder = L => (id, kind, o) => L.push({ id, kind, ...o }), teaser = L => (id, hero, line, theme, o) => L.push({ id, kind: 'tease', tease: true, hero, line, theme, ...o }); // a tease only sets up the next screen. It is never saved or shared
 const DUR = 864e5, WHEN = ['the winter', 'the summer', 'the monsoon', 'the last months of the year'];
 
-/* An answer to one of their own captions, from a friend who is on their side. Every line here was written and read by us, none comes from the AI. Rules: it picks up something that is really in the caption, it compliments or plays along, and it never calls the caption, the photo or the person dull, late, lazy or too much. When a caption jokes about itself, we say it worked.
-   It has to be true for any caption of its kind. Sad, sick, angry or in love is left alone, and what sounds like a bad day gets no joke at all */
+/* An answer to one of their own captions, like a text from a cheeky friend. Every line here was written and read by us, none comes from the AI. Each one has one angle, and the caption decides which:
+   dry = sarcastic, for captions that act casual, humble or lazy. sweet = flirty, for captions about themselves or a mood. fun = funny, for everything with a thing or an event in it.
+   The sarcasm is about the situation, never about the person, their writing, their looks or their effort. The flirting is light, works from anyone to anyone, and never happens when family, children, faith or a partner is in the caption (BOND).
+   A line has to be true for any caption of its kind, so nothing is made up about the photo. Sad, sick, angry or in love is left alone, and what sounds like a bad day gets no joke at all */
 const SAD = /\b(dukh|sad\w*|cry\w*|cried|tears?|alone|lonely|loneliness|hurts?|hurting|pain\w*|dard|rona|broken?|lost|empty|hate|angry|sorry|regret\w*|goodbye|alvida|heal\w*|surviv\w*|toxic|betray\w*|trust|tanha\w*|akel[ai]|judaa?i|bewafa\w*|maut|marna|god|allah|bhagwan|prayer\w*|dua|love|loved|pyaa?r|ishq|mohabbat|dil|heart|body|weight|fat|slim|skin|sexy|hot)\b|[😢😭😔💔🥺😞😥❤♥💕💘💖💗😍🥰]/iu;
 const LOW = /\b(worst|bad|awful|terrible|horrible|fail(?:s|ed|ure|ing)?|miss(?:ed|ing)?|stress\w*|struggl\w*|tough|sick|ill|fever|exams?|results?|war|protest\w*|justice|rape|attack\w*|accident|police|never again|over it|give up|gave up|done with|end of|fake|jealous\w*|enem(?:y|ies)|haters?|revenge|karma|ugly|broke|scam\w*|fight\w*|bekar|bura|gussa|thak \w+|udaas|yaad\w*|used to|anymore|no longer|farewell|last day|leaving|sponsored|collab\w*|giveaway|discount|promo|code|offer|link in|dm|order now|shop)\b|#ad\b|%/i;
+/* also left alone, whatever else the caption says */
+const QUIET = /\b(?:rip|r\.i\.p|rest in peace|in loving memory|funeral|hospital\w*|surgery|cancer|chemo\w*|anxiety|anxious|depress\w*|panic|therapy|diagnos\w*|miscarr\w*|passed away|condolence\w*|grie\w+|divorce\w*|break ?up)\b/i, FAITH = /\b(?:jai|om|namaste|bless\w*|alhamdulillah|mashallah|inshallah|bismillah|waheguru|amen|jesus|krishna|shiv\w*|mahadev|mandir|temple|mosque|masjid|church|gurdwara|aarti|puja|ramadan|ramzan|lent|good friday)\b|[🙏🛕🕌⛪]/iu;
+const easy = x => x.replace(/\b(saree|sari|sorry),? not sorry\b/gi, '$1'); // a pun, nobody is sorry
 const cap = w => w[0].toUpperCase() + w.slice(1).toLowerCase();
-const REPLY = [ // [what it says, our answers, true when a word from LOW is part of the joke]
-  [/(?=.*\b(?:caption|interesting|creative)\b)(?=.*\b(?:merry christmas|christmas|xmas)\b)/i, () => ['Santa read it. Best caption on his list.'], true],
-  [/\b(?:merry (?:christmas|xmas|chrysler)|christmas|xmas|santa)\b|[🎅🤶🎄]/iu, () => ['Straight to the nice list.', 'Santa would double tap this.']],
-  [/\bno captions? (?:needed|required|necessary)\b/i, () => ['Agreed. The post did the talking.']],
-  [/\boverthink/i, () => ['All that thinking paid off.'], true],
-  [/\b(?:(?:no|insert|need(?:ed)? an?|some|random|cool|cute|witty|deep|good|better|interesting|creative|funny|bad|worst) (?:\w+ )?captions?|captions? (?:this|here|pending|later|loading|needed|goes here|ideas?)|imagine (?:this|an?|there)|(?:can|could)(?:n.?t| not) think of|idk what to (?:write|say|caption|post)|out of captions|what do i (?:write|caption))\b/i, () => ['And you still nailed it.', 'That is the caption. Full marks.'], true],
-  [/\bcaptions?\b/i, () => ['Best caption in the room.', 'Full marks for this one.'], true],
-  [/\b(?:nobody|no ?one) asked\b/i, () => ['We were just about to ask.'], true],
-  [/\b(?:nobody|no ?one) cares?\b/i, () => ['We care. Now it’s in writing.'], true],
-  [/\bdelete (?:this )?(?:later|soon)\b/i, () => ['Please don’t. This one stays.'], true],
-  [/\bpotato\b/i, () => ['Best potato we’ve ever seen.'], true],
-  [/\bdo ?n.?t (?:look|mind|judge)\b/i, () => ['Too late. We looked. Ten on ten.'], true],
-  [/^not me\b/i, () => ['It was you. And it was great.'], true],
-  [/\b(?:photo ?dump|dump|camera ?roll)\b/i, () => ['That’s not a dump. That’s an exhibition.']],
-  [/\b(?:late (?:post|upload|to the party)|posting (?:this )?late|better late)\b/i, () => ['Not late. That’s a grand entry.', 'Worth the wait.'], true],
-  [/\b(?:throwback|tbt|flashback|old (?:pic|photo)s?|from (?:the|my) (?:gallery|archives?|drafts?))\b/i, () => ['Aged like good achaar.', 'So glad this left the gallery.']],
-  [/\bget(?:ting)? over (january|february|march|april|may|june|july|august|september|october|november|december)\b/i, (p, m) => [`We’re not over ${cap(m[1])} either.`], true],
-  [/\blazy\b/i, () => ['Saving energy for greatness. Smart.'], true],
-  [/\bmain character\b/i, () => ['The extras are honoured.']],
-  [/\b(?:last minute|unplanned|no plans?|not planned)\b/i, () => ['The best plans have no plan.']],
-  [/\bno ?filter\b/i, () => ['The filter had nothing left to do.']],
-  [/\b(?:edit(?:ed|ing)?|lightroom|preset)\b/i, () => ['The edit deserves its own applause.']],
-  [/\b(?:one last|last one|one more|ek aur|just one)\b/i, () => ['Take ten more. We’re watching.']],
-  [/\b(?:diwali|deepavali|diyas?)\b|🪔/iu, () => ['The diyas had competition.']],
-  [/\b(?:durga ?puja?|pujo|pandal\w*|ashtami|dashami|navami|bijoya|asche bochor|dhunuchi|maa asche)\b/i, () => ['Pujo starts when you show up.']],
-  [/\b(?:navratri|garba|dandiya)\b/i, () => ['The dance floor still talks about you.']],
-  [/\b(?:holi|rang barse)\b/i, () => ['Holi called. You won.']],
-  [/\beid\b/i, () => ['Eid Mubarak. Save us a plate.']],
-  [/\b(?:rakhi|raksha ?bandhan|bhai ?(?:dooj|phonta))\b/i, () => ['Sibling goals. Paid in chocolate.']],
-  [/\b(?:ganpati|ganesh\w*|modak)\b/i, () => ['Save us a modak. Or five.']],
-  [/\b(?:onam|pongal|lohri|bihu|baisakhi|vaisakhi|ugadi|poh?ela boishakh|nobo ?borsho|shubho \w+|subho \w+|festive)\b/i, () => ['Festive mode suits you.']],
-  [/\bhalloween\b|🎃/iu, () => ['Scary good.']],
-  [/\b(?:shaadi|wedding|sangeet|haldi|mehendi|mehndi|baraat|bridesmaids?)\b/i, () => ['The wedding album called. It wants this.']],
-  [/\b(?:happy birthday|birthday|b.?day|cake day)\b|[🎂]/iu, () => ['Save us a slice.', 'Whoever has the cake, we’re coming.']],
-  [/\b(?:new me|fresh start|new chapter)\b/i, () => ['The old you was already great.']],
-  [/\bnew year\b/i, () => ['The year got lucky with you.']],
-  [/\bmondays?\b/i, () => ['You made Monday look easy.'], true],
-  [/\b(sunday|weekend)s?\b/i, (p, m) => [`${cap(m[1])}, done right.`]],
-  [/\b(?:gym|workout|leg day|deadlift|squats?|gains)\b|[🏋💪]/iu, () => ['The dumbbells are scared of you.']],
-  [/\b(?:ootd|outfit|fit check|saree|sari|lehenga|kurta|dress(?:ed)?|drip)\b/i, () => ['Fit check: passed with honours.']],
-  [/\b(?:mirror|selfie)\b/i, () => ['The mirror had a great day.']],
-  [/\b(?:dog|doggo|puppy|cat|kitten|kitty|paws?)\b|[🐶🐱🐾🐕🐈]/iu, () => ['One extra treat. From us.']],
-  [/\b(?:chai|coffee|tea|latte|cappuccino|cha)\b|[☕🍵]/iu, () => ['That cup got the best seat.', 'Now we want one too.']],
-  [/\b(?:food|foodie|biryani|momos?|pizza|lunch|dinner|breakfast|brunch|khana|dessert|cake|maggi|phuchka|pani ?puri)\b|[🍜🍕🍔🍰🍛]/iu, () => ['Now everyone is hungry. Well done.', 'You had us at the first bite.']],
-  [/\b(?:sunset|sunrise|golden hour|sky|clouds?)\b|[🌅🌇]/iu, () => ['The sun showed up just for this.']],
-  [/\b(?:rain\w*|baarish|barish|brishti|monsoon)\b|[🌧☔]/iu, () => ['The rain came for the photo.']],
-  [/\b(?:trip|travel\w*|mountains?|hills?|beach|pahad|vacation|holidays?|wander\w*|roadtrip|goa|manali|darjeeling)\b|[⛰🏔🏖✈]/iu, () => ['The view got lucky.', 'Pack us next time.']],
-  [/\b(?:sleep\w*|nap|neend|3 ?am|insomnia)\b|[😴]/iu, () => ['Sleep can wait. This couldn’t.']],
-  [/\b(?:office|deadlines?|meetings?|work|hustle)\b/i, () => ['Employee of the year. Ask us.']],
-  [/\b(?:danc\w*|nach\w*|reh?earsal)\b|[💃🕺]/iu, () => ['We tried this at home. Yours is better.']],
-  [/\b(?:song|music|playlist|on repeat|on loop|singing)\b|[🎶🎵🎧]/iu, () => ['On repeat here as well.']],
-  [/\b(?:besties?|gang|gng|squad|friends?|dost|yaaron|yaari|fam|girls|boys|us)\b/i, () => ['Cast of the year, right here.']],
-  [/\b(?:flowers?|bloom\w*|roses?|sunflowers?)\b|[🌸🌻🌹🌷🌼💐]/iu, () => ['The flowers are taking notes.']],
-  [/\b(?:kolkata|calcutta|mumbai|bombay|delhi|bangalore|bengaluru|pune|hyderabad|chennai|city)\b/i, () => ['The city is lucky to have you.']],
-  [/\b(vibes?|mood)\b/i, (p, m) => [`${/^v/i.test(m[1]) ? 'Vibe' : 'Mood'} approved. Unanimously.`]],
-  [/\bboth\b/i, () => ['Both. Always both.']],
-  [/^(?:ok|okay|bye|ok bye|hmm+|hi|hello|hey|yes|no|nope|well|so|oops|wait|same|idk|lol|haha\w*)[\s.!🫠🙂]*$/iu, () => ['Said it all. No notes.', 'Short, and we got every word.']],
-  [/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\u200d\ufe0f\s])+$/u, () => ['Who needs words?', 'We understood completely.']],
-  [/\?\s*$/, () => ['Good question. Great post.']],
-  [/(?:\.\.\.|…)\s*$/, () => ['And just like that, we were hooked.']]];
-/* and when nothing in it gives a hint: warm, and true for anything short or long. Only for captions in letters we can read */
-const ANY = [[c => c.k < 4, ['Few words. All the right ones.', 'Short, and we got every word.']], [c => c.k > 9, ['We’d read the whole book.']], [() => true, ['This one stays on the fridge.', 'No notes. Keep this one.', 'We’d frame this.']]];
+const BOND = /\b(?:mom\w*|mum\w*|maa+|mothers?|mother.?s|dad\w*|papa|fathers?|baba|abb[ua]|amm[ai]|parents?|brothers?|bro|sisters?|sis|siblings?|bhai\w*|behen\w*|didi|dada|dadi|nan[ai]|sons?|daughters?|bab(?:y|ies)|kids?|child\w*|nephews?|nieces?|family|fam|cousins?|grand\w*|uncle|aunt\w*|husband|wife|hubby|wifey|spouse|partner|bf|gf|boyfriend|girlfriend|fianc\w*|bae|babe|jaan|my (?:man|girl|boy|person|guy)|date night|anniversary|engaged|bride\w*|groom\w*|wedding|shaadi|with (?:him|her)|him|her|his|bless\w*|mandir|temple|mosque|masjid|church|gurdwara|puja|pujo|namaste|jai|om|toddler|little one|(?:month|year)s? old|first birthday|school)\b|[👶👧👦👨👩💍👰🤰🙏🛕🕌⛪]/iu;
+const dry = (...L) => ['dry', () => L], fun = (...L) => ['fun', () => L], sweet = (...L) => ['sweet', () => L], named = (how, f) => [how, (p, m) => f(m)];
+/* [what it says, our answers in one angle, true when a word from LOW is part of the joke]. EXACT knows the very phrase, KINDS the subject, LOOSE only a hint, and ANY nothing. The most exact answer wins, see comeback() */
+const EXACT = [
+  [/(?=.*\b(?:caption|interesting|creative)\b)(?=.*\b(?:merry christmas|christmas|xmas)\b)/i, dry('The elves were supposed to write this one.', 'Santa checked twice. The caption is still on its way.', 'So the caption comes down the chimney, then.'), true],
+  [/\bno captions? (?:needed|required|necessary)\b/i, dry('Wrote a caption to say there’s no caption. Bold.', 'And yet, here we are, reading one.', 'Noted. In the caption.')],
+  [/\boverthink/i, dry('Zero overthinking. Of course. We believe you.', 'Right. And the drafts folder knows nothing about this.', 'Relax. We’ll overthink it for you.'), true],
+  [/\b(?:(?:no|insert|need(?:ed)? an?|some|random|cool|cute|witty|deep|good|better|interesting|creative|funny|bad|worst) (?:\w+ )?captions?|captions? (?:this|here|pending|later|loading|needed|goes here|ideas?)|imagine (?:this|an?|there)|(?:can|could)(?:n.?t| not) think of|idk what to (?:write|say|caption|post)|out of captions|what do i (?:write|caption))\b/i, dry('The caption department was on its lunch break.', 'Caption not found. We’ll wait.', 'Sure, leave it to us. You’ll have it by 2027.'), true],
+  [/\bcaptions?\b/i, dry('A caption about captions. Very deep.', 'The caption has mentioned itself. It needs a manager now.', 'So the caption is the main character. Noted.'), true],
+  [/\b(?:nobody|no ?one) asked\b/i, dry('Nobody asked, and here is the press release.', 'Nobody has read this and says thank you.', 'Correct. We were only waiting for it all day.'), true],
+  [/\b(?:nobody|no ?one) cares?\b/i, dry('Nobody cares, said the caption, loudly.', 'Nobody. Except all of us, reading this.', 'Great. So we’ll pretend we didn’t zoom in.'), true],
+  [/\bdelete (?:this )?(?:later|soon)\b/i, dry('Still here, by the way. Just saying.', 'Later is such a flexible word.', 'Sure. And we start the gym on Monday.'), true],
+  [/\bdo ?n.?t (?:look|mind|judge)\b/i, dry('So naturally, we did exactly that.', 'Too late. We already called the others.', 'We would never. We have already done it twice.'), true],
+  [/^not me\b/i, dry('Of course not. Must be someone with your account.', 'Right. Some other person, same username.', 'The court finds this very hard to believe.'), true],
+  [/\b(?:last minute|unplanned|no plans?|not planned)\b/i, dry('Unplanned. And the camera just happened to be there.', 'Totally spontaneous. We believe every word.', 'No plan was the plan. Somebody planned that.')],
+  [/\b(?:back (?:to|in|at) (?:the )?gym|gym again|again (?:at|in) the gym|gym (?:arc|era))\b/i, dry('Back at it. The dumbbells have been warned.', 'Again. The gym has stopped acting surprised.', 'The treadmill had just started to relax.')],
+  [/\b(?:gym|workout|post.?workout) (?:selfie|mirror|pic|fit)\b/i, sweet('Now we want the same gym. No reason.', 'The gym mirror has the best job in town.', 'Which gym? Asking for a very lazy friend.')],
+  [/\bleg day\b/i, fun('The stairs tomorrow will want a word.', 'Sitting down tomorrow: a film in three parts.', 'The lift has been informed. It’s waiting for you.')],
+  [/\b(?:chai|coffee|tea|cha) (?:for (?:two|2)|and chill|dates?|with me|\?)/i, sweet('Is the second cup for us, or should we be jealous?', 'Two cups? We’re already putting on our shoes.', 'Say when. We’ll bring the biscuits.')],
+  [/\b(?:but )?first,? (chai|coffee|tea|lunch|breakfast|dessert)\b|\b(chai|coffee|tea|lunch|breakfast|dessert) first\b/i, named('dry', m => [`${cap(m[1] || m[2])} first. Words later. We know the rules.`, `${cap(m[1] || m[2])} first. The rest of the plan was never found.`, 'Everything else has been told to wait outside.'])],
+  [/\bneeds? (?:a |an |some |another |this |my |more )*(?:vacation|holiday|break|vacay|chutti)\b/i, dry('Approved by us. Please show this to your boss.', 'Request received. Forwarded to nobody.', 'We checked the calendar. It’s laughing.')],
+  [/\bneeds? (?:a |some |my |more )*(?:coffee|chai|tea)\b/i, fun('One cup is on its way. The next is brewing.', 'Please don’t speak until it arrives.', 'We felt this before the first sip.')],
+  [/\btake me back\b/i, fun('The time machine is out of service. We asked.', 'And who will take us?', 'Pack quickly. We’re already in the car.')],
+  [/\b(?:out of office|ooo)\b/i, dry('Out of office. In everybody’s feed.', 'Answering everyone except the office. We see it.', 'The laptop is somewhere, feeling ignored.')],
+  [/\b(?:work(?:ing)? from (?:home|hills?|mountains?|beach|cafe|café|bed)|wfh)\b/i, dry('Camera off, pyjamas on. Very professional.', 'Working. The word is working very hard here.', 'You’re on mute. Also, is that a snack?')],
+  [/^good ?morning\b/i, sweet('It is now.', 'It wasn’t, until about a second ago.', 'Morning. We saved you the good side of the sun.')],
+  [/^(?:good ?night|gn)\b/i, sweet('Leaving already? We just got here.', 'Fine. Same time tomorrow?', 'Five more minutes. Please.')],
+  [/^(?:hi+|hello|hey+)\b[^\p{L}]*$/iu, sweet('Hi. We practised that for ten minutes.', 'Hey. We were hoping you’d say that.', 'Hello. Sorry, we forgot the rest of our line.')],
+  [/^(?:ok(?:ay)? )?bye+\b[^\p{L}]*$/iu, sweet('Leaving already? We just got here.', 'Bye. No, you hang up.', 'Wait. You forgot to take us.')],
+  [/\bno thoughts?\b/i, sweet('Same. Shall we not think together?', 'No thoughts here either. Come, sit.', 'Our mind went blank too. You did that.')],
+  [/\bbest life\b/i, dry('Best life, now with a photo as proof.', 'Best life confirmed. Laundry still pending.', 'Two dishes in the sink disagree.')],
+  [/\btouch(?:ing|ed)? (?:some )?grass\b/i, fun('The grass says hello back.', 'The grass will be talking about this for weeks.', 'Outside? The real one? With weather?')],
+  [/\bplot twist\b/i, fun('Even the writers did not see that coming.', 'Stop. We need more popcorn first.', 'Next episode, please. Now.')],
+  [/\b(?:chapter|level|turning|turned|this is|hello) ?(?:1[89]|[2-6]\d)\b|^(?:1[89]|2\d|3\d)[.!🎂🥳✨\s]*$/iu, fun('Level unlocked. Cake collected.', 'New level. Same playlist, we hope.', 'The candles are getting organised.')],
+  [/\bbirthday (?:month|week|weekend)\b/i, dry('A whole month? The cake needs a manager.', 'Why stop there. Take the year.', 'One day was clearly not enough for the balloons.')],
+  [/\b(?:birthday to me|my birthday|birthday (?:girl|boy|behaviou?r|dump|eve))\b/i, fun('Then where is our slice?', 'The balloons are still tired.', 'We’re singing. The neighbours have complained.')],
+  [/\bsunday (?:reset|routine)\b/i, dry('Reset complete. Please don’t touch anything.', 'Everything clean until about Tuesday.', 'Reset. The chair of clothes was not informed.')],
+  [/\bsunday funday\b/i, fun('Monday saw this and called in sick.', 'Monday is standing outside, waiting.', 'Fun ends at 9 PM, when we remember Monday.')],
+  [/\bmonday motivation\b/i, dry('Motivation. On a Monday. Which chai is this?', 'We read it twice. Then we lay down.', 'Bold words for a Monday.')],
+  [/\b(?:monday (?:blues|mood)|case of the mondays)\b/i, fun('Same, Monday. Same.', 'Monday also doesn’t want to be here.', 'Only four more sleeps. Hold on.')],
+  [/\bfri-?(?:day|yay)\b/i, fun('Friday. The only day with good marketing.', 'Laptop closed so fast, it got scared.', 'Nobody has ever been sad to see Friday.')],
+  [/\b(?:chas(?:e|ing) (?:the )?(?:sun\w*|light)|sunset (?:chaser|lover|child))\b/i, sweet('Chase slowly. We’re right behind you.', 'You chase the sun. We’ll hold your chai.', 'The sun is running late. It stopped to look.')],
+  [/\bgolden hour\b/i, sweet('An hour? We’d stay for the whole evening.', 'The sun saw you and turned up the lights.', 'Golden, yes. We weren’t looking at the hour.')],
+  [/\b(?:mountains?|hills?|sea|beach|ocean) (?:is |are |was |were )?call(?:ing|ed)\b/i, dry('They called. You picked up on the first ring.', 'Funny. The office called too.', 'Nobody has ever let that call go to voicemail.')],
+  [/\b(?:beach (?:please|bum|day|vibes?|time|mode)|vitamin sea|salty (?:hair|air))\b/i, fun('There will be sand in that bag until June.', 'The crab saw everything.', 'We found sand in our shoes. We weren’t even there.')],
+  [/\bgoa\b/i, fun('The Goa plan finally left the group chat.', 'Somewhere a scooter is still being returned.', 'We were in that group chat. Nobody told us.')],
+  [/\b(?:darjeeling|manali|shimla|sikkim|ladakh|kasol|mussoorie|ooty|munnar|pahad\w*)\b/i, fun('Good tea, bad signal. Perfect.', 'Maggi tastes different up there. It’s the law.', 'The road had bends. Our stomach remembers.')],
+  [/\b(?:airport|boarding|take ?off|flights?|window seat|jet ?lag\w*)\b|[🛫🛬]/iu, fun('The window seat was the whole point.', 'Four hours early, just to be safe. We know.', 'Somebody is still taking off their belt at security.')],
+  [/\b(?:road ?trip|long drive)\b/i, fun('Who had the aux? Careful how you answer.', 'Five minutes in: are we there yet?', 'The snacks were finished before the toll.')],
+  [/\bbiryani\b/i, fun('And the elaichi? Did it find you too?', 'With potato or without? This decides everything.', 'We smelled it from here.')],
+  [/\bmomos?\b/i, fun('One plate. And then the other one plate.', 'The red chutney showed no mercy.', 'Nobody has ever counted momos honestly.')],
+  [/\bpizza\b/i, fun('And who got the last slice? Be honest.', 'The crust people and the rest of us. Pick a side.', 'We heard the box open from here.')],
+  [/\b(?:phuchka|pani ?puri|gol ?gappa)s?\b/i, fun('One more, extra spicy. We know the script.', 'And then the free one at the end. The best one.', 'Nobody looks elegant eating one. That’s the beauty.')],
+  [/\b(?:cooked|cooking|home ?made|made this|chef|baked|baking)\b/i, sweet('You cook too? This is getting serious.', 'What time is dinner? We’re already outside.', 'We’ll do the dishes. That’s our best offer.')],
+  [/\b(?:ice ?creams?|gelato|kulfi)\b|[🍦🍨]/iu, sweet('One cup, two spoons. We’re just saying.', 'We’d share ours. We never share ours.', 'It’s melting. So are we.')],
+  [/\b(?:cats?|kitten|kitty|meow)\b|[🐱🐈]/iu, fun('The cat approved this. The cat approves nothing.', 'The cat runs this account. We knew it.', 'Someone here pays no rent, and knows it.')],
+  [/\b(?:dogs?|doggo|puppy|pupper)\b|[🐶🐕]/iu, fun('Who’s a good post? This is a good post.', 'There’s a tail wagging somewhere. It’s ours.', 'The real boss has four legs.')],
+  [/\b(?:elevator|lift) (?:selfie|mirror)\b/i, sweet('We usually take the stairs. Not today.', 'Which floor? We pressed all of them.', 'Best lift ride of the year, and we weren’t in it.')],
+  [/\ball dressed up\b/i, sweet('We know a place. Shall we say eight?', 'Nowhere to go? Try our street.', 'Warn us next time. We were holding hot chai.')],
+  [/\bfelt (?:cute|pretty|good|myself)\b/i, sweet('Correct feeling. Please continue.', 'We felt it too. From here.', 'Delete later? We already told our friends.'), true],
+  [/\bunbothered\b/i, dry('So unbothered. Posted about it and everything.', 'Unbothered, with excellent lighting.', 'The bother has left the chat.')],
+  [/\b(?:introvert\w*|anti ?social|do not disturb|dnd|social battery)\b/i, dry('Avoiding people, in front of all of them. Bold.', 'We’ll leave you alone. Right after this card.', 'Party of one. Fully booked.')],
+  [/\badulting\b/i, dry('Adulting. Who approved this?', 'Bought one plant. Basically a landlord now.', 'We looked for an adult too. No luck.')],
+  [/\b(?:reel|video|vlog|episode) (?:is )?(?:out|up|live)\b|\bnew (?:reel|video|vlog|post)\b/i, fun('Cancel our plans. We have a premiere.', 'We wore our good shirt for this.', 'First row. Popcorn ready.')],
+  [/\b(?:bts|behind the scenes?)\b/i, fun('Nobody tell the director we saw this.', 'So this is where the magic keeps its tea.', 'Blooper reel next, please.')],
+  [/\b(?:grwm|get(?:ting)? ready)\b/i, sweet('We’ve been ready since you pressed record.', 'Take your time. We’re in the car.', 'Ready for what? We’re free, by the way.')],
+  [/\b(?:wait for (?:it|the end)|(?:watch|wait) (?:till|until) the end)\b/i, dry('We waited. Our chai went cold.', 'We don’t have this kind of patience. We waited.', 'Fine. But we’re sitting down.')],
+  [/^pov\b/i, fun('POV: you’re reading this in our voice.', 'POV: we’re still here, watching.', 'POV: us, with popcorn.')],
+  [/\b(?:1 or 2|first or second|left or right|which one|this or that|1,? ?2 or 3)\b/i, sweet('Both. We don’t do hard choices near you.', 'Is “you” one of the options?', 'We forgot the question.')],
+  [/\bguess (?:who|where|what)\b/i, fun('Is it biryani? We always guess biryani.', 'We’d like to phone a friend.', 'Give us a hint. A big one.')],
+  [/\btag (?:someone|a friend|your|that)\b/i, fun('We tagged ourselves. It felt right.', 'We tagged someone. They left us on seen.', 'Everybody tagged the same person, didn’t they?')],
+  [/\b(?:rainy (?:day|evening|season)|rain and (?:chai|coffee|maggi)|(?:chai|coffee|maggi) and rain)\b/i, fun('Rain outside, pakoras inside. The law is the law.', 'The power will go in three, two, one.', 'One window, one cup, zero plans.')],
+  [/\b(?:sweater weather|winters?|cold (?:morning|day|night)s?)\b/i, fun('The blanket has won. Again.', 'One bucket of hot water and a lot of courage.', 'Getting out of bed: a film in four parts.')],
+  [/\bsummers?\b/i, fun('The fan is on five, and losing.', 'The mangoes are the only good news.', 'Somebody open the fridge and leave it open.')],
+  [/\bgraduat\w+|\bconvocation\b/i, fun('All that, and they only gave you a hat.', 'Attendance: finally complete.', 'The library is already asking for its books.')],
+  [/\b(?:concert|live show|gig)\b/i, fun('Our voice is gone too, and we weren’t there.', 'And in front of us, as always, one very tall person.', 'Nobody has ever watched those videos again.')],
+  [/\b(?:movies?|cinema|netflix|film night)\b|[🍿]/iu, sweet('One large popcorn, two seats. Your move.', 'You pick the film. We’ll bring the good snacks.', 'We’re free tonight. And tomorrow. And Friday.')],
+  [/\b(?:currently reading|bookworm|one more (?:page|chapter)|book ?haul)\b/i, fun('One more chapter, said everyone at 2 AM.', 'The unread pile just got nervous.', 'No spoilers. We’re on page four.')],
+  [/\b(?:best ?friends?|bff|bestie)\b/i, fun('Too many secrets to ever stop being friends.', 'One brain cell, shared custody.', 'The screenshots alone could end careers.')],
+  [/\b(?:girls.?|boys.?|friends.?) (?:trip|night|day|time)\b/i, fun('The plan survived the group chat. A miracle.', 'Somebody still owes somebody for that dinner.', 'What happened there stays in 400 photos.')],
+  [/\b(?:marry me|said yes|just engaged|we.?re engaged)\b/i, fun('Our wedding outfit has been ready for years.', 'Save us a seat near the biryani.', 'We’ve already started practising the dance.')],
+  [/\b(?:bae|babe|hubby|husband|wife|wifey|boyfriend|girlfriend|bf|gf|date night)\b/i, fun('Third wheel, reporting for duty.', 'We’ll sit at the next table. Pretend we’re not here.', 'Take your time, you two. We brought a book.')],
+  [/\breunion\b/i, fun('Nobody changed. That’s what everybody said.', 'Same jokes. Same people laughing first.', 'Half an hour of hugging, four hours of goodbye.')],
+  [/\bwedding season\b/i, dry('Same paneer, new outfit. See you tomorrow.', 'The lehenga has asked for a holiday.', 'Another envelope, another aunty with questions.')],
+  [/\bcurrent mood\b/i, fun('Same mood, different sofa.', 'The mood would like to stay for dinner.', 'Moods change. This one has unpacked.')],
+  [/\btrams?\b|🚃/iu, fun('It will get there. Eventually. With style.', 'The tram was overtaken by a gentleman walking.', 'Slowest hero of the city.')],
+  [/\b(?:me time|self ?care)\b/i, dry('Me time, with all of us watching.', 'Phone off. After this post.', 'The face mask has a face now.')],
+  [/\b(?:just|only) me\b|\bme,? myself\b/i, sweet('Just you is plenty for us.', 'Only you? Our favourite guest list.', 'Table for one? We could squeeze in.')],
+  [/\bit.?s me\b/i, sweet('We know. We were waiting.', 'We recognised the footsteps.', 'Finally. We saved you a seat.')],
+  [/\bsmil(?:e|es|ing)\b/i, sweet('Careful. That’s how it starts.', 'We’re smiling at a phone. Thanks for that.', 'Ours showed up right after yours.')],
+  [/\b(?:thank(?:s| you|ful)|grateful)\b/i, dry('You’re welcome. We did nothing, but still.', 'We’d like to thank our wifi for this moment.', 'The music starts, the speech goes on.')],
+  [/\bbusy\b/i, dry('Too busy to post about it. Oh, wait.', 'So busy. The phone was just passing by.', 'We’ll come back later. You look posted.')],
+  [/\bbored\b/i, dry('This is what bored looks like? Stay bored.', 'Bored. So the internet had to know.', 'Boredom has asked for a producer credit.')],
+  [/\bhungry\b/i, fun('Same. What are we ordering?', 'The fridge has been opened nine times. Nothing new.', 'Eat first. We’ll talk after.')],
+  [/\bshopping\b|[🛍]/iu, fun('Went in for one thing. We know how that ends.', 'The chair at home is ready for more clothes.', 'Just looking, said everybody.')],
+  [/\b(?:nostalgi\w+|childhood|90s|2000s)\b/i, fun('Rasna, cartoons, and no unread messages.', 'We still remember that ringtone.', 'Back when the only deadline was dinner.')],
+  [/\baesthetics?\b/i, dry('So aesthetic that we sat up straight.', 'Even the crumbs look planned.', 'We tidied our desk before liking this.')],
+  [/\bcheers\b|[🥂🍻]/iu, fun('Clink. Ours is only chai.', 'Look them in the eye. It’s the rule.', 'And one for the person taking the photo.')]
+];
+const KINDS = [
+  [/\b(?:merry (?:christmas|xmas|chrysler)|christmas|xmas|santa)\b|[🎅🤶🎄]/iu, fun('Santa saw this and asked for directions.', 'The reindeer would like a tag.', 'Straight to the nice list. The paperwork took all year.')],
+  [/\bpotato\b/i, fun('The potato would like a photo credit.', 'This is how fries get famous.', 'Every potato we know is jealous now.'), true],
+  [/\b(?:photo ?dump|dump|camera ?roll)\b/i, fun('The camera roll can finally breathe.', 'A dump, you say. Which bin does this go in?', 'Somewhere a phone just got its storage back.')],
+  [/\b(?:late (?:post|upload|to the party)|posting (?:this )?late|better late)\b/i, dry('Right on time, in some time zone.', 'Late? The calendar has agreed not to talk about it.', 'The date is between you and your phone.'), true],
+  [/\b(?:throwback|tbt|flashback|old (?:pic|photo)s?|from (?:the|my) (?:gallery|archives?|drafts?))\b/i, fun('The gallery has been raided again.', 'This one still had dust on it.', 'Somewhere an old phone is feeling very proud.')],
+  [/\bget(?:ting)? over (january|february|march|april|may|june|july|august|september|october|november|december)\b/i, named('dry', m => [`${cap(m[1])} would like its things back.`, `Has anyone told ${cap(m[1])}?`, `${cap(m[1])} says it’s doing fine. It isn’t.`]), true],
+  [/\blazy\b/i, dry('Lazy, with a post and a caption. Suspicious.', 'Energy saved: all of it.', 'The sofa has asked for a tag.'), true],
+  [/\bmain character\b/i, sweet('We’d watch every single episode.', 'Is the love interest cast yet? Asking for us.', 'We came for the plot and stayed for you.')],
+  [/\bno ?filter\b/i, dry('No filter. Thank you for the official statement.', 'The filters are taking this personally.', 'Noted. The filters have been informed.')],
+  [/\b(?:one last|last one|one more|ek aur|just one)\b/i, dry('Sure. See you in ten minutes.', 'That’s what the last one said, too.', 'We’ll believe it when the battery dies.')],
+  [/\b(?:diwali|deepavali|diyas?)\b|🪔/iu, fun('The electricity bill saw this and fainted.', 'Save us one ladoo. Fine, four.', 'The neighbours are now buying more lights.')],
+  [/\b(?:durga ?puja?|pujo|pandal\w*|ashtami|dashami|navami|bijoya|asche bochor|dhunuchi|maa asche)\b/i, fun('Pujo lasts five days. The talking, all year.', 'Keep us a place in the bhog queue.', 'Our feet hurt from pandal hopping, just reading this.')],
+  [/\b(?:navratri|garba|dandiya)\b/i, fun('Two claps, one turn, no idea. That’s us.', 'Our knees hurt just reading this.', 'The dandiya sticks have asked for a day off.')],
+  [/\b(?:holi|rang barse)\b/i, fun('Somewhere a washing machine has resigned.', 'There’s still some colour behind somebody’s ear.', 'Three showers later, still pink. Every year.')],
+  [/\beid\b/i, fun('We came for the biryani. Nobody is surprised.', 'Save us some sheer khurma. A bucket is fine.', 'Our plate is ready. It has been ready since morning.')],
+  [/\b(?:rakhi|raksha ?bandhan|bhai ?(?:dooj|phonta))\b/i, fun('The talks about the gift are still going on.', 'Peace for one day. The remote is next.', 'Sweets first. The fighting resumes tomorrow.')],
+  [/\b(?:ganpati|ganesh\w*|modak)\b/i, fun('Save us a modak. Fine, eleven.', 'The modaks were gone before we arrived.', 'We’re here for the modaks. We admit it.')],
+  [/\b(?:onam|pongal|lohri|bihu|baisakhi|vaisakhi|ugadi|poh?ela boishakh|nobo ?borsho|shubho \w+|subho \w+|festive)\b/i, fun('We heard there was food. We’re already outside.', 'Festive mode is on. Nobody is cooking tomorrow.', 'Who do we call about the leftovers?')],
+  [/\bhalloween\b|🎃/iu, fun('Boo. Sorry, we panicked.', 'Somewhere a pumpkin is asking for royalties.', 'The skeletons came as themselves again.')],
+  [/\b(?:shaadi|wedding|sangeet|haldi|mehendi|mehndi|baraat|bridesmaids?)\b/i, fun('Somewhere an aunty is already asking who’s next.', 'We came for the food. The wedding was a bonus.', 'The dance practice had more drama than the film.')],
+  [/\b(?:happy birthday|birthday|b.?day|cake day)\b|[🎂]/iu, fun('Save us a slice. We brought our own fork.', 'Lovely. Now, about that cake.', 'The cake never makes it to the group photo.')],
+  [/\b(?:new me|fresh start|new chapter)\b/i, dry('New you, same password, probably.', 'The old you has asked for a handover meeting.', 'Update installed. Please restart on Monday.')],
+  [/\bnew year\b/i, fun('New year, same unread messages.', 'The resolutions have been told. They’re nervous.', 'The gym is ready. The gym is always ready.')],
+  [/\bmondays?\b/i, dry('Nobody voted for Monday, and yet.', 'Monday says see you next week.', 'Monday read this and pretended to be Friday.'), true],
+  [/\b(sunday|weekend)s?\b/i, named('dry', m => ['So casual. Definitely the first take.', 'Monday saw this and called in sick.', `${cap(m[1])} plans: none. Completed: all.`])],
+  [/\b(?:gym|workout|leg day|deadlift|squats?|gains)\b|[🏋💪]/iu, fun('Meanwhile, we got tired putting on our socks.', 'The dumbbells went home sore.', 'The stairs tomorrow will want a word.')],
+  [/\b(?:ootd|outfit|fit check|saree|sari|lehenga|kurta|dress(?:ed)?|drip)\b/i, sweet('We had plans today. Then we saw this.', 'Warn us next time. We were holding hot chai.', 'We had something smart to say. We forgot it.')],
+  [/\b(?:mirror|selfie)\b/i, sweet('The mirror gets all the good dates.', 'We’d like to apply for the mirror’s job.', 'Lucky mirror. That’s all. Lucky mirror.')],
+  [/\b(?:dog|doggo|puppy|cat|kitten|kitty|paws?)\b|[🐶🐱🐾🐕🐈]/iu, fun('Someone here pays no rent, and knows it.', 'The real boss has four legs.', 'We came for you and stayed for the paws.')],
+  [/\b(?:chai|coffee|tea|latte|cappuccino|cha)\b|[☕🍵]/iu, sweet('Is the second cup for us, or should we be jealous?', 'We take ours with you, please.', 'If there’s one more cup, we’re free.')],
+  [/\b(?:food|foodie|biryani|momos?|pizza|lunch|dinner|breakfast|brunch|khana|dessert|cake|maggi|phuchka|pani ?puri)\b|[🍜🍕🍔🍰🍛]/iu, fun('Our fridge has half a lemon. Just so you know.', 'We read this on an empty stomach. Never again.', 'That plate had five minutes to live.')],
+  [/\b(?:sunset|sunrise|golden hour|sky|clouds?)\b|[🌅🌇]/iu, sweet('We were looking at the sky. Then we weren’t.', 'Skies are better with company. We’re company.', 'The sky tried very hard. You still win.')],
+  [/\b(?:rain\w*|baarish|barish|brishti|monsoon)\b|[🌧☔]/iu, fun('Somewhere a pair of shoes is still drying.', 'The umbrella was never seen again.', 'The rain would like to be tagged.')],
+  [/\b(?:trip|travel\w*|mountains?|hills?|beach|pahad|vacation|holidays?|wander\w*|roadtrip|goa|manali|darjeeling)\b|[⛰🏔🏖✈]/iu, fun('The suitcase still isn’t unpacked, is it?', 'Our office chair saw this and sighed.', 'We’re in the suitcase. Please open it.')],
+  [/\b(?:(?<!never )sleep\w*|nap|neend|3 ?am|insomnia)\b|[😴]/iu, fun('The alarm read this and laughed.', 'The pillow has sent three reminders.', 'Eight hours of sleep, spread over the week.')],
+  [/\b(?:danc\w*|nach\w*|reh?earsal)\b|[💃🕺]/iu, fun('We tried the step. The table is okay.', 'Our two left feet send their regards.', 'The neighbours downstairs know this one too.')],
+  [/\b(?:famil(?:y|ies)|fam|mom\w*|mum\w*|maa|dad\w*|papa|parents|brothers?|sisters?|siblings?|cousins?|grandma|grandpa|didi|aunty?|uncle|nephew|niece)\b/i, fun('The family group has already forwarded this.', 'Somebody in this family is still looking for the charger.', 'Did everyone eat? Somebody has to ask.')],
+  [/\b(?:besties?|gang|gng|squad|friends?|dost|yaaron|yaari|girls|boys|us)\b/i, fun('Somebody still owes somebody for that dinner.', 'The group chat is not ready for this.', 'And nobody could agree on where to eat.')],
+  [/\b(?:flowers?|bloom\w*|roses?|sunflowers?)\b|[🌸🌻🌹🌷🌼💐]/iu, sweet('Are those for us? Please say yes.', 'We wanted to bring you flowers. You were faster.', 'The bees asked for your number. We said get in line.')],
+  [/\bchill\w*\b/i, dry('So relaxed. The camera was just passing by.', 'Doing nothing has never looked so busy.', 'Chilling, with a photo as evidence.')],
+  [/\b(?:casual\w*|candid\w*|randoms?|just because|just like that|aise ?hi|yu?n ?hi|effortless\w*|woke up like this)\b/i, dry('Candid. The photographer just happened to be there.', 'Totally random. We believe you completely.', 'Just like that. Sure. As one does.')],
+  [/\bboth\b/i, sweet('Both. And your number, please.', 'Both, please. You choose the place.', 'Both? We only wanted one, and it’s you.')]
+];
+const LOOSE = [
+  [/\b(?:edit(?:ed|ing)?|lightroom|preset)\b/i, fun('Final. Final 2. Final final. We know.', 'The sliders needed a nap after this.', 'Lightroom should send you a birthday card.')],
+  [/\b(?:office|deadlines?|meetings?|work|hustle)\b/i, fun('This could have been a nap.', 'As per our last message, we’re still in bed.', 'Let’s take this offline. Forever.')],
+  [/\b(?:song|music|playlist|on repeat|on loop|singing)\b|[🎶🎵🎧]/iu, fun('We sang along. The dog left the room.', 'On repeat until the phone says please.', 'Our neighbours know all the words now.')],
+  [/\b(?:kolkata|calcutta|mumbai|bombay|delhi|bangalore|bengaluru|pune|hyderabad|chennai|city)\b/i, fun('Somewhere nearby, a cab just cancelled.', 'The traffic is still there. We asked.', 'The pigeons demand a tag.')],
+  [/\b(vibes?|mood)\b/i, named('sweet', m => { const w = /^v/i.test(m[1]) ? 'vibe' : 'mood'; return [`Nice ${w}. Is there room for one more?`, `We like this ${w}. It comes with you.`, `${cap(w)} checked. We’d like to stay.`]; })],
+  [/^(?:ok|okay|bye|ok bye|hmm+|hi|hello|hey|yes|no|nope|well|so|oops|wait|same|idk|lol|haha\w*)[\s.!🫠🙂]*$/iu, sweet('So few words, and we’re already smiling.', 'Say more. We have all evening.', 'That’s it? We were just getting close.')],
+  [/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\u200d\ufe0f\s])+$/u, sweet('Is that one for us? Asking quietly.', 'We speak fluent emoji. Keep talking.', 'We felt that. Write more soon.')],
+  [/\?\s*$/, fun('We raised our hand. Nobody picked us.', 'The answer is C. It’s always C.', 'We’d answer, but our lawyer said no.')],
+  [/(?:\.\.\.|…)\s*$/, fun('Go on. We brought popcorn.', 'And then? We have work tomorrow.', 'Three dots. The suspense is killing the popcorn.')]
+];
+/* and when nothing in it gives a hint: true for anything, short or long. Only for captions in letters we can read */
+const ANY = [[c => c.k < 2, sweet('One word, and we’re listening.', 'Just one word? You’re making us work for it.', 'Say more. We have all evening.')], [c => c.k < 4, dry('So that’s the whole story. Cool, cool.', 'The rest is in the director’s cut, we hope.', 'Mysterious. We’ll ask your best friend.')], [c => c.k > 9, fun('Chapter one is done. When does the film come out?', 'We read it twice, in case there’s a test.', 'We’d like the audiobook, in your voice.')], [() => true, fun('Someone put this on a mug.', 'We showed this to our plant. It grew.', 'The group chat will hear about this.', 'We read this in your voice. Loudly.')]];
 export function comeback(s, any) {
-  const seen = new Set, face = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\u200d\ufe0f\s])+$/u, L = s.quotes.filter(c => { const k = c.x.toLowerCase(), n = [...c.x].length; return n > (face.test(c.x) ? 0 : 1) && n < 76 && !SAD.test(c.x) && !/https?:|@|"|“/.test(c.x) && !seen.has(k) && seen.add(k); }); if (!L.length) return null;
-  const pics = withPic(L.map(c => c.p)), order = L.filter(c => pics.includes(c.p)).sort((a, b) => (b.p.likes ?? b.p.comments) - (a.p.likes ?? a.p.comments)), out = (c, say) => ({ p: c.p, raw: c.x, x: c.x.replace(/^\p{Ll}/u, q => q.toUpperCase()), say: any('re' + c.p.id, say) }); // of one kind, the one people liked most
-  for (const [re, say, joke] of REPLY) for (const c of order) { if (!joke && LOW.test(c.x)) continue; const m = re.exec(c.x); if (m) return out(c, say(c.p, m)); }
-  for (const [fits, say] of ANY) for (const c of order) if (c.k > 0 && !LOW.test(c.x) && !/[^\p{Script=Latin}\p{Script=Common}\p{M}]/u.test(c.x) && fits(c)) return out(c, say); return null;
+  const seen = new Set, face = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\u200d\ufe0f\s])+$/u, L = s.quotes.filter(c => { const k = c.x.toLowerCase(), n = [...c.x].length; return n > (face.test(c.x) ? 0 : 1) && n < 76 && !SAD.test(easy(c.x)) && !QUIET.test(c.x) && !/https?:|@|"|“/.test(c.x) && !seen.has(k) && seen.add(k); }); if (!L.length) return null;
+  const pics = withPic(L.map(c => c.p)), order = L.filter(c => pics.includes(c.p)).sort((a, b) => (b.p.likes ?? b.p.comments) - (a.p.likes ?? a.p.comments)), out = (c, say, how) => ({ how, p: c.p, raw: c.x, x: c.x.replace(/^\p{Ll}/u, q => q.toUpperCase()), say: any('re' + c.p.id, say) }); // of one kind, the one people liked most
+  /* the perfect answer: the more exactly we know what a caption says, and the more of it that is, the better. Between two that are equally good, the one people liked more */
+  let top = null; const offer = (c, i, how, L, rank, len) => { const v = rank + .6 * Math.min(1, len / c.x.length) + .2 * (1 - i / order.length); if (!top || v > top[0] + 1e-9) top = [v, c, L, how]; };
+  order.forEach((c, i) => { const low = LOW.test(c.x), bond = BOND.test(c.x), no = (how, joke) => !joke && low || how === 'sweet' && bond; [EXACT, KINDS, LOOSE].forEach((G, g) => { for (const [re, [how, say], joke] of G) { if (no(how, joke)) continue; const m = re.exec(c.x); if (m) offer(c, i, how, say(c.p, m), 3 - g, m[0].length || c.x.length * .5); } });
+    if (c.k > 0 && !FAITH.test(c.x) && !/[^\p{Script=Latin}\p{Script=Common}\p{M}]/u.test(c.x)) { const f = ANY.find(([fits, [how]]) => fits(c) && !no(how)); if (f) offer(c, i, f[1][0], f[1][1](), 0, 0); } });
+  return top && out(top[1], top[2], top[3]);
 }
 /* the same, for one caption: the tests read every answer with it */
-export const answer = (text, any = (k, a) => a[0]) => comeback({ quotes: [{ p: { id: 'x', caption: text, img: 'x', likes: 1 }, x: text, k: (text.match(/[\p{L}\p{N}]+/gu) || []).length }] }, any)?.say || null;
-export const REPLIES = () => [...REPLY.flatMap(([, say]) => say(null, ['', 'x'])), ...ANY.flatMap(a => a[1])];
+export const answer = (text, any = (k, a) => a[0], whole) => { const r = comeback({ quotes: [{ p: { id: 'x', caption: text, img: 'x', likes: 1 }, x: text, k: (text.match(/[\p{L}\p{N}]+/gu) || []).length }] }, any); return whole ? r : r?.say || null; };
+export const REPLIES = () => [...EXACT.map(r => r[1]), ...KINDS.map(r => r[1]), ...LOOSE.map(r => r[1]), ...ANY.map(a => a[1])].map(([how, say]) => [how, say(null, ['', 'march'])]);
 const others = (all, own, h) => { const L = all.filter(n => n !== own), out = []; for (let i = 0; out.length < 4 && i < 40; i++) { const n = L[(hash(h + 'title') + i * 7) % L.length]; if (!out.includes(n) && !(/ (Release|Special)$/.test(n) && out.some(o => / (Release|Special)$/.test(o)))) out.push(n); } return out; };
 
 /* The arc for someone with Instagram: first the funny numbers, then the year in their own pictures and words, then what they built, and a quiet end.
@@ -263,7 +365,7 @@ const SAME = { chai: 'cafe', food: 'food', sky: 'photo', trip: 'travel', home: '
 /* what the free AI lines may know: a few facts, with no name, no likes and no pictures. words.js says which places they are for */
 export function facts(D) {
   const s = D.s, o = { title: D.type.name, days_posted: s.daysOn, ...(!s.odd && { posts: s.n, reels: s.reels, carousels: s.albums }) };
-  /* the captions are not in here: the answers to them are all written by us, see REPLY */ if (s.latest) o.latest_post_time = time(s.latest.d); if (s.emoji[0]?.[1] > 2) Object.assign(o, { top_emoji: s.emoji[0][0], top_emoji_times: s.emoji[0][1] }); const z = become(s, (k, a) => a[0])[0]; if (s.topic && (!z || SAME[s.topic[0]] === z.id)) Object.assign(o, { topic: TOPIC[s.topic[0]][0], topic_captions: s.topic[1] }); return o;
+  /* the captions are not in here: the answers to them are all written by us, see EXACT and KINDS */ if (s.latest) o.latest_post_time = time(s.latest.d); if (s.emoji[0]?.[1] > 2) Object.assign(o, { top_emoji: s.emoji[0][0], top_emoji_times: s.emoji[0][1] }); const z = become(s, (k, a) => a[0])[0]; if (s.topic && (!z || SAME[s.topic[0]] === z.id)) Object.assign(o, { topic: TOPIC[s.topic[0]][0], topic_captions: s.topic[1] }); return o;
 }
 
 /* D: {name, handle, s, last, music, food, swiggy, rides, answers, score, asked, type} -> the cards, in order. Lines given as functions are read when the card is drawn */

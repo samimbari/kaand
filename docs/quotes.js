@@ -1,6 +1,6 @@
 // The last card: a little note dedicated to the friend, the way the song before it is, and a wish for 2027. All its words are here. The 48 notes are Kaand's own, and Sam said yes to them: soft, uplifting, spoken to the friend, never advice, and never "he" or "she".
-import { become } from './become.js?v=61';
-import { growth } from './stats.js?v=61';
+import { become } from './become.js?v=64';
+import { growth } from './stats.js?v=64';
 /* six for each answer to the two questions that pick a note (you.js) */
 export const NOTES = {
   softer: ['You stayed soft this year. Look how beautiful that is.', 'Someone smiled this year because of you.', 'Rooms feel warmer when you’re in them.', 'Your kindness was the prettiest thing about 2026.', 'Even on hard days, you were gentle. We noticed.', 'You make people feel safe. That’s rare.'],
@@ -25,5 +25,5 @@ export const RESOLVED = { nailed: 'You did it once. 2027 should be worried.', ha
 /* everything the last card says. Always the same for the same friend and the same answers */
 export function wish(D) {
   const me = String(D.name || '').split(' ')[0], you = D.you || {}, n = [...String(D.handle)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 11), told = [you.taught, you.want].filter(k => NOTES[k]), L = told.length ? told : moods(D.s, D.last), a = L[n % L.length], T = told.length ? NOTES[a] : NOTES[a].filter(t => !ASKED.test(t)), text = T[(n >>> 3) % T.length];
-  const o = { kicker: told.length ? `${SAID[a]}. So this one’s yours.` : `A little note for you${me && me !== 'You' ? ', ' + me : ''}`, text, line: 'Happy 2027', after: RESOLVED[you.kept] || '' }; return { ...o, alt: [o.kicker, text, o.line + '.', o.after].filter(Boolean).join(' ') };
+  const o = { kicker: told.length ? `${you.said?.[a === you.taught ? 'taught' : 'want'] || SAID[a]}. So this one’s yours.` : `A little note for you${me && me !== 'You' ? ', ' + me : ''}`, text, line: 'Happy 2027', after: RESOLVED[you.kept] || '' }; return { ...o, alt: [o.kicker, text, o.line + '.', o.after].filter(Boolean).join(' ') };
 }

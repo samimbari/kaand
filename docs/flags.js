@@ -1,6 +1,6 @@
 // Green flags and red flags, written the way people write them on a profile, and a relationship status with Instagram itself. All from how someone posts, each with its own number.
 // Never about looks, body, love life, money or beliefs. Captions that sound sad are left out before anything is read.
-import { DAY, date, time, tender, said } from './stats.js?v=61';
+import { DAY, date, time, tender, said } from './stats.js?v=64';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`, DUR = 864e5;
 const mid = L => { const a = L.map(p => p.likes).filter(x => x != null).sort((x, y) => x - y); return a.length > 4 ? a[a.length >> 1] : 0; };
 const ABOUT = { chai: 'Hypes chai more than people', food: 'Always knows where to eat', sky: 'Stops for every sunset', trip: 'Never has to be asked twice for a trip', rain: 'Runs towards the rain', gang: 'Introduces you to the friends', home: 'Talks about home a lot', pets: 'Good with animals' };
@@ -27,20 +27,54 @@ export function flags(s, any) {
   const pick = L => L.map(x => [...x, x[1] + any('flag' + x[0], [0, .5, 1, 1.5])]).sort((a, b) => b[4] - a[4]).filter((x, i, A) => !(x[0] === 'midnight' && A.some(o => o[0] === 'late' && A.indexOf(o) < i)) && !(x[0] === 'late' && A.some(o => o[0] === 'midnight' && A.indexOf(o) < i))).slice(0, 3).map(([id, , head, why]) => ({ id, head, why })); // one of the two is enough
   const a = pick(green); return { green: a, red: pick(red.filter(x => !(['cold', 'sleep'].includes(x[0]) && a.some(o => o.id === 'topic')))) }; // the same number is told once
 }
-/* Small games between the cards: one tap, and a flag drops. The two that catch them out with their own posts come first. An answer is shown as an answer, never as something Instagram said */
-const g = (green, say, head) => ({ green, say, head });
-export function games(s, any) {
-  const L = s.latest, own = [], more = [
-    ['views', 'You post a story. Ten minutes, zero replies. You…', ['Check who saw it', g(false, 'Twice. The order of names means nothing. We think.', 'Checks who saw the story')], ['Have already forgotten about it', g(true, 'Peace of mind like this can’t be taught.', 'Posts a story and moves on')], ['Delete it', g(false, 'It had so much life left.', 'Deletes stories too soon')]],
-    ['blurry', 'A friend posts a blurry photo of you. You…', ['Like it anyway', g(true, 'True friendship. Also very brave.', 'Likes the blurry photo of them too')], ['Call them. An actual phone call', g(false, 'A phone call? In 2026? Serious matter.', 'Makes phone calls about photos')]],
-    ['reel', 'A friend sends you a reel. You…', ['Watch it right away', g(true, 'You are why people send reels.', 'Watches the reels you send')], ['Reply “haha”, watch it on Sunday', g(false, 'We all do it. It’s still a red flag.', 'Says “haha” before watching')]],
-    ['five', '“I’m five minutes away.” Where are you really?', ['Five minutes away', g(true, 'Rare species. Protect at all costs.', 'Really is five minutes away')], ['Looking for a towel', g(false, 'Thought so. The biryani is going cold.', '“Five minutes away”, says the towel')]],
-    ['group', 'Group photo. Whose side do you check first?', ['Everyone’s', g(true, 'Put this person in charge of all group photos.', 'Checks everyone in the group photo')], ['Mine. Then mine again', g(false, 'Same. Still a red flag.', 'Zooms in on their own side first')]],
-    ['trip', 'The trip plan is on the group chat. You…', ['Book the tickets', g(true, 'Without you, there is no Goa.', 'Books the tickets')], ['Say “I’m in” and vanish', g(false, 'Every group has one. Hello.', 'Says “I’m in”, then vanishes')]],
-    ['voice', 'You send voice notes that are…', ['Ten seconds. Polite', g(true, 'A thoughtful citizen.', 'Keeps voice notes short')], ['Basically podcasts', g(false, 'Season two when?', 'Voice notes come in seasons')]]];
-  if (L) own.push(['sleep', 'Be honest. What time do you go to sleep?', ['By 11, like a good child', g(false, `Your post from ${time(L.d)} would like a word.`, 'Claims to sleep by 11')], ['When the phone falls on my face', g(true, 'Honesty. That’s a green flag. Buy a pillow for the phone.', 'Honest about bedtime')]]);
-  if (s.reels > 4) own.push(['takes', 'How many takes does one reel need?', ['One. I’m a natural', g(false, s.odd ? 'Every reel in one take? Sure. Sure.' : `${s.reels} reels, one take each? Sure. Sure.`, 'Claims every reel was one take')], ['Please don’t ask', g(true, 'We respect the process. And the honesty.', 'Honest about the retakes')]]);
-  const from = any('games', [0, 1, 2, 3, 4, 5, 6]), rest = more.map((_, i) => more[(from + i * 3) % more.length]); return [...own, ...rest].slice(0, n3(s)).map(([key, q, ...o]) => ({ kind: 'flag', key, q, opts: o.map(x => [x[0], null]), out: o.map(x => x[1]) }));
+/* The game that runs along with the wrap: one tap, and a flag drops. At most one question comes from their own posts, and each of the others from a different theme.
+   A date is always a made-up one, and no question is about looks, a body, money or beliefs. An answer is shown as an answer, never as something Instagram said.
+   key, the question, then the answers: what the button says, what we say back, and how it stands on the flag report */
+const yes = (t, say, head) => [t, { green: true, say, head }], no = (t, say, head) => [t, { green: false, say, head }];
+export const THEMES = {
+  friends: [
+    ['crying', 'Your best friend is crying. You bring…', yes('Food and silence', 'No questions, extra cheese. This is love.', 'Shows up with food, asks later'), no('A ten-step plan', 'Step one was listening. You began at step four.', 'Brings a plan to a crying friend')],
+    ['over', '“Am I overreacting?” You say…', yes('The honest answer', 'Everybody needs one friend like this.', 'Gives the honest answer'), no('“Never. Burn it down.”', 'Loyal, loud, and no help at all.', 'Says “burn it down” too quickly')],
+    ['bill', 'Splitting the bill.', yes('Pay, sort it out later', 'And never send a reminder. What a saint.', 'Pays first, sorts it later'), no('Calculator out for one extra naan', 'The naan was for the table. Let it go.', 'Remembers who ate the extra naan')],
+    ['blurry', 'A friend posts a blurry photo of you. You…', yes('Like it anyway', 'True friendship. Also very brave.', 'Likes the blurry photo of them too'), no('Call them. An actual phone call', 'A phone call? In 2026? Serious matter.', 'Makes phone calls about photos')],
+    ['group', 'Group photo. Whose side do you check first?', yes('Everyone’s', 'Put this person in charge of all group photos.', 'Checks everyone in the group photo'), no('Mine. Then mine again', 'Same. Still a red flag.', 'Zooms in on their own side first')]],
+  creator: [
+    ['plate', 'The food just arrived.', yes('Let everyone eat', 'Hot food and no photo. We didn’t know this was possible.', 'Lets everyone eat first'), no('Nobody touch anything, one video', 'The fries are getting cold. So are your friends.', 'Films the food until it’s cold')],
+    ['flop', 'Your post is doing badly after ten minutes.', yes('Still love it', 'So do we. Ten minutes is nothing.', 'Loves the post, likes or not'), no('Archive. We never speak of it', 'It needed eleven minutes. Now we’ll never know.', 'Archives after ten minutes')],
+    ['sixty', 'A friend took 60 photos of you.', yes('“Thank you, I love three”', 'Three out of sixty is a great score.', 'Says thank you after 60 photos'), no('“Can we do 60 more?”', 'Your friend has knees. Please be kind.', 'Asks for 60 more photos')]],
+  dating: [
+    ['late', 'First date. They’re ten minutes late.', yes('Order chai and wait', 'Calm, with a hot drink. Excellent.', 'Waits with a chai'), no('The group chat already knows', 'Eleven people are now on this date with you.', 'Takes the group chat on the date')],
+    ['ok', 'They typed for five minutes and sent “ok”.', yes('Call them', 'A whole phone call. So brave.', 'Calls and simply asks'), no('Screenshots, committee meeting', 'The committee met for two hours. “Ok” means ok.', 'Calls a committee over one “ok”')],
+    ['liked', 'You liked their photo from 2019 by mistake.', yes('Own it. It was a good photo', 'Zero panic. Please teach us.', 'Owns the accidental like'), no('New phone, new city, new name', 'It was one like. Come back.', 'Would move city over one like')]],
+  style: [
+    ['sale', 'Everything is 70% off.', yes('Buy the one thing I need', 'Walked in, walked out. A legend.', 'Buys one thing in a sale'), no('My cart has its own pin code', 'The delivery person knows your birthday.', 'Has a cart with its own pin code')],
+    ['simple', 'Dress code: simple.', yes('Simple', 'You read the invite. The host is crying happy tears.', 'Reads the dress code'), no('Simple, but with drama', 'The sequins say hello.', 'Adds drama to “simple”')],
+    ['twice', 'Same outfit in two posts?', yes('Of course, it’s gorgeous', 'Good clothes deserve a second season.', 'Repeats outfits, proudly'), no('Delete the evidence', 'We saw nothing. The screenshots did.', 'Deletes the evidence')]],
+  family: [
+    ['work', 'Relatives ask what you do.', yes('Explain it kindly', 'Twice, with examples. Respect.', 'Explains the job at family dinners'), no('“Computer engineer.” Then run', 'Now they want you to fix the printer.', 'Says “computer engineer”, then runs')],
+    ['mom', 'Mom calls during a shoot.', yes('Pick up', 'The shoot can wait. Mom can’t.', 'Picks up when Mom calls'), no('“In a meeting”', 'She can hear the music, you know.', 'Tells Mom it’s a meeting')],
+    ['floor', 'A cousin’s wedding. The dance floor is empty.', yes('First one on it', 'Every wedding needs exactly one of you.', 'Opens the dance floor'), no('Filming from a safe distance', 'We have the video. We also have questions.', 'Films the dance, never joins it')]],
+  out: [
+    ['where', '“Where should we eat?”', yes('Three options, with directions', 'Please come to every plan.', 'Comes with three options'), no('“Anywhere is fine.” It is not fine', 'Four places later, everyone is still hungry.', 'Says “anywhere is fine”')],
+    ['slice', 'Last slice of pizza.', yes('Offer it', 'This is how friendships last.', 'Offers the last slice'), no('Eye contact. No words. Gone', 'Quick. Silent. Full.', 'Took the last slice in silence')],
+    ['eight', 'Party starts at 8.', yes('There at 8:15', 'Basically early. The host is still in shock.', 'Arrives when the party does'), no('In the shower at 8:15', 'But you wrote “almost there”, right?', 'In the shower when the party starts')],
+    ['five', '“I’m five minutes away.” Where are you really?', yes('Five minutes away', 'Rare species. Protect at all costs.', 'Really is five minutes away'), no('Looking for a towel', 'Thought so. The biryani is going cold.', '“Five minutes away”, says the towel')],
+    ['trip', 'The trip plan is on the group chat. You…', yes('Book the tickets', 'Without you, there is no Goa.', 'Books the tickets'), no('Say “I’m in” and vanish', 'Every group has one. Hello.', 'Says “I’m in”, then vanishes')]],
+  phone: [
+    ['unread', 'Unread messages right now?', yes('Under ten', 'Who raised you so well?', 'Answers messages'), no('Four digits, and at peace', 'Somewhere in there is an invite from March.', 'Has four digits of unread messages')],
+    ['alarm', 'Alarm at 7.', yes('Up at 7', 'On the first ring? Suspicious, but green.', 'Wakes up on the first alarm'), no('There are eleven more', 'The neighbours are up. You’re not.', 'Needs twelve alarms')],
+    ['views', 'You post a story. Ten minutes, zero replies. You…', yes('Have already forgotten about it', 'Peace of mind like this can’t be taught.', 'Posts a story and moves on'), no('Check who saw it', 'Twice. The order of names means nothing. We think.', 'Checks who saw the story')],
+    ['reel', 'A friend sends you a reel. You…', yes('Watch it right away', 'You are why people send reels.', 'Watches the reels you send'), no('Reply “haha”, watch it on Sunday', 'We all do it. It’s still a red flag.', 'Says “haha” before watching')],
+    ['voice', 'You send voice notes that are…', yes('Ten seconds. Polite', 'A thoughtful citizen.', 'Keeps voice notes short'), no('Basically podcasts', 'Season two when?', 'Voice notes come in seasons')]]
+};
+const SEEDS = Array.from({ length: 210 }, (_, i) => i);
+/* round goes up with every Play again. Three themes further each time, so no question comes twice in a row, and the green answer is not always the first button */
+export function games(s, any, round = 0) {
+  const L = s.latest, own = [], seed = any('games', SEEDS), T = Object.values(THEMES);
+  if (L) own.push(['sleep', 'Be honest. What time do you go to sleep?', no('By 11, like a good child', `Your post from ${time(L.d)} would like a word.`, 'Claims to sleep by 11'), yes('When the phone falls on my face', 'Honesty. That’s a green flag. Buy a pillow for the phone.', 'Honest about bedtime')]);
+  if (s.reels > 4) own.push(['takes', 'How many takes does one reel need?', no('One. I’m a natural', s.odd ? 'Every reel in one take? Sure. Sure.' : `${s.reels} reels, one take each? Sure. Sure.`, 'Claims every reel was one take'), yes('Please don’t ask', 'We respect the process. And the honesty.', 'Honest about the retakes')]);
+  const mine = own.length > 1 ? [own[(seed + round) % 2]] : round % 2 ? [] : own, rest = [0, 1, 2].map(i => { const t = seed + round * 3 + i, Q = T[t % T.length]; return Q[(Math.floor(seed / T.length) + round) % Q.length]; });
+  return [...mine, ...rest].slice(0, n3(s)).map(([key, q, ...o], i) => { if (o[0][1].green === !!((seed + round + i) % 2)) o.reverse(); return { kind: 'flag', key, q, opts: o.map(x => [x[0], null]), out: o.map(x => x[1]) }; });
 }
 const n3 = s => s.n < 3 ? 0 : s.n < 7 ? 2 : 3;
 /* a status with the app, never with a person */
