@@ -1,7 +1,7 @@
 // The song dedicated to a friend at the end, picked for their own year: what they posted about (become.js), or else how their year went. The first half of the reason is always a real fact, the second says why this kind of song.
 // To add a song: id is what stands after /track/ in its Spotify link. All of them well known, and none of them sad, because it's a gift.
-import { become } from './become.js?v=72';
-import { growth } from './stats.js?v=72';
+import { become } from './become.js?v=73';
+import { growth } from './stats.js?v=73';
 const S = (id, name, by) => ({ id, name, by }), LOVE = S('6k3XXCE1ZzwevQlxf8dNaw', 'Love You Zindagi', 'Amit Trivedi and Jasleen Royal'), DIL = S('2r1CHpKRDdzHGJScn5UqjX', 'Dil Chahta Hai', 'Shankar Mahadevan'), DOORON = S('0q5e5KtUOhYQujmhLP0pKd', 'Dooron Dooron', 'Paresh Pahuja'), IKTARA = S('0RJ7HhnQxJEOpGC5Htmez4', 'Iktara', 'Amit Trivedi and Kavita Seth'), SAFAR = S('6w458kA8WOAIZr1ublxnK9', 'Safarnama', 'Lucky Ali'), ZINDA = S('7vZz8oJ5qAqB9MghufRK5k', 'Zinda', 'Siddharth Mahadevan'), FATEH = S('7gZwhDmzciskHbZemjf931', 'Kar Har Maidaan Fateh', 'Sukhwinder Singh and Shreya Ghoshal'), MATAR = S('5GeBgck1MU2tlIkMpsn8uT', 'Matargashti', 'Mohit Chauhan');
 export const GIFTS = {
   sweet: ['So we picked a sweet one.', S('4J9n7thOdqi8gxRGNyQoVC', 'Gal Mitthi Mitthi', 'Tochi Raina'), S('6iFm1CcTrJe7SbZqXMXuDk', 'Meethi Boliyaan', 'Amit Trivedi and Mili Nair'), S('1ZQFkNNTzooW4lThiC8pg2', 'Chashni', 'Abhijeet Srivastava')],

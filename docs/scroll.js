@@ -1,14 +1,14 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME, HANDLE } from './name.js?v=72';
-import { heaven } from './sky.js?v=72';
-import { grain } from './light.js?v=72';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles, shade as cloak, songCard, ASKS, MOMENTS } from './cards.js?v=72';
-import { play } from './play.js?v=72';
-import { stage, wakeUp, warm, able } from './reel.js?v=72'; import { wall } from './wall.js?v=72'; import { float, pace } from './thanks.js?v=72';
-import { draw as object, turns } from './objects.js?v=72';
-import { feel, thumbs, quietWhen } from './feel.js?v=72';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=72';
+import { NAME, HANDLE } from './name.js?v=73';
+import { heaven } from './sky.js?v=73';
+import { grain } from './light.js?v=73';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles, shade as cloak, songCard, ASKS, MOMENTS } from './cards.js?v=73';
+import { play } from './play.js?v=73';
+import { stage, wakeUp, warm, able } from './reel.js?v=73'; import { wall } from './wall.js?v=73'; import { float, pace } from './thanks.js?v=73';
+import { draw as object, turns } from './objects.js?v=73';
+import { feel, thumbs, quietWhen } from './feel.js?v=73';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=73';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 74; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */

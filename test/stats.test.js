@@ -36,3 +36,7 @@ test('body clock: each part of the day, in the phone\'s own time, or nothing', (
   assert.equal(bodyClock([]), null); assert.equal(bodyClock(at([20]).slice(0, 1)), null); assert.equal(bodyClock(at([20]).slice(0, 7)), null); assert.equal(bodyClock(at([1, 5, 9, 13, 17, 21])), null);
 });
 test('Instagram dates read the same on every phone', () => { assert.equal(+when('2026-03-01T20:30:00+0000'), Date.UTC(2026, 2, 1, 20, 30)); assert.equal(+when('2026-03-01T20:30:00+00:00'), Date.UTC(2026, 2, 1, 20, 30)); assert.equal(+when('2026-03-01T20:30:00.000Z'), Date.UTC(2026, 2, 1, 20, 30)); assert.equal(+when('2026-03-01T20:30:00+0530'), Date.UTC(2026, 2, 1, 15)); });
+test('likes and comments are only set side by side on posts that show both, and nobody is asked for a total with hidden posts in it', () => {
+  const m = Array.from({ length: 12 }, (_, i) => post(1 + i * 9, { type: 'reel', views: i % 2 ? 5000 : null, likes: i % 2 ? 100 : null, comments: i % 2 ? 5 : 90 })), s = analyse(D(m), new Date(2026, 11, 29)); assert.equal(s.comments, 570); assert.equal(s.talkLikes, 30); assert.equal(s.likes, 600);
+  const at = quiz(s, () => .4).map(q => q.at); assert.ok(!at.includes('hearts') && !at.includes('views')); assert.ok(quiz(analyse(D(m.map(p => ({ ...p, likes: 100, views: 5000 }))), new Date(2026, 11, 29)), () => .4).some(q => q.at === 'hearts'));
+});

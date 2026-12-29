@@ -1,7 +1,7 @@
 // What a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file puts the ones on the owner's list in their order, five parts one after the other, and cuts the words down: one big line, and at most one short thing under it.
 // A card on the list is left out only when the friend has nothing real for it, and then a spare of the same part steps in. Want a card back? Put its id in its part below. Want all of them back? Turn SHORT off.
-import { NAME } from './name.js?v=72';
-import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=72';
+import { NAME } from './name.js?v=73';
+import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=73';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* the parts, in order. A * marks a spare: it comes in only for a card of its part that isn't there, the first one in SPARE first. What stands between the cards, the questions and the games, is put in by arrange() */
 export const PARTS = [
@@ -39,15 +39,15 @@ const SAY = {
   third: c => ({ kicker: 'Your third most loved', line: '', among: c.among.slice(0, 9), spin: 2 }),
   status: (c, { s }) => ({ kicker: 'Your relationship with Instagram', line: STATUS[c.hero] || (c.hero === 'Long distance' ? `${s.gap} days apart. Still together.` : `${s.gap} days gone. Then back.`) }),
   audience: c => ({ rows: [] }),
-  views: c => { const m = /Eden Gardens ([\d,]+) times/.exec(c.line); return { kicker: 'Views on your reels', line: m ? `Eden Gardens, ${m[1]} times over.` : c.line }; },
-  hearts: c => { const m = /is (.+?) of applause/.exec(c.line); return { kicker: 'All your likes', line: m ? `That’s ${m[1]} of applause.` : c.line }; },
+  views: (c, { s }) => { const m = /Eden Gardens ([\d,]+) times/.exec(c.line); return { kicker: s.hiddenLikes ? 'Views we can see on your reels' : 'Views on your reels', line: m ? `Eden Gardens, ${m[1]} times over.` : c.line }; },
+  hearts: (c, { s }) => { const m = /is (.+?) of applause/.exec(c.line); return { kicker: s.hiddenLikes ? 'The likes we can see' : 'All your likes', line: m ? `That’s ${m[1]} of applause.` : c.line }; },
   talked: c => ({ line: c.times >= 1.5 ? `${c.times} times your usual.` : '' }),
   reel: () => ({ kicker: 'Your usual reel', rows: [], foot: '' }),
   numbers: () => ({ kicker: 'Posts you shared' }),
   rewind: c => ({ ...(c.fest && c.posts.length > 1 && { kicker: 'Your 2026 celebrations', line: '' }), rows: c.posts.length > 1 ? c.rows.map(([n]) => [n, '']) : c.rows }),
   reply: () => ({ kicker: 'Your caption, our reply' }),
   besttime: c => { const m = /got ([\d.]+) times/.exec(c.line); return { line: m ? `${m[1]} times your usual.` : '', foot: 'In Indian time.' }; },
-  clock: () => ({ intro: 'The hour you post most' }),
+  clock: () => ({ intro: 'Around when you post most' }),
   brand: (c, { me }) => { const v = c.sides[0]; return { intro: `Your best reel vs ${v}’s`, kicker: `${me ? me + '’s' : 'My'} best reel vs ${v}’s`, line: `${v}, your move.`, foot: `Per follower, from public numbers. ${v} has no part in this.` }; },
   grew1: c => ({ kicker: /2025/.test(c.kicker) ? 'Your 2025 beside your 2026' : 'How your 2026 grew', rows: c.rows.slice(0, 3), alt: '' }),
   twist: () => ({ kicker: 'The plot twist', line: '' }),
@@ -56,7 +56,7 @@ const SAY = {
   verdict: () => ({ intro: 'Your title for 2026', line: '' }),
   late: () => ({ kicker: 'Your latest post at night' }),
   comeback: () => ({ kicker: 'Your first post back' }), run: () => ({ kicker: 'Your 2026, in order' }), slides: () => ({ kicker: 'Pictures in your carousels' }), tags: () => ({ kicker: 'Your top hashtags' }), word: () => ({ kicker: 'Your favourite word' }),
-  slept: c => ({ line: /(\d[\d.]*) times/.exec(c.line)[1] + ' times your usual love.', ...(c.both && { kicker: c.kicker }) }),
+  slept: c => ({ line: /(\d[\d.]*) times/.exec(c.line)[1] + ' times your usual love, per view.', ...(c.both && { kicker: c.kicker }) }),
   thennow: (c) => ({ kicker: 'Your first post and latest', head: 'Still you.' }),
   gem: () => ({ kicker: `${NAME}’s own favourite`, line: '' }),
   warm: () => ({ kicker: 'One last green flag, from our team' }),

@@ -356,3 +356,29 @@ test('a question keeps room for its longest answer, and starts at the top', asyn
 test('the bottom row: Kaand’s name comes only when the card is done, like Scroll down', () => { const s = fs.readFileSync(new URL('../docs/scroll.js', import.meta.url), 'utf8'); assert.match(s, /\$\('\.handle'\)\.hidden = !\(c && here\.came &&/); });
 test('fewer than two sure places: no place card, another memory comes', async () => { const m = posts(every(3, 350, 4)).map((p, i) => ({ ...p, img: 'x', caption: i === 5 ? 'trip to Goa' : i % 2 ? '#spain #football' : 'ok' })), { C } = await wrapped(m); assert.ok(!C.some(c => c.id === 'places')); assert.ok(C.some(c => c.fill)); });
 test('the waiting screen: its lines are true and give nothing away', async () => { const { truths, answered } = await import('../docs/buckle.js'); assert.deepEqual(truths(null), []); for (const [k, m] of Object.entries(YEARS)) { const D = who(m); if (!D.s) continue; for (const t of truths(D.s)) { assert.ok(t.length < 70 && !/undefined|NaN|[—–]/.test(t), t); assert.ok(!t.includes(`${D.s.n.toLocaleString('en-IN')} post`), k); } } assert.equal(answered('500 posts', false), 'You guessed 500 posts. Now you know.'); });
+test('the plot twist counts only the posts before the big one', async () => {
+  const { twist } = await import('../docs/flags.js'), year = k => who(posts(every(5, 325, 8), { type: 'reel', likes: 50, comments: 1, caption: 'an ordinary evening' }).map((p, i) => ({ ...p, t: new Date(2026, 0, 5 + i * 8, 15).toISOString(), likes: i === k ? 4000 : 50 }))).s, a = twist(year(20)), b = twist(year(1));
+  assert.equal(a.intro, '20 posts in, and everything was going normally.'); assert.match(a.hero, /^Then one post got \d+% of all your likes\.$/); assert.equal(b.intro, 'Your year had 41 posts.'); assert.match(b.hero, /^One of them got \d+%/);
+});
+test('hidden likes: the cards say that they count only what can be seen', async () => {
+  const m = YEARS.reels.map((p, i) => ({ ...p, img: 'x' + i, ...(i % 4 === 0 && { likes: null, views: null }) })), kick = async (m, id) => (await wrapped(m)).C.find(c => c.id === id).kicker;
+  assert.match(await kick(m, 'hearts'), /we can see/); assert.match(await kick(m, 'views'), /we can see/); assert.equal(await kick(YEARS.reels, 'hearts'), 'All your likes'); assert.equal(await kick(YEARS.reels, 'views'), 'Views on your reels');
+});
+test('the underrated reel says its number is per view, and the hour says around', async () => {
+  const m = posts(every(5, 340, 12), { img: 'x' }).map((p, i) => ({ ...p, type: 'reel', t: new Date(2026, 0, 5 + i * 12, 20, 10).toISOString(), views: i === 4 ? 300 : 1000 + i * 10, likes: i === 4 ? 90 : i === 9 ? 900 : 100, comments: 5 })), { C } = await wrapped(m);
+  assert.match(C.find(c => c.id === 'slept').line, /times your usual love, per view\./); assert.match(C.find(c => c.id === 'clock').intro, /^Around/);
+});
+test('flags say only what the captions said', async () => {
+  const { flags } = await import('../docs/flags.js'), any = (k, a) => a[0], ids = (...caps) => { const F = flags(who(posts(every(5, 85, 4), { caption: 'an ordinary evening' }).map((p, i) => ({ ...p, caption: caps[i] ?? p.caption }))).s, any); return JSON.stringify([...F.red, ...F.green]); };
+  assert.doesNotMatch(ids('we got to cut one last cake', 'the last one in the queue', 'my last post box'), /Says “last one”/); for (const c of ['one last post before bed', 'last post of the year', 'last one, I promise']) assert.match(ids(c), /Says “last one”/, c);
+  assert.doesNotMatch(ids('grateful', 'so grateful', 'feeling grateful'), /Says thank you/); assert.match(ids('thank you all', 'thanks yaar'), /Says thank you/);
+});
+test('usual likes before and after a break are the real middle', async () => {
+  const { flags } = await import('../docs/flags.js'), L = [20, 20, 20, 60, 60, 60, 80, 80, 80, 120, 120, 120], m = L.map((likes, i) => ({ ...posts([5 + i * 3 + (i > 5 ? 305 : 0)])[0], id: 'b' + i, likes, caption: 'an ordinary evening' })), F = flags(who(m).s, (k, a) => a[0]);
+  assert.match(JSON.stringify(F.green), /from 40 to 100 after/);
+});
+test('one post that flew does not decide which kind of post they like most', () => {
+  const post = (d, o) => ({ ...posts([d])[0], id: 'k' + d, ...o }), m = [...Array.from({ length: 12 }, (_, i) => post(1 + i * 2, { type: 'reel', likes: i === 5 ? 50000 : 100 })), ...Array.from({ length: 6 }, (_, i) => post(40 + i * 2, { type: 'album', likes: 140 }))], K = who(m), s = K.s, kinds = s.byType;
+  assert.deepEqual(kinds.map(k => [k.t, k.usual]), [['album', 140], ['reel', 100]]);
+  const c = story(Object.assign(K, { short: true, about: true })).find(c => c.id === 'crowd'); assert.equal(c.hero, 'Carousels'); assert.deepEqual(c.bars, [['Carousels', 140], ['Reels', 100]]);
+});
