@@ -20,13 +20,16 @@ export const warm = urls => { soon = urls.filter(OK).slice(0, 3); if (!soon.leng
 export const loading = () => pool.some(v => v.url && !v.error && v.readyState < 3 && Date.now() - v.since < 6000);
 /* this one could begin right now */
 export const can = url => pool.some(v => v.url === url && !v.error && v.readyState > 2);
-const free = v => { v.onplaying = v.onerror = null; v.pause(); v.url = ''; v.removeAttribute('src'); v.load(); v.remove(); v.host = null; };
+const free = v => { v.onplaying = v.onerror = v.onprogress = null; v.pause(); v.url = ''; v.removeAttribute('src'); v.load(); v.remove(); v.host = null; };
 const BARS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8.5 7v10"/><path d="M13 9v6"/><path d="M17.5 5v14"/><path d="M21.5 10v4"/></svg>';
+/* a reel that doesn't come is asked for again at the same address, only while its card is on the screen, and only this often. An error waits a little longer each time. Without an error it counts as stuck when nothing at all arrived for a while: a slow line that still brings something is left alone. A reel without a cover gets one more try, because its screen is empty meanwhile */
+export const RETRY = { waits: [700, 2000, 4500], stuck: 6000 };
+export const next = ({ tries, max, error, still }) => !error && still < RETRY.stuck ? { wait: RETRY.stuck - still } : tries < max ? { again: error ? RETRY.waits[tries] : 0 } : { stop: true };
 /* what one screen needs. card says how it opens, pic is the still, at() gives [width, height, where the words begin, where the label goes], sound is the song */
 export function stage(card, pic, { calm, sound, press, at, sky, blank }) {
   const el = document.createElement('div'), open = card.reel === 'open' && !calm; el.className = 'reel'; el.innerHTML = `<div class="mv"><canvas></canvas></div><i class="melt"></i><canvas class="lo"></canvas><button class="snd" hidden>${BARS}<span></span></button>`;
   const $ = s => el.querySelector(s), mv = $('.mv'), melt = $('.melt'), lo = $('.lo'), snd = $('.snd'), from = light(sky, false, UNDER), run = []; lo.width = from.width; lo.height = from.height; lo.getContext('2d').drawImage(from, 0, 0); melt.style.setProperty('--grain', `url(${grain().toDataURL()})`);
-  let v = null, on = false, begun = false, fromTop = false, playing = false, heard = false, t = 0, how = '';
+  let v = null, on = false, begun = false, fromTop = false, playing = false, heard = false, t = 0, how = '', tries = 0, spent = false, due = false, moved = 0;
   const url = OK(card.clip) && !slow() ? card.clip : '';
   const fit = () => {
     const [W, H, m, y] = at(), c = mv.firstChild, d = Math.min(2, window.devicePixelRatio || 1), k = pic ? Math.max(W / pic.width, H / pic.height) : 1, [X, , a, b] = spot(false, W, H); c.width = Math.min(W * d, 900); c.height = c.width * H / W; const q = c.width / W; if (pic) c.getContext('2d').drawImage(pic, (W - pic.width * k) / 2 * q, (H - pic.height * k) * .4 * q, pic.width * k * q, pic.height * k * q);
@@ -36,8 +39,14 @@ export function stage(card, pic, { calm, sound, press, at, sky, blank }) {
   const tell = () => { if (!v || !playing) return; if (!heard) { say(''); return sound?.duck?.(0); } say(v.muted ? (sound?.muted ? 'Sound off' : 'Tap for sound') : 'Sound on'); sound?.duck?.(v.muted ? 0 : 2); };
   /* does this one have any sound at all? Without it the song may go on */
   const listen = () => { const a = v.audioTracks, n = v.webkitAudioDecodedByteCount; heard = a ? a.length > 0 : v.mozHasAudio ?? (n == null || n > 0); tell(); };
-  const go = () => { if (!v || !on) return; if (!fromTop) { fromTop = true; try { if (v.currentTime > .3) v.currentTime = 0; } catch { } } /* the song stays as it is until the reel really plays */ v.muted = !!sound?.muted; const p = v.play(); p?.catch?.(e => { if (!on || !v) return; if (e?.name === 'AbortError') return; if (v.muted) { heard = true; if (!pic) v.style.opacity = 1; sound?.duck?.(0); return say('Tap to play'); } v.muted = true; v.play().catch(() => { sound?.duck?.(0); say('Tap to play'); }); }); clearTimeout(t); t = setTimeout(() => { if (playing || !on) return; sound?.duck?.(0); if (!pic) blank?.(); }, 6000); };
-  const take = () => { if (!url || v || !pool.length) return; const p = pool.find(p => !p.host && p.url === url && !p.error) || pool.find(p => !p.host && !soon.includes(p.url)) || pool.find(p => !p.host) || pool.find(p => !p.host.on); if (!p) return; if (p.host) p.host.lose(); v = p; v.host = me; v.style.opacity = 0; v.muted = true; v.onplaying = () => { if (!on) return; playing = true; v.style.opacity = 1; setTimeout(() => { if (v && on) listen(); }, 350); }; v.onerror = () => { if (!v?.src) return; me.lose(); if (!pic) blank?.(); }; mv.append(v); if (v.url !== url || v.error) give(v, url); };
+  /* looks after a reel that hasn't begun. The cover stays, and the song plays on until the reel really does */
+  const look = ms => { clearTimeout(t); t = setTimeout(() => { if (playing || !on) return; sound?.duck?.(0); if (!pic) return blank?.(); if (v && how !== 'Tap to play') retry(false); }, ms); };
+  const retry = error => {
+    const n = next({ tries, max: pic ? RETRY.waits.length : 1, error, still: Date.now() - moved }); if (n.wait) return look(n.wait); clearTimeout(t); playing = false; if (v) v.style.opacity = 0; say(''); sound?.duck?.(0);
+    if (n.stop) { spent = true; me.lose(); if (!pic) blank?.(); return; } tries++; t = setTimeout(() => { if (!on || !v) return; if (v.error || v.readyState < 3) give(v, url); if (due) go(); }, n.again);
+  };
+  const go = () => { due = true; if (!on) return; if (!v) take(); /* it failed right before its turn */ if (!v) return; if (!fromTop) { fromTop = true; try { if (v.currentTime > .3) v.currentTime = 0; } catch { } } /* the song stays as it is until the reel really plays */ v.muted = !!sound?.muted; const p = v.play(); p?.catch?.(e => { if (!on || !v) return; if (['AbortError', 'NotSupportedError'].includes(e?.name) || v.error) return; /* it didn't load: that is for retry */ if (v.muted) { heard = true; if (!pic) v.style.opacity = 1; sound?.duck?.(0); return say('Tap to play'); } v.muted = true; v.play().catch(e => { if (!v || e?.name === 'AbortError' || v.error) return; sound?.duck?.(0); say('Tap to play'); }); }); moved = Date.now(); look(RETRY.stuck); };
+  const take = () => { if (!url || v || spent || !pool.length) return; const p = pool.find(p => !p.host && p.url === url && !p.error) || pool.find(p => !p.host && !soon.includes(p.url)) || pool.find(p => !p.host) || pool.find(p => !p.host.on); if (!p) return; if (p.host) p.host.lose(); v = p; v.host = me; v.style.opacity = 0; v.muted = true; v.onplaying = () => { if (!on) return; playing = true; v.style.opacity = 1; setTimeout(() => { if (v && on) listen(); }, 350); }; v.onprogress = () => { moved = Date.now(); }; v.onerror = () => { if (!v?.src) return; if (on) retry(true); else me.lose(); /* not its turn yet: it is asked for again when its card comes */ }; mv.append(v); if (v.url !== url || v.error) give(v, url); };
   const anim = (e, frames, o) => { const a = e.animate(frames, { fill: 'backwards', ...o }); run.push(a); return a; };
   snd.onclick = e => { e.stopPropagation(); if (!v) return; if (how === 'Tap to play') { v.muted = !!sound?.muted; v.play().catch(() => { }); } else if (how === 'Tap for sound') { v.muted = false; tell(); } else press(); };
   const off = sound?.watch?.(() => { if (v && on && playing) { v.muted = !!sound.muted; tell(); } });
@@ -45,7 +54,7 @@ export function stage(card, pic, { calm, sound, press, at, sky, blank }) {
     el, open, run, fit, get on() { return on; }, get up() { return playing; }, /* it is there and will sing the moment it comes */ get sings() { return !!v && v.readyState > 1 && !v.error && !sound?.muted; },
     ready: take,
     /* a reel can begin without its cover. When the cover comes later it goes in under the video */ get bare() { return !pic; }, cover(p) { if (p) { pic = p; fit(); } },
-    lose() { if (!v) return; const p = v; v = null; playing = false; free(p); say(''); if (on) sound?.duck?.(0); },
+    lose() { if (!v) return; const p = v; v = null; playing = false; clearTimeout(t); free(p); say(''); if (on) sound?.duck?.(0); },
     /* go is the moment it comes, in seconds from now. A pick has shown its run of posts before that */
     start(wait) {
       if (begun) return me.play(); begun = true; el.classList.add('set'); el.classList.remove('later'); const w = wait * 1000, a = w + REEL.full * 1000, up = REEL.up * 1000;
@@ -56,7 +65,7 @@ export function stage(card, pic, { calm, sound, press, at, sky, blank }) {
     /* it has been here before: everything stands where it ended */
     rest() { begun = true; el.classList.add('set'); el.classList.remove('later'); me.play(); },
     play() { if (on && playing && !v?.paused) return; on = true; take(); go(); },
-    pause() { if (!on) return; on = false; clearTimeout(t); v?.pause(); playing = false; say(''); sound?.duck?.(0); },
+    pause() { if (!on) return; on = false; due = spent = false; tries = 0; clearTimeout(t); if (v?.error) me.lose(); v?.pause(); playing = false; say(''); sound?.duck?.(0); },
     off() { me.pause(); me.lose(); off?.(); run.forEach(a => a.cancel()); el.remove(); }
   };
   if (!calm) { const a = lo.animate(wander(sky, 0).map(([x, y, s, o]) => ({ transform: `translate3d(${x.toFixed(2)}%,${y.toFixed(2)}%,0) scale(${s.toFixed(3)})`, easing: 'ease-in-out' })), { duration: spell(0), iterations: Infinity }); /* a cover that has no video, or not yet, never stands still */ mv.firstChild.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.09)' }], { duration: 9000, direction: 'alternate', easing: 'ease-in-out', iterations: Infinity }); }
