@@ -1,7 +1,7 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { NAME } from './name.js?v=73';
-import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=73';
-import { when, toText, fromText, blend } from './lines.js?v=73';
+import { NAME } from './name.js?v=74';
+import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=74';
+import { when, toText, fromText, blend } from './lines.js?v=74';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
 const here = location.origin + location.pathname;
@@ -41,7 +41,13 @@ export function count(what) { const t = box.get('ig')?.ticket; if (t) fetch(igSe
 let far = null; export function place(card, i, n) { if (/^[A-Za-z0-9-]{1,24}$/.test(card) && i > 0 && i <= n && n < 100 && (!far || i * far.n > far.i * n)) far = { card, i, n }; }
 export function left() { const t = box.get('ig')?.ticket, f = far; far = null; if (t && f) fetch(igServer + '/did', { method: 'POST', body: `${t}\nat:${f.card}:${f.i}:${f.n}${kept(PASS).startsWith('x-test') ? ' test' : ''}`, keepalive: true }).catch(() => { }); }
 globalThis.document?.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') left(); }); globalThis.addEventListener?.('pagehide', left);
-/* six known brands' public numbers, for the card that sets a best reel beside a brand's. Null when they aren't there yet, and nobody waits more than a moment for them */
+/* the creator list (docs/join.js). join sends what they typed after they tapped Join, undo deletes it again. The key that comes back stays on this phone, and only it can change or delete the row */
+const LISTKEY = () => 'kaand-list-' + box.get('ig')?.me?.username?.toLowerCase(), listKey = () => { try { return localStorage.getItem(LISTKEY()) || ''; } catch { return ''; } };
+export const list = { open: () => !!(igServer && box.get('ig')?.ticket && box.get('ig').list), joined: () => !!listKey(), async send(what, typed) {
+  const t = box.get('ig')?.ticket, at = LISTKEY(); if (!t || !igServer) return { error: 'no' };
+  try { const r = await fetch(igServer + '/join', { method: 'POST', body: [t, what, listKey(), JSON.stringify(typed || null)].join('\n'), signal: AbortSignal.timeout(15e3) }), o = await r.json(); if (!r.ok || !o.state) return { error: o.error || 'store' }; try { if (o.key) localStorage.setItem(at, o.key); else if (what === 'undo') localStorage.removeItem(at); } catch { } return { state: o.state }; } catch { return { error: 'net' }; }
+} };
+/* known brands' public numbers, for the card that sets a best reel beside a brand's. Null when they aren't there yet, and nobody waits more than a moment for them */
 export function brandNumbers(ms = 1500) { const ig = box.get('ig'); if (!ig?.ticket) return Promise.resolve(null); return Promise.race([fetch(igServer + '/brands', { headers: { 'x-past': ig.ticket } }).then(r => r.ok ? r.json() : {}).then(o => o.brands && typeof o.brands === 'object' ? o.brands : null).catch(() => null), new Promise(r => setTimeout(r, ms, null))]); }
 const claims = t => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt()))); } catch { return {}; } };
 const load = (u, ms = 12000) => new Promise(r => { const i = new Image, t = setTimeout(() => r(null), ms); i.crossOrigin = 'anonymous'; i.onload = () => { clearTimeout(t); r(i); }; i.onerror = () => { clearTimeout(t); r(null); }; i.src = u; });

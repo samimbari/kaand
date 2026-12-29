@@ -1,7 +1,7 @@
 // One card at a time, for sharing it as a photo or a video. It also asks the tap questions of friends without Instagram.
-import { NAME } from './name.js?v=73';
-import { layers, flat, frame, seconds, ASKS, FILM } from './cards.js?v=73';
-import { question, reveal, turn } from './scroll.js?v=73';
+import { NAME } from './name.js?v=74';
+import { layers, flat, frame, seconds, ASKS, FILM } from './cards.js?v=74';
+import { question, reveal, turn } from './scroll.js?v=74';
 /* the short films of the six story moments. Only mp4, because Instagram takes nothing else. Where a phone can't make one, there is only the picture */
 const MP4 = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.4D0028', 'video/mp4;codecs=avc1.42E028', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
 export const canShare = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
