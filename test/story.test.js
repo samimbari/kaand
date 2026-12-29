@@ -500,3 +500,6 @@ test('sharing happens in the card, and the loading page says how far it is in pe
   const js = f => fs.readFileSync(new URL('../docs/' + f, import.meta.url), 'utf8'), s = js('scroll.js'), a = js('app.js'), p = js('player.js'); assert.match(s, /if \(clip && c\.film && !calm\) make\(x\)/); assert.match(s, /unmake\(was\)/); assert.match(s, /S\.forEach\(unmake\)/); assert.match(p, /player inplace/); assert.equal(a.match(/open: share, clip: clip1, shoot/g).length, 3);
   assert.doesNotMatch(a, /of \$\{all\} photos/); assert.match(a, /cooking/i); assert.match(a, /Math\.round\(far \* 100\)/);
 });
+test('the share button keeps its place while it says One moment, and the first reel tells its story as quickly as the others', async () => {
+  const css = fs.readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8'); assert.doesNotMatch(css, /(^|[},\n])\.say\{/, 'a bare .say also moves the share button'); const { REEL } = await import('../docs/reel.js'); assert.ok(REEL.full + REEL.up <= 2.1);
+});

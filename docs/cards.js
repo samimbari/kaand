@@ -1,11 +1,11 @@
 // Draws the 1080x1920 story cards as layers, so each piece can move on its own. What they say comes from story.js.
 // The look: a sunset fading into near-black, one idea, one big thing, lots of room. Key content stays clear of Instagram's bars.
-import { MON, tender, said } from './stats.js?v=81';
-import { CREDIT, HANDLE, NAME } from './name.js?v=81'; import { within } from './inner.js?v=81';
-import { TRACK } from './songs.js?v=81';
-import { OBJECT, MADE, solid } from './objects.js?v=81';
-import { BASE, LIGHTS, light, spot, grain } from './light.js?v=81';
-import { story, spread, pictured } from './story.js?v=81';
+import { MON, tender, said } from './stats.js?v=82';
+import { CREDIT, HANDLE, NAME } from './name.js?v=82'; import { within } from './inner.js?v=82';
+import { TRACK } from './songs.js?v=82';
+import { OBJECT, MADE, solid } from './objects.js?v=82';
+import { BASE, LIGHTS, light, spot, grain } from './light.js?v=82';
+import { story, spread, pictured } from './story.js?v=82';
 const W = 1080, H = 1920, X0 = 96, WIDE = 888;
 export const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const B = s => `800 ${s}px Syne,system-ui,sans-serif`, C = s => B(s), /* the big numbers: the headline's letter too, only their size is found another way, see one() */ F = s => `600 ${s}px Figtree,system-ui,sans-serif`, M = s => `500 ${s}px Figtree,system-ui,sans-serif`, E = s => `400 ${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -335,9 +335,9 @@ const DRAW = {
   quote(x, c, T) { const long = [...c.text].length > 60, Q = long ? F : B, o = { max: 9, lh: 1.2 }, z = long ? 68 : 120, h = tall(x, '“' + c.text + '”', Q, z, o); put(x, c.kicker, 250, F, 48, T[1], SOFT); const y = put(x, '“' + c.text + '”', Math.max(400, 900 - h / 2), Q, z, T[1], o); put(x, c.line, y + 50, M, 50, T[1], { w: 820, lh: 1.28, alpha: .82 }); },
   /* a reel: the picture has the top of the card and melts into the dark, and the words stand below. In the wrap itself the reel plays there (reel.js), so only the words are drawn, and they wait until it has slid up */
   reel(x, c, T, art, bare) {
-    const live = bare && !x.flat, t0 = !live ? .3 : c.reel === 'open' ? 2 : .35; if (!live) { x.step('drift', 540, 1300); x.drawImage(melted(art.of(c.post), 1310), 0, 0, W, 1310); const g = x.createLinearGradient(0, 0, 0, 460); g.addColorStop(0, clear(.82)); g.addColorStop(.55, clear(.55)); g.addColorStop(1, clear(0)); x.fillStyle = g; x.fillRect(0, 0, W, 460); }
+    const live = bare && !x.flat, t0 = !live ? .3 : c.reel === 'open' ? .7 : .35; if (!live) { x.step('drift', 540, 1300); x.drawImage(melted(art.of(c.post), 1310), 0, 0, W, 1310); const g = x.createLinearGradient(0, 0, 0, 460); g.addColorStop(0, clear(.82)); g.addColorStop(.55, clear(.55)); g.addColorStop(1, clear(0)); x.fillStyle = g; x.fillRect(0, 0, W, 460); }
     x.step('up', 540, 270, { own: t0, land: 1 }); x.hold(() => { let r = 0; if (c.rank) { put(x, c.rank, 222, C, 82, shine(x, 160), { max: 1, lh: 1 }); r = x.measureText(c.rank).width + 26; } put(x, c.kicker, c.rank ? 250 : 240, F, 48, T[1], { X: X0 + r, w: WIDE - r, max: 2 }); });
-    const y = put(x, c.head, 1330, B, loud(c.head), T[1], { max: loud(c.head) > 80 ? 1 : 2, lh: 1.1, o: { own: t0 + .4 } }); put(x, c.line, y + 14, M, 50, T[1], { max: 2, lh: 1.25, alpha: .85, o: { own: t0 + .9 } });
+    const y = put(x, c.head, 1330, B, loud(c.head), T[1], { max: loud(c.head) > 80 ? 1 : 2, lh: 1.1, o: { own: t0 + .3 } }); put(x, c.line, y + 14, M, 50, T[1], { max: 2, lh: 1.25, alpha: .85, o: { own: t0 + .7 } });
   },
   /* one of their three most loved posts. Many posts run past, they slow down, and one of them grows into the card */
   pick(x, c, T, art, bare) {
