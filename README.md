@@ -86,6 +86,8 @@ Where to change things:
 - The story ending: seven cards (`MOMENTS` and `ASKS` in `docs/cards.js`, plus the twin and the song) get a wide "Add to my story" button with their last words, and shrink into a story frame half a second later (`frame1()` in `docs/scroll.js`). The film poster, the relationship card and the title each show a different photo of theirs large.
 - `docs/flags.js`: the flag game, the flag report, the plot twist. The game has a screen of its own before the first question (`GAME` in `docs/best.js`), up to three questions, one from each theme in `THEMES` and at most one from their own posts, and other ones after Play again. `docs/become.js`: who they became this year. `docs/brand.js`: their best reel beside a brand's.
 - `docs/festive.js`: the festival rewind, only when at least two posts name a festival in the words of the caption and did as well as usual, and their best looks of the year. The two are cards of their own.
+- `FESTS` in `docs/festive.js` is off: no celebrations card for anybody. Our own favourite comes only below 15 posts. The story cards are `MOMENTS`, `ALSO`, the twin and the song in `docs/cards.js`.
+- Sound on an iPhone after a visit to another app: it is never trusted, the page asks for a tap and builds a new engine (`iphone` in `docs/sound.js`).
 - `docs/bass.js`: the bass drop, made in the page. `REVEALS` in `docs/scroll.js` says which cards have one, `drop` in `docs/sound.js` keeps them at least 12 seconds apart.
 - `docs/contact.js`: the rules for name, email and phone, used by the form and by the helper.
 - `docs/share.js`: the cards made for sharing, on the last page.

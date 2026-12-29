@@ -1,14 +1,14 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME, HANDLE } from './name.js?v=78';
-import { heaven } from './sky.js?v=78';
-import { grain } from './light.js?v=78';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles, shade as cloak, songCard, ASKS, MOMENTS, photoOf } from './cards.js?v=78';
-import { play } from './play.js?v=78'; import { tuneOf } from './best.js?v=78';
-import { stage, wakeUp, warm, able } from './reel.js?v=78'; import { wall } from './wall.js?v=78'; import { float, pace, PRESS } from './thanks.js?v=78';
-import { draw as object, turns } from './objects.js?v=78';
-import { feel, thumbs, quietWhen } from './feel.js?v=78';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=78';
+import { NAME, HANDLE } from './name.js?v=79';
+import { heaven } from './sky.js?v=79';
+import { grain } from './light.js?v=79';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles, shade as cloak, songCard, ASKS, MOMENTS, photoOf } from './cards.js?v=79';
+import { play } from './play.js?v=79'; import { tuneOf } from './best.js?v=79';
+import { stage, wakeUp, warm, able } from './reel.js?v=79'; import { wall } from './wall.js?v=79'; import { float, pace, PRESS } from './thanks.js?v=79';
+import { draw as object, turns } from './objects.js?v=79';
+import { feel, thumbs, quietWhen } from './feel.js?v=79';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=79';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 74; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */

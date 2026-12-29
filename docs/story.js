@@ -1,17 +1,17 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=78';
-import { NAME } from './name.js?v=78';
-import { tracks } from './songs.js?v=78';
-import { moodSongs, mood as kindOf } from './gift.js?v=78';
-import { beside } from './brand.js?v=78';
-import { become, visited } from './become.js?v=78';
-import { flags, status, twist } from './flags.js?v=78';
-import { rewind, fests, looks, birthday, LOOKS } from './festive.js?v=78';
-import { shares, records } from './share.js?v=78';
-import { wish } from './quotes.js?v=78';
-import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=78';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=78';
+import { best25 } from './best.js?v=79';
+import { NAME } from './name.js?v=79';
+import { tracks } from './songs.js?v=79';
+import { moodSongs, mood as kindOf } from './gift.js?v=79';
+import { beside } from './brand.js?v=79';
+import { become, visited } from './become.js?v=79';
+import { flags, status, twist } from './flags.js?v=79';
+import { FESTS, rewind, fests, looks, birthday, LOOKS } from './festive.js?v=79';
+import { shares, records } from './share.js?v=79';
+import { wish } from './quotes.js?v=79';
+import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=79';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=79';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -168,7 +168,8 @@ const EXACT = [
   [/\bhungry\b/i, fun('Same. What are we ordering?', 'The fridge has been opened nine times. Nothing new.', 'Eat first. We’ll talk after.')],
   [/\bshopping\b|[🛍]/iu, fun('Went in for one thing. We know how that ends.', 'The chair at home is ready for more clothes.', 'Just looking, said everybody.')],
   [/\b(?:nostalgi\w+|childhood|90s|2000s)\b/i, fun('Rasna, cartoons, and no unread messages.', 'We still remember that ringtone.', 'Back when the only deadline was dinner.')],
-  [/\baesthetics?\b/i, dry('So aesthetic that we sat up straight.', 'Even the crumbs look planned.', 'We tidied our desk before liking this.')],
+  [/\bevenings?\b/i, sweet('The evening looks better with you in it.', 'Same time tomorrow? We’ll bring the chai.', 'Evenings like this should come with a repeat button.')],
+  [/\baesthetics?\b/i, dry('So aesthetic that we sat up straight.', 'Even the shadows look planned.', 'We tidied our desk before liking this.')],
   [/\bcheers\b|[🥂🍻]/iu, fun('Clink. Ours is only chai.', 'Look them in the eye. It’s the rule.', 'And one for the person taking the photo.')]
 ];
 const KINDS = [
@@ -318,7 +319,7 @@ function insta(D, me, any) {
       // their own birthday, and then the celebrations, because only those days have them
       const bd = birthday(s, taken) || birthday(s, new Set) /* it may well be their most loved post too: then both cards come, far apart */; if (bd) { taken.add(bd.p.id); put('birthday', 'bday', cake(bd, s, use)); }
       const base = new Set([first, s.best, bd?.p].filter(Boolean).map(p => p.id)), row = (id, r, label) => { r.posts.forEach(p => taken.add(p.id)); put(id, 'rewind', { ...r, posts: r.posts.map(use), theme: 'summer', label, len: Math.min(9.4, 3 + r.posts.length * 1.8) }); };
-      const f = n > 2 && fests(s, any, new Set(taken), true); if (f) row('fest', f, 'Festival rewind');
+      const f = FESTS && n > 2 && fests(s, any, new Set(taken), true); if (f) row('fest', f, 'Festival rewind');
       const r = n > 1 && ((n > 2 && looks(s, any, new Set(taken))) || looks(s, any, base) || looks(s, any, new Set(bd ? [bd.p.id] : []))); if (r) row('rewind', r, 'Best looks');
       if (hasTalk) put('talked', 'photo', { kicker: 'Your most talked about post', post: use(talked), times: talk(s), head: many(talked.comments, 'comment'), theme: 'mint', label: 'Most talked about', line: 'More chatter than the family group.' });
       if (hasShare) put('reposted', 'photo', { kicker: 'Your most reposted post', post: use(shared), head: many(shared.reposts, 'repost'), theme: 'lilac', label: 'Most reposted', line: 'Good enough to borrow.' });
@@ -329,7 +330,7 @@ function insta(D, me, any) {
       // a selfie or a mirror photo has nobody to credit, however well dressed: never, also when nothing else is left
       const SELF = /sel+f+(?:ie|y|i(?!sh))|mirr?[oe]r(?!less)|सेल्फ|मिरर/i, NO = /food|lunch|dinner|breakfast|brunch|pizza|biryani|momo|cake|recipe|chai|coffee|\bcats?\b|\bdogs?\b|pupp|kitten|sunset|sunrise|\bsky\b|moon|clouds?|\brain|flowers?|\bbooks?\b|meme|quote/i, STYLE = /outfit|ootd|saree|\bsari\b|lehenga|kurt[ai]|dress|\bsuit\b|\blooks?\b|style|fit check|shoot|portrait|all black|heels|jacket/i, seen = D.ai?.looks || [], shots = P.filter(p => p.type !== 'reel' && (p.img || p.drawn) && !sad(p) && !SELF.test(p.caption || '')), good = p => seen.includes(p.id) ? 9 - seen.indexOf(p.id) * .1 : STYLE.test(p.caption) ? 3 : NO.test(p.caption) ? 0 : 1, L = shots.filter(p => good(p) > 0).sort((a, b) => good(b) - good(a) || (b.likes ?? 0) - (a.likes ?? 0)), shot = L.find(free) || L[0] || shots.find(free) || shots[0];
       const g = n > 1 && P.find(p => D.ai?.jokes?.[p.id] && (p.img || p.drawn) && free(p) && p !== shot && !sad(p)) || n > 1 && (Q => Q.length && any('gem', Q))((Q => Q.some(p => words(p)) ? Q.filter(p => words(p)) : Q)((Q => Q.length ? Q : withPic(P.filter(p => p !== s.best && !sad(p))))(withPic(P.filter(p => free(p) && p !== shot && !sad(p))))));
-      if (g) { mine(g); put('gem', 'photo', { kicker: `${NAME}’s own favourite`, post: g, head: words(g, 46) || date(g.d), theme: 'paper', label: 'Our favourite', line: 'Picked by our team. We didn’t look at the likes.' }); }
+      if (g && n < 15) { mine(g); put('gem', 'photo', { kicker: `${NAME}’s own favourite`, post: g, head: words(g, 46) || date(g.d), theme: 'paper', label: 'Our favourite', line: 'Picked by our team. We didn’t look at the likes.' }); }
       if (shot) { mine(shot); put('credit', 'credit', { post: shot, tries: L.slice(0, 9), kicker: 'Photo credit', hero: shot.id === D.ai?.looks?.[0] && D.ai.credit || any('credit', LOOKS.filter(t => !/Whoever took/.test(t) && [...t].length < 52)), line: 'You looked good. Someone made sure of it.', ask: 'Tag the friend who took it.', theme: 'mint', label: 'Photo credit', tip: 'Tag whoever took it with Instagram’s mention sticker.' }); }
       // one photo a month, one that no other card shows where there is one
       const M = [...Array(12).keys()].map(m => { const L = P.filter(p => p.d.getMonth() === m && !sad(p) && (p.img || p.drawn)).sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)); return L.find(free) || L[0]; }).filter(Boolean); if (M.length > 1) put('run', 'film', { kicker: 'Your 2026, in order', posts: M.map(use), line: `${MON[M[0].d.getMonth()]} to ${MON[M.at(-1).d.getMonth()]}, in one take.`, theme: 'dark', label: 'Your year in pictures', len: 9.4 });

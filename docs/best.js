@@ -1,7 +1,7 @@
 // What a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file puts the ones on the owner's list in their order, five parts one after the other, and cuts the words down: one big line, and at most one short thing under it.
 // A card on the list is left out only when the friend has nothing real for it, and then a spare of the same part steps in. Want a card back? Put its id in its part below. Want all of them back? Turn SHORT off.
-import { NAME } from './name.js?v=78';
-import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=78';
+import { NAME } from './name.js?v=79';
+import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=79';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* the parts, in order. A * marks a spare: it comes in only for a card of its part that isn't there, the first one in SPARE first. What stands between the cards, the questions and the games, is put in by arrange() */
 export const PARTS = [
@@ -32,7 +32,7 @@ export const games = (out, any = (_, a) => a[0]) => { const at = []; for (const 
    most is how many screens there may be. The song, the thank you, the twin and the last page come on top, so the longest wrap has about 50 */
 const WORTH = {
   pivot: () => 1, open: () => 4, places: c => 3.5 + c.posts.length * .7, slept: c => 3 + Math.min(4, +/(\d[\d.]*) times/.exec(c.line)?.[1] || 0), fest: c => 5 + c.posts.length * .7, second: () => 5, third: () => 5, comeback: () => 4.5, thennow: () => 3, gem: () => 4.2,
-  reel: () => 3.2, numbers: (c, s) => s.n > 150 ? 5 : s.n > 80 ? 4 : 3, blank: () => 3, audience: () => 3.5, year: (c, s) => 2.5 + 5 * s.daysOn / 365, crowd: () => 3.4, slides: (c, s) => 2.4 + Math.min(3, s.slides / 150), grew1: () => 4.6, flagreport: () => 5.5,
+  reel: () => 4.9, numbers: (c, s) => s.n > 150 ? 5 : s.n > 80 ? 4 : 3, blank: () => 3, audience: () => 3.5, year: (c, s) => 2.5 + 5 * s.daysOn / 365, crowd: () => 3.4, slides: (c, s) => 2.4 + Math.min(3, s.slides / 150), grew1: () => 4.6, flagreport: () => 5.5,
   twist: () => 4.8, reply: () => 5, word: () => 3.6, again: () => 2.6, pat: () => 5.2, warm: () => 3.4, letter: () => 4 };
 export const most = n => n >= 40 ? 46 : n >= 15 ? 44 : n >= 6 ? 40 : 34;
 /* when they post: one card always, the strongest of the three. A best time counts for as much as it beats their usual, a late night for how late it got */
@@ -84,7 +84,7 @@ export function best25(C, D, any, kind) {
   const tell = teller(any), told = c => { const id = key(c); if (!JOKES[id] || ['twist', 'brand'].includes(id)) return; if (['hearts', 'views'].includes(id) && /applause|Eden|Wankhede/.test(c.line)) return; const fact = ['best', 'talked', 'slept', 'besttime'].includes(id) && c.line, joke = tell(id); c.line = fact ? `${fact} ${joke}` : joke || c.line; }; // one dry line for each card (jokes.js). A fact keeps its place in front of it
   const s = D.s, first = String(D.name).split(' ')[0], me = first === 'You' ? '' : [...first].slice(0, 16).join(''), film = C.filter(c => !c.extra), when = film.filter(c => HOURS[c.id]).sort((a, b) => HOURS[b.id](b) - HOURS[a.id](a)).slice(1), out = [], all = c => c.posts || (c.post ? [c.post] : []);
   for (const part of PARTS) {
-    const have = k => film.filter(c => key(c) === k && !when.includes(c)), must = part.cards.filter(k => !k.endsWith('*') && !HOURS[k]), gone = must.filter(k => !have(k).length).length, shown = new Set(must.flatMap(have).flatMap(all).map(p => p.id));
+    const have = k => film.filter(c => key(c) === k && !when.includes(c)), must = part.cards.filter(k => !k.endsWith('*') && !HOURS[k] && k !== 'fest'), gone = must.filter(k => !have(k).length).length, shown = new Set(must.flatMap(have).flatMap(all).map(p => p.id));
     // a spare with a post that another card shows already is no spare
     const spare = SPARE.filter(k => part.cards.includes(k + '*')).filter(k => !/second|third/.test(k)).flatMap(have).filter(c => c.id === 'thennow' || !all(c).some(p => shown.has(p.id))).slice(0, part.id === 'end' && have('from').length ? 0 : gone), seconds = have('second').concat(have('third')).filter(c => !['best', 'talked', 'reposted', 'rewind', 'open', 'slept'].flatMap(have).flatMap(all).some(p => p.id === c.post.id)).slice(0, ['talked', 'reposted'].filter(k => !have(k).length).length), L = part.cards.flatMap(k => k === 'post*' ? have('post') : /^(second|third)\*$/.test(k) ? seconds.filter(c => key(c) === k.slice(0, -1)) : k.endsWith('*') ? spare.filter(c => key(c) === k.slice(0, -1)) : have(k)); if (!L.length) continue;
     const skies = SKY[part.id]; L.forEach((c, i) => { const w = WORTH[key(c)]; if (w) c.worth = w(c, s); Object.assign(c, SAY[key(c)]?.(c, { me, s, any, kind }) || {}); c.sec = part.id; if (part.id === 'memories' && !FRONT.includes(key(c))) c.held = true; c.sky0 = skies[Math.floor(i / L.length * skies.length)]; if (c.id === 'verdict') c.locked = true; told(c); }); out.push(...L);

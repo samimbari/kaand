@@ -1,7 +1,7 @@
 // The festival rewind: the friend's own festival posts of the year, one flowing card with a compliment for each. Friends without any get their best looks instead, and nothing is said about festivals.
 // A festival counts only when a caption or hashtag names it, in the days around it. The date alone is never enough, and nothing here says what anybody believes.
 // The app can't see what is in a picture, so every line has to read well for one person, a group, a pandal or a plate of food. Style, colour and festive mood only: nothing about bodies, and no guessing who is a girl or a boy.
-import { tender, date } from './stats.js?v=78';
+import { tender, date } from './stats.js?v=79';
 // name, [from, to] as month.day in 2026, words that name it, compliments. The days: West Bengal's holiday list and a festival calendar for 2026, with room on both sides
 const FEST = [
   ['New Year', [[1.01, 1.05], [12.30, 12.31]], 'new year|hello 2026|welcome 2026|bye 2025|goodbye 2025|hello 2027', ['First look of the year, and it set the bar.', 'The year had just started. Your style hadn’t waited.', 'January didn’t stand a chance.']],
@@ -24,6 +24,8 @@ const MAYBE = rx(`(?:^|[.!?\\n] *|\\bi['’]?m |\\bi am |\\bjust |\\byour |\\byo
 const OTHERS = rx(`@[\\p{L}\\p{N}_.]+|(?:happy|hbd|happiest|advance)[^.!?\\n]{0,25}\\b${B1}\\b(?! to me\\b)|\\bhbd\\b|\\b(?:he|she|they|his|her|their|him|you|u|tu|tum)\\b|\\b(?:mom|mum|maa?|mother|dad|papa|baba|father|parents?|brother|bro|bhai|sister|sis|didi|behen|son|daughter|baby|kid|child|nephew|niece|cousin|husband|wife|hubby|wifey|partner|boyfriend|girlfriend|bestie|best friend|friend|grand\\w+|nana|nani|dada|dadi|uncle|aunt\\w*|dog|doggo|puppy|cat|kitten|pet|brand|company|shop|store|cafe|page|channel|team)\\b`), AGO = rx(`throwback|#?tbt\\b|last year|years? ago|\\b(?:days?|weeks?|months?|hours?) (?:to|till|until|before|left)|countdown`);
 const HAPPY = rx(`(?:happy|happiest)[^.!?\\n]{0,25}\\b${B1}\\b(?! to me\\b)|\\bhbd\\b`), AGE = rx(`\\bturn(?:ed|ing) ([1-9]\\d)\\b|\\bmy ([1-9]\\d)(?:st|nd|rd|th) ${B1}\\b`);
 /* 2 when a caption is surely about their own birthday, 1 when it says so and names nobody else, 0 for everything else */
+/* the celebrations card is switched off, the owner's wish. true brings it back */
+export const FESTS = false;
 export const mine = t => { t = String(t || ''); return AGO.test(t) || HAPPY.test(t) ? 0 : SURE.test(t) ? 2 : MAYBE.test(t) && !OTHERS.test(t) ? 1 : 0; };
 /* the birthday card: { p, age }, or null. Posts that disagree about the day by more than ten days prove nothing. The age only when the caption says it */
 export function birthday(s, skip) {
