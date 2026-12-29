@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=69';
-import { SHORT, ABOUT } from './config.js?v=69';
-import { sprinkle, asked } from './you.js?v=69';
-import { wish } from './quotes.js?v=69';
-import { story, facts, withSong, pictured, portraits, floats } from './story.js?v=69';
-import { gift } from './gift.js?v=69'; import { thanks } from './thanks.js?v=69';
-import { games } from './flags.js?v=69'; import { arrange } from './best.js?v=69';
-import { JOKES, CELLS, KB, clean } from './words.js?v=69';
-import { sound } from './sound.js?v=69'; import { buckle } from './buckle.js?v=69';
-import { within, nap, again, called, stock } from './ready.js?v=69'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=69';
-import { sample, whole as whole1 } from './sample.js?v=69';
-import { load } from './objects.js?v=69';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=69';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=69';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=69';
-import * as helper from './connect.js?v=69';
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=69';
+import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=70';
+import { SHORT, ABOUT } from './config.js?v=70';
+import { sprinkle, asked } from './you.js?v=70';
+import { wish } from './quotes.js?v=70';
+import { story, facts, withSong, wanted, portraits, floats } from './story.js?v=70';
+import { gift } from './gift.js?v=70'; import { thanks } from './thanks.js?v=70';
+import { games } from './flags.js?v=70'; import { arrange } from './best.js?v=70';
+import { JOKES, CELLS, KB, clean } from './words.js?v=70';
+import { sound } from './sound.js?v=70'; import { buckle } from './buckle.js?v=70';
+import { within, nap, again, called, stock, MOST } from './ready.js?v=70'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=70';
+import { sample, whole as whole1 } from './sample.js?v=70';
+import { load } from './objects.js?v=70';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=70';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=70';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=70';
+import * as helper from './connect.js?v=70';
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=70';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=69';
-import { play, photo, give, canShare } from './player.js?v=69';
+import { scroll, NOTE } from './scroll.js?v=70';
+import { play, photo, give, canShare } from './player.js?v=70';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -123,7 +123,7 @@ async function gather(me, tell = () => { }, back = null) {
   // with Instagram there is nothing to tap in: the story plays, with a few questions about real facts on the way. Without it, the taps come first, because the cards are made of them
   const pickOf = (k, a) => a[[...(D.handle + k)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % a.length], store = stock(), round = again3(); let film, quiz;
   const make = () => { art?.shut?.(); art = pictures(store); try { cards = build(D, art); } catch (e) { console.error(e); D.brands = D.last = null; cards = build(D, art); } cards = cards.filter(whole); wear(cards, D.ai); const has = new Set(cards.map(c => c.id)); if (SHORT && D.s) { film = arrange(cards.filter(c => !c.extra), real1(D.s), has.has('game') ? games(D.s, pickOf, round) : [], D.about ? asked(pickOf, round) : [], pickOf); } else { film = factual(D, cards.filter(c => !c.extra).map(c => c.id), Math.random, games(D.s, pickOf, round)).filter(i => i.kind !== 'card' || has.has(i.id)); if (D.about) film = sprinkle(film, asked(pickOf, round)); } quiz = film.find(i => i.pics); things(cards, !!(D.s?.me.pic || D.moji)).first.forEach(load); /* the six objects of the first award set out at once, so they are here long before it is their turn */ };
-  const photos = () => { const Q = quiz ? quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])) : []; return [...new Map([...Q, ...pictured(cards), ...cards.flatMap(c => c.mood || []), ...portraits(D, cards)].filter(p => p?.img).map(p => [p.id, p])).values()]; };
+  const photos = () => { const Q = quiz ? quiz.opts.map(o => D.s.posts.find(p => p.id === o[2])) : []; return wanted(D, cards, Q, MOST); };
   const type = within(fonts(), 6000), tune0 = within(sound.ready(), 12e3); tell(.1, 'posts');
   if (demo) { ig = sample(7 + Math.random() * 90 | 0); whole1(ig).media.forEach(m => { m.list = []; }); /* Instagram gives friends no comment texts, so the sample has none either */ }
   else {
@@ -169,7 +169,7 @@ const grab = async (u, max, file) => { if (file && window.createImageBitmap) try
 /* pictures come a few screens ahead of the scroll, never all at once, and no bigger than a card shows them. One that doesn't come stays empty, and its card shows the date instead */
 function pictures(store = null) {
   const got = new Map, asked = new Map, queue = []; let busy = 0, k = 0; const shrink = (c, max) => { const m = Math.max(c.width, c.height); if (m <= max) return c; const s = document.createElement('canvas'); s.width = c.width * max / m | 0; s.height = c.height * max / m | 0; s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); if (c.close) c.close(); else c.width = 0; return s; };
-  const next = () => { while (busy < 5 && queue.length) { const [p, max, ok] = queue.shift(); busy++; (async () => { const u = p.img && (store?.of(p) || p.img), c = u ? await grab(u, max, store?.file?.(p)) || await new Promise(r => setTimeout(r, 1500)).then(() => grab(p.img, max)) : demo ? scene(k++, [290, 200, 20, 330][k % 4]) : null; const s = c && shrink(c, max); if (!got.get(p.id) || s && s.width > got.get(p.id).width) got.set(p.id, s); busy--; ok(); art.news?.(p); next(); })(); } };
+  const next = () => { while (busy < 5 && queue.length) { const [p, max, ok] = queue.shift(); busy++; (async () => { const u = p.img && (store ? await store.get(p) : p.img), c = u ? await grab(u, max, store?.file?.(p)) || await new Promise(r => setTimeout(r, 1500)).then(() => grab(u, max)) : demo && !p.img ? scene(k++, [290, 200, 20, 330][k % 4]) : null; const s = c && shrink(c, max); if (!got.get(p.id) || s && s.width > got.get(p.id).width) got.set(p.id, s); busy--; ok(); art.news?.(p); next(); })(); } };
   const one = (p, max) => { const was = asked.get(p.id); if (was && was.max >= max) return was.done; const done = new Promise(ok => queue.unshift([p, max, ok])); asked.set(p.id, { max, done }); return done; };
   const fetch = (L, max) => { const w = Promise.all([...L].reverse().map(p => one(p, max))); next(); return w; }, art = { of: p => p && got.get(p.id) || null, news: null, fetch, has: c => c.needs.every(p => got.has(p.id)), moody: c => !c.mood || c.mood.every(p => got.has(p.id)), ahead: C => Promise.all([fetch([...new Set(C.flatMap(c => c.mood || []))], 520), ...[...C].reverse().map(c => { const m = c.main && c.needs.find(p => p.id === c.main), w = fetch(c.needs.filter(p => p !== m), c.px); return m ? Promise.all([w, fetch([m], 1100)]) : w; })]), lead: D.s ? null : scene(3, Math.random() * 360 | 0), pic: null, moji: null, artist: null };
   const own = [['pic', D.s?.me.pic], ['moji', D.moji], ['artist', D.music?.artists?.[0]?.img]].map(([key, u]) => u && picture(u).then(c => { art[key] = c && shrink(c, 800); }).catch(() => { })); art.face = own[0]; return art;

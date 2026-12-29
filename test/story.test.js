@@ -308,3 +308,14 @@ test('the thank you card: their name when there is one, true words only, each li
   assert.doesNotMatch(thanks({ name: '<b>x' }).html, /<b>/); const { at, end } = pace(words({ posts: 3, reels: 1 }).lines); assert.ok([...at.slice(2), end].every((t, i) => t - at[i + 1] >= 2600));
   const t = BEATS.closing; assert.ok(Math.abs(t.intro * t.bpm / 240 % 1) < 1e-9 && t.intro < t.long); assert.ok(end / 1000 < t.intro && t.intro - end / 1000 < 4.5, 'the lift lands on the last line');
 });
+/* a made-up year with n posts, all with a photo to fetch */
+const big = (n, reels) => Array.from({ length: n }, (_, i) => ({ id: 'b' + i, caption: CAPS[i % 6], type: reels ? i % 10 ? 'reel' : 'photo' : ['photo', 'album', 'reel'][i % 3], img: 'x' + i, t: new Date(2026, 0, 1 + i * 355 / n, 9 + i * 7 % 15, i * 13 % 60).toISOString(), likes: 40 + i * 37 % 900, comments: i % 9, views: 900 + i * 31 % 5000, slides: 4, list: [] }));
+test('1,200 posts still ask for 80 photos at most, with the song and the thank you card in them, and the opener asks for none', async () => {
+  const { wanted, portraits, floats } = await import('../docs/story.js');
+  for (const reels of [true, false]) for (let i = 0; i < 4; i++) { const { D, all, C } = await wrapped(big(1200, reels), i), W = wanted(D, all), ids = new Set(W.map(p => p.id)), wall = C.find(c => c.id === 'wall'); assert.equal(D.s.n, 1200); assert.ok(W.length > 20 && W.length <= 80, `${W.length}`); assert.equal(ids.size, W.length); if (wall) { assert.equal(wall.kind, 'before'); assert.equal(pictured([wall]).length, 0); }
+    for (const p of [...pictured(all), ...portraits(D, all), ...floats(D, all)]) assert.ok(ids.has(p.id), 'a photo on a card is on the list'); }
+});
+test('the loader itself never asks for more than 80 different photos, even when the cards want more or some fail', async () => {
+  const { stock, MOST } = await import('../docs/ready.js'), was = globalThis.fetch, seen = new Set; assert.equal(MOST, 80); globalThis.fetch = async u => { seen.add(u); return { ok: true, blob: async () => new Blob([new Uint8Array(300)], { type: 'image/jpeg' }) }; };
+  try { const s = stock(), L = big(1200); await s.fill(L.slice(0, 50)); await s.fill(L); await s.get(L[900]); assert.equal(seen.size, 80); assert.ok(s.lost.has(L[900].id)); assert.ok(await s.get(L[0])); assert.equal(seen.size, 80); } finally { globalThis.fetch = was; }
+});

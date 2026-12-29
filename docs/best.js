@@ -1,7 +1,7 @@
 // What a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file puts the ones on the owner's list in their order, five parts one after the other, and cuts the words down: one big line, and at most one short thing under it.
 // A card on the list is left out only when the friend has nothing real for it, and then a spare of the same part steps in. Want a card back? Put its id in its part below. Want all of them back? Turn SHORT off.
-import { NAME } from './name.js?v=69';
-import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=69';
+import { NAME } from './name.js?v=70';
+import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=70';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* the parts, in order. A * marks a spare: it comes in only for a card of its part that isn't there, the first one in SPARE first. What stands between the cards, the questions and the games, is put in by arrange() */
 export const PARTS = [
@@ -31,7 +31,7 @@ export const games = (out, any = (_, a) => a[0]) => { const at = []; for (const 
 /* the short words of each card. kind is what sort of year it was (see shape in story.js) */
 const SAY = {
   pivot: (c, { any }) => ({ line: any('opener-pivot', OPENERS.pivot) }),
-  wall: (c, { s, any }) => { const [a, b] = any('opener-wall', OPENERS.wall), says = [s.odd || s.more || s.n < 12 ? 'So many posts.' : `${nice(s.n)} posts.`, a, b]; return { kind: 'before', opens: 1, even: true, part: 'wall', says, hero: says[0], line: says.slice(1).join(' '), alt: says.join(' ') }; },
+  wall: (c, { s, any }) => { const [a, b] = any('opener-wall', OPENERS.wall), says = [s.odd || s.more || s.n < 12 ? 'So many posts.' : `${nice(s.n)} posts.`, a, b]; return { kind: 'before', posts: null, opens: 1, even: true, part: 'wall', says, hero: says[0], line: says.slice(1).join(' '), alt: says.join(' ') }; },
   hello: (c, { me, s }) => ({ hero: me ? `${me}, your 2026.` : 'Your 2026.', line: s.more ? `From your latest ${nice(s.n)} posts.` : 'One title stays locked till the end.' }),
   became1: c => { const m = /^([\d,]+) of your (?:([\d,]+) posts|captions)/.exec(c.why); return { kicker: 'Who you became', why: m ? m[2] ? `${m[1]} of ${m[2]} posts say so.` : `${m[1]} captions say so.` : c.why, line: '' }; },
   best: (c, { s }) => ({ kicker: c.both ? c.kicker : c.post.likes > 0 ? 'Your most loved post' : 'Your most talked about post', line: s.bestX >= 1.6 && c.post.likes > 0 && !/^People showed/.test(c.line) ? `${s.bestX} times your usual.` : '', ...(c.among && { among: c.among.slice(0, 9), spin: 2 }) }),
