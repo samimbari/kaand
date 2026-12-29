@@ -12,3 +12,6 @@ test('the bars fill one after the other, each together with its number', () => {
   assert.ok(seconds(plan(card)) >= ends.at(-1));
 });
 test('a picture to share has the bars full and the numbers there', () => { drawn.length = 0; flat(card, 1); for (const [, v] of card.bars) assert.ok(drawn.some(x => x[0] === 'fillText' && x[1] === `usually ${v} likes`)); assert.ok(drawn.some(x => x[0] === 'roundRect' && x[3] === 888)); });
+test('the days with a post are lit for who comes back to the card too, not only while they count', () => {
+  const year = build(D, { of: () => null }).find(c => c.id === 'year'), l = plan(year, true).find(l => l.kind === 'tick'), lit = l.ops.filter(o => o[0] === 'arc' && o[1][2] === 18).length; assert.equal(lit, s.daysOn); const log = []; l.count(pen(log), 0); assert.equal(log.filter(o => o[0] === 'arc').length, 0); l.count(pen(log), 1); assert.equal(log.filter(o => o[0] === 'arc').length, s.daysOn);
+});
