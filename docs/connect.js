@@ -1,7 +1,7 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { NAME } from './name.js?v=70';
-import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=70';
-import { when, toText, fromText, blend } from './lines.js?v=70';
+import { NAME } from './name.js?v=71';
+import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=71';
+import { when, toText, fromText, blend } from './lines.js?v=71';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
 const here = location.origin + location.pathname;
@@ -33,6 +33,8 @@ export async function askAI(said, jpeg) {
   const go = n => fetch(igServer + '/ai', { method: 'POST', body }).then(r => r.ok ? r.json() : {}).then(o => o.wait && n ? new Promise(r => setTimeout(r, 3000)).then(() => go(n - 1)) : o); /* the helper may still be saving the wrap */
   const o = await go(1).catch(() => ({})), now = box.get('ig'), ai = o.lines && typeof o.lines === 'object' ? o.lines : null; if (box.era === era && now?.ticket === ig.ticket && ai) box.set('ig', { ...now, ai }); return ai;
 }
+/* the addresses of the photos this wrap shows, asked once for all of them. They stay the same from one opening to the next, so the phone still has what it loaded before. An older helper has none, and then the addresses that came with the wrap do */
+export async function links(ids) { const t = box.get('ig')?.ticket; if (!t || !ids.length || !igServer) return {}; try { const r = await fetch(igServer + '/links', { method: 'POST', body: t + '\n' + JSON.stringify(ids.slice(0, 100)) }), o = r.ok ? await r.json() : {}; return Object.fromEntries(Object.entries(o.links || {}).filter(([, u]) => String(u).startsWith(igServer + '/img?'))); } catch { return {}; } }
 /* tells the helper that this friend opened their wrap, reached the end or tapped Share: count('open'), count('end'), count('share'). Only that and the username are kept, for the owner. Nobody waits for it, and a failure changes nothing */
 export function count(what) { const t = box.get('ig')?.ticket; if (t) fetch(igServer + '/did', { headers: { 'x-past': t, 'x-did': what + (kept(PASS).startsWith('x-test') ? ' test' : '') }, keepalive: true }).catch(() => { }); }
 /* how far this friend got, so the owner can see which card loses people. The wrap calls place('best', 7, 25) on every screen: the card's own short name, its place, and how many there are. Nothing is sent while they watch. The furthest place goes out once, when they leave the page, or by left() when they close the wrap */

@@ -1,6 +1,6 @@
 // The screens a friend does something on: hold, swipe or scratch, and then the card comes. best.js says which cards have one, about one in every six.
 // Nothing here can hold anyone up: scrolling goes on past it, a tap works too, and after a while the answer comes by itself. With "reduce motion" on there are none, and the card just shows.
-import { cv } from './cards.js?v=70'; import { feel, grain } from './feel.js?v=70';
+import { cv } from './cards.js?v=71'; import { feel, grain } from './feel.js?v=71';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), EASE = 'cubic-bezier(.25,.7,.25,1)', IDLE = 9000;
 const HAND = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V11m0-.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 14.6a1.5 1.5 0 012.4-1.8L9 15.5V11"/></svg>';
 export const WAYS = { hold: 'Press and hold the circle', swipe: 'Swipe them away', scratch: 'Scratch it with your finger', light: 'Tap to open' };
@@ -10,7 +10,7 @@ const GAMES = {
   /* a ring that fills while she holds on, and runs back when she lets go early. Two short taps are enough too */
   hold(stage, { say, done }) {
     stage.innerHTML = '<button class="orb" aria-label="Hold to see"><i></i><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55"/><circle class="go1" cx="60" cy="60" r="55" pathLength="1"/></svg><b>Hold</b></button>';
-    const b = stage.firstChild, ring = b.querySelector('.go1').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1300, fill: 'both', easing: 'linear' }), grow = b.querySelector('i').animate([{ transform: 'scale(.72)', opacity: .55 }, { transform: 'scale(1.18)', opacity: 1 }], { duration: 1300, fill: 'both', easing: 'ease-in' }), all = [ring, grow]; all.forEach(a => a.pause()); let taps = 0, from = 0, t0 = 0;
+    const b = stage.firstChild, ring = b.querySelector('.go1').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1300, fill: 'both', easing: 'linear' }), grow = b.querySelector('i').animate([{ transform: 'scale(.72)' }, { transform: 'scale(1.18)' }], { duration: 1300, fill: 'both', easing: 'ease-in' }), all = [ring, grow]; all.forEach(a => a.pause()); let taps = 0, from = 0, t0 = 0;
     ring.onfinish = () => { if (ring.playbackRate > 0) { feel('held'); done(); } }; const go = r => all.forEach(a => { a.playbackRate = r; a.play(); });
     b.addEventListener('touchstart', () => { t0 = performance.now(); }, { passive: true }); b.addEventListener('pointerdown', () => { from = performance.now(); feel('hold'); go(1); say('Keep holding'); }); const up = () => { if (!from) return; const short = performance.now() - from < 350; from = 0; if (short && ++taps > 1) return done(); go(-2.2); say(WAYS.hold); }; for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, up);
     mine(b, (a, c, first) => !first && performance.now() - t0 > 200); /* a quick swipe that starts here still scrolls, and a finger that holds on keeps the page still */ b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); done(); } });

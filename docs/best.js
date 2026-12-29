@@ -1,7 +1,7 @@
 // What a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file puts the ones on the owner's list in their order, five parts one after the other, and cuts the words down: one big line, and at most one short thing under it.
 // A card on the list is left out only when the friend has nothing real for it, and then a spare of the same part steps in. Want a card back? Put its id in its part below. Want all of them back? Turn SHORT off.
-import { NAME } from './name.js?v=70';
-import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=70';
+import { NAME } from './name.js?v=71';
+import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=71';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* the parts, in order. A * marks a spare: it comes in only for a card of its part that isn't there, the first one in SPARE first. What stands between the cards, the questions and the games, is put in by arrange() */
 export const PARTS = [
@@ -109,5 +109,14 @@ export function weave(rows, cards, held) {
   units.forEach((u, i) => { const C = inside(u), pic = C.some(c => c && (PICTURED.has(c.kind) || c.kind === 'twist' && c.post)), calm = u.some(x => CALM.has(x.id)), w = u.filter((x, k) => x.kind !== 'card' || C[k] && C[k].kind !== 'before').length - (pic ? 1 : 0); if (i < start || calm) { run = 0; return; } if (run && run + w > 2) { cuts.push(i); run = 0; } run = pic ? 0 : run + w; });
   const must = held.filter(c => !c.fill), fill = held.filter(c => c.fill), n = Math.max(0, cuts.length - must.length), line = []; let m = 0, f = 0; for (let k = 0; k < cuts.length && (m < must.length || f < Math.min(n, fill.length)); k++) { const wantFill = f < Math.min(n, fill.length) && (m >= must.length || f * must.length <= m * Math.min(n, fill.length) && k > 0); line.push(wantFill ? fill[f++] : must[m++]); }
   const where = new Map, add = (i, c) => where.set(i, [...where.get(i) || [], { kind: 'card', id: c.id }]), short = line.length < cuts.length; line.forEach((c, k) => add(cuts[short ? Math.floor(k * cuts.length / line.length) : k], c)); { const end = units.findIndex(u => u.some(x => CALM.has(x.id))), a = Math.min(start, units.length - 1), z = Math.max(a, end < 0 ? units.length - 1 : end), rest = must.slice(m); rest.forEach((c, k) => add(cuts.length ? cuts[Math.floor((k + 1) * cuts.length / (rest.length + 1))] : a + Math.floor(k * (z - a + 1) / rest.length), c)); }
-  return units.flatMap((u, i) => [...where.get(i) || [], ...u]);
+  return mix(units.flatMap((u, i) => { const L = (where.get(i) || []).map(x => [x]); L.forEach(x => { x.at = i; }); u.at = i; return [...L, u]; }), start, by, held, line);
+}
+/* about twelve reels play in a wrap, a few more for somebody who mostly makes reels, and as many as there are when there are fewer. They are spread over all of it, the best ones first, always with something else in between. A card that plays: its post is a reel that has a video, and nothing is played on it by hand */
+export const REELS = 12, plays = c => !!c && !c.play && ['pick', 'photo', 'reply', 'full', 'rewind'].includes(c.kind) && (c => c?.type === 'reel' && !!c.clip)(c.kind === 'rewind' ? c.posts?.length === 1 && c.posts[0] : c.post);
+function mix(units, start, by, held, line) {
+  const card = x => x.kind === 'card' ? by.get(x.id) || held.find(c => c.id === x.id) : null, used = new Set(units.flat().map(x => x.id)), more = held.filter(c => c.fill && c.plays && !used.has(c.id)), all = held.concat([...by.values()]), many = all.filter(c => c.post).length && all.filter(c => c.post?.type === 'reel').length / all.filter(c => c.post).length > .6, count = () => units.flat().filter(x => plays(card(x))).length;
+  for (let left = (many ? REELS + 2 : REELS) - count(); left > 0 && more.length; left--) { // each new one goes where the next reel is furthest away
+    const flat = units.map(u => [u.length, u.some(x => plays(card(x)))]), end = units.findIndex(u => u.some(x => CALM.has(x.id))), last = end < 0 ? units.length : end; let best = -1, far = 1; for (let i = Math.min(start, last); i <= last; i++) { let a = 0, b = 0, j = i - 1, k = i; while (j >= 0 && !flat[j][1]) a += flat[j--][0]; while (k < flat.length && !flat[k][1]) b += flat[k++][0]; if (j < 0) a = 99; if (k >= flat.length) b = 99; const d = Math.min(a, b); if (d > far) { far = d; best = i; } }
+    if (best < 0) break; units.splice(best, 0, [{ kind: 'card', id: more.shift().id }]); }
+  return units.flat();
 }

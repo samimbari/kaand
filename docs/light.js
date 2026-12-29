@@ -29,7 +29,7 @@ export const LIGHTS = {
   'o-game': { low: ['leak', 'mint', 3.1, .7], high: ['burn', 'ember', 5.4, .6] },
   'o-twist': { low: ['sun', 'night', 4.2, .74], high: ['leak', 'sun', 1.9, .62] },
   'o-pat': { low: ['sun', 'ember', 1.8, .5], high: ['sun', 'dusk', 3.6, .42] },
-  'o-verdict': { low: ['sun', 'night', 2.2, .3], high: ['sun', 'night', 5.6, .26] }, // dark violet: only the lock glows there
+  'o-verdict': { low: ['burn', 'night', 2.2, .74], high: ['leak', 'dusk', 5.6, .6] },
   thanks: { low: ['sun', 'sun', 1.1, .84], high: ['leak', 'ember', 4.8, .6] }, // the thank you and the last page: warm
   song: { low: ['sun', 'ember', 5.2, .34], high: ['leak', 'dusk', 2, .24] }, // almost dark, because their photo is the light there
   gift: { low: ['sun', 'ember', 5.2, .3], high: ['sun', 'ember', 1.4, .62] }, // the same screen without a photo: the light comes from above

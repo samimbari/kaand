@@ -1,17 +1,17 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=70';
-import { NAME } from './name.js?v=70';
-import { tracks } from './songs.js?v=70';
-import { GIFTS, mood as kindOf } from './gift.js?v=70';
-import { beside } from './brand.js?v=70';
-import { become, visited } from './become.js?v=70';
-import { flags, status, twist } from './flags.js?v=70';
-import { rewind, LOOKS } from './festive.js?v=70';
-import { shares, records } from './share.js?v=70';
-import { wish } from './quotes.js?v=70';
-import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=70';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=70';
+import { best25 } from './best.js?v=71';
+import { NAME } from './name.js?v=71';
+import { tracks } from './songs.js?v=71';
+import { GIFTS, mood as kindOf } from './gift.js?v=71';
+import { beside } from './brand.js?v=71';
+import { become, visited } from './become.js?v=71';
+import { flags, status, twist } from './flags.js?v=71';
+import { rewind, LOOKS } from './festive.js?v=71';
+import { shares, records } from './share.js?v=71';
+import { wish } from './quotes.js?v=71';
+import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=71';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=71';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -320,8 +320,8 @@ function insta(D, me, any) {
       if (hasTalk) put('talked', 'photo', { kicker: 'Your most talked about post', post: use(talked), times: talk(s), head: many(talked.comments, 'comment'), theme: 'mint', label: 'Most talked about', line: 'More chatter than the family group.' });
       if (hasShare) put('reposted', 'photo', { kicker: 'Your most reposted post', post: use(shared), head: many(shared.reposts, 'repost'), theme: 'lilac', label: 'Most reposted', line: 'Good enough to borrow.' });
       if (hasSlept) put('slept', 'photo', { kicker: 'Your most underrated reel', post: use(under.post), head: any('su', ['Instagram slept on this one.', 'This one deserved more.']), theme: 'lilac', label: 'Most underrated', line: `The people who saw it gave it ${under.times} times your usual love.` });
-      const V = visited(s, D.ai?.places).slice(0, 4).map(v => { const L = withPic(v.posts), q = L.find(free) || L[0]; taken.add(q.id); return { p: use(q), name: v.name }; }).filter((v, i, L) => L.findIndex(w => w.p === v.p) === i).sort((a, b) => a.p.d - b.p.d);
-      if (V.length) put('places', 'rewind', { kicker: 'Places in your 2026', posts: V.map(v => v.p), rows: V.map(v => [v.name, date(v.p.d)]), line: V.length > 1 ? 'Found in your captions and hashtags.' : '', theme: 'monsoon', label: 'Places', len: Math.min(9.4, 3 + V.length * 1.8) });
+      const V = visited(s, D.ai?.places).map(v => { const L = withPic(v.posts); return { p: L.find(free) || L[0], name: v.name }; }).filter((v, i, L) => (v.p?.img || v.p?.drawn) && L.findIndex(w => w.p === v.p) === i).slice(0, 4); if (V.length > 1) V.forEach(v => { taken.add(v.p.id); v.p = use(v.p); }); V.sort((a, b) => a.p.d - b.p.d);
+      if (V.length > 1) put('places', 'rewind', { kicker: 'Places in your posts', posts: V.map(v => v.p), rows: V.map(v => [v.name, date(v.p.d)]), line: 'Found in your captions and hashtags.', theme: 'monsoon', label: 'Places', len: Math.min(9.4, 3 + V.length * 1.8) });
       // photos of theirs that a friend may have taken: no reel, no mirror, no plate and no sky, as far as the caption tells. What the free AI saw comes first
       // a selfie or a mirror photo has nobody to credit, however well dressed: never, also when nothing else is left
       const SELF = /sel+f+(?:ie|y|i(?!sh))|mirr?[oe]r(?!less)|सेल्फ|मिरर/i, NO = /food|lunch|dinner|breakfast|brunch|pizza|biryani|momo|cake|recipe|chai|coffee|\bcats?\b|\bdogs?\b|pupp|kitten|sunset|sunrise|\bsky\b|moon|clouds?|\brain|flowers?|\bbooks?\b|meme|quote/i, STYLE = /outfit|ootd|saree|\bsari\b|lehenga|kurt[ai]|dress|\bsuit\b|\blooks?\b|style|fit check|shoot|portrait|all black|heels|jacket/i, seen = D.ai?.looks || [], shots = P.filter(p => p.type !== 'reel' && (p.img || p.drawn) && !sad(p) && !SELF.test(p.caption || '')), good = p => seen.includes(p.id) ? 9 - seen.indexOf(p.id) * .1 : STYLE.test(p.caption) ? 3 : NO.test(p.caption) ? 0 : 1, L = shots.filter(p => good(p) > 0).sort((a, b) => good(b) - good(a) || (b.likes ?? 0) - (a.likes ?? 0)), shot = L.find(free) || L[0] || shots.find(free) || shots[0];
@@ -331,8 +331,8 @@ function insta(D, me, any) {
       // one photo a month, one that no other card shows where there is one
       const M = [...Array(12).keys()].map(m => { const L = P.filter(p => p.d.getMonth() === m && !sad(p) && (p.img || p.drawn)).sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)); return L.find(free) || L[0]; }).filter(Boolean); if (M.length > 1) put('run', 'film', { kicker: 'Your 2026, in order', posts: M.map(use), line: `${MON[M[0].d.getMonth()]} to ${MON[M.at(-1).d.getMonth()]}, in one take.`, theme: 'dark', label: 'Your year in pictures', len: 9.4 });
       // and a few more moments, to stand between the numbers. Ones that nothing else shows come first
-      const inRun = new Set(M.map(p => p.id)), rest = withPic(P.filter(p => free(p) && !sad(p))), fresh = rest.filter(p => !inRun.has(p.id)), pool = spread([...spread(fresh, 12), ...rest.filter(p => inRun.has(p.id))].slice(0, 12), 12), reels = pool.filter(p => p.type === 'reel'), still = pool.filter(p => p.type !== 'reel'), turns = []; while (reels.length || still.length) turns.push(...[reels.shift(), still.shift()].filter(Boolean));
-      turns.forEach(p => put('post' + p.id, 'photo', { fill: true, kicker: `${{ reel: 'A reel', album: 'A carousel' }[p.type] || 'A photo'} from ${MON[p.d.getMonth()]}`, post: p, head: words(p, 46) || date(p.d), line: 'No context needed. None offered.', theme: SEASONS[season(p.d)].id, label: date(p.d) }));
+      const inRun = new Set(M.map(p => p.id)), rest = withPic(P.filter(p => free(p) && !sad(p))), fresh = rest.filter(p => !inRun.has(p.id)), pool = [...fresh, ...rest.filter(p => inRun.has(p.id))], loved = L => L.sort((a, b) => !!b.clip - !!a.clip || inRun.has(a.id) - inRun.has(b.id) || (b.likes ?? 0) - (a.likes ?? 0)), /* the best ones first, and reels that can play before those that can't */ reels = loved(pool.filter(p => p.type === 'reel')).slice(0, 14), still = loved(pool.filter(p => p.type !== 'reel')).slice(0, 8), turns = []; while (reels.length || still.length) turns.push(...[reels.shift(), still.shift()].filter(Boolean));
+      turns.forEach(p => put('post' + p.id, 'photo', { fill: true, plays: p.type === 'reel' && !!p.clip, kicker: `${{ reel: 'A reel', album: 'A carousel' }[p.type] || 'A photo'} from ${MON[p.d.getMonth()]}`, post: p, head: words(p, 46) || date(p.d), line: 'No context needed. None offered.', theme: SEASONS[season(p.d)].id, label: date(p.d) }));
     }
     // what they kept coming back to, month after month
     const m = s.mention;
@@ -428,7 +428,7 @@ export function story(D) {
     for (const [id, c] of shares(D, any, flew ? 'views' : rise ? '' : /reels$/.test(hero) ? 'reels' : /days$/.test(hero) ? 'days' : /weeks$/.test(hero) ? 'weeks' : '')) put(id, c.kind, { ...c, extra: !(D.short && id === 'beat') }); }
   if (s?.more) { const out = new Set(['numbers', 'hearts', 'views', 'open', 'thennow', 'missing', 'comeback', 'again', 'year', 'work', 'late', 'reel', 'besttime', 'chapter0', 'chapter1', 'chapter2', 'chapter3']); for (let i = C.length; i--;) if (out.has(C[i].id) || /^(grew|post)/.test(C[i].id) && C[i].id !== 'poster' && /^Your (most|second|third)/.test(C[i].kicker || '')) C.splice(i, 1); C.forEach(c => { if (c.kind !== 'rewind' && /^Your .*(of|in) 2026$/.test(c.kicker || '')) c.kicker = c.kicker.replace(/ (of|in) 2026$/, ', in your latest posts'); }); C[0].line = `Instagram handed over your latest ${nice(s.n)} posts. Here they come.`; const w = C.find(c => c.id === 'letter'); if (w) w.rows = w.rows.filter(t => !/began|quiet|of the 12|here in/.test(t)); } // only a part of the year came, so nothing here speaks for all of it
   if (s && D.short) best25(C, D, any, shape(s, season1(s)));
-  if (s) dream(C, s);
+  if (s)
   if (s && D.short) { // the wall of photos stands on the first screen only. Every other opening screen has words on moving colours
     const ok = p => (p.img || p.drawn) && !tender(p.caption), Q = [...new Map(C.flatMap(c => [...pictured([c]), ...c.mood || []]).filter(ok).map(p => [p.id, p])).values()].slice(0, 12), h = C.find(c => c.id === 'hello'); if (Q.length && h) Object.assign(h, { kind: 'front', wall: true, part: 'hello', mood: null, among: Q.length < 6 ? Q.slice(0, 1) : Q });
     C.forEach(c => { if (c.among && c.kind === 'pick') c.among = c.among.length < Q.length ? Q : c.among; }); behind(C, s, any);
@@ -438,19 +438,13 @@ export function story(D) {
   { const kind = s ? kindOf(s, D.last)[0] : ''; tracks(C.filter(c => !c.tease), any, kind, (GIFTS[kind] || []).slice(1).map(g => g.name)); }
   C.forEach(c => { const t = [c.rank, c.kicker, c.hero, c.unit, c.when, c.head, c.text, typeof c.line === 'function' ? '' : c.line, c.why, ...(typeof c.rows === 'function' ? c.rows().flatMap(f => [f[0] ? 'Green flag:' : 'Red flag:', f[1] + '.', f[2]]) : (c.rows || []).flat().filter(v => typeof v === 'string'))].filter(Boolean).join(' '); if (c.intro && c.kind === 'twist') c.alt ||= [c.kicker + '.', c.intro, t.slice(c.kicker.length).trim()].join(' '); c.len ||= Math.round(Math.min(9.5, Math.max(4.4, 2.6 + t.split(/\s+/).length * .24 + (/photo|full|duo|days/.test(c.kind) ? .8 : 0))) * 10) / 10; c.alt ||= t; }); return C;
 }
-/* one photo or reel of theirs behind each number, dark enough to read on. Another one each time while there are enough: first those that no other card shows, then the small ones of the film strip. A number about reels gets a reel */
-const BEHIND = new Set(['views', 'reel', 'numbers', 'blank', 'hearts', 'audience', 'year', 'tags', 'crowd', 'slides', 'clock', 'besttime', 'late', 'grew1', 'beat', 'status', 'word', 'verdict']), WANTS = { views: 'reel', reel: 'reel', slides: 'album' };
+/* The one rule for what stands behind a card: a photo of theirs only behind one big number that counts. Everything else, so every list, clock, calendar, quiz, game and opening, stands on the moving light (sky.js). Photos come before reel covers. The relationship card and the title have a photo only on the picture to share (shot) */
+export const BEHIND = c => !!c.count && ['big', 'crowd', 'beat'].includes(c.kind);
 function behind(C, s, any) {
   const ok = p => (p.img || p.drawn) && !tender(p.caption), all = withPic(s.posts).filter(ok), alone = new Set(C.filter(c => !['run', 'hello'].includes(c.id) && !c.extra).flatMap(c => [c.post, ...c.kind === 'rewind' || c.kind === 'duo' ? c.posts : []]).filter(Boolean).map(p => p.id)), top = new Set(s.ranked.slice(0, 3).map(p => p.id)), inRun = new Set(C.find(c => c.id === 'run')?.posts.map(p => p.id)), rank = p => (alone.has(p.id) ? 2 : 0) + (top.has(p.id) ? 2 : 0) + (inRun.has(p.id) ? 1 : 0), start = any('behind', all.map((_, i) => i)) || 0, pool = [...all.slice(start), ...all.slice(0, start)].map((p, i) => [p, rank(p), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(q => q[0]), used = new Map; if (!pool.length) return;
-  for (const c of C) { if (!BEHIND.has(c.id)) continue; const least = Math.min(...pool.map(p => used.get(p.id) || 0)), L = pool.filter(p => (used.get(p.id) || 0) === least), p = c.ref && ok(c.ref) && !used.has(c.ref.id) ? c.ref : L.slice(0, Math.max(6, L.length >> 1)).find(p => p.type === WANTS[c.id]) || L[0]; used.set(p.id, (used.get(p.id) || 0) + 1); c.bg = p; c.mood = null;
-    if (['numbers', 'slides'].includes(c.id)) { const like = c.id === 'slides' ? all.filter(q => q.type === 'album') : all, L1 = spread(like.length > 2 ? like : all, 6); if (L1.length > 2) c.flick = L1; } }
-}
-/* their own photos in the hush of a card, one for each beat. Never one that is about to be revealed as a favourite, never a sad one, and where it fits, one that belongs to the card: a reel for the reels, a post with that emoji. Only photos that the wrap brings anyway, so nothing extra has to load */
-const MOOD = { tease: 3, big: 3, crowd: 3, ranks: 3, clock: 3, emoji: 3, rows: 3, bars: 3, flags: 3, award: 3, verdict: 3, list: 2, versus: 3, days: 3, badge: 2, warm: 2, quote: 2, interval: 2, say: 2, note: 2, letter: 1, box: 1, chapter: 1 };
-function dream(C, s) {
-  const top = new Set([s.best, s.talked, s.reposted, s.gem, ...s.ranked.slice(0, 3)].filter(Boolean).map(p => p.id)), ok = p => p.img && !tender(p.caption), all = [...new Map([...pictured(C), ...spread(withPic(s.posts), 16)].map(p => [p.id, p])).values()].filter(ok), rest = all.filter(p => !top.has(p.id)), pool = rest.length > 2 || s.n > 4 ? rest : all; if (!pool.length) return; let k = 0;
-  const tag = s.tagTop[0]?.[0], fits = { views: p => p.type === 'reel', reel: p => p.type === 'reel', slides: p => p.type === 'album', emoji: p => p.caption.includes(s.emoji[0]?.[0]), tags: p => p.caption.toLowerCase().includes(tag) };
-  for (const c of C) { if (c.kind === 'back') { c.mood = c.months.map(m => m[1]).filter(p => p && all.includes(p)); if (c.mood.length === c.months.length) continue; } const n = c.kind === 'back' ? 3 : MOOD[c.kind]; if (!n || c.extra) continue; const fit = fits[c.id] && pool.filter(fits[c.id]), L = fit?.length >= n ? fit : pool, m = []; if (c.ref && ok(c.ref) && !top.has(c.ref.id)) m.push(c.ref); for (let i = 0; m.length < n && i < L.length; i++) { const p = L[(k * 5 + i) % L.length]; if (!m.includes(p)) m.push(p); } k += n; c.mood = m.reverse(); }
+  const calmer = [...pool.filter(p => p.type !== 'reel'), ...pool.filter(p => p.type === 'reel')], many = pool.filter(p => p.type !== 'reel').length > 3 ? pool.filter(p => p.type !== 'reel') : pool;
+  for (const c of C) { const shot = ['status', 'verdict'].includes(c.id); if (!shot && !BEHIND(c)) continue; const from = c.id === 'slides' && many.some(p => p.type === 'album') ? many.filter(p => p.type === 'album') : many, least = Math.min(...from.map(p => used.get(p.id) || 0)), p = c.ref && ok(c.ref) && c.ref.type !== 'reel' && !used.has(c.ref.id) ? c.ref : calmer.find(p => from.includes(p) && (used.get(p.id) || 0) === least); used.set(p.id, (used.get(p.id) || 0) + 1); if (shot) { c.shot = p; continue; } c.bg = p;
+    if (['numbers', 'slides'].includes(c.id)) { const like = from.length > 2 ? from : many, L = [p, ...spread(like.filter(q => q !== p), 4)]; if (L.length > 2) c.flick = L; } } /* these two change softly from one photo to the next */
 }
 // the song dedicated to them comes last, after the last words
 /* photos for the song screen, the best one first: a real photo of theirs, not the cover of a reel, which mostly has words on it, no sad day, and none that was on one of the screens right before */
@@ -459,7 +453,11 @@ export const portraits = (D, cards) => { const C = cards.filter(c => !c.extra), 
 export const floats = (D, cards) => { const no = new Set(portraits(D, cards).map(p => p.id)), L = withPic((D.s?.posts || []).filter(p => !tender(p.caption))).sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)), F = L.filter(p => !no.has(p.id)); return (F.length > 2 ? F : L).slice(0, 5); };
 export const withSong = (items, song) => { if (!song) return items; const i = items.findIndex(x => x.id === 'from'); return i < 0 ? [...items, { kind: 'song', song }] : [...items.slice(0, i), { kind: 'song', song }, ...items.slice(i)]; };
 // every post the cards show, so only those pictures are fetched
-export const pictured = cards => [...new Map(cards.flatMap(c => [c.post, c.bg, ...c.flick || [], ...(c.kind === 'wall' ? spread(c.posts, 15) : c.posts || c.among || [])]).filter(Boolean).map(p => [p.id, p])).values()];
+export const pictured = cards => [...new Map(cards.flatMap(c => [c.post, c.bg, c.shot, ...c.flick || [], ...(c.kind === 'wall' ? spread(c.posts, 15) : c.posts || c.among || [])]).filter(Boolean).map(p => [p.id, p])).values()];
 /* the photos of a whole wrap, each one once: the question about the photos first, then the cards in their order, the song and the thank you card, and last the ones that only drift by. Never more than max, however many posts there are */
 export const wanted = (D, cards, first = [], max = 80) => [...new Map([...first, ...pictured(cards), ...portraits(D, cards), ...floats(D, cards), ...cards.flatMap(c => c.mood || [])].filter(p => p?.img).map(p => [p.id, p])).values()].slice(0, max);
+/* the posts a card names as the most of something. Their card never shows another post's photo: without its own it has only words */
+export const tops = s => new Set([s.best, s.talked, s.reposted, ...s.ranked.slice(0, 3)].filter(Boolean).map(p => p.id));
+/* a few more photos than the cards need, for the places where any photo of theirs fits: the loved ones first, photos before reel covers, and never a sad one */
+export const spares = (D, list, k = 8) => { const has = new Set(list.map(p => p.id)); return (D.s?.posts || []).filter(p => p.img && !has.has(p.id) && !tender(p.caption)).sort((a, b) => (a.type === 'reel') - (b.type === 'reel') || (b.likes ?? 0) - (a.likes ?? 0)).slice(0, k); };
 export const spread = (a, k) => a.length <= k ? a : Array.from({ length: k }, (_, i) => a[Math.round(i * (a.length - 1) / (k - 1))]);
