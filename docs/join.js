@@ -1,6 +1,6 @@
 // The creator list: one screen between the thank you and the last page, for friends who want brand collabs. Nothing leaves the phone before they tap Join, and what is typed and not sent is gone when the wrap closes.
 // joinItem() gives an item for the scroll (kind 'join'). call('join', { person, mail, phone }) or call('undo') asks the helper and gives { state: 'in' }, { state: 'out' } or { error }.
-import { NAME } from './name.js?v=75';
+import { NAME } from './name.js?v=76';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the same checks as in the helper (contact() in worker/index.js), so a slip is pointed out before anything is sent. '' when all is fine */
 export function slip({ person, mail, phone }) {
