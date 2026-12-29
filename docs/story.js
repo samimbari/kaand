@@ -7,7 +7,7 @@ import { moodSongs, mood as kindOf } from './gift.js?v=77';
 import { beside } from './brand.js?v=77';
 import { become, visited } from './become.js?v=77';
 import { flags, status, twist } from './flags.js?v=77';
-import { rewind, fests, looks, birthday, CAKE, LOOKS } from './festive.js?v=77';
+import { rewind, fests, looks, birthday, LOOKS } from './festive.js?v=77';
 import { shares, records } from './share.js?v=77';
 import { wish } from './quotes.js?v=77';
 import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=77';
@@ -304,7 +304,7 @@ function insta(D, me, any) {
     if (back) { ev(+back.d - 2, 'comeback', 'photo', { kicker: 'Your first post after the break', post: use(back), head: date(back.d), theme: SEASONS[season(back.d)].id, label: 'Comeback', line: longish ? any('back', ['It was good to see you again.', 'The feed felt like itself again.']) : any('back', ['No explanation. Great entry.', 'Like nothing happened. Legend.']) });
       if (s.gap > 20) ev(+back.d - 1, 'again', 'say', { hero: `You stopped for ${s.gap} days. Then you started again.`, line: any('ag', ['Starting again is the hard part, and you did it.', 'Coming back is harder than starting. You came back.']), theme: 'dawn', label: 'Starting again' }); }
     year.push(...T.sort((a, b) => a.d - b.d));
-    if (bd) put('birthday', 'photo', { kicker: 'Your birthday', post: use(bd.p), head: bd.age ? `${bd.age} looks good on you.` : any('bday', ['This one was all about you.', 'Main character day.', 'Officially your day.']), theme: 'pink', label: 'Birthday', line: any('cake', CAKE) });
+    if (bd) put('birthday', 'bday', cake(bd, s, use));
     if (rw) put('rewind', 'rewind', { ...rw, posts: rw.posts.map(use), theme: 'summer', label: rw.fest ? 'Festival rewind' : 'Best looks', len: Math.min(9.4, 3 + rw.posts.length * 1.8) });
     { const shown = new Set([...kept, ...used]), other = R0 && shown.has(R0.p.id) && comeback({ quotes: s.quotes.filter(c => !shown.has(c.p.id)) }, any); if (other) R0 = other; if (R0) use(R0.p); } // not a photo that another card shows, as long as there is another caption
     if (R0) put('reply', 'reply', { kicker: 'A caption you wrote, and our reply', post: R0.p, text: R0.x, line: R0.say, theme: 'summer', label: 'Caption and reply' });
@@ -316,7 +316,7 @@ function insta(D, me, any) {
       const talked = top('comments'), shared = top('reposts'), hasTalk = won(talked, 'talked', 'talked about'), hasShare = won(shared, 'reposted', 'reposted'), under = slept(s), hasSlept = !!under && won(under.post, 'slept', 'underrated');
       s.ranked.slice(1).filter(free).slice(0, 2 - hasTalk - hasShare).forEach(p => taken.add(p.id)); // the next most loved ones step in where one post won twice
       // their own birthday, and then the celebrations, because only those days have them
-      const bd = birthday(s, taken); if (bd) { taken.add(bd.p.id); put('birthday', 'photo', { kicker: 'Your birthday', post: use(bd.p), head: bd.age ? `${bd.age} looks good on you.` : any('bday', ['This one was all about you.', 'Main character day.', 'Officially your day.']), theme: 'pink', label: 'Birthday', line: any('cake', CAKE) }); }
+      const bd = birthday(s, taken); if (bd) { taken.add(bd.p.id); put('birthday', 'bday', cake(bd, s, use)); }
       const base = new Set([first, s.best, bd?.p].filter(Boolean).map(p => p.id)), row = (id, r, label) => { r.posts.forEach(p => taken.add(p.id)); put(id, 'rewind', { ...r, posts: r.posts.map(use), theme: 'summer', label, len: Math.min(9.4, 3 + r.posts.length * 1.8) }); };
       const f = n > 2 && fests(s, any, new Set(taken), true); if (f) row('fest', f, 'Festival rewind');
       const r = n > 1 && ((n > 2 && looks(s, any, new Set(taken))) || looks(s, any, base) || looks(s, any, new Set(bd ? [bd.p.id] : []))); if (r) row('rewind', r, 'Best looks');
@@ -458,6 +458,8 @@ const farewell = (s, C) => { const L = C.filter(c => !c.extra && c.kind !== 'wis
 export const portraits = (D, cards) => { const C = cards.filter(c => !c.extra), near = new Set(pictured(C.slice(-7)).map(p => p.id)), used = new Set(pictured(C).map(p => p.id)); return withPic((D.s?.posts || []).filter(p => p.type !== 'reel' && !tender(p.caption))).filter(p => !near.has(p.id)).sort((a, b) => used.has(a.id) - used.has(b.id) || (b.likes ?? b.comments ?? 0) - (a.likes ?? a.comments ?? 0)).slice(0, 3); };
 /* a few photos to float by on the thank you card: the loved ones, but not the one behind their song */
 export const floats = (D, cards) => { const no = new Set(portraits(D, cards).map(p => p.id)), L = withPic((D.s?.posts || []).filter(p => !tender(p.caption))).sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)), F = L.filter(p => !no.has(p.id)); return (F.length > 2 ? F : L).slice(0, 5); };
+/* the birthday card. The likes stand on it only when they are something to be proud of: at least their usual */
+const cake = ({ p, age }, s, use) => { const L = s.posts.map(q => q.likes).filter(n => n != null).sort((a, b) => a - b), usual = L[L.length >> 1] || 0; return { kicker: 'Your birthday', post: use(p), head2: age ? [`${age} looks`, 'good on you.'] : ['The day was', 'yours.'], hero: age ? `${age} looks good on you.` : 'The day was yours.', line: 'You shared it with everyone, and they showed up for you.', love: p.likes > 9 && p.likes >= usual ? `${nice(p.likes)} likes. That’s a lot of cake.` : '', theme: 'pink', label: 'Birthday' }; };
 export const withSong = (items, song) => { if (!song) return items; const i = items.findIndex(x => x.id === 'from'); return i < 0 ? [...items, { kind: 'song', song }] : [...items.slice(0, i), { kind: 'song', song }, ...items.slice(i)]; };
 // every post the cards show, so only those pictures are fetched
 export const pictured = cards => [...new Map(cards.flatMap(c => [c.post, c.bg, c.spare, c.shot, c.logo?.img ? c.logo : null, ...c.flick || [], ...(c.kind === 'wall' ? spread(c.posts, 15) : c.posts || c.among || [])]).filter(Boolean).map(p => [p.id, p])).values()];

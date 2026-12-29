@@ -30,7 +30,6 @@ export function birthday(s, skip) {
   const L = s.posts.map(p => [p, mine(p.caption)]).filter(([p, k]) => k && !tender(p.caption)), sure = L.some(q => q[1] === 2), own = L.filter(q => !sure || q[1] === 2).map(q => q[0]).sort((a, b) => a.d - b.d); if (!own.length || own.at(-1).d - own[0].d > 10 * 864e5) return null;
   const p = best(own.filter(p => (p.img || p.drawn) && !skip.has(p.id))); if (!p) return null; const m = AGE.exec(p.caption), age = m ? +(m[1] || m[2]) : 0; return { p, age };
 }
-export const CAKE = ['The cake was the second best thing in the room.', 'One year older, and even better at this.', 'Your day, and you dressed like you knew it.'];
 export const LOOKS = ['The camera liked this one. So did we.', 'Good light, great taste.', 'This is what saved folders are for.', 'You make getting ready look like a hobby.', 'Effortless. Or very well rehearsed. We can’t tell.', 'Somewhere, a moodboard has this on it.', 'Whoever took this deserves a treat.', 'Style like this doesn’t come with instructions.', 'We zoomed in. Still perfect.', 'If confidence was a colour, it would be this one.'];
 // the words that name them are words, not people: Puja, Diya and Ganesh are names too
 const day = d => +(d.getMonth() + 1 + d.getDate() / 100).toFixed(2), best = L => [...L].sort((a, b) => (a.type === 'reel') - (b.type === 'reel') || (b.likes ?? 0) - (a.likes ?? 0) || b.comments - a.comments)[0];
