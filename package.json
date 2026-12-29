@@ -5,7 +5,7 @@
  "type": "module",
  "scripts": {
   "start": "node dev/server.js",
-  "test": "node --test",
+  "test": "node --test --test-force-exit",
   "deploy-login": "node --env-file=.env dev/deploy-login.js",
   "site": "mkdir -p .site && cp -R docs/. .site && rm -rf .site/next && cp pages/_worker.js .site/ && npx wrangler pages deploy .site --project-name kaand2026 --branch main",
   "site-zip": "mkdir -p .site && cp -R docs/. .site && rm -rf .site/next && cp pages/_worker.js .site/ && cd .site && zip -qr ../kaand-site.zip ."
