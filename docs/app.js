@@ -1,24 +1,24 @@
-import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=84';
-import { SHORT, ABOUT } from './config.js?v=84';
-import { sprinkle, asked } from './you.js?v=84';
-import { wish } from './quotes.js?v=84';
-import { story, facts, withSong, wanted, spares, tops, pictured, portraits, floats } from './story.js?v=84';
-import { gift } from './gift.js?v=84'; import { thanks } from './thanks.js?v=84';
-import { games } from './flags.js?v=84'; import { arrange } from './best.js?v=84';
-import { JOKES, CELLS, KB, clean } from './words.js?v=84';
-import { sound } from './sound.js?v=84'; import { buckle, answered } from './buckle.js?v=84';
-import { within, nap, again, called, stock, until, MOST, SPARE, DURING } from './ready.js?v=84'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=84';
-import { sample, whole as whole1 } from './sample.js?v=84';
-import { load } from './objects.js?v=84';
-import { listItem, sampleJoin } from './join.js?v=84'; import { twinItem, sampleTwin, looking, placed } from './twin.js?v=84';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=84';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=84';
-import * as helper from './connect.js?v=84';
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=84';
+import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=85';
+import { SHORT, ABOUT } from './config.js?v=85';
+import { sprinkle, asked } from './you.js?v=85';
+import { wish } from './quotes.js?v=85';
+import { story, facts, withSong, wanted, spares, tops, pictured, portraits, floats } from './story.js?v=85';
+import { gift } from './gift.js?v=85'; import { thanks } from './thanks.js?v=85';
+import { games } from './flags.js?v=85'; import { arrange } from './best.js?v=85';
+import { JOKES, CELLS, KB, clean } from './words.js?v=85';
+import { sound } from './sound.js?v=85'; import { buckle, answered } from './buckle.js?v=85';
+import { within, nap, again, called, stock, until, MOST, SPARE, DURING } from './ready.js?v=85'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=85';
+import { sample, whole as whole1 } from './sample.js?v=85';
+import { load } from './objects.js?v=85';
+import { listItem, sampleJoin } from './join.js?v=85'; import { twinItem, sampleTwin, looking, placed } from './twin.js?v=85';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=85';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=85';
+import * as helper from './connect.js?v=85';
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=85';
 document.title = NAME + ' 2026';
-import { loading, warm, can as canPlay } from './reel.js?v=84';
-import { porch } from './sky.js?v=84'; import { scroll, turn, NOTE } from './scroll.js?v=84';
-import { play, photo, give, canShare, canVideo } from './player.js?v=84';
+import { loading, warm, can as canPlay } from './reel.js?v=85';
+import { porch } from './sky.js?v=85'; import { scroll, turn, NOTE } from './scroll.js?v=85';
+import { play, photo, give, canShare, canVideo } from './player.js?v=85';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -76,7 +76,7 @@ function idle() {
 const glance = () => latest(1e4).then(n => { const to = n && idle(); if (to) { if (to.at) spot.set(to.at); jump(to); } });
 app.addEventListener('input', () => { typed = Date.now(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) glance(); }); addEventListener('pageshow', e => { if (e.persisted) glance(); });
 /* one guess to tap while the photos arrive. It never holds anything up: whoever leaves it gets the question later in the wrap, like before */
-function offer() { const e = $('#hunch'), q = !D.s?.odd && cards.some(c => c.id === 'numbers') && real1(D.s, () => .4).find(q => q.at === 'numbers'); if (!e || !q || hunch) return; hunch = { q, k: -1 }; e.innerHTML = `<p>How many posts did you share in 2026?</p><div>${q.opts.map((o, i) => `<button data-a="hunch" data-i="${i}">${esc(o[0].replace(/ posts?$/, ''))}</button>`).join('')}</div>`; }
+function offer() { const e = $('#hunch'), Q = D.s && !D.s.odd ? real1(D.s, () => .4) : [], q = ['hearts', 'views'].filter(k => cards.some(c => c.id === k && !c.extra)).map(k => Q.find(q => q.at === k)).find(Boolean); /* only about a card that really comes, so the promise below holds */ if (!e || !q || hunch) return; hunch = { q, k: -1 }; e.innerHTML = `<p>${q.at === 'views' ? 'How many views did your reels get in 2026?' : 'How many likes did you get in 2026?'}</p><div>${q.opts.map((o, i) => `<button data-a="hunch" data-i="${i}">${esc(o[0].replace(/ (likes|views)$/, ''))}</button>`).join('')}</div>`; }
 async function meet(name) {
   const me = ++run, bare = name.replace(/^\s*@/, '').trim(), old = box.get('ig'), same = old && old.me.username.toLowerCase() === bare.toLowerCase(), saved = same && helper.lasts(old), back = same && spot.get() || null; openIt = hunch = null; msg = ''; demo = false; clearInterval(talk); sound.wait();
   if (!bare) { msg = 'Type your Instagram username first.'; who(''); return $('#u')?.focus(); } if (!saved) box.set('ig', null); if (!same) spot.set(null);
@@ -158,7 +158,7 @@ async function gather(me, tell = () => { }, back = null) {
   const O = things(cards, !!(D.s?.me.pic || D.moji)), later = Promise.all(O.first.map(load)).then(() => { O.then.forEach(load); }); // the 3D pictures: her own award before the wrap opens, the others while it runs
   await Promise.all([type, tune0, within(later, 6000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; tell(1, 'done');
   const duo = twin?.on() && twinItem(twin.now(), ask2, { user: D.handle, pic: () => art.pic || art.moji || (demo ? scene(1, 290) : null) }, demo ? async () => scene(2, 160) : picture); again2 = withTwin;
-  if (hunch?.k >= 0) { const c = cards.find(c => c.id === 'numbers'), [pick, right] = hunch.q.opts[hunch.k]; if (c && film.some(i => i.id === 'numbers')) { film = film.filter(i => !(i.kind === 'guess' && i.at === 'numbers')); c.line = answered(pick, right); c.alt = `${c.kicker}. ${c.hero}. ${c.line}`; } } else if ($('#hunch')) $('#hunch').innerHTML = ''; // guessed already, so the wrap only answers it
+  if (hunch?.k >= 0) { const at = hunch.q.at, c = cards.find(c => c.id === at), [pick, right] = hunch.q.opts[hunch.k]; if (c && film.some(i => i.id === at)) { film = film.filter(i => !(i.kind === 'guess' && i.at === at)); c.line = answered(pick, right); c.alt = `${c.kicker}. ${c.hero}. ${c.line}`; } } else if ($('#hunch')) $('#hunch').innerHTML = ''; // guessed already, so the wrap only answers it
   const F = early = scroll(withSong(withTwin(film), dedicated), cards, { wait: true, answer, open: share, clip: clip1, shoot, art, sound, finale: finale(), thanks: bye(), from: back, leave: real ? id => spot.set(id) : null, place: real ? helper.place : null, left: real ? helper.left : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } }); for (let i = 0; i < 60 && !F.ready() && !left(); i++) await new Promise(r => setTimeout(r, 40)); if (left()) { forget(); return null; }
   return () => { early = null; store.pace(DURING, loading); sound.open(); F.begin(); setTimeout(() => { if (me === run) porch(false); }, 1000); if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), spot1 = cards.findIndex(c => SHORT ? ['beat', 'flagreport'].includes(c.id) && !c.extra : /^(b-)?pat$/.test(c.id)), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : spot1 < 0 ? cards.length : spot1, old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
 }

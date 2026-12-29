@@ -411,9 +411,11 @@ test('hidden likes: the cards say that they count only what can be seen', async 
   const m = YEARS.reels.map((p, i) => ({ ...p, img: 'x' + i, ...(i % 4 === 0 && { likes: null, views: null }) })), kick = async (m, id) => (await wrapped(m)).C.find(c => c.id === id).kicker;
   assert.match(await kick(m, 'hearts'), /we can see/); assert.match(await kick(m, 'views'), /we can see/); assert.equal(await kick(YEARS.reels, 'hearts'), 'All your likes'); assert.equal(await kick(YEARS.reels, 'views'), 'Views on your reels');
 });
-test('the underrated reel says its number is per view, and the hour says around', async () => {
+test('two cards are gone for good, nothing takes their place, and no question asks about them', async () => {
   const m = posts(every(5, 340, 12), { img: 'x' }).map((p, i) => ({ ...p, type: 'reel', t: new Date(2026, 0, 5 + i * 12, 20, 10).toISOString(), views: i === 4 ? 300 : 1000 + i * 10, likes: i === 4 ? 90 : i === 9 ? 900 : 100, comments: 5 })), { C } = await wrapped(m);
-  assert.match(C.find(c => c.id === 'slept').line, /times your usual love, per view\./); assert.match(C.find(c => c.id === 'clock').intro, /^Around/);
+  const { most, PARTS } = await import('../docs/best.js'); assert.deepEqual([200, 20, 8, 3].map(most), [44, 42, 38, 32]); assert.ok(!PARTS.some(p => p.cards.some(k => /^(slept|numbers)\b/.test(k))));
+  for (const y of [m, ...Object.values(YEARS)]) { const { C, F } = await wrapped(y); assert.ok(!C.some(c => ['slept', 'numbers'].includes(c.id))); assert.ok(!F.some(x => x.kind === 'guess' && x.at === 'numbers')); for (const x of F) if (x.kind === 'guess' && x.at !== 'emoji') assert.ok(F.some(y => y.id === x.at), 'a guess has its answer: ' + x.at); }
+  const app = fs.readFileSync(new URL('../docs/app.js', import.meta.url), 'utf8'), offer = app.slice(app.indexOf('function offer()'), app.indexOf('async function meet(')); assert.match(offer, /\['hearts', 'views'\]/); assert.doesNotMatch(offer, /numbers|posts did/); assert.match(C.find(c => c.id === 'clock').intro, /^Around/);
 });
 test('flags say only what the captions said', async () => {
   const { flags } = await import('../docs/flags.js'), any = (k, a) => a[0], ids = (...caps) => { const F = flags(who(posts(every(5, 85, 4), { caption: 'an ordinary evening' }).map((p, i) => ({ ...p, caption: caps[i] ?? p.caption }))).s, any); return JSON.stringify([...F.red, ...F.green]); };
@@ -486,7 +488,7 @@ test('the quote for 2027 stands in the middle and the song near the end, for eve
 });
 test('now and then the bottom says what is still to come: only what really comes, each once, never on a busy screen', async () => {
   const { nudges } = await import('../docs/best.js'), WHAT = { note: 'from', flags: 'flagreport', award: 'became1', poster: 'poster', title: 'verdict' }; for (const [k, m] of Object.entries(YEARS)) for (const song of [true, false]) { const { F, C } = await wrapped(m), S = nudges(F.map(it => ({ it, card: C.find(c => c.id === it.id) || null })), song, c => c.id === 'views'), on = S.flatMap((x, i) => x.more ? [i] : []);
-    if (m.length > 1) assert.ok(on.length > 2, `${k}: ${on}`); on.forEach((i, j) => { const x = S[i]; if (j) assert.ok(i - on[j - 1] >= 6); assert.ok(x.card && !x.card.opens && x.card.id !== 'views'); if (/song/.test(x.more)) return assert.ok(song); const id = Object.entries(WHAT).find(([w]) => x.more.includes(w))[1]; assert.ok(S.findIndex(y => y.card?.id === id) >= i + 3, `${k}: ${x.more}`); assert.ok(x.more.length < 16, 'it fits beside Share this reel'); }); assert.equal(new Set(on.map(i => S[i].more)).size, on.length); }
+    if (m.length > 1) assert.ok(on.length > (m.length > 2 ? 2 : 1), `${k}: ${on}`); on.forEach((i, j) => { const x = S[i]; if (j) assert.ok(i - on[j - 1] >= 6); assert.ok(x.card && !x.card.opens && x.card.id !== 'views'); if (/song/.test(x.more)) return assert.ok(song); const id = Object.entries(WHAT).find(([w]) => x.more.includes(w))[1]; assert.ok(S.findIndex(y => y.card?.id === id) >= i + 3, `${k}: ${x.more}`); assert.ok(x.more.length < 16, 'it fits beside Share this reel'); }); assert.equal(new Set(on.map(i => S[i].more)).size, on.length); }
   assert.match(fs.readFileSync(new URL('../docs/scroll.js', import.meta.url), 'utf8'), /run\(h, !h \? \[\] :/, 'a pat card without a hand still answers the tap');
 });
 test('a card with a reel always gets its buttons: nothing extra can stop it on the way', () => {

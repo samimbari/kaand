@@ -1,13 +1,13 @@
 // What a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file puts the ones on the owner's list in their order, five parts one after the other, and cuts the words down: one big line, and at most one short thing under it.
 // A card on the list is left out only when the friend has nothing real for it, and then a spare of the same part steps in. Want a card back? Put its id in its part below. Want all of them back? Turn SHORT off.
-import { NAME } from './name.js?v=84';
-import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=84';
+import { NAME } from './name.js?v=85';
+import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=85';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* the parts, in order. A * marks a spare: it comes in only for a card of its part that isn't there, the first one in SPARE first. What stands between the cards, the questions and the games, is put in by arrange() */
 export const PARTS = [
   { id: 'hello', cards: ['hello', 'pivot'] },
-  { id: 'memories', opens: 2, says: OPENERS.memories, cards: ['open', 'rewind', 'fest', 'wall', 'best', 'talked', 'reposted', 'second*', 'third*', 'slept', 'birthday', 'places', 'comeback*', 'gem', 'thennow*', 'credit', 'run', 'post*'] },
-  { id: 'numbers', opens: 1, says: OPENERS.numbers, cards: ['views', 'reel', 'numbers', 'blank*', 'hearts', 'audience*', 'year', 'tags', 'crowd', 'slides', 'clock', 'besttime', 'late', 'grew1', 'beat', 'flagreport'] },
+  { id: 'memories', opens: 2, says: OPENERS.memories, cards: ['open', 'rewind', 'fest', 'wall', 'best', 'talked', 'reposted', 'second*', 'third*', 'birthday', 'places', 'comeback*', 'gem', 'thennow*', 'credit', 'run', 'post*'] },
+  { id: 'numbers', opens: 1, says: OPENERS.numbers, cards: ['views', 'reel', 'blank*', 'hearts', 'audience*', 'year', 'tags', 'crowd', 'slides', 'clock', 'besttime', 'late', 'grew1', 'beat', 'flagreport'] },
   { id: 'twist', opens: 2, says: OPENERS.twist, cards: ['twist', 'reply', 'status', 'word*', 'became1', 'brand', 'poster', 'again*', 'pat', 'warm', 'verdict'] },
   { id: 'end', cards: ['letter*', 'from'] }];
 /* the memories that open the wrap. The others are held back, and arrange() puts them between the numbers, the questions and the games. The ones marked fill are only used where a place is still free */
@@ -29,12 +29,12 @@ const GAME = ['Green flag or red flag?', 'Let’s play. Answer honestly, we’ve
 const PLAY = [['hold', ['hearts', 'views']], ['scratch', ['status', 'besttime', 'late']]], APART = 3;
 export const games = (out, any = (_, a) => a[0]) => { const at = []; for (const [how, all] of PLAY) { const k = any('play-' + how, all.map((_, i) => i)), ids = [...all.slice(k), ...all.slice(0, k)], i = ids.map(id => out.findIndex(c => c.id === id)).find(i => i > 2 && at.every(k => Math.abs(k - i) >= APART) && (how !== 'scratch' || out[i].hero || out[i].when)); if (i == null || at.length > 1 && out.length < 12) continue; at.push(i); const c = out[i]; c.play = how; if (how === 'scratch') c.under = [c.hero, c.when].filter(Boolean).join(' '); } return at; };
 /* The best cards always come. The others have to earn their place: worth says how special a card is for this friend, and arrange() leaves out the least special ones until the wrap is short enough. What isn't in here always comes, whenever there is something real for it.
-   most is how many screens there may be. The song, the thank you, the twin and the last page come on top, so the longest wrap has about 50 */
+   most is how many screens there may be. The song, the thank you, the twin and the last page come on top, so the longest wrap has about 48 */
 const WORTH = {
   pivot: () => 1, open: () => 4, places: c => 3.5 + c.posts.length * .7, slept: c => 3 + Math.min(4, +/(\d[\d.]*) times/.exec(c.line)?.[1] || 0), fest: c => 5 + c.posts.length * .7, second: () => 5, third: () => 5, comeback: () => 4.5, thennow: () => 3, gem: () => 4.2,
   reel: () => 4.9, numbers: (c, s) => s.n > 150 ? 5 : s.n > 80 ? 4 : 3, blank: () => 3, audience: () => 3.5, year: (c, s) => 2.5 + 5 * s.daysOn / 365, crowd: () => 3.4, slides: (c, s) => 2.4 + Math.min(3, s.slides / 150), grew1: () => 4.6, flagreport: () => 5.5,
   twist: () => 4.8, reply: () => 5, word: () => 3.6, again: () => 2.6, pat: () => 5.2, warm: () => 3.4, letter: () => 4 };
-export const most = n => n >= 40 ? 46 : n >= 15 ? 44 : n >= 6 ? 40 : 34;
+export const most = n => n >= 40 ? 44 : n >= 15 ? 42 : n >= 6 ? 38 : 32;
 /* when they post: one card always, the strongest of the three. A best time counts for as much as it beats their usual, a late night for how late it got */
 const HOURS = { clock: () => 1.2, besttime: c => +/got ([\d.]+) times/.exec(c.line)?.[1] || 1, late: c => 1 + (c.ref?.d.getHours() ?? 0) % 12 / 3 };
 /* the short words of each card. kind is what sort of year it was (see shape in story.js) */
@@ -98,7 +98,7 @@ export function best25(C, D, any, kind) {
 }
 /* the questions and the games between the cards. Every friend gets them in other places, and always in the same ones: any picks by the name. They stay in their part, a guess comes right before the card that answers it, the flag questions before the flag report.
    cards: the wrap without what is only for sharing. Q: questions with a real answer (quiz in stats.js). flags: the flag game (flags.js). asks: the five about them (you.js) */
-const GUESS = ['views', 'hearts', 'numbers', 'clock', 'year', 'late'];
+const GUESS = ['views', 'hearts', 'clock', 'year', 'late'];
 export function arrange(cards, Q = [], flags = [], asks = [], any = (_, a) => a[0]) {
   const max = cards.find(c => c.most)?.most || 99, out = new Set, cut = { asks: 3, flags: 3, emoji: true, guess: true, reels: 0 }, go = () => order(cards.filter(c => !out.has(c.id)), Q, flags, asks, any, cut); let film = go();
   /* what can go, the least special first. Two questions about them always stay, for the song and the last wish */

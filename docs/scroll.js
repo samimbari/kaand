@@ -1,14 +1,14 @@
 // The wrap as one long scroll. Every piece of a screen is a small picture of its own that only moves and fades, so the phone's graphics chip does the work and the scroll stays smooth.
 // Behind the screens lies one sky for each chapter. They melt into each other and never stand still (sky.js).
-import { NAME, HANDLE } from './name.js?v=84';
-import { heaven } from './sky.js?v=84';
-import { grain } from './light.js?v=84';
-import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles, shade as cloak, songCard, ASKS, MOMENTS, photoOf } from './cards.js?v=84';
-import { play } from './play.js?v=84'; import { tuneOf, nudges } from './best.js?v=84';
-import { stage, wakeUp, warm, able } from './reel.js?v=84'; import { wall } from './wall.js?v=84'; import { float, pace, PRESS } from './thanks.js?v=84';
-import { draw as object, turns } from './objects.js?v=84';
-import { feel, thumbs, quietWhen } from './feel.js?v=84';
-import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=84';
+import { NAME, HANDLE } from './name.js?v=85';
+import { heaven } from './sky.js?v=85';
+import { grain } from './light.js?v=85';
+import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles, shade as cloak, songCard, ASKS, MOMENTS, photoOf } from './cards.js?v=85';
+import { play } from './play.js?v=85'; import { tuneOf, nudges } from './best.js?v=85';
+import { stage, wakeUp, warm, able } from './reel.js?v=85'; import { wall } from './wall.js?v=85'; import { float, pace, PRESS } from './thanks.js?v=85';
+import { draw as object, turns } from './objects.js?v=85';
+import { feel, thumbs, quietWhen } from './feel.js?v=85';
+import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=85';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const BAR = 74; // room for the buttons at the bottom
 /* a big enough picture without cutting any words: Instagram's own bars need empty space at the top and bottom of a card, a screen doesn't */
