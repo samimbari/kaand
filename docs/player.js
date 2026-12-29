@@ -1,8 +1,8 @@
 // One card at a time, for sharing it as a photo or a video. It also asks the tap questions of friends without Instagram.
-import { NAME } from './name.js?v=83';
-import { layers, flat, frame, seconds, ASKS, FILM, COUNT } from './cards.js?v=83';
-import { sound } from './sound.js?v=83'; import { tidy } from './mp4.js?v=83';
-import { question, reveal, turn } from './scroll.js?v=83';
+import { NAME } from './name.js?v=84';
+import { layers, flat, frame, seconds, ASKS, FILM, COUNT } from './cards.js?v=84';
+import { sound } from './sound.js?v=84'; import { tidy } from './mp4.js?v=84';
+import { question, reveal, turn } from './scroll.js?v=84';
 /* the short films of the story moments, the 2027 wish and the brand card. Only mp4, because Instagram takes nothing else. Where a phone can't make one, there is only the picture */
 const MP4 = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.4D0028', 'video/mp4;codecs=avc1.42E028', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
 /* the same with sound. Instagram wants AAC, so nothing else counts */

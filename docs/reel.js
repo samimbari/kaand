@@ -1,8 +1,8 @@
 // A reel on a card plays with its own sound. It opens on the whole screen with nothing written on it, and after one second it slides up, melts into the dark, and the words and the button come on the dark below. The song of the wrap steps aside for it and comes back with the next card.
 // The picture of the reel lies under the video all the time, so nothing is empty while the video loads, and a reel that Instagram gives no video for makes the same moves as a still picture.
 // Only transform and opacity ever change. The video is never cut, masked or resized while it moves: what melts it is a dark layer on top.
-import { BASE, UNDER, DEEP, light, spot, grain } from './light.js?v=83';
-import { wander, spell } from './sky.js?v=83';
+import { BASE, UNDER, DEEP, light, spot, grain } from './light.js?v=84';
+import { wander, spell } from './sky.js?v=84';
 export const REEL = { full: 1.1, up: .9 }; // how long it has the whole screen, and how long it slides, in seconds
 const TRAVEL = 'cubic-bezier(.45,0,.2,1)', OK = u => /^https:\/\/[\w.-]+\.(cdninstagram\.com|fbcdn\.net)\//.test(u || '');
 const slow = () => { const net = navigator.connection; return !!net && (net.saveData || /2g|3g/.test(net.effectiveType || '')); };
