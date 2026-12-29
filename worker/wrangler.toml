@@ -14,9 +14,6 @@ binding = "WRAPS"
 binding = "SEEN"
 database_name = "kaand"
 database_id = "af67b1c5-022d-49bd-9cf5-0960a7abd226"
-# Cloudflare's free models, for the two short AI questions. Take these two lines out to switch them off
-[ai]
-binding = "AI"
 # the clock that keeps the six brands' numbers fresh. It reads one brand at most each time, and each brand once a day
 [triggers]
 crons = ["*/10 * * * *"]
