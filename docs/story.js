@@ -1,17 +1,17 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=80';
-import { NAME } from './name.js?v=80';
-import { tracks } from './songs.js?v=80';
-import { moodSongs, mood as kindOf } from './gift.js?v=80';
-import { beside } from './brand.js?v=80';
-import { become, visited } from './become.js?v=80';
-import { flags, status, twist } from './flags.js?v=80';
-import { FESTS, rewind, fests, looks, birthday, LOOKS } from './festive.js?v=80';
-import { shares, records } from './share.js?v=80';
-import { wish } from './quotes.js?v=80';
-import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=80';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=80';
+import { best25 } from './best.js?v=81';
+import { NAME } from './name.js?v=81';
+import { tracks } from './songs.js?v=81';
+import { moodSongs, mood as kindOf } from './gift.js?v=81';
+import { beside } from './brand.js?v=81';
+import { become, visited } from './become.js?v=81';
+import { flags, status, twist } from './flags.js?v=81';
+import { FESTS, rewind, fests, looks, birthday, LOOKS } from './festive.js?v=81';
+import { shares, records } from './share.js?v=81';
+import { wish } from './quotes.js?v=81';
+import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=81';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=81';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -308,7 +308,7 @@ function insta(D, me, any) {
     if (bd) put('birthday', 'bday', cake(bd, s, use));
     if (rw) put('rewind', 'rewind', { ...rw, posts: rw.posts.map(use), theme: 'summer', label: rw.fest ? 'Festival rewind' : 'Best looks', len: Math.min(9.4, 3 + rw.posts.length * 1.8) });
     { const shown = new Set([...kept, ...used]), other = R0 && shown.has(R0.p.id) && comeback({ quotes: s.quotes.filter(c => !shown.has(c.p.id)) }, any); if (other) R0 = other; if (R0) use(R0.p); } // not a photo that another card shows, as long as there is another caption
-    if (R0) put('reply', 'reply', { kicker: 'A caption you wrote, and our reply', post: R0.p, text: R0.x, line: R0.say, theme: 'summer', label: 'Caption and reply' });
+    if (R0) put('reply', 'reply', { kicker: 'A caption you wrote, and our reply', post: R0.p, spare: [...withPic(s.ranked)].filter(p => p !== R0.p && !tender(p.caption)).sort((a, b) => (a.type === 'reel') - (b.type === 'reel'))[0] || null, text: R0.x, line: R0.say, theme: 'summer', label: 'Caption and reply' });
     /* the short wrap: every memory card gets a post of its own, as long as there are enough. When the post a card is about stands somewhere else already, the next one takes its place and says so. When there is no next one, the same post comes again, because that is what's true */
     function memories() {
       const taken = new Set([first, s.best].filter(Boolean).map(p => p.id)), free = p => !taken.has(p.id), mine = p => (taken.add(p.id), use(p)), sad = p => tender(p.caption), rank = k => P.filter(p => p[k] > 0).sort((a, b) => b[k] - a[k]);
@@ -353,7 +353,7 @@ function insta(D, me, any) {
     const b = s.best; if (n > 1 && (b.likes || b.comments)) put('best', R.length ? 'pick' : 'photo', { ...(R.length && { rank: '#1', among: spread(withPic(P), 16), spin: 2.6 }), kicker: R.length ? 'Your most liked post of 2026' : b.likes > 0 ? 'Your most liked post' : 'Your most talked about post', post: use(b), head: likes(b) || (b.comments > 9 ? many(b.comments, 'comment') : words(b) || date(b.d)), theme: 'pink', label: 'Most loved', line: tender(b.caption) ? 'People showed up for this one.' : s.bestX >= 5 ? `${s.bestX} times your usual. That was a public holiday.` : s.bestX >= 2.5 ? `${s.bestX} times your usual. House full.` : s.bestX >= 1.6 ? `${s.bestX} times your usual. Even the lurkers came out.` : n > 7 && s.bestX ? 'No single hit. People just like you, all year.' : any('best', ['Frame it.', 'People have taste.']) }); if (b === s.talked && b.comments > 9 && b.likes > 0 && loved.at(-1)?.id === 'best') loved.at(-1).line += ` Most talked about too: ${many(b.comments, 'comment')}.`; }
 
   { const v = beside(s, D.brands, Z[0]?.id), show = x => x >= 10 ? nice(Math.round(x)) : String(Math.round(x * 10) / 10), joke = v && (v.win ? any('br', ['They have a whole marketing team.', 'Somebody there is updating a presentation right now.']) : 'Almost a tie, and they have a whole marketing team.');
-    if (v) adder(loved)('brand', 'versus', { kicker: `${me ? me + '’s' : 'My'} best reel beside ${v.name}’s`, sides: [v.name, me || 'Me'], rows: [[`${v.what} for every 100 followers`, show(v.theirs), show(v.mine), v.mine]], both: [v.mine, v.theirs], hush: .1, unit1: `${v.what.toLowerCase()} for every 100 followers`, logo: { id: 'brand-' + (v.tag || v.name), img: v.pic }, shot: v.post, ref: v.post, tag: v.tag, joke, move: `${v.name}, your move.`, line: `${joke} ${v.name}, your move.`, foot: `Best reels of 2026, per follower, from public numbers. ${v.name} has no part in this.`, theme: 'pink', label: 'You and a brand' }); }
+    if (v) adder(loved)('brand', 'versus', { kicker: `${me ? me + '’s' : 'My'} best reel beside ${v.name}’s`, sides: [v.name, me || 'Me'], rows: [[`${v.what} for every 100 followers`, show(v.theirs), show(v.mine), v.mine]], both: [v.mine, v.theirs], hush: .1, unit1: `${v.what.toLowerCase()} for every 100 followers`, shot: v.post, ref: v.post, tag: v.tag, joke, move: `${v.name}, your move.`, line: `${joke} ${v.name}, your move.`, foot: `Best reels of 2026, per follower, from public numbers. ${v.name} has no part in this.`, theme: 'pink', label: 'You and a brand' }); }
 
   // ---- 4. the work, how it grew, and a pat on the back
   const built = []; { const put = adder(built), rows = [['Days you turned up', s.daysOn, 3], ['Reels you made', s.odd ? 0 : s.reels, 1], ['Carousels you put together', s.albums, 1], ['Words you typed', s.typed, 20], ['Posts after midnight', s.lateN, 2]].filter(r => r[1] >= r[2]).map(r => [r[0], nice(r[1])]);
@@ -463,7 +463,7 @@ export const floats = (D, cards) => { const no = new Set(portraits(D, cards).map
 const cake = ({ p, age }, s, use) => { const L = s.posts.map(q => q.likes).filter(n => n != null).sort((a, b) => a - b), usual = L[L.length >> 1] || 0; return { kicker: 'Your birthday', post: use(p), head2: age ? [`${age} looks`, 'good on you.'] : ['The day was', 'yours.'], hero: age ? `${age} looks good on you.` : 'The day was yours.', line: 'You shared it with everyone, and they showed up for you.', love: p.likes > 9 && p.likes >= usual ? `${nice(p.likes)} likes. That’s a lot of cake.` : '', theme: 'pink', label: 'Birthday' }; };
 export const withSong = (items, song) => { if (!song) return items; const i = items.at(-1)?.id === 'from' ? items.length - 1 : -1; /* the quote stands in the middle of a real wrap: then the song is the last thing */ return i < 0 ? [...items, { kind: 'song', song }] : [...items.slice(0, i), { kind: 'song', song }, ...items.slice(i)]; };
 // every post the cards show, so only those pictures are fetched
-export const pictured = cards => [...new Map(cards.flatMap(c => [c.post, c.bg, c.spare, c.shot, c.logo?.img ? c.logo : null, ...c.flick || [], ...(c.kind === 'wall' ? spread(c.posts, 15) : c.posts || c.among || [])]).filter(Boolean).map(p => [p.id, p])).values()];
+export const pictured = cards => [...new Map(cards.flatMap(c => [c.post, c.bg, c.spare, c.shot, ...c.flick || [], ...(c.kind === 'wall' ? spread(c.posts, 15) : c.posts || c.among || [])]).filter(Boolean).map(p => [p.id, p])).values()];
 /* the photos of a whole wrap, each one once: the question about the photos first, then the cards in their order, the song and the thank you card, and last the ones that only drift by. Never more than max, however many posts there are */
 export const wanted = (D, cards, first = [], max = 80) => [...new Map([...first, ...pictured(cards), ...portraits(D, cards), ...floats(D, cards), ...cards.flatMap(c => c.mood || [])].filter(p => p?.img).map(p => [p.id, p])).values()].slice(0, max);
 /* the posts a card names as the most of something. Their card never shows another post's photo: without its own it has only words */

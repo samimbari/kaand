@@ -8,7 +8,7 @@ export function beside(s, brands, topic) {
   /* the brands they beat or nearly tie. Of the three closest one is picked by the username, so friends don't all meet the same brand, and one friend always meets the same */
   for (const w of [...(WORLD[topic] || []), 'films']) {
     const L = Object.entries(brands).filter(([k, b]) => b && (b.topic || k) === w && b.followers > 0 && b.name && b.liked?.likes > 0).map(([, b]) => ({ b, theirs: b.liked.likes / b.followers * 100 })).filter(x => mine >= x.theirs * .85).sort((x, y) => y.theirs - x.theirs).slice(0, 3); if (!L.length) continue;
-    const { b, theirs } = L[luck(String(s.me.username || '')) % L.length]; return { name: String(b.name).slice(0, 24), what: 'Likes', mine, theirs, tag: /^[a-z0-9._]{2,30}$/.test(b.user || '') ? b.user : '', pic: b.pic || null, post: best, win: mine > theirs * 1.02 };
+    const { b, theirs } = L[luck(String(s.me.username || '')) % L.length]; return { name: String(b.name).slice(0, 24), what: 'Likes', mine, theirs, tag: /^[a-z0-9._]{2,30}$/.test(b.user || '') ? b.user : '', post: best, win: mine > theirs * 1.02 };
   }
   return null;
 }

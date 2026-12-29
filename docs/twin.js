@@ -1,7 +1,7 @@
 // The Instagram twin: one screen near the end of the wrap. It asks first, and nothing is sent or kept before the friend says yes. All words come from the helper (worker/twin.js), so nobody says yes to something else than what happens.
 // twinItem() gives an item for the scroll (kind 'twin'). It draws its own screen, takes its own taps, and has a picture to share only when there is a real match.
-import { twinCard } from './cards.js?v=80';
-import { within, nap } from './ready.js?v=80';
+import { twinCard } from './cards.js?v=81';
+import { within, nap } from './ready.js?v=81';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), profile = u => /^https:\/\/www\.instagram\.com\/[\w.]+\/$/.test(u || '') ? u : '';
 export const STATES = ['ask', 'twin', 'vibe', 'wild', 'creator', 'wait', 'held'], real = T => T?.state === 'twin' || T?.state === 'vibe';
 /* the page's own words, for when the helper is late, didn't answer, or has no twins. They ask for nothing: the question itself always comes from the helper */
@@ -31,7 +31,7 @@ export function twinItem(first, call, me, picture) {
   const put = (el, c) => { if (!el || !c) return; const s = document.createElement('canvas'), k = Math.min(c.width, c.height); s.width = s.height = 320; s.getContext('2d').drawImage(c, (c.width - k) / 2, (c.height - k) * .4, k, k, 0, 0, 320, 320); el.querySelector('canvas')?.remove(); el.append(s); el.style.background = '#1a1617'; }, faces = they => { put(box.querySelector('.me'), typeof me.pic === 'function' ? me.pic() : me.pic); put(box.querySelector('.they'), they); if (!box.querySelector('.me canvas') && box.querySelector('.me')) box.querySelector('.me').innerHTML = `<b>${letter(me.user)}</b>`; };
   const one = S => S?.state === 'creator' ? S.creator : S?.twin, photo = async S => { const p = one(S)?.pic; return p ? picture(p).catch(() => null) : null; };
   /* the photo may come late, after the letter has been shown. When it can't be had, the helper is asked once for a fresh address. Only the circle changes, so the card doesn't start again */
-  const late = async (S, first) => { const mine = turn, on = () => mine === turn && !work && T === S; let p = await first; if (!p && one(S) && on()) { const N = await call('look').catch(() => null); if (one(N)?.user === one(S).user) p = await photo(N); } if (!p || !on()) return; faces(p); it.card = made(S, p); change(); };
+  const late = async (S, first) => { const mine = turn, on = () => mine === turn && !work && T === S; let p = await first; if (!p && one(S) && on()) { const N = await call('look').catch(() => null); if (one(N)?.user === one(S).user) p = await photo(N); for (const wait of [4000, 9000]) { if (p || !on()) break; await nap(wait); if (on()) p = await photo(one(N) ? N : S); } } /* a weak line gets two more tries */ if (!p || !on()) return; faces(p); it.card = made(S, p); change(); };
   const made = (S, they) => real(S) ? twinCard(S, { user: me.user, pic: typeof me.pic === 'function' ? me.pic() : me.pic }, they) : null;
   function show(S, they, note, focus) {
     T = S; box.innerHTML = screen(S, note); faces(they); const who = S.state === 'creator' ? S.creator : S.twin; it.link = profile(who?.link); it.word = S.state === 'creator' ? 'Open profile' : 'Say hi'; it.done = S.state !== 'ask'; it.card = made(S, they); if (focus) box.querySelector('h2')?.focus({ preventScroll: true }); change();
