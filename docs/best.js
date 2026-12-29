@@ -24,7 +24,7 @@ const OPENS = {
   verdict: s => [s.n < 12 || s.more || s.odd ? 'A whole year of you.' : `${nice(s.n)} posts later,`, 'Now we know who you are.']
 };
 /* what the flag game says before its first question. It goes only where there are two questions or more. And what stands before the first question about them */
-const GAME = ['Green flag or red flag?', 'Let’s play. Answer honestly, we’ve seen your posts.'], ABOUT = ['There’s a surprise for you at the end.', 'A title, a song and a note, picked just for you.', 'First, let’s get to know you.'];
+const GAME = ['Green flag or red flag?', 'Let’s play. Answer honestly, we’ve seen your posts.'], ABOUT = ['There’s a surprise for you later on.', 'A title, a song and a note, picked just for you.', 'First, let’s get to know you.'];
 /* something to do on a few cards, never two close together: what is done, and which cards can have it. Friends don't all get it on the same card (play.js). under is what the foil hides */
 const PLAY = [['hold', ['hearts', 'views']], ['scratch', ['status', 'besttime', 'late']]], APART = 3;
 export const games = (out, any = (_, a) => a[0]) => { const at = []; for (const [how, all] of PLAY) { const k = any('play-' + how, all.map((_, i) => i)), ids = [...all.slice(k), ...all.slice(0, k)], i = ids.map(id => out.findIndex(c => c.id === id)).find(i => i > 2 && at.every(k => Math.abs(k - i) >= APART) && (how !== 'scratch' || out[i].hero || out[i].when)); if (i == null || at.length > 1 && out.length < 12) continue; at.push(i); const c = out[i]; c.play = how; if (how === 'scratch') c.under = [c.hero, c.when].filter(Boolean).join(' '); } return at; };
@@ -96,7 +96,7 @@ export function best25(C, D, any, kind) {
   for (const p of PARTS) { const i = out.findIndex(c => c.sec === p.id); const says = p.says && any('opener-' + p.id, p.says); if (says && i > 0 && out[i - 1].kind !== 'before') before(i, p.id, p.opens, says); }
   tuned(out); C.splice(0, C.length, ...out, ...C.filter(c => c.extra)); if (out.some(c => c.id === 'flagreport')) C.push({ id: 'game', kind: 'before', part: 'game', tease: true, extra: true, opens: 1, even: true, says: GAME, hero: GAME[0], line: GAME[1], theme: 'mint', sky0: 'quiet', flags: 1 }); if (D.about) C.push({ id: 'ask0', kind: 'before', part: 'you', tease: true, extra: true, opens: 1, even: true, says: ABOUT, hero: ABOUT[0], line: ABOUT.slice(1).join(' '), theme: 'pink', sky0: 'quiet' }); return C; // it stands aside until arrange() knows where the first flag question goes
 }
-/* the questions and the games between the cards. Every friend gets them in other places, and always in the same ones: any picks by the name. They stay in their part, a guess comes right before the card that answers it, the flag questions before the flag report, and the last wish right before the song.
+/* the questions and the games between the cards. Every friend gets them in other places, and always in the same ones: any picks by the name. They stay in their part, a guess comes right before the card that answers it, the flag questions before the flag report.
    cards: the wrap without what is only for sharing. Q: questions with a real answer (quiz in stats.js). flags: the flag game (flags.js). asks: the five about them (you.js) */
 const GUESS = ['views', 'hearts', 'numbers', 'clock', 'year', 'late'];
 export function arrange(cards, Q = [], flags = [], asks = [], any = (_, a) => a[0]) {
@@ -104,7 +104,21 @@ export function arrange(cards, Q = [], flags = [], asks = [], any = (_, a) => a[
   /* what can go, the least special first. Two questions about them always stay, for the song and the last wish */
   const less = [...cards.filter(c => c.worth).map(c => [c.worth, () => { out.add(c.id); if (c.id === 'pat') out.add('b-pat'); }]), [2.2, () => { cut.asks = 2; }], [2.8, () => { cut.asks = 1; }], [4.4, () => { cut.asks = 0; }], [3.3, () => { cut.flags = 2; }], [3.1, () => { cut.emoji = false; }], [4.3, () => { cut.guess = false; }], ...[1.5, 2.3, 3.05, 4.1, 4.7].map(w => [w, () => { cut.reels += w < 4 ? 2 : 1; }])].sort((a, b) => a[0] - b[0]);
   for (const [, f] of less) { if (film.length <= max) break; f(); film = go(); }
-  const kept = cards.filter(c => !out.has(c.id)); tuned(kept); let no = 0; apart(film.map(x => x.id && kept.find(c => c.id === x.id))); return film.map(x => x.kind === 'you' ? { ...x, no: ++no } : x);
+  const kept = cards.filter(c => !out.has(c.id)); tuned(kept); film = halfway(film, kept); let no = 0; apart(film.map(x => x.id && kept.find(c => c.id === x.id))); return film.map(x => x.kind === 'you' ? { ...x, no: ++no } : x);
+}
+/* the quote for 2027 stands in the middle of the wrap, right after its own question, and the song is left for the end. It needs a card before it that isn't a dark screen, best one with a photo, and never the photo it shows itself. The questions its words are made from come before it, the ones for the song may come later */
+const FEEDS = ['taught', 'kept'];
+export function halfway(film, cards) {
+  const at = film.findIndex(x => x.id === 'from'); if (at < 0) return film; const by = new Map(cards.map(c => [c.id, c])), a = film[at - 1]?.key === 'want' ? at - 1 : at, me = film.slice(a, at + 1), L = [...film.slice(0, a), ...film.slice(at + 1)];
+  const slots = L.flatMap((x, i) => x.kind === 'you' ? [i] : []), Q = slots.map(i => L[i]).sort((p, q) => FEEDS.includes(q.key) - FEEDS.includes(p.key)); slots.forEach((i, k) => { L[i] = Q[k]; }); const from = slots[Q.filter(x => FEEDS.includes(x.key)).length - 1] ?? 0, shot = by.get('from')?.shot?.id, half = L.length / 2, same = c => !!shot && shows(c).some(p => p.id === shot);
+  let best = -1, low = 1e9; for (let i = Math.max(3, from + 1); i < L.length; i++) { const p = by.get(L[i - 1].id); if (!p || p.kind === 'before') continue; const n = by.get(L[i].id), cost = Math.abs(i - half) + (PICTURED.has(p.kind) ? 0 : L[i - 2].kind === 'card' && PICTURED.has(by.get(L[i - 2].id)?.kind) ? 3 : 20) + (same(p) || same(n) ? 6 : 0) + (L[i].kind === 'card' ? 0 : 2); if (cost < low) { low = cost; best = i; } }
+  return best < 0 ? film : [...L.slice(0, best), ...me, ...L.slice(best)];
+}
+/* now and then the words at the bottom say what is still to come, so nobody leaves early: about every sixth screen, each time something else, and only what this friend really gets, at least three screens later. The cards with the wide story button keep the plain words, there is no room */
+const AHEAD = { from: 'for your note', flagreport: 'for your flags', became1: 'for your award', poster: 'for your poster', verdict: 'for your title' };
+export function nudges(S, song, busy = () => false) {
+  const left = S.flatMap((x, i) => AHEAD[x.card?.id] ? [[i, AHEAD[x.card.id]]] : []); if (song) left.push([S.length, 'for your song']);
+  let last = -1; S.forEach((x, i) => { const c = x.card; delete x.more; if (i < 4 || i - last < 6 || !c || c.opens || c.kind === 'before' || c.play || c.button || c.kind === 'pat' || busy(c)) return; const k = left.findIndex(([j]) => j >= i + 3); if (k < 0) return; x.more = left.splice(k, 1)[0][1]; last = i; }); return S;
 }
 function order(cards, Q, flags, asks, any, cut) {
   const held = cards.filter(c => c.held), at = new Map, put = (c, ...x) => at.set(c.id, [...at.get(c.id) || [], ...x]), ask = k => { const a = asks.find(a => a.key === k); return a && { kind: 'you', key: a.key, q: a.q, opts: a.opts.map(o => [o[0], null]), as: a.opts.map(o => ({ word: o[1], said: o[2] || '' })) }; }, of = id => cards.filter(c => c.sec === id && c.kind !== 'before'), say = teller(any);
