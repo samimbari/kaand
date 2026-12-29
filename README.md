@@ -88,7 +88,7 @@ Where to change things:
 - `docs/feel.js`: the few small vibrations. `PULSE` sets how long each one is. An iPhone gives only a tick, on a real tap.
 - `docs/name.js`: the app's name, in one place.
 
-**What stands behind a card.** One rule (`BEHIND` in `docs/story.js`), and a test for it: a photo only behind one big number, everything else on the moving light.
+**What stands behind a card.** One rule (`BEHIND` in `docs/story.js`), and a test for it: a photo only behind one big number and, darker, behind three more (`SOFT`: days posted on, top hashtags, latest post at night, with that very post), everything else on the moving light.
 
 `node dev/loading.js` opens a made-up wrap in a real browser and measures it: how long it takes, how many photos it asks for, empty cards and reels that play, also on a slow line, without covers, without reels and with the line cut halfway. The first lines of the file say how.
 

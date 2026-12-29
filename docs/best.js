@@ -98,7 +98,12 @@ export function arrange(cards, Q = [], flags = [], asks = [], any = (_, a) => a[
   const back = deal(free(of('twist')).filter(c => !['pat', 'warm', 'verdict'].includes(c.id)), [about.length > 2 && about.pop(), Q.some(q => q.at === 'emoji') && guess('emoji')].filter(Boolean), 'twist').filter(x => x.kind === 'you');
   { const end = num.findIndex(c => c.id === 'flagreport'), room = free(end < 0 ? num : num.slice(0, end + 1)), F = end < 0 ? [] : flags.slice(0, room.length > 3 ? 3 : Math.max(0, room.length - 1)), more = [...about, ...back], items = F.map((f, i) => i || F.length < 2 ? f : [{ kind: 'card', id: 'game' }, f]); more.forEach((q, i) => items.splice(any('kept' + i, Array.from({ length: items.length + 1 }, (_, k) => k)), 0, q)); deal(room, items, 'num'); }
   const last = cards.find(c => c.id === 'from'), wish = ask('want'); if (last && wish) put(last, wish);
-  const film = weave(cards.map(c => [...(at.get(c.id) || []), { kind: 'card', id: c.id }]), cards, held); let no = 0; return film.map(x => x.kind === 'you' ? { ...x, no: ++no } : x);
+  const film = weave(cards.map(c => [...(at.get(c.id) || []), { kind: 'card', id: c.id }]), cards, held); let no = 0; apart([...film.map(x => x.id && cards.find(c => c.id === x.id) || held.find(c => c.id === x.id))]); return film.map(x => x.kind === 'you' ? { ...x, no: ++no } : x);
+}
+/* the same photo never twice in a row. Behind a card it is changed for one that stands somewhere else in the wrap, so nothing more has to be loaded. The night card keeps its own */
+const shows = c => c ? [c.post, c.bg, ...c.flick || [], ...c.kind === 'rewind' || c.kind === 'duo' ? c.posts || [] : []].filter(Boolean) : [];
+export function apart(row) {
+  const near = (k, p) => [row[k - 1], row[k + 1]].some(o => shows(o).some(q => q.id === p.id)), all = [...new Map(row.flatMap(c => c?.bg ? [c.bg] : []).map(p => [p.id, p])).values()]; row.forEach((c, k) => { if (!c?.bg || c.flick || c.id === 'late' || !near(k, c.bg)) return; const other = all.filter(p => p.id !== c.bg.id && !near(k, p)), p = other.find(p => p.type !== 'reel') || other[0]; if (!p) return; if (c.needs) c.needs = c.needs.map(q => q.id === c.bg.id ? p : q); if (c.main === c.bg.id) c.main = p.id; c.bg = p; });
 }
 /* never more than two numbers, questions or games in a row: then one of the memories that were held back. A guess stays with its answer, and a dark screen with what it opens. rows: each card with what comes right before it */
 const PICTURED = new Set(['photo', 'pick', 'reply', 'rewind', 'poster', 'duo', 'credit', 'film']), CALM = new Set(['pat', 'warm', 'verdict', 'b-pat', 'b-verdict', 'letter', 'from']);
