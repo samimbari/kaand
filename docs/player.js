@@ -1,7 +1,7 @@
 // One card at a time, for sharing it as a photo or a video. It also asks the tap questions of friends without Instagram.
-import { NAME } from './name.js?v=67';
-import { layers, flat, frame, seconds, ASKS, FILM } from './cards.js?v=67';
-import { question, reveal } from './scroll.js?v=67';
+import { NAME } from './name.js?v=68';
+import { layers, flat, frame, seconds, ASKS, FILM } from './cards.js?v=68';
+import { question, reveal } from './scroll.js?v=68';
 /* the short films of the six story moments. Only mp4, because Instagram takes nothing else. Where a phone can't make one, there is only the picture */
 const MP4 = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.4D0028', 'video/mp4;codecs=avc1.42E028', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
 export const canShare = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
@@ -17,7 +17,9 @@ export async function give(files) {
 }
 /* what a sticker could look like. Our own drawing, only on this page */
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), KIND = { poll: 'poll', tag: 'tag', music: 'song' };
-const sample = (card, [, kind, word]) => `<div class="stk" aria-hidden="true" style="top:${((card.film?.free || [560, 900])[1] / 19.2).toFixed(1)}%">${kind === 'poll' ? `<p class="q1">${esc(word)}<span><i>Yes</i><i>No chance</i></span></p>` : kind === 'tag' ? `<p class="t1">${esc(word)}</p>` : `<p class="m1"><i>♫</i><span>${esc(card.song)}<span>${esc(card.by || 'Tap to search in Instagram')}</span></span></p>`}<small>Your ${KIND[kind]} goes here</small></div>`;
+/* the sample poll's answers, and how low it sits on the two vote cards, whose empty space is under the words */
+const SAYS = { poll: ['Green flag', 'Red flag'] }, LOW = { poll: 1560, dare: 1560 };
+const sample = (card, [, kind, word], says = SAYS[card.id] || ['Yes', 'No chance'], low = LOW[card.id]) => `<div class="stk" aria-hidden="true" style="top:${((low || (card.film?.free || [560, 900])[1]) / 19.2).toFixed(1)}%">${kind === 'poll' ? `<p class="q1">${esc(word)}<span>${says.map(x => `<i>${x}</i>`).join('')}</span></p>` : kind === 'tag' ? `<p class="t1">${esc(word)}</p>` : `<p class="m1"><i>♫</i><span>${esc(card.song)}<span>${esc(card.by || 'Tap to search in Instagram')}</span></span></p>`}<small>Your ${KIND[kind]} goes here</small></div>`;
 const data = f => new Promise(r => { const a = new FileReader; a.onload = () => r(a.result); a.onerror = () => r(''); a.readAsDataURL(f); });
 export async function hold(files) {
   const L = await Promise.all(files.map(data)), el = document.createElement('div'), before = document.activeElement; el.className = 'player hold'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Save the picture');
@@ -40,7 +42,7 @@ export function play(items, cards, { answer, end, start = 0, single = false, gav
       const slow = sheet.length < len * 20 || sheet.filter(d => d > .25).length > 1, f = new File(parts, `${NAME.toLowerCase()}-2026-${c.id}.mp4`, { type: 'video/mp4' }); if (!bad && f.size > 3e4 && (!slow || w === 720 && sheet.length > len * 12)) { clip = f; break; }
     } if (!clip) failed = true; paused = true; t = len; frame(ctx, L, t, 0); icon(); reset(); drop();
   }
-  function loop(n) { if (!alive) return; const real = (n - prev) / 1000, dt = rec ? Math.min(.12, real) : Math.min(.05, real); prev = n; if (rec) sheet.push(real); if (card && !held && (!paused || rec)) { t = Math.min(len, t + dt); frame(ctx, L, t, card.tapped(t)); if (card.film && t > len - 2.2) drop(); if (!rec || single) segs[i].style.width = Math.min(100, t / len * 100) + '%'; if (t >= len && !rec) { if (single) { paused = true; t = len; icon(); } else return show(i + 1); } } raf = requestAnimationFrame(loop); }
+  function loop(n) { if (!alive) return; const real = (n - prev) / 1000, dt = rec ? Math.min(.12, real) : Math.min(.05, real); prev = n; if (rec) sheet.push(real); if (card && !held && (!paused || rec)) { t = Math.min(len, t + dt); frame(ctx, L, t, card.tapped(t)); if (t > len - 2.2) drop(); if (!rec || single) segs[i].style.width = Math.min(100, t / len * 100) + '%'; if (t >= len && !rec) { if (single) { paused = true; t = len; icon(); } else return show(i + 1); } } raf = requestAnimationFrame(loop); }
   function ghost() { // the old screen melts away while the next one arrives
     if (calm || i < 0) return; $('.was')?.remove(); let g; if (card) { g = document.createElement('canvas'); g.width = 720; g.height = 1280; g.getContext('2d').drawImage(cvs, 0, 0); } else { g = qa.cloneNode(true); g.setAttribute('aria-hidden', 'true'); g.inert = true; g.style.display = 'grid'; g.querySelectorAll('[tabindex]').forEach(x => x.removeAttribute('tabindex')); }
     g.classList.add('was'); $('.stage').append(g); g.addEventListener('animationend', e => { if (e.target === g) g.remove(); });
@@ -48,7 +50,7 @@ export function play(items, cards, { answer, end, start = 0, single = false, gav
   function show(k) {
     cancelAnimationFrame(raf); $('.stk')?.remove(); dropped = failed = false; if (k >= items.length) return close(true); if (k < 0) k = 0; ghost(); i = k; const it = items[k], run = ++busy; file = clip = null; reset(); L?.forEach(l => { l.c.width = 0; }); L = null; card = null; segs.forEach((b, j) => b.style.width = j < k ? '100%' : '0'); const ask = it.kind !== 'card'; el.classList.toggle('asking', ask);
     if (ask) { qa.innerHTML = question(it); qa.querySelector('h2').focus({ preventScroll: true }); it.done = false; return; }
-    qa.innerHTML = ''; card = it.card || cards.find(c => c.id === it.id); { const a = ASKS[card.id], d = $('.do'); d.hidden = !a; if (a) d.textContent = `Add this ${KIND[a[1]]} in Instagram`; } cvs.setAttribute('aria-label', card.alt); $('.tip').hidden = !card.tip || !!ASKS[card.id]; $('.tip').textContent = card.tip || ''; $('[data-p=swap]').hidden = !card.swap; swapped(); $('.song').textContent = card.tag ? `Copy @${card.tag} for your story` : 'Song for this: ' + card.song; L = layers(card.film || card); len = card.film ? Math.max(FILM, seconds(L) + 1.4) : Math.max(card.len + L.land, seconds(L) + 1.4); t = calm ? len - .01 : 0; if (calm && card.film) drop(); file = made; reset(); frame(ctx, L, t, card.tapped(t)); prev = performance.now(); raf = requestAnimationFrame(loop);
+    qa.innerHTML = ''; card = it.card || cards.find(c => c.id === it.id); { const a = ASKS[card.id], d = $('.do'); d.hidden = !a; if (a) d.textContent = `Add this ${KIND[a[1]]} in Instagram`; } cvs.setAttribute('aria-label', card.alt); $('.tip').hidden = !card.tip || !!ASKS[card.id]; $('.tip').textContent = card.tip || ''; $('[data-p=swap]').hidden = !card.swap; swapped(); $('.song').textContent = card.tag ? `Copy @${card.tag} for your story` : 'Song for this: ' + card.song; L = layers(card.film || card); len = card.film ? Math.max(FILM, seconds(L) + 1.4) : Math.max(card.len + L.land, seconds(L) + 1.4); t = calm ? len - .01 : 0; if (calm) drop(); file = made; reset(); frame(ctx, L, t, card.tapped(t)); prev = performance.now(); raf = requestAnimationFrame(loop);
     const c = card; if (!file) setTimeout(async () => { if (alive && run === busy) { const f = await photo(c, cards.indexOf(c)); if (run === busy) file = f; } }, card.film ? 60 : calm ? 60 : 2900); if (films()) film(run); // ready before the tap, or iPhones refuse to share
   }
   const swapped = () => { const b = $('[data-p=swap]'); if (card.swap) { b.textContent = card.swap[+!!card.on]; b.setAttribute('aria-pressed', !!card.on); } };

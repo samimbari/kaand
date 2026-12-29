@@ -294,3 +294,10 @@ test('one number for the usual reel everywhere, and no song twice', async () => 
   const S = C.filter(c => !c.tease).map(c => c.song); assert.ok(S.every(Boolean)); assert.equal(new Set(S).size, S.length); assert.match(C.find(c => c.id === 'beat').kicker + ' ' + C.find(c => c.id === 'beat').hero, /^My best reel got .+ views\.$/);
 });
 test('the sample sticker is only on the preview page, and the film is mp4 or nothing', () => { const js = f => fs.readFileSync(new URL('../docs/' + f, import.meta.url), 'utf8'), p = js('player.js'); assert.match(p, /class="stk"/); assert.doesNotMatch(js('cards.js'), /Your poll goes here|No chance/); assert.doesNotMatch(p, /video\/webm/); });
+
+test('photo credit never goes to a selfie or a mirror photo, not even in a nice outfit', async () => {
+  const all = c => posts(every(3, 350, 12)).map((p, i) => ({ ...p, type: 'photo', img: 'x', caption: c(i), likes: 40 + i * 9 })), BAD = ['mirror selfie #ootd', 'Selfies in a saree', '#mirrorselfie', 'selfy time', 'miror pic, new dress', 'SELFIEEE'];
+  const { C } = await wrapped(all(i => i === 5 ? 'a walk by the lake' : BAD[i % 6])), c = C.find(c => c.id === 'credit'); assert.equal(c.post.caption, 'a walk by the lake'); assert.ok(c.tries.every(p => !/self|mir/i.test(p.caption)));
+  assert.ok(!(await wrapped(all(i => BAD[i % 6]))).C.some(c => c.id === 'credit')); // nobody to credit, so no card
+  assert.ok((await wrapped(all(() => 'selfish weekend, new mirrorless camera'))).C.some(c => c.id === 'credit'));
+});
