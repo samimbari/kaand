@@ -227,9 +227,9 @@ const tally = async (env, who, most, span) => (await sql(env, 'INSERT INTO tries
 const forget = env => sql(env, 'DELETE FROM tries WHERE t < ?1', Date.now() - 864e5), leave = (env, name) => sql(env, 'UPDATE twins SET shown = NULLIF(shown, ?1), wild = NULLIF(wild, ?1), star = NULLIF(star, ?1) WHERE ?1 IN (shown, wild, star)', name);
 const mix = x => { let h = 2166136261; for (const c of x) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }; // only to settle a tie
 const quiet = async (env, part) => { await reread(env); const now = Date.now(); return book.until <= now && Object.values(book.log).reduce((n, [t, c]) => n + (t > now - HOUR && t <= now ? c : 0), 0) <= (+env.ROOM || 150) * part; };
-/* the address of somebody's public photo, for one who said yes. Kept two days, then asked for again if Instagram's hour has room. Without one the card shows a letter */
+/* the address of somebody's public photo, for one who said yes. Kept two days at most, or until the address dies, then asked for again if Instagram's hour has any room left: it is one small question. Without one the card shows a letter */
 async function face(env, name) {
-  const k = 'pic:' + name, had = await env.WRAPS.get(k).catch(() => null); if (had) return had; if (!await quiet(env, .8)) return null; const now = Date.now();
+  const k = 'pic:' + name, had = await env.WRAPS.get(k).catch(() => null); if (had && alive(had)) return had; if (!await quiet(env, .95)) return null; const now = Date.now();
   book.log['f' + (await print('', name, '')).slice(0, 11)] = [now, 1, 2]; const url = await ask(env, name, 'profile_picture_url', { n: 0 }, 5e3).then(b => b.profile_picture_url || null, () => null); await env.WRAPS.put('use', JSON.stringify(book), { expirationTtl: 2 * 86400 }).catch(() => { }); if (url) await env.WRAPS.put(k, url, { expirationTtl: 2 * 86400 }).catch(() => { }); return url;
 }
 const keep = (env, name, data) => data.me.pic && env.WRAPS.put('pic:' + name, data.me.pic, { expirationTtl: 2 * 86400 }).catch(() => { });
