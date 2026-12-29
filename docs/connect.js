@@ -1,9 +1,11 @@
 // Talks to Instagram and Spotify straight from this browser. Access lasts until the tab closes.
-import { NAME } from './name.js?v=82';
-import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=82';
-import { when, toText, fromText, blend } from './lines.js?v=82';
+import { NAME } from './name.js?v=83';
+import { GOOGLE_LOGIN, SPOTIFY_LOGIN, SPOTIFY_CLIENT_ID, GOOGLE_CLIENT_ID, INSTAGRAM_SERVER, TRY_SERVER, SNAPCHAT_CLIENT_ID } from './config.js?v=83';
+import { when, toText, fromText, blend } from './lines.js?v=83';
 const KEY = 'kaand26';
 export const box = (() => { let o = {}; try { o = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { } return { era: 0, get: k => o[k], set(k, v) { if (v == null) delete o[k]; else o[k] = v; try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { } }, clear() { this.era++; o = {}; try { sessionStorage.removeItem(KEY); } catch { } } }; })();
+/* a wrap in this tab opens again only while its pass, twelve hours long, has an hour left. After that no photo would come, so it is fetched anew */
+export const lasts = (ig, now = Date.now()) => !ig?.ticket || +String(ig.ticket).slice(0, 13) > now + 36e5;
 const here = location.origin + location.pathname;
 async function call(url, opt) { let r; try { r = await fetch(url, opt); } catch { throw Error('net'); } const o = await r.json().catch(() => ({})); if (!r.ok || o.error) { const e = Error(r.status === 401 || o.error?.code === 190 ? 'login' : 'api'); e.status = r.status; e.detail = o.error?.message || o.error_description || String(r.status); throw e; } return o; }
 

@@ -1,24 +1,24 @@
-import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=82';
-import { SHORT, ABOUT } from './config.js?v=82';
-import { sprinkle, asked } from './you.js?v=82';
-import { wish } from './quotes.js?v=82';
-import { story, facts, withSong, wanted, spares, tops, pictured, portraits, floats } from './story.js?v=82';
-import { gift } from './gift.js?v=82'; import { thanks } from './thanks.js?v=82';
-import { games } from './flags.js?v=82'; import { arrange } from './best.js?v=82';
-import { JOKES, CELLS, KB, clean } from './words.js?v=82';
-import { sound } from './sound.js?v=82'; import { buckle, answered } from './buckle.js?v=82';
-import { within, nap, again, called, stock, until, MOST, SPARE, DURING } from './ready.js?v=82'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=82';
-import { sample, whole as whole1 } from './sample.js?v=82';
-import { load } from './objects.js?v=82';
-import { listItem, sampleJoin } from './join.js?v=82'; import { twinItem, sampleTwin, looking, placed } from './twin.js?v=82';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=82';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=82';
-import * as helper from './connect.js?v=82';
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=82';
+import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=83';
+import { SHORT, ABOUT } from './config.js?v=83';
+import { sprinkle, asked } from './you.js?v=83';
+import { wish } from './quotes.js?v=83';
+import { story, facts, withSong, wanted, spares, tops, pictured, portraits, floats } from './story.js?v=83';
+import { gift } from './gift.js?v=83'; import { thanks } from './thanks.js?v=83';
+import { games } from './flags.js?v=83'; import { arrange } from './best.js?v=83';
+import { JOKES, CELLS, KB, clean } from './words.js?v=83';
+import { sound } from './sound.js?v=83'; import { buckle, answered } from './buckle.js?v=83';
+import { within, nap, again, called, stock, until, MOST, SPARE, DURING } from './ready.js?v=83'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=83';
+import { sample, whole as whole1 } from './sample.js?v=83';
+import { load } from './objects.js?v=83';
+import { listItem, sampleJoin } from './join.js?v=83'; import { twinItem, sampleTwin, looking, placed } from './twin.js?v=83';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=83';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=83';
+import * as helper from './connect.js?v=83';
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=83';
 document.title = NAME + ' 2026';
-import { loading, warm, can as canPlay } from './reel.js?v=82';
-import { porch } from './sky.js?v=82'; import { scroll, turn, NOTE } from './scroll.js?v=82';
-import { play, photo, give, canShare, canVideo } from './player.js?v=82';
+import { loading, warm, can as canPlay } from './reel.js?v=83';
+import { porch } from './sky.js?v=83'; import { scroll, turn, NOTE } from './scroll.js?v=83';
+import { play, photo, give, canShare, canVideo } from './player.js?v=83';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -78,8 +78,8 @@ app.addEventListener('input', () => { typed = Date.now(); }); document.addEventL
 /* one guess to tap while the photos arrive. It never holds anything up: whoever leaves it gets the question later in the wrap, like before */
 function offer() { const e = $('#hunch'), q = !D.s?.odd && cards.some(c => c.id === 'numbers') && real1(D.s, () => .4).find(q => q.at === 'numbers'); if (!e || !q || hunch) return; hunch = { q, k: -1 }; e.innerHTML = `<p>How many posts did you share in 2026?</p><div>${q.opts.map((o, i) => `<button data-a="hunch" data-i="${i}">${esc(o[0].replace(/ posts?$/, ''))}</button>`).join('')}</div>`; }
 async function meet(name) {
-  const me = ++run, bare = name.replace(/^\s*@/, '').trim(), old = box.get('ig'), saved = old && old.me.username.toLowerCase() === bare.toLowerCase(), back = saved && spot.get() || null; openIt = hunch = null; msg = ''; demo = false; clearInterval(talk); sound.wait();
-  if (!bare) { msg = 'Type your Instagram username first.'; who(''); return $('#u')?.focus(); } if (!saved) { box.set('ig', null); spot.set(null); }
+  const me = ++run, bare = name.replace(/^\s*@/, '').trim(), old = box.get('ig'), same = old && old.me.username.toLowerCase() === bare.toLowerCase(), saved = same && helper.lasts(old), back = same && spot.get() || null; openIt = hunch = null; msg = ''; demo = false; clearInterval(talk); sound.wait();
+  if (!bare) { msg = 'Type your Instagram username first.'; who(''); return $('#u')?.focus(); } if (!saved) box.set('ig', null); if (!same) spot.set(null);
   show(`<div class="con buckle"><div class="orbit" aria-hidden="true"><div class="face"><span>${esc([...bare][0].toUpperCase())}</span></div></div><header><h1 tabindex="-1">Looking for @${esc(bare)}</h1><p id="hi">One moment.</p></header><div class="part"><div class="load wide"><i></i></div><p class="small" id="say" role="status"></p><div id="hunch"></div><div class="acts">${btn('start', 'Getting it ready')}${btn('notme', 'Not you?', 'txt')}</div></div></div>`); const b = $('[data-a=start]'); b.disabled = true; b.hidden = true; const show1 = buckle($('.orbit'), sound);
   let stage = 'find', k = Math.random() * 9 | 0, far = 0; const much = () => { const e = $('#say b'); if (e) e.textContent = Math.min(99, Math.round(far * 100)) + '%'; }, bar = f => { far = Math.max(far, f); much(); const i = $('.load i'); if (i) i.style.transform = `scaleX(${far})`; }, line = () => { const e = $('#say'); if (e) { const L = FUN[stage]; e.innerHTML = `${esc(L[k % L.length])} <b aria-hidden="true"></b>`; much(); /* how far it is, and no counting of photos */ } }, began = Date.now(); line();
   const tick = setInterval(() => { if (me !== run || !$('.buckle')) return clearInterval(tick); if (stage === 'find') bar(.1 * (1 - Math.exp((began - Date.now()) / 7000))); }, 400), chat = setInterval(() => { if (me !== run || !$('.buckle')) return clearInterval(chat); k++; line(); }, 2600), over = () => { clearInterval(tick); clearInterval(chat); };
