@@ -27,7 +27,7 @@ export function screen(T, note = '') {
 const busy = `<div class="qin tw hunt1">${pair({})}<h2 tabindex="-1" role="status">Looking for your twin</h2><p class="l">Comparing topics, hours and captions.</p></div>`;
 /* first: what the helper said when the wrap opened, null when it didn't work, or a promise while it is still out. call('yes' or 'no') asks it again. me: { user, pic } with pic a canvas or nothing. picture fetches the other one's photo */
 export function twinItem(first, call, me, picture) {
-  const it = { kind: 'twin', done: false, card: null, link: '', word: '', get html() { return '<div class="tw0"></div>'; } }; let T = first?.then ? LATE : first || LOST, box = null, change = () => { }, next = () => { }, work = false, turn = 0;
+  const it = { kind: 'twin', done: false, card: null, link: '', word: '', get html() { return '<div class="tw0"></div>'; } }; let T = first?.then ? LATE : first || LOST, box = null, change = () => { }, next = () => { }, met = () => { }, work = false, turn = 0;
   const put = (el, c) => { if (!el || !c) return; const s = document.createElement('canvas'), k = Math.min(c.width, c.height); s.width = s.height = 320; s.getContext('2d').drawImage(c, (c.width - k) / 2, (c.height - k) * .4, k, k, 0, 0, 320, 320); el.querySelector('canvas')?.remove(); el.append(s); el.style.background = '#1a1617'; }, faces = they => { put(box.querySelector('.me'), typeof me.pic === 'function' ? me.pic() : me.pic); put(box.querySelector('.they'), they); if (!box.querySelector('.me canvas') && box.querySelector('.me')) box.querySelector('.me').innerHTML = `<b>${letter(me.user)}</b>`; };
   const one = S => S?.state === 'creator' ? S.creator : S?.twin, photo = async S => { const p = one(S)?.pic; return p ? picture(p).catch(() => null) : null; };
   /* the photo may come late, after the letter has been shown. When it can't be had, the helper is asked once for a fresh address. Only the circle changes, so the card doesn't start again */
@@ -38,10 +38,10 @@ export function twinItem(first, call, me, picture) {
   }
   const fresh = focus => { ++turn; show(T, null, '', focus); if (T.state !== 'ask' && one(T)) late(T, photo(T)); };
   const came = (S, focus) => { T = S && STATES.includes(S.state) ? S : S?.state === 'off' ? SHUT : LOST; if (box) fresh(focus); }; if (first?.then) first.then(S => came(S), () => came(null));
-  it.mount = (el, onChange, goOn) => { box = el.querySelector('.tw0'); change = onChange; next = goOn; fresh(); };
+  it.mount = (el, onChange, goOn, onMatch) => { met = onMatch || met; box = el.querySelector('.tw0'); change = onChange; next = goOn; fresh(); };
   it.tap = async p => {
     if (work) return; if (p === 'tw-no') { it.done = true; change(); return next(); } const mine = ++turn; work = true;
-    if (p === 'tw-yes') { box.innerHTML = busy; faces(); box.querySelector('h2').focus({ preventScroll: true }); const [S] = await Promise.all([call('yes').catch(() => null), nap(matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : WAIT)]), ok = S && STATES.includes(S.state), P = ok ? photo(S) : null, they = ok ? await within(P, 6000) : null; work = false; if (mine !== turn) return; if (!ok) return show(T, null, FAIL, true); show(S, they, '', true); if (!they && one(S)) late(S, P); return; }
+    if (p === 'tw-yes') { box.innerHTML = busy; faces(); box.querySelector('h2').focus({ preventScroll: true }); const [S] = await Promise.all([call('yes').catch(() => null), nap(matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : WAIT)]), ok = S && STATES.includes(S.state), P = ok ? photo(S) : null, they = ok ? await within(P, 6000) : null; work = false; if (mine !== turn) return; if (!ok) return show(T, null, FAIL, true); if (real(S)) met(); show(S, they, '', true); if (!they && one(S)) late(S, P); return; }
     if (p === 'tw-look') { show(LATE, null, '', true); const S = await call('look').catch(() => null); work = false; return mine === turn ? came(S, true) : undefined; }
     const b = box.querySelector('.out'); if (b) { b.disabled = true; b.textContent = 'One moment'; } const S = await call('no').catch(() => null); work = false; if (mine !== turn) return; if (S?.state === 'ask') return show(S, null, 'Done. You’re out.', true); if (b) { b.disabled = false; b.textContent = 'Take me out of twins'; } box.querySelector('.tell1').textContent = FAIL;
   };

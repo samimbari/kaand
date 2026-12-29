@@ -316,7 +316,7 @@ function insta(D, me, any) {
       const talked = top('comments'), shared = top('reposts'), hasTalk = won(talked, 'talked', 'talked about'), hasShare = won(shared, 'reposted', 'reposted'), under = slept(s), hasSlept = !!under && won(under.post, 'slept', 'underrated');
       s.ranked.slice(1).filter(free).slice(0, 2 - hasTalk - hasShare).forEach(p => taken.add(p.id)); // the next most loved ones step in where one post won twice
       // their own birthday, and then the celebrations, because only those days have them
-      const bd = birthday(s, taken); if (bd) { taken.add(bd.p.id); put('birthday', 'bday', cake(bd, s, use)); }
+      const bd = birthday(s, taken) || birthday(s, new Set) /* it may well be their most loved post too: then both cards come, far apart */; if (bd) { taken.add(bd.p.id); put('birthday', 'bday', cake(bd, s, use)); }
       const base = new Set([first, s.best, bd?.p].filter(Boolean).map(p => p.id)), row = (id, r, label) => { r.posts.forEach(p => taken.add(p.id)); put(id, 'rewind', { ...r, posts: r.posts.map(use), theme: 'summer', label, len: Math.min(9.4, 3 + r.posts.length * 1.8) }); };
       const f = n > 2 && fests(s, any, new Set(taken), true); if (f) row('fest', f, 'Festival rewind');
       const r = n > 1 && ((n > 2 && looks(s, any, new Set(taken))) || looks(s, any, base) || looks(s, any, new Set(bd ? [bd.p.id] : []))); if (r) row('rewind', r, 'Best looks');
