@@ -1,7 +1,7 @@
 // The creator list: a soft box under the thank you, for friends who want brands to find them. Its switch is off until they turn it on, and that only opens a small form over the page. Nothing leaves the phone before they tap Join, and what is typed and not sent is gone when the form closes.
 // listItem() gives the box and its form. call('join', { person, mail, phone }) or call('undo') asks the helper and gives { state: 'in' }, { state: 'out' } or { error }.
-import { NAME } from './name.js?v=85';
-import { check, wrong, meant } from './contact.js?v=85';
+import { NAME } from './name.js?v=86';
+import { check, wrong, meant } from './contact.js?v=86';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const WHY = { details: 'Something in there doesn’t look right.', slow: 'That was a lot of tries. Come back in an hour.', full: 'The list is full for today. Try again tomorrow.' }, FAIL = 'That didn’t work. Try again in a bit.';
 const field = (id, label, more, v) => `<label for="jn-${id}">${label}</label><input id="jn-${id}" name="${id}" value="${esc(v)}" aria-describedby="er-${id}" ${more}><p class="er" id="er-${id}" role="status"></p>`;
