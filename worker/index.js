@@ -13,6 +13,7 @@
 // ROOM: how much of Meta's hourly allowance to use (150 if left out).
 // KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then " spotify" for the few who also get the Spotify page, then " | " and the owner's line for them; dev/add-friend.js makes all of it), plus copies (key: w2:username, public posts only, gone after two days), locks, and use: the last hour's lookups, for pacing. No code is readable there, and no Gmail stands beside a username.
 import { lines } from './ai.js';
+import { login, holds, ready } from './login.js';
 import { CATS, SAY, cat, pick, spark, style } from './twin.js';
 const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, GUEST = 30, WRONG = 10, TESTS = 10, memory = new Map(), nope = new Map(), wrong = new Map(), book = { log: {}, who: {}, until: 0, used: 0 }, certs = { at: 0, keys: [] }, going = new Map();
 const same = (a, b) => { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !!b && !d; };
@@ -100,6 +101,7 @@ async function tester(env, key, typed, ip) { // the owner's test link
   await env.WRAPS.put('tests', JSON.stringify({ ...Object.fromEntries(used), [name]: now }), { expirationTtl: 7200 }).catch(() => { }); return { name, sp: false };
 }
 const guest = async (env, key, typed, ip) => ({ name: await keyed(env, 'invite', key, typed, ip), sp: false, guest: true }); // a friend with the invite link: any username, inside the limits in place()
+async function known(env, pass, nonce, ip) { const now = Date.now(), v = 'v:' + spot(ip), old = (wrong.get(v) || []).filter(t => now - t < HOUR); if (old.length >= HOURLY) throw fail('locked'); const name = await holds(env, pass, nonce); if (!name) { if (wrong.size > 5000) wrong.clear(); wrong.set(v, [...old, now]); throw fail('login'); } return { name, sp: false, guest: true }; } // someone who logged in with Instagram: only their own name, whatever they type
 /* the owner's line for a friend: plain text, 140 characters at most */
 export const line = x => [...String(x || '').replace(/[\p{C}\s]+/gu, c => /\u200d/.test(c) ? c : ' ').trim()].slice(0, 140).join('').trim();
 // all three have to belong together: Google's word for the Gmail, the username, and that friend's code. A wrong username and a wrong code get the same answer
@@ -255,7 +257,7 @@ const sites = env => [env.SITE, ...String(env.ALSO || 'https://kaand2026.pages.d
 async function answer(req, env, ctx) {
   const later = p => { p = Promise.resolve(p).catch(() => { }); ctx?.waitUntil?.(p); }; // the store is written after the answer has gone
   const u = new URL(req.url), site = sites(env).find(x => x === req.headers.get('Origin')) || sites(env)[0], H = { ...SAFE, 'Access-Control-Allow-Origin': site, Vary: 'Origin' }, say = (o, status = 200) => Response.json(o, { status, headers: { ...H, 'Cache-Control': 'no-store' } });
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test, x-invite, x-past, x-zone, x-did, x-owner', 'Access-Control-Max-Age': '86400' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Headers': 'x-login, x-name, x-code, x-test, x-invite, x-past, x-zone, x-did, x-owner, x-ig, x-nonce', 'Access-Control-Max-Age': '86400' } });
   if (req.method === 'POST' && u.pathname === '/did' && req.headers.get('Origin') === site) { const size = +req.headers.get('Content-Length'), [t, did] = size > 0 && size < 400 ? (await req.text()).split('\n') : [], who = await holder(env, t); if (!who) return say({ error: 'no' }, 403); later(count(env, who, did)); return say({ ok: true }); } // the same as below, in a form that a closing page can still send
   if (req.method === 'POST' && ['/twin', '/pool'].includes(u.pathname) && req.headers.get('Origin') === site) { // the same form: the ticket or the owner's key, then what to do, then the browser's own key for a twin
     const size = +req.headers.get('Content-Length'), [t, what, key] = size > 0 && size < (u.pathname === '/pool' ? 2500 : 400) ? (await req.text()).split('\n') : [], ip = req.headers.get('CF-Connecting-IP') || '?', sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
@@ -269,12 +271,13 @@ async function answer(req, env, ctx) {
     if (!going.has(k)) going.set(k, lines(env, who, w, said, jpeg, later).catch(() => null).finally(() => going.delete(k))); return say({ lines: await going.get(k) });
   }
   if (req.method !== 'GET') return say({ error: 'no' }, 405);
+  if (['/login', '/login/back'].includes(u.pathname)) return ready(env) && await login(env, u, username) || say({ error: 'no' }, 404); // Login with Instagram (login.js). A step in the address bar, so it has no Origin
   if (!['/wrap', '/past', '/brands', '/did', '/seen', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
   if (req.headers.get('Origin') !== site) return say({ error: 'no' }, 403); // stops other websites. Scripts can fake this, but they still need a key or a friend's Google login
   if (u.pathname === '/wrap') {
     const ip = req.headers.get('CF-Connecting-IP') || '?';
     try {
-      if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('off'); const h = k => req.headers.get(k), { name, sp, note, guest: out } = await (h('x-invite') ? guest(env, h('x-invite'), h('x-name'), ip) : h('x-test') ? tester(env, h('x-test'), h('x-name'), ip) : friend(env, req.headers.get('x-login'), req.headers.get('x-name'), req.headers.get('x-code'), ip)); if (!going.has(name)) going.set(name, wrap(env, name, ip, later, out).finally(() => going.delete(name))); const data = await going.get(name), sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
+      if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('off'); const h = k => req.headers.get(k), { name, sp, note, guest: out } = await (h('x-ig') ? known(env, h('x-ig'), h('x-nonce'), ip) : h('x-invite') ? guest(env, h('x-invite'), h('x-name'), ip) : h('x-test') ? tester(env, h('x-test'), h('x-name'), ip) : friend(env, req.headers.get('x-login'), req.headers.get('x-name'), req.headers.get('x-code'), ip)); if (!going.has(name)) going.set(name, wrap(env, name, ip, later, out).finally(() => going.delete(name))); const data = await going.get(name), sign = async x => x && `${u.origin}/img?u=${encodeURIComponent(x)}&s=${await hmac('img' + env.IG_TOKEN, x)}`;
       const seen = shown(data.media), pass = await ticket(env, name, Date.now() + 12 * HOUR); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async p => { const { clip, ...m } = p; return { ...m, ...(clip && alive(clip) && { clip }), img: seen.has(p) ? await sign(m.img) : m.img && `${u.origin}/img?p=${m.id}&t=${pass}` }; })), sp, ...(note && { note }), ticket: pass });
     } catch (e) { return say({ error: e.why || 'instagram', ...(e.at && { at: e.at }) }, { login: 401, key: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429, store: 503 }[e.why] || 502); }
   }

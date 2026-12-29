@@ -1,0 +1,27 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs'; import w from '../worker/index.js'; import { print } from '../worker/login.js';
+// ---- a pretend Instagram and store ----
+const kv = new Map, env = { SITE: 'https://me.github.io/m/', ALSO: 'https://two.dev', IG_ID: '99', IG_TOKEN: 'TOK', NAP: 1, ROOM: '1000000', LOGIN_ID: '123456', LOGIN_SECRET: 'shh', WRAPS: { get: async (k, t) => t ? JSON.parse(kv.get(k) || 'null') : kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } } }, nonce = 'a1'.repeat(32), SECRET = 'LIVE-TOKEN'; let calls = [], name = 'Mira.Wav', bad = '', n = 0;
+globalThis.fetch = async (u, how = {}) => { u = new URL(u); calls.push([u, how]); if (bad && u.href.includes(bad)) return Response.json({ error: { message: SECRET, code: 190 } }, { status: 400 }); if (u.hostname === 'api.instagram.com') return Response.json({ data: [{ access_token: SECRET, user_id: '1', permissions: 'instagram_business_basic' }] }); if (u.hostname === 'graph.instagram.com') return Response.json({ user_id: '1', username: name }); const who = u.searchParams.get('fields').match(/username\(([^)]*)\)/)[1]; return Response.json({ business_discovery: { username: who, media_count: 1, media: { data: [{ id: 'p1', timestamp: '2026-03-01T10:00:00+0000', media_type: 'IMAGE', like_count: 5, comments_count: 1 }] } } }); };
+const get = (path, h = {}, e = env) => w.fetch(new Request('https://h.dev' + path, { headers: { 'CF-Connecting-IP': '10.1.0.' + n++, ...h } }), e), open = (pass, x = nonce, h = {}, e = env) => get('/wrap', { Origin: 'https://me.github.io', 'x-ig': pass, 'x-nonce': x, ...h }, e).then(async r => ({ s: r.status, ...await r.json() }));
+const state = async (s = 0, x = nonce) => new URL((await get(`/login?h=${await print(x)}&s=${s}`)).headers.get('location')).searchParams.get('state'), back = async (st, more = '&code=abc%23_') => (await get(`/login/back?state=${st}${more}`)), pass = async s => (await back(await state(s))).headers.get('location').split('#ig=')[1];
+
+test('login: goes to Instagram and asks to read only, with nothing private in the address', async () => {
+  const r = await get(`/login?h=${await print(nonce)}&s=0`), u = new URL(r.headers.get('location')); assert.equal(r.status, 302); assert.equal(u.origin + u.pathname, 'https://www.instagram.com/oauth/authorize'); assert.equal(u.searchParams.get('scope'), 'instagram_business_basic'); assert.equal(u.searchParams.get('redirect_uri'), 'https://h.dev/login/back'); assert.ok(!u.href.includes('shh') && !u.href.includes(nonce));
+  for (const p of ['/login', '/login?h=zz&s=0', `/login?h=${await print(nonce)}&s=7`, '/login/back', '/login/back?code=1&state=x']) assert.equal((await get(p)).status, 404, p);
+});
+test('login: back with a pass for that one name, on the page it came from, and the token goes nowhere', async () => {
+  const log = [], real = console.log; console.log = (...x) => log.push(x.join(' ')); calls = []; const a = (await back(await state(0))).headers.get('location'), b = (await back(await state(1))).headers.get('location'); console.log = real;
+  assert.ok(a.startsWith('https://me.github.io/m/#ig=')); assert.ok(b.startsWith('https://two.dev/#ig=')); assert.ok(a.endsWith('.mira.wav')); assert.equal(calls[0][1].body.get('code'), 'abc'); assert.ok(!(a + b + log + JSON.stringify([...kv])).includes(SECRET));
+  const o = await open(a.split('#ig=')[1], nonce, { 'x-name': 'somebody.else' }); assert.equal(o.s, 200); assert.equal(o.me.username, 'mira.wav'); assert.ok(o.ticket); assert.equal(o.media.length, 1);
+});
+test('login: a pass that is changed, borrowed or old opens nothing', async () => {
+  const p = await pass(0), no = { s: 401, error: 'login' }; for (const [k, a] of Object.entries({ 'another name': [p.replace('mira.wav', 'dev_x')], 'another browser': [p, 'b2'.repeat(32)], 'no secret': [p, ''], 'a wrong seal': ['0'.repeat(64) + p.slice(64)], 'a state as a pass': [await state(0)], empty: ['x'] })) assert.deepEqual(await open(...a), no, k);
+  const real = Date.now; Date.now = () => real() + 13 * 36e5; try { assert.deepEqual(await open(p), no); } finally { Date.now = real; } assert.deepEqual(await open(p, nonce, {}, { ...env, LOGIN_SECRET: 'new' }), no);
+});
+test('login: a no, a slow answer or a broken Instagram ends on the page, in words', async () => {
+  const end = async r => (await r).headers.get('location').split('#ig=')[1]; assert.equal(await end(back(await state(0), '&error=access_denied')), 'no'); const st = await state(0), real = Date.now; Date.now = () => real() + 16 * 6e4; try { assert.equal(await end(back(st)), 'no'); } finally { Date.now = real; }
+  const log = [], say = console.log; console.log = (...x) => log.push(x.join(' ')); try { for (bad of ['api.instagram.com', 'graph.instagram.com']) assert.equal(await end(back(await state(0))), 'x'); bad = ''; name = 'a){x}'; assert.equal(await end(back(await state(0))), 'x'); } finally { bad = ''; name = 'Mira.Wav'; console.log = say; } assert.ok(!log.join().includes(SECRET));
+});
+test('login: without its settings nothing is there, and on the page it is off', async () => {
+  for (const e of [{ ...env, LOGIN_ID: '' }, { ...env, LOGIN_SECRET: undefined }]) { assert.equal((await get(`/login?h=${await print(nonce)}&s=0`, {}, e)).status, 404); assert.equal((await open(await pass(0), nonce, {}, e)).s, 401); } assert.match(readFileSync(new URL('../docs/config.js', import.meta.url), 'utf8'), /INSTAGRAM_LOGIN = false/);
+});

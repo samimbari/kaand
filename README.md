@@ -203,6 +203,16 @@ Both are optional, and the wrap is whole without them.
 - `brands`, from `/brands`: the public numbers of six known brands, for the card that sets a friend's best reel beside a brand's (`docs/brand.js`). The card shows only when the friend wins or comes close, per follower.
 - `last`, the same friend's 2025 up to today's date: `{ posts, reels, days, likes, comments, views }`. The first three are counts. The others are medians for one post, `views` over reels only, and `null` when there are fewer than 5 to go by. It can come in the same answer, or later from `lastYear()` in `docs/connect.js`, a promise for that object or `null`. The screens about growth then show 2025 against 2026, and only what went up. Without it they show the start of 2026 against the end.
 
+## Login with Instagram
+
+Switched off (`INSTAGRAM_LOGIN` in `docs/config.js`), and the username way doesn't change. It only proves which account someone is logged in to; the wrap is then read as always. `worker/login.js` does it, reading only (`instagram_business_basic`). The token is used once and never kept.
+
+Meta lets one app use Facebook Login (which the wraps are read through) or Instagram Login, not both, so this needs **a second Meta app**. Never add it to the first.
+
+- `LOGIN_ID` and the secret `LOGIN_SECRET` on the helper switch its routes on. The address to register at Meta is the helper's own, with `/login/back` at the end.
+- `node --env-file=.env dev/login-check.js` shows what a login gives, using the token Meta's dashboard makes for your own account (`INSTAGRAM_LOGIN_TOKEN` in `.env`). Add the links of a trial reel and a public one to see every field side by side.
+- Until Meta's app review, only accounts added to that app as testers can log in.
+
 ## Free AI
 
 Cloudflare's own free model does five small things: jokes about up to three posts, the photo in which they look best (for Photo credit), the line under who they became, places in captions, and the last line of the note. The code picks the cards, finds the easy places and does all the counting. Every line has a written one too, which stays when there is no AI line, when it fails a check, or when it is late.
