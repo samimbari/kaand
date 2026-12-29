@@ -1,17 +1,17 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=77';
-import { NAME } from './name.js?v=77';
-import { tracks } from './songs.js?v=77';
-import { moodSongs, mood as kindOf } from './gift.js?v=77';
-import { beside } from './brand.js?v=77';
-import { become, visited } from './become.js?v=77';
-import { flags, status, twist } from './flags.js?v=77';
-import { rewind, fests, looks, birthday, LOOKS } from './festive.js?v=77';
-import { shares, records } from './share.js?v=77';
-import { wish } from './quotes.js?v=77';
-import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=77';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=77';
+import { best25 } from './best.js?v=78';
+import { NAME } from './name.js?v=78';
+import { tracks } from './songs.js?v=78';
+import { moodSongs, mood as kindOf } from './gift.js?v=78';
+import { beside } from './brand.js?v=78';
+import { become, visited } from './become.js?v=78';
+import { flags, status, twist } from './flags.js?v=78';
+import { rewind, fests, looks, birthday, LOOKS } from './festive.js?v=78';
+import { shares, records } from './share.js?v=78';
+import { wish } from './quotes.js?v=78';
+import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=78';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=78';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
