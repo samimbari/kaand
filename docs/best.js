@@ -1,12 +1,12 @@
 // What a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file puts the ones on the owner's list in their order, five parts one after the other, and cuts the words down: one big line, and at most one short thing under it.
 // A card on the list is left out only when the friend has nothing real for it, and then a spare of the same part steps in. Want a card back? Put its id in its part below. Want all of them back? Turn SHORT off.
-import { NAME } from './name.js?v=76';
-import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=76';
+import { NAME } from './name.js?v=77';
+import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=77';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* the parts, in order. A * marks a spare: it comes in only for a card of its part that isn't there, the first one in SPARE first. What stands between the cards, the questions and the games, is put in by arrange() */
 export const PARTS = [
   { id: 'hello', cards: ['hello', 'pivot'] },
-  { id: 'memories', opens: 2, says: OPENERS.memories, cards: ['open', 'rewind', 'wall', 'best', 'talked', 'reposted', 'second*', 'third*', 'slept', 'places', 'comeback*', 'gem', 'thennow*', 'credit', 'run', 'post*'] },
+  { id: 'memories', opens: 2, says: OPENERS.memories, cards: ['open', 'rewind', 'wall', 'best', 'talked', 'reposted', 'second*', 'third*', 'slept', 'birthday', 'places', 'comeback*', 'gem', 'thennow*', 'credit', 'run', 'post*'] },
   { id: 'numbers', opens: 1, says: OPENERS.numbers, cards: ['views', 'reel', 'numbers', 'blank*', 'hearts', 'audience*', 'year', 'tags', 'crowd', 'slides', 'clock', 'besttime*', 'late*', 'grew1', 'beat', 'flagreport'] },
   { id: 'twist', opens: 2, says: OPENERS.twist, cards: ['twist', 'reply', 'status', 'word*', 'became1', 'brand', 'poster', 'again*', 'pat', 'warm', 'verdict'] },
   { id: 'end', cards: ['letter*', 'from'] }];
@@ -64,6 +64,12 @@ const SAY = {
 };
 /* the memories have a beat of their own, and a festival has its drums (BEATS in songs.js). A change of beat is a big thing, so there are never two close together: one memory alone keeps the song that plays, and around the drums the other memories get theirs only when there are three or more in a row. A dark screen asks for nothing: the change comes with the card after it */
 export const tuned = out => { const real = out.filter(c => !c.opens && !c.held), i = real.findIndex(c => MEMORIES.includes(key(c))); let j = i; while (i >= 0 && real[j] && MEMORIES.includes(key(real[j]))) j++; const L = i < 0 ? [] : real.slice(i, j), fest = L.some(c => c.fest), rest = L.filter(c => !c.fest).length; { const f = L.findIndex(c => c.fest); L.forEach((c, i) => { c.tune = c.fest ? 'festival' : i < f && f < 3 ? '' : rest > (fest ? 2 : 1) ? 'memories' : ''; }); } return out; };
+/* the beat of a screen. A card names its own, a question or a game has the one for playing, and a dark screen leaves things as they are (''). One or two cards between two questions keep that beat, so it doesn't go back and forth */
+const funny = x => !!x && (x.card ? !!(x.card.play || x.card.id === 'flagreport') && !x.card.tune : ['guess', 'flag', 'you'].includes(x.it.kind));
+export function tuneOf(S, i) {
+  i = Math.min(i, S.length - 1); for (let j = i; j >= 0; j--) { const x = S[j], c = x.card; if (x.it.kind === 'thanks') return 'closing'; if (c?.opens) { if (j === i) return ''; continue; } if (funny(x)) return 'play'; if (!c) continue; if (c.tune) return c.tune;
+    const near = d => { for (let k = j + d, n = 0; S[k] && n < 2; k += d) { if (funny(S[k])) return n + 1; if (S[k].card?.tune || !S[k].card) return 0; if (!S[k].card.opens) n++; } return 0; }, a = near(-1), b = near(1); return a && b && a + b < 4 ? 'play' : 'main'; } return 'main';
+}
 /* all cards in, the ones on the list out, in their order. The cards made for sharing stay as they are */
 export function best25(C, D, any, kind) {
   const tell = teller(any), told = c => { const id = key(c); if (!JOKES[id] || ['twist', 'brand'].includes(id)) return; if (['hearts', 'views'].includes(id) && /applause|Eden|Wankhede/.test(c.line)) return; const fact = ['best', 'talked', 'slept', 'besttime'].includes(id) && c.line, joke = tell(id); c.line = fact ? `${fact} ${joke}` : joke || c.line; }; // one dry line for each card (jokes.js). A fact keeps its place in front of it
@@ -103,7 +109,7 @@ export function arrange(cards, Q = [], flags = [], asks = [], any = (_, a) => a[
 /* the same photo never twice in a row. Behind a card it is changed for one that stands somewhere else in the wrap, so nothing more has to be loaded. The night card keeps its own */
 const shows = c => c ? [c.post, c.bg, c.shot, ...c.flick || [], ...c.kind === 'rewind' || c.kind === 'duo' ? c.posts || [] : []].filter(Boolean) : [];
 export function apart(row) {
-  const near = (k, p) => [row[k - 1], row[k + 1]].some(o => shows(o).some(q => q.id === p.id)), all = [...new Map(row.flatMap(c => c?.bg ? [c.bg] : []).map(p => [p.id, p])).values()]; row.forEach((c, k) => { if (!c?.bg || c.flick || c.id === 'late' || !near(k, c.bg)) return; const large = c.id === 'status' ? row.flatMap(o => o?.id === 'poster' ? [o.post] : o?.id === 'verdict' ? [o.shot] : []).filter(Boolean).map(p => p.id) : [], other = all.filter(p => p.id !== c.bg.id && !near(k, p) && !large.includes(p.id)), p = other.find(p => p.type !== 'reel') || other[0]; if (!p) return; if (c.needs) c.needs = c.needs.map(q => q.id === c.bg.id ? p : q); if (c.main === c.bg.id) c.main = p.id; c.bg = p; });
+  const near = (k, p) => [row[k - 1], row[k + 1]].some(o => shows(o).some(q => q.id === p.id)), all = [...new Map(row.flatMap(c => c?.bg ? [c.bg] : []).map(p => [p.id, p])).values()]; row.forEach((c, k) => { if (!c?.bg || c.flick || c.id === 'late' || !near(k, c.bg)) return; const large = c.id === 'status' ? row.flatMap(o => o?.id === 'poster' ? [o.post] : o?.id === 'verdict' ? [o.shot] : []).filter(Boolean).map(p => p.id) : [], other = all.filter(p => p.id !== c.bg.id && !near(k, p) && !large.includes(p.id)), p = other.find(p => p.type !== 'reel') || other[0]; if (!p) return; if (c.needs) c.needs = c.needs.map(q => q.id === c.bg.id ? p : q); if (c.main === c.bg.id) c.main = p.id; c.bg = p; if (c.id === 'views') c.soft = p.type === 'reel'; });
 }
 /* never more than two numbers, questions or games in a row: then one of the memories that were held back. A guess stays with its answer, and a dark screen with what it opens. rows: each card with what comes right before it */
 const PICTURED = new Set(['photo', 'pick', 'reply', 'rewind', 'poster', 'duo', 'credit', 'film']), CALM = new Set(['pat', 'warm', 'verdict', 'b-pat', 'b-verdict', 'letter', 'from']);

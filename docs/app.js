@@ -1,24 +1,24 @@
-import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=76';
-import { SHORT, ABOUT } from './config.js?v=76';
-import { sprinkle, asked } from './you.js?v=76';
-import { wish } from './quotes.js?v=76';
-import { story, facts, withSong, wanted, spares, tops, pictured, portraits, floats } from './story.js?v=76';
-import { gift } from './gift.js?v=76'; import { thanks } from './thanks.js?v=76';
-import { games } from './flags.js?v=76'; import { arrange } from './best.js?v=76';
-import { JOKES, CELLS, KB, clean } from './words.js?v=76';
-import { sound } from './sound.js?v=76'; import { buckle, truths, answered } from './buckle.js?v=76';
-import { within, nap, again, called, stock, until, MOST, SPARE, DURING } from './ready.js?v=76'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=76';
-import { sample, whole as whole1 } from './sample.js?v=76';
-import { load } from './objects.js?v=76';
-import { joinItem, sampleJoin } from './join.js?v=76'; import { twinItem, sampleTwin, looking, placed } from './twin.js?v=76';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=76';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=76';
-import * as helper from './connect.js?v=76';
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=76';
+import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=77';
+import { SHORT, ABOUT } from './config.js?v=77';
+import { sprinkle, asked } from './you.js?v=77';
+import { wish } from './quotes.js?v=77';
+import { story, facts, withSong, wanted, spares, tops, pictured, portraits, floats } from './story.js?v=77';
+import { gift } from './gift.js?v=77'; import { thanks } from './thanks.js?v=77';
+import { games } from './flags.js?v=77'; import { arrange } from './best.js?v=77';
+import { JOKES, CELLS, KB, clean } from './words.js?v=77';
+import { sound } from './sound.js?v=77'; import { buckle, truths, answered } from './buckle.js?v=77';
+import { within, nap, again, called, stock, until, MOST, SPARE, DURING } from './ready.js?v=77'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=77';
+import { sample, whole as whole1 } from './sample.js?v=77';
+import { load } from './objects.js?v=77';
+import { listItem, sampleJoin } from './join.js?v=77'; import { twinItem, sampleTwin, looking, placed } from './twin.js?v=77';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=77';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=77';
+import * as helper from './connect.js?v=77';
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=77';
 document.title = NAME + ' 2026';
-import { loading, warm, can as canPlay } from './reel.js?v=76';
-import { porch } from './sky.js?v=76'; import { scroll, turn, NOTE } from './scroll.js?v=76';
-import { play, photo, give, canShare } from './player.js?v=76';
+import { loading, warm, can as canPlay } from './reel.js?v=77';
+import { porch } from './sky.js?v=77'; import { scroll, turn, NOTE } from './scroll.js?v=77';
+import { play, photo, give, canShare } from './player.js?v=77';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -29,8 +29,8 @@ const btn = (a, l, c = 'go') => `<button class="${c}" data-a="${a}">${l}</button
 /* where she is in the wrap, kept by itself so that writing it down costs nothing */
 const spot = { get() { try { return sessionStorage.getItem('kaand-at') || null; } catch { return null; } }, set(id) { try { id ? sessionStorage.setItem('kaand-at', id) : sessionStorage.removeItem('kaand-at'); } catch { } } };
 let msg = '', D = null, art = null, cards = [], busy = null, demo = false, pack = null, vf = null, run = 0, again2 = L => L; // again2 puts the twin's screen in
-const bye = () => thanks({ name: D.name === 'You' ? '' : D.name.split(' ')[0], posts: D.s?.posts?.length || 0, reels: (D.s?.posts || []).filter(p => p.type === 'reel').length, photos: floats(D, cards) }); // the thank you card
-const joining = () => demo ? joinItem(sampleJoin, { person: D.full, user: D.handle, sample: true }) : D.s && helper.list.open() ? joinItem((what, v) => helper.list.send(what, v && { ...v, title: D.type?.name }), { person: D.full, user: D.handle }, helper.list.joined()) : null; // the creator list, between the thank you and the last page
+const bye = () => thanks({ name: D.name === 'You' ? '' : D.name.split(' ')[0], posts: D.s?.posts?.length || 0, reels: (D.s?.posts || []).filter(p => p.type === 'reel').length, photos: floats(D, cards), list: joining() }); // the thank you card
+const joining = () => demo ? listItem(sampleJoin, { person: D.full, user: D.handle, sample: true }) : D.s && helper.list.open() ? listItem((what, v) => helper.list.send(what, v && { ...v, title: D.type?.name }), { person: D.full, user: D.handle }, helper.list.joined()) : null; // the creator list, on the thank you card
 const dedicated = () => ({ ...gift(D), photos: portraits(D, cards) }); // the song at the end, with a photo of theirs behind it
 let early = null; const forget = () => { early?.off(); early = null; }; // the wrap, built behind the Buckle up page and not opened yet
 const show = (h, f = true) => { forget(); const on = document.activeElement, k = app.contains(on) && on.dataset.k, y = scrollY; app.innerHTML = h; porch(!!$('#who, .buckle')); if (!f) { scrollTo(0, y); if (k) $(`[data-k="${k}"]`)?.focus({ preventScroll: true }); return; } app.classList.remove('screen'); void app.offsetWidth; app.classList.add('screen'); scrollTo(0, 0); app.querySelector('[tabindex]')?.focus({ preventScroll: true }); };
@@ -156,7 +156,7 @@ async function gather(me, tell = () => { }, back = null) {
   await Promise.all([type, tune0, within(later, 6000), within(art.ahead(cards.slice(0, 5)), 5000), within(art.face || Promise.resolve(), 5000)]); if (left()) return null; tell(1, 'done');
   const duo = twin?.on() && twinItem(twin.now(), ask2, { user: D.handle, pic: () => art.pic || art.moji || (demo ? scene(1, 290) : null) }, demo ? async () => scene(2, 160) : picture); again2 = withTwin;
   if (hunch?.k >= 0) { const c = cards.find(c => c.id === 'numbers'), [pick, right] = hunch.q.opts[hunch.k]; if (c && film.some(i => i.id === 'numbers')) { film = film.filter(i => !(i.kind === 'guess' && i.at === 'numbers')); c.line = answered(pick, right); c.alt = `${c.kicker}. ${c.hero}. ${c.line}`; } } else if ($('#hunch')) $('#hunch').innerHTML = ''; // guessed already, so the wrap only answers it
-  const F = early = scroll(withSong(withTwin(film), dedicated), cards, { wait: true, answer, open: share, shoot, art, sound, finale: finale(), thanks: bye(), join: joining(), from: back, leave: real ? id => spot.set(id) : null, place: real ? helper.place : null, left: real ? helper.left : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } }); for (let i = 0; i < 60 && !F.ready() && !left(); i++) await new Promise(r => setTimeout(r, 40)); if (left()) { forget(); return null; }
+  const F = early = scroll(withSong(withTwin(film), dedicated), cards, { wait: true, answer, open: share, shoot, art, sound, finale: finale(), thanks: bye(), from: back, leave: real ? id => spot.set(id) : null, place: real ? helper.place : null, left: real ? helper.left : null, end: (done, stop) => { if (done && real) count('end'); if (me === run) results(stop); else stop?.(); } }); for (let i = 0; i < 60 && !F.ready() && !left(); i++) await new Promise(r => setTimeout(r, 40)); if (left()) { forget(); return null; }
   return () => { early = null; store.pace(DURING, loading); sound.open(); F.begin(); setTimeout(() => { if (me === run) porch(false); }, 1000); if (real && !D.last) lastYear(6e4).then(l => { if (me !== run || !l) return; const old = cards.filter(c => c.id.startsWith('grew')), spot1 = cards.findIndex(c => SHORT ? ['beat', 'flagreport'].includes(c.id) && !c.extra : /^(b-)?pat$/.test(c.id)), next = build({ ...D, last: l }, art).filter(c => c.id.startsWith('grew')); if (F.swap(next)) { D.last = l; cards.splice(old.length ? cards.indexOf(old[0]) : spot1 < 0 ? cards.length : spot1, old.length, ...next); } }).catch(() => { }); }; // 2025 came late: its screens still get in, if the friend isn't there yet
 }
 /* the AI's lines on their cards. The photo credit and the note take theirs in story.js and quotes.js */
@@ -166,7 +166,7 @@ const sheet = L => { const w = 240, h = 300, c = document.createElement('canvas'
 const whole = c => { try { return plan(c, true).length > 0; } catch (e) { console.error(c.id, e); return false; } }; // draws it once, unseen
 function taps(me) {
   art = pictures(); let g = 0; const Q = flow(D, story(D).map(c => c.id)).filter(i => i.kind !== 'card' && (i.kind !== 'guess' || g++ < 2));
-  play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); sound.open(); scroll(withSong(cards.map(c => ({ kind: 'card', id: c.id })), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), thanks: bye(), join: joining(), end: (done, stop) => results(stop) }); } });
+  play(Q, [], { answer, end(ok) { if (me !== run) return; if (!ok) return home(); D.type = verdict(D); cards = build(D, art); sound.open(); scroll(withSong(cards.map(c => ({ kind: 'card', id: c.id })), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), thanks: bye(), end: (done, stop) => results(stop) }); } });
 }
 async function roll(back) { const me = ++run; msg = ''; wait('Finding your seat'); const open = await gather(me, undefined, back); if (open) open(back); }
 const home = () => { run++; demo = false; msg = ''; box.get('next')?.length || any() ? step() : start(); glance(); };
@@ -198,7 +198,7 @@ const again3 = () => { try { const n = +sessionStorage.getItem('kaandround') || 
 const pitch = () => cards.find(c => c.id === 'creator'), main = () => pitch() || cards.find(c => c.extra && !c.tease) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (pitch() ? 'my creator card' : cards.some(c => c.extra && !c.tease) ? 'my story card' : 'my verdict');
 /* a card's picture is made while she looks at it, so it is there when she taps: iPhones refuse to share something that takes long after the tap */
 const shelf = new Map; const shoot = c => { if (!shelf.has(c)) { if (shelf.size > 7) shelf.delete(shelf.keys().next().value); const o = { file: null }; o.job = art.ahead([c]).then(() => photo(c, cards.indexOf(c))).then(f => o.file = f); o.job.catch(() => shelf.delete(c)); shelf.set(c, o); } return shelf.get(c); };
-async function share(c, b) { if (c.film) return look1(c); /* the six story moments have a page of their own first, with the film and a sample sticker */ const o = shoot(c), round = b.querySelector('span'), t = round || b, was = b.dataset.t || 'Share', tell = w => { t.textContent = w; if (round) b.classList.toggle('say', w !== was); }; if (!o.file) { tell('One moment'); try { await o.job; } catch { tell(was); return; } } const r = await give([o.file]); if (r) count('share', c.id); tell(r === null ? 'Ready. Tap again' : was); }
+async function share(c, b) { if (c.film) return look1(c); /* the story moments, the wish and the brand card have a page of their own first, with the film and a sample sticker */ const o = shoot(c), round = b.querySelector('span'), t = round || b, was = b.dataset.t || 'Share', tell = w => { t.textContent = w; if (round) b.classList.toggle('say', w !== was); }; if (!o.file) { tell('One moment'); try { await o.job; } catch { tell(was); return; } } const r = await give([o.file]); if (r) count('share', c.id); tell(r === null ? 'Ready. Tap again' : was); }
 /* the last screen of the wrap: the card to show around, ready to share. A creator card can say "Open to collabs", and only she switches that on */
 const swap = c => { c.on = !c.on; shelf.delete(c); if (c === main()) vf = null; c.changed?.(); }, ahead1 = v => { const was = v.on, me = run; return art.ahead([v]).then(() => photo(v, cards.indexOf(v))).then(f => { if (me === run && v === main() && v.on === was) vf = f; }); } /* its picture, ready before the tap, or iPhones refuse to share. One from before the switch was turned doesn't count */, finale = () => { const c = main(); return c && { card: c, title: 'Your 2026, on one card.', label: LABEL(), swap: c.swap && (() => swap(c)), picture: async () => { await art.ahead([c]); const x = flat(c, .5); x.setAttribute('aria-hidden', 'true'); return x; } }; };
 const BEST = () => `${canShare ? 'Share' : 'Save'} my best ${best().length}`, best = () => ['creator', 'proud', 'verdict', 'became1', 'credit', 'beat', 'rewind', 'best'].map(id => cards.find(c => c.id === id)).filter(Boolean).slice(0, 5);
@@ -217,7 +217,7 @@ const A = {
   start: () => openIt?.(), notme() { run++; box.set('ig', null); spot.set(null); openIt = null; msg = ''; who(); },
   google: () => go('google'), apps() { box.set('next', ['sp', 'google', 'sc'].filter(canLogin)); msg = ''; step(); }, go: () => go(box.get('next')[0]), skip() { done(box.get('next')[0]); msg = ''; if (testing() && !any()) return A.ask(); step(); }, src: b => testing() ? (box.clear(), start()) : go(b.dataset.k === 'ig' ? 'google' : b.dataset.k), link: b => copy(location.href, b),
   ask() { box.clear(); spot.set(null); demo = false; roll(); }, roll() { demo = false; roll(); }, demo() { demo = true; roll(); }, clear() { box.clear(); busy = null; msg = ''; start(); }, home,
-  hunch: b => { if (!hunch || hunch.k >= 0) return; hunch.k = +b.dataset.i; $('#hunch').innerHTML = `<p role="status">${esc(hunch.q.opts[hunch.k][0])}. Noted. The answer is in your wrap.</p>`; }, replay: () => { const real = testing() && !demo && D.s && box.get('ig'); if (known() && (real || demo)) { spot.set(null); if (jump(real ? { do: 'meet', name: real.me.username } : { do: 'demo' })) return; } sound.open(); scroll(withSong(again2(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id }))), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), thanks: bye(), join: joining(), end() { } }); }, one: b => one(+b.dataset.i), pitch: b => A.verdict(b), collab() { swap(pitch()); },
+  hunch: b => { if (!hunch || hunch.k >= 0) return; hunch.k = +b.dataset.i; $('#hunch').innerHTML = `<p role="status">${esc(hunch.q.opts[hunch.k][0])}. Noted. The answer is in your wrap.</p>`; }, replay: () => { const real = testing() && !demo && D.s && box.get('ig'); if (known() && (real || demo)) { spot.set(null); if (jump(real ? { do: 'meet', name: real.me.username } : { do: 'demo' })) return; } sound.open(); scroll(withSong(again2(cards.filter(c => !c.extra).map(c => ({ kind: 'card', id: c.id }))), dedicated()), cards, { answer() { }, open: share, shoot, art, sound, finale: finale(), thanks: bye(), end() { } }); }, one: b => one(+b.dataset.i), pitch: b => A.verdict(b), collab() { swap(pitch()); },
   async verdict(b) { const v = main(); if (!vf) { b.textContent = 'Getting it ready'; await art.ahead([v]); vf = await photo(v, cards.indexOf(v)); } const r = await give([vf]); if (r) count('share', v.id); b.textContent = r === null ? 'Ready. Tap again' : LABEL(); },
   async all(b) { if (!pack) { b.textContent = 'Getting them ready'; const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); } pack = P; } const r = await give(pack); if (r) count('share', 'best'); b.textContent = r === null ? 'Ready. Tap again' : BEST(); }
 };

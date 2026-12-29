@@ -1,6 +1,6 @@
 // The songs behind Kaand, named in songs.js: one for nearly everything, and two more that take over for a stretch. Phones allow no sound before a touch, so it starts with the first touch on the first page, quietly, runs on without a break while the wrap gets ready, and lifts when the wrap opens.
 // It is fetched and unpacked as soon as the page is there, loops without a gap, goes quiet for the song dedicated to the friend, comes back softly when that one is over, and stops when the wrap is closed or the page is out of sight. Whoever mutes it finds it muted next time.
-import { TRACK, BEATS } from './songs.js?v=76';
+import { TRACK, BEATS } from './songs.js?v=77';
 const KEY = 'kaand-mute', LOUD = .5, SOFT = .28; // SOFT on the pages before the wrap, once the song's own quiet beginning is over
 /* every song: its file and sound once they are here, and spot, the second it left off. cur plays, want is the one this part of the wrap asks for */
 const T = { main: { t: TRACK, spot: 0 } }; for (const k in BEATS) T[k] = { t: BEATS[k], spot: 0 };
@@ -30,7 +30,7 @@ const duck = (k, big) => { const to = k === 2 && big ? 3 : k; if (to === aside |
   if (to === 2) { if (src) { const t = ctx.currentTime, s = src; T[cur].spot = spot(); level(.8); /* one smooth fade, at its own speed */ quit(old); old = s; src = null; try { s.stop(t + .9); } catch { } } return; }
   if (!src) { const fresh = cur !== want && !!T[want].data; if (fresh) cur = want; clearTimeout(later); play(fresh); if (cur !== want) tune(want); } else if (was === 3) { level(.06); turn(true); } else level(to === 3 ? 1.1 : .6); if (lost) tell(); };
 /* the file, then the sound in it. Unpacking needs no touch, so the first touch finds it done */
-const bring = x => x.file ||= fetch(x.t.file + '?v=76').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).catch(() => { x.file = null; });
+const bring = x => x.file ||= fetch(x.t.file + '?v=77').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).catch(() => { x.file = null; });
 const unpack = b => new Promise((ok, no) => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = ctx || new O(2, 1, 44100); c.decodeAudioData(b.slice(0), ok, no); });
 const load = (k = 'main', x = T[k]) => x.job ||= bring(x).then(b => b ? unpack(b).catch(() => ctx ? unpack(b) : Promise.reject()) : Promise.reject()).then(d => { x.data = d; if (x.t.whole) try { seam(d, (x.t.from || 0) + x.t.intro, (x.t.from || 0) + x.t.long); } catch { } x.file = null; if (k === 'main') play(); else if (k === want) turn(); }).catch(() => { x.job = null; });
 const ready = () => TRACK && !muted ? load() : Promise.resolve();
