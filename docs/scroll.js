@@ -5,7 +5,7 @@ import { heaven } from './sky.js?v=74';
 import { grain } from './light.js?v=74';
 import { settle, plan, paint, seconds, EASE, MOVES, COUNT, SHOWN, THEMES, DIM, start, tiles, shade as cloak, songCard, ASKS, MOMENTS } from './cards.js?v=74';
 import { play } from './play.js?v=74';
-import { stage, wakeUp, warm, able } from './reel.js?v=74'; import { wall } from './wall.js?v=74'; import { float, pace } from './thanks.js?v=74';
+import { stage, wakeUp, warm, able } from './reel.js?v=74'; import { wall } from './wall.js?v=74'; import { float, pace, PRESS } from './thanks.js?v=74';
 import { draw as object, turns } from './objects.js?v=74';
 import { feel, thumbs, quietWhen } from './feel.js?v=74';
 import { player, songScreen, songLink, heard, unfold, dress, place as ready1 } from './spotify.js?v=74';
@@ -154,7 +154,7 @@ export function scroll(items, cards, { answer, end, open, shoot, art, sound, fro
 
   /* the thank you card. Its song and photos are fetched a few screens ahead. The last line comes with the lift of the song when that is near, otherwise once the line before it was read. A tap shows everything */
   let fed = false; const feed = () => { const x = S.find(x => x.it.kind === 'thanks'); if (fed || !x) return; fed = true; sound?.need?.(['closing']); const L = x.it.photos, put = () => { if (alive) float(x.el.querySelector('.fl'), L.map(art.of).filter(Boolean)); }; if (L.length) art.fetch(L, 480).then(put, put); };
-  function thank(x) { if (x.ran) return; x.ran = true; feed(); const P = [...x.el.querySelectorAll('.t1')], n = P.length - 2, T = [], show = k => P[k].classList.add('on'), end = () => { show(n); T.push(setTimeout(() => { show(n + 1); x.it.done = true; x.all = null; if (alive) ui(); }, calm ? 0 : 900)); }; x.all = () => { T.forEach(clearTimeout); P.forEach((_, k) => show(k)); x.it.done = true; x.all = null; ui(); }; if (calm) return x.all(); const { at, end: t } = pace(P.slice(1, n).map(p => p.textContent)); at.forEach((ms, k) => T.push(setTimeout(() => show(k), ms))); T.push(setTimeout(() => { const s = S[now] === x && sound?.lift || 0; T.push(setTimeout(end, s < 4.5 ? s * 1000 : 0)); }, t)); }
+  function thank(x) { if (x.ran) return; x.ran = true; feed(); const P = [...x.el.querySelectorAll('.t1')], n = P.length - 2, T = [], show = k => P[k].classList.add('on'), end = () => { show(n); T.push(setTimeout(() => { show(n + 1); x.it.done = true; x.all = null; if (alive) ui(); }, calm ? 0 : PRESS)); }; x.all = () => { T.forEach(clearTimeout); P.forEach((_, k) => show(k)); x.it.done = true; x.all = null; ui(); }; if (calm) return x.all(); const { at, end: t } = pace(P.slice(1, n).map(p => p.textContent)); at.forEach((ms, k) => T.push(setTimeout(() => show(k), ms))); T.push(setTimeout(end, t)); }
 
   /* the two screens that answer a tap */
   const layer = (x, kind) => x.L?.find(l => l.kind === kind), run = (l, frames, ms, done) => { if (!l) return done?.(); const a = l.c.animate(frames, { duration: calm ? 1 : ms, easing: 'ease-in-out', fill: 'both' }); a.onfinish = () => { done?.(); a.cancel(); }; };

@@ -331,11 +331,11 @@ test('photo credit never goes to a selfie or a mirror photo, not even in a nice 
   assert.ok((await wrapped(all(() => 'selfish weekend, new mirrorless camera'))).C.some(c => c.id === 'credit'));
 });
 
-test('the thank you card: their name when there is one, true words only, each line with time to be read, and a song that lifts on a full bar', async () => {
-  const { words, thanks, pace } = await import('../docs/thanks.js'); assert.equal(words({ name: 'Mira', posts: 3, reels: 1 }).head, 'Thank you, Mira.'); assert.equal(words({}).head, 'Thank you.');
+test('the thank you card: their name when there is one, true words only, all of it within four seconds, and a song that lifts on a full bar', async () => {
+  const { words, thanks, pace, PRESS } = await import('../docs/thanks.js'); assert.equal(words({ name: 'Mira', posts: 3, reels: 1 }).head, 'Thank you, Mira.'); assert.equal(words({}).head, 'Thank you.');
   assert.match(words({ posts: 3, reels: 1 }).lines[2], /every reel/); assert.match(words({ posts: 3 }).lines[2], /every post\. Twice/); assert.equal(words({}).lines.length, 1, 'nothing about posts that are not there');
-  assert.doesNotMatch(thanks({ name: '<b>x' }).html, /<b>/); const { at, end } = pace(words({ posts: 3, reels: 1 }).lines); assert.ok([...at.slice(2), end].every((t, i) => t - at[i + 1] >= 2600));
-  const t = BEATS.closing; assert.ok(Math.abs(t.intro * t.bpm / 240 % 1) < 1e-9 && t.intro < t.long); assert.ok(end / 1000 < t.intro && t.intro - end / 1000 < 4.5, 'the lift lands on the last line');
+  assert.doesNotMatch(thanks({ name: '<b>x' }).html, /<b>/); const { at, end } = pace(words({ posts: 3, reels: 1 }).lines); assert.ok(at[0] < 200 && end + PRESS <= 4000 && [...at.slice(1), end].every((t, i) => t - at[i] >= 700), 'all of it and the button within four seconds');
+  const t = BEATS.closing; assert.ok(Math.abs(t.intro * t.bpm / 240 % 1) < 1e-9 && t.intro < t.long); assert.ok(end / 1000 < t.intro); assert.doesNotMatch(fs.readFileSync(new URL('../docs/scroll.js', import.meta.url), 'utf8'), /sound\?\.lift/, 'the button never waits for the song');
 });
 /* a made-up year with n posts, all with a photo to fetch */
 const big = (n, reels) => Array.from({ length: n }, (_, i) => ({ id: 'b' + i, caption: CAPS[i % 6], type: reels ? i % 10 ? 'reel' : 'photo' : ['photo', 'album', 'reel'][i % 3], img: 'x' + i, t: new Date(2026, 0, 1 + i * 355 / n, 9 + i * 7 % 15, i * 13 % 60).toISOString(), likes: 40 + i * 37 % 900, comments: i % 9, views: 900 + i * 31 % 5000, slides: 4, list: [] }));
