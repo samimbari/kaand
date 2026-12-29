@@ -14,6 +14,7 @@
 // ROOM: how much of Meta's hourly allowance to use (150 if left out).
 // KV store, bound as WRAPS: the friends' list, one row each (key: friend:name@gmail.com, value: their code's fingerprint, then " spotify" for the few who also get the Spotify page, then " | " and the owner's line for them; dev/add-friend.js makes all of it), plus copies (key: w2:username, public posts only, gone after two days), locks, and use: the last hour's lookups, for pacing. No code is readable there, and no Gmail stands beside a username.
 import { lines, TITLES } from './ai.js';
+import { check } from '../docs/contact.js';
 import { CATS, SAY, cat, pick, spark, style } from './twin.js';
 const API = 'https://graph.facebook.com/v27.0/', FRESH = 12 * 36e5, HOURLY = 20, GUEST = 30, WRONG = 10, TESTS = 10, memory = new Map(), nope = new Map(), wrong = new Map(), book = { log: {}, who: {}, until: 0, used: 0 }, certs = { at: 0, keys: [] }, going = new Map();
 const same = (a, b) => { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !!b && !d; };
@@ -190,10 +191,7 @@ async function seen(env) { await table(env); const { results: L } = await env.SE
 // A ticket only says which username somebody typed, so every row is marked "not checked" on the owner's page, nobody ever gets a row back, and a second Join from another phone is a row of its own, three at most for one username. The browser that joined gets a random key, and with it can change or delete its row. The owner can delete any row.
 // No contact detail is ever logged. The list isn't emptied with the visits on LAST: it ends on LISTEND
 const LISTEND = Date.UTC(2027, 11, 31), LISTTAB = 'CREATE TABLE IF NOT EXISTS creators (id INTEGER PRIMARY KEY, name TEXT, lock TEXT, person TEXT, mail TEXT, phone TEXT, fol INTEGER, usual INTEGER, rate REAL, best INTEGER, title TEXT, at INTEGER)', listed = env => env.SEEN.prepare(LISTTAB).run(), open1 = env => !!env.SEEN && !!env.IG_TOKEN && Date.now() < LISTEND;
-export function contact(x) { // what they typed, checked. Null when it can't be used
-  const text = (v, n) => typeof v === 'string' ? v.normalize('NFKC').replace(/[\p{C}<>]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, n + 1) : '', person = text(x?.person, 60), mail = text(x?.mail, 120), phone = text(x?.phone, 24).replace(/[\s().-]/g, '');
-  if (!/\p{L}/u.test(person) || person.length > 60 || !mail && !phone || mail && !(mail.length < 121 && /^[^\s@"',;:]{1,64}@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$/i.test(mail)) || phone && !/^\+?\d{8,15}$/.test(phone)) return null; return { person, mail: mail || null, phone: phone || null };
-}
+export const contact = x => { const { bad, clean } = check(x); return Object.keys(bad).length ? null : clean; }; // what they typed, checked with the page's own rules. Null when it can't be used
 export const figures = data => { const P = data.media, R = P.filter(p => p.type === 'reel' && p.views > 0).map(p => p.views), L = P.filter(p => p.likes != null).map(p => p.likes + (p.comments || 0)), f = data.me.followers || null; return { fol: f, usual: R.length > 2 ? Math.round(mid(R)) : null, rate: f && L.length > 4 ? Math.round(mid(L) / f * 1000) / 10 : null, best: R.length ? Math.max(...R) : null }; };
 async function creators(env, who, what, key, typed, ip) {
   if (!open1(env)) throw fail('store'); await table(env); await listed(env); const now = Date.now(), had = /^[\w-]{43}$/.test(key || ''), lock = had ? await seal('list ' + who, key) : '';
