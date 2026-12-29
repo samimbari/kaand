@@ -410,3 +410,6 @@ test('one post that flew does not decide which kind of post they like most', () 
   assert.deepEqual(kinds.map(k => [k.t, k.usual]), [['album', 140], ['reel', 100]]);
   const c = story(Object.assign(K, { short: true, about: true })).find(c => c.id === 'crowd'); assert.equal(c.hero, 'Carousels'); assert.deepEqual(c.bars, [['Carousels', 140], ['Reels', 100]]);
 });
+test('the username page and "Buckle up" have the moving light and the grain of the wrap, and it goes once the wrap covers it', () => {
+  const read = f => fs.readFileSync(new URL('../docs/' + f, import.meta.url), 'utf8'), app = read('app.js'), sky = read('sky.js'), css = read('style.css'); assert.match(app, /porch\(!!\$\('#who, \.buckle'\)\)/); assert.match(app, /F\.begin\(\); setTimeout\(\(\) => \{ if \(me === run\) porch\(false\)/); assert.doesNotMatch(app, /(const|let|function) porch\b/, 'no other one of that name in its way'); assert.match(sky, /heaven\(box, calm\)[\s\S]*H\.show\('open', 0\)/); assert.match(sky, /prefers-reduced-motion/); assert.match(css, /\.porch\{position:fixed;[^}]*z-index:-1;pointer-events:none/);
+});
