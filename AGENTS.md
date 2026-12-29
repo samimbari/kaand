@@ -33,6 +33,7 @@ There is no build step: `docs/` is the site as it is served.
 | `worker/` | The helper on Cloudflare: reads Instagram, twins, counting, creator list |
 | `pages/_worker.js` | Serves the friends' address |
 | `test/`, `dev/` | Tests; tools for this computer |
+| `screenshots/` | How each screen looked in version 86, with made-up data. Not part of the site |
 
 ## Run and test
 

@@ -4,6 +4,25 @@ Show me your kaand. A year wrap for a small circle of friends. Open your invite 
 
 The site is the `docs` folder: plain files, no build step. Agents and helpers start with [AGENTS.md](AGENTS.md).
 
+## What it looks like
+
+<table>
+<tr>
+<td align="center"><img src="screenshots/01-start.webp" width="180" alt="Start, with the invite link"><br><sub>Start, with the invite link</sub></td>
+<td align="center"><img src="screenshots/04-ready.webp" width="180" alt="Ready to open"><br><sub>Ready to open</sub></td>
+<td align="center"><img src="screenshots/12-best.webp" width="180" alt="Most loved"><br><sub>Most loved</sub></td>
+<td align="center"><img src="screenshots/39-run.webp" width="180" alt="Film strip"><br><sub>Film strip</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/21-hearts.webp" width="180" alt="All your likes"><br><sub>All your likes</sub></td>
+<td align="center"><img src="screenshots/46-twin-open.webp" width="180" alt="Twin, found"><br><sub>Twin, found</sub></td>
+<td align="center"><img src="screenshots/53-verdict.webp" width="180" alt="The title"><br><sub>The title</sub></td>
+<td align="center"><img src="screenshots/56-creator-card.webp" width="180" alt="Creator card"><br><sub>Creator card</sub></td>
+</tr>
+</table>
+
+All 59 pictures, in order, are in [screenshots](screenshots/README.md). Everything in them is made up.
+
 ## Put it on GitHub Pages
 
 1. In this repository, open Settings, then Pages.
