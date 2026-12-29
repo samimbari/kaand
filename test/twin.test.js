@@ -88,9 +88,11 @@ test('the score weighs how much of both feeds a topic fills, close topics count 
 });
 
 test("a twin's photo is our own small copy: it needs no living address of Instagram's, and a no deletes it", () => clock(async () => {
-  const h = await world('faces', all); await h.twin('mira', 'yes'); const r = await h.twin('dev', 'yes'), at = r.twin.pic; assert.match(at, /\/img\?f=mira&s=[0-9a-f]{64}$/); assert.equal(h.kv.has('face:mira'), false);
+  const h = await world('faces', all, { COPIES: '1' }); await h.twin('mira', 'yes'); const r = await h.twin('dev', 'yes'), at = r.twin.pic; assert.match(at, /\/img\?f=mira&s=[0-9a-f]{64}$/); assert.equal(h.kv.has('face:mira'), false);
   let n = 0; h.h1.pic = () => { n++; return n < 3 ? new Response('', { status: 503 }) : h.h1.jpg(); }; let p = await h.raw(at); assert.equal(p.status, 200); assert.equal(n, 3, 'a stumble is asked again'); assert.equal(p.headers.get('content-type'), 'image/jpeg'); assert.equal((await p.arrayBuffer()).byteLength, 5); assert.ok(h.kv.has('face:mira'));
   h.kv.delete('pic:mira'); h.h1.pic = () => { throw Error('dead'); }; p = await h.raw(at); assert.equal(p.status, 200, 'the address has died, the copy lives'); assert.equal((await h.raw(at, 'https://evil.test')).status, 403); for (const bad of [at.replace('mira', 'dev'), at.slice(0, -1) + (at.endsWith('0') ? '1' : '0'), at.replace(/&s=.*/, '')]) assert.equal((await h.raw(bad)).status, 403);
   h.h1.pic = h.h1.jpg; await h.tick(); assert.ok(h.kv.has('face:dev'), 'the clock makes the missing ones'); await h.twin('mira', 'no'); assert.equal(h.kv.has('face:mira'), false); assert.equal((await h.raw(at)).status, 404); await h.tick(); assert.equal(h.kv.has('face:mira'), false); await h.pool('out:dev'); assert.equal(h.kv.has('face:dev'), false);
   h.kv.set('face:mira', new Uint8Array([255, 216, 255, 1]).buffer); await h.tick(); assert.equal(h.kv.has('face:mira'), false, 'a copy of somebody who is out goes');
 }));
+
+test('who joined before the privacy page named the copy: the photo is shown, and never kept', () => clock(async () => { const h = await world('before', all, { COPIES: String(Date.now() + 9e10) }); await h.twin('mira', 'yes'); const r = await h.twin('dev', 'yes'); assert.equal((await h.raw(r.twin.pic)).status, 200); await h.tick(); assert.equal([...h.kv.keys()].some(k => k.startsWith('face:')), false); }));
