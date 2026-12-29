@@ -1,6 +1,6 @@
 // Who they became this year: an award for what a friend really posts about, read from captions, hashtags, their bio and the posts people loved most, in English, Hindi in English letters and Bengali. The title says how somebody posts, this says what about.
 // A wrong title is worse than none. So it takes a clear signal, and when nothing is clear there is no award. Words with two meanings (train, cut, song, book now) don't count. Nothing about looks or body, and no guessing who is a girl or a boy.
-import { tender } from './stats.js?v=66';
+import { tender } from './stats.js?v=67';
 // name, emoji, what the proof calls it, the line under it, words in a caption, hashtags: parts that stand at the start or the end of one, hashtags that count only whole, softer words that count for less, words only a bio needs, and one word for "your bio says ..."
 const KINDS = {
   food: ['Best Food Influencer', '🍜', 'about food', ['The camera eats first. We eat cold, and we thank you.', 'We came for the photos and left hungry.'], 'food(?! for thought)|foodies?|foodgasm|khana|khane|khabar|biryani|momos?|phuchka|golgappa|pani ?puri|pizza|burgers?|pasta|noodles|ramen|sushi|recipes?|yummy|tasty|delicious|lunch|dinner|breakfast|brunch|desserts?|mishti|pakod[ae]s?|thali|maggi|dosa|kebabs?|খাবার|খাওয়া|বিরিয়ানি|ফুচকা|মিষ্টি', 'food|foodies?|biryani|recipes?|desserts?', 'khana|gharkakhana|foodporn|foodgasm|momos?|phuchka|baking', '', 'chef|baker', 'food'],
@@ -51,11 +51,13 @@ function weigh(s) {
     return { id: r.id, H: good.map(h => h.q.p), k: good.length, own: good.filter(h => !h.q.paid).length, share: sum / n, bio: bioed > 0, love, score: sum / n + bioed + .15 * love };
   }).sort((a, b) => b.score - a.score || b.k - a.k); known.set(s, all); return all;
 }
+/* the strongest proof comes first: the most posts that match. A word for it in the bio decides only when two are close */
+const won = (o, n) => o.k + (o.bio ? Math.max(1, n * .08) : 0);
 /* the awards, strongest first: { id, name, e, k, proof, line, post }. None when nothing stands out */
 export function become(s, any) {
   const n = s.n; if (n < 6) return []; const ok = o => o.k >= 4 && o.k / n >= .1 && o.own >= 3 || o.bio && o.own >= 2, backed = o => o.bio || o.love >= .3, all = weigh(s).filter(ok); let [a, b] = all; if (!a) return [];
   if (a.share < .25 && b && b.score >= a.score * .75 && !backed(a)) { if (!backed(b)) return []; [a, b] = [b, a]; } // a weak lead with another one close behind: the bio or the best posts have to back it
-  return [a, ...(b && b.k >= 6 && b.score >= a.score * .5 && (backed(b) || b.share >= .2) ? [b] : [])].map(({ id, H, k, bio }) => { const [name, e, what, say, , , , , , noun] = KINDS[id], best = [...H].sort((x, y) => (y.likes ?? 0) - (x.likes ?? 0) || y.comments - x.comments);
+  return [a, ...(b && b.k >= 6 && b.score >= a.score * .5 && (backed(b) || b.share >= .2) ? [b] : [])].sort((x, y) => won(y, n) - won(x, n)).map(({ id, H, k, bio }) => { const [name, e, what, say, , , , , , noun] = KINDS[id], best = [...H].sort((x, y) => (y.likes ?? 0) - (x.likes ?? 0) || y.comments - x.comments);
     // when the bio has a part in it, the proof says so
     const proof = bio && k / n < .25 ? `Your bio says ${noun}, and ${k < 10 ? 'your' : k} posts agree.` : s.odd ? `${k} of your captions were ${what}.` : `${k} of your ${n.toLocaleString('en-IN')} posts were ${what}.`;
     return { id, name, e, k, proof, line: any('become' + id, say), post: best.find(p => p.img) || best[0] }; });

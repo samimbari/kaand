@@ -1,7 +1,7 @@
 // The Instagram twin: one screen near the end of the wrap. It asks first, and nothing is sent or kept before the friend says yes. All words come from the helper (worker/twin.js), so nobody says yes to something else than what happens.
 // twinItem() gives an item for the scroll (kind 'twin'). It draws its own screen, takes its own taps, and has a picture to share only when there is a real match.
-import { twinCard } from './cards.js?v=66';
-import { within, nap } from './ready.js?v=66';
+import { twinCard } from './cards.js?v=67';
+import { within, nap } from './ready.js?v=67';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), profile = u => /^https:\/\/www\.instagram\.com\/[\w.]+\/$/.test(u || '') ? u : '';
 export const STATES = ['ask', 'twin', 'vibe', 'wild', 'creator', 'wait', 'held'], real = T => T?.state === 'twin' || T?.state === 'vibe';
 const FAIL = 'That didn’t work. Try again in a bit.', letter = u => esc([...String(u || '?')][0].toUpperCase()), WAIT = 2400;
@@ -14,7 +14,7 @@ export function screen(T, note = '') {
   if (T.state === 'ask') return `<div class="qin tw ask1">${pair(T)}<h2 tabindex="-1">${esc(T.head)}</h2><p class="l">${esc(T.line)}</p><p class="s">${esc(T.small)}</p>${tell}<button class="go" data-p="tw-yes">${esc(T.yes)}</button><button class="txt" data-p="tw-no">${esc(T.no)}</button></div>`;
   if (T.state === 'wait' || T.state === 'held') return `<div class="qin tw">${pair(T)}<h2 tabindex="-1">${esc(T.head)}</h2><p class="l">${esc(T.line)}</p>${tell}${out}</div>`;
   const c = T.state === 'creator' ? T.creator : null, they = c || T.twin, also = !c && T.creator && profile(T.creator.link) ? `<p class="s also">${esc(T.creator.head)}: <a href="${profile(T.creator.link)}" target="_blank" rel="noopener">@${esc(T.creator.user)}</a></p>` : '';
-  return `<div class="qin tw got">${pair(T, they)}<p class="k">${esc(T.head)}</p>${name(they.user)}${T.line ? `<p class="l">${esc(T.line)}</p>` : ''}${real(T) ? `<p class="pc"><b>${+T.score || 0}%</b><span>match</span></p>` : ''}<ul>${((c || T).reasons || []).slice(0, 2).map(r => `<li><i aria-hidden="true">${esc(r.e)}</i><span>${esc(r.text)}</span></li>`).join('')}</ul>${T.better && real(T) ? '<p class="s">A closer match than last time.</p>' : ''}${also}${tell}${out}</div>`;
+  return `<div class="qin tw got">${pair(T, they)}<p class="k">${esc(T.head)}</p>${name(they.user)}${T.line ? `<p class="l">${esc(T.line)}</p>` : ''}${real(T) ? `<p class="pc"><b>${+T.score || 0}%</b><span>match</span></p>${profile(they.link) ? `<p class="s also"><a href="${profile(they.link)}" target="_blank" rel="noopener">Say hi</a></p>` : ''}` : ''}<ul>${((c || T).reasons || []).slice(0, 2).map(r => `<li><i aria-hidden="true">${esc(r.e)}</i><span>${esc(r.text)}</span></li>`).join('')}</ul>${T.better && real(T) ? '<p class="s">A closer match than last time.</p>' : ''}${also}${tell}${out}</div>`;
 }
 const busy = `<div class="qin tw hunt1">${pair({})}<h2 tabindex="-1" role="status">Looking for your twin</h2><p class="l">Comparing topics, hours and captions.</p></div>`;
 /* first: what the helper said when the wrap opened. call('yes' or 'no') asks it again. me: { user, pic } with pic a canvas or nothing. picture fetches the other one's photo */

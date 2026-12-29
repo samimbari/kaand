@@ -11,13 +11,23 @@ export const BEATS = {
   festival: { name: 'Midnight Dhol Swagger', by: 'tictac', file: 'dhol-swagger.mp3', bpm: 105, from: .25, long: 16 * 4 * 60 / 105 }
 };
 // The song dedicated to a friend at the end is picked in gift.js.
-// SONG names one that suits each card, to add with Instagram's own music sticker when sharing it: this year's reels hits, and a few old favourites where they fit better.
-// No break-up songs on the proud or the warm ones.
-export const SONG = {
-  poster: 'Dhurandhar Title Track', open: 'Dooron Dooron', moment: 'Gehra Hua', winter: 'Mann Mera', summer: 'Dooron Dooron', monsoon: 'Rimjhim Gire Sawan', finale: 'Shararat', missing: 'Kho Gaye Hum Kahan', comeback: 'Naal Nachna', late: 'Sitaare', when: 'Gehra Hua',
-  numbers: 'Sheesha', slides: 'Lutt Le Gaya', hearts: 'Shararat', views: 'Naal Nachna', talked: 'Kuch Toh Log Kahenge', reposted: 'Bairan', year: 'Sitaare', crowd: 'Shararat', audience: 'Lutt Le Gaya', reel: 'Naal Nachna', besttime: 'Sitaare', gem: 'Choti Si Asha',
-  night: 'Sitaare', morning: 'Dooron Dooron', weekend: 'Shararat', evening: 'Suraj Hua Maddham', // the body clock card, by part of the day
-  emoji: 'Sheesha', topic: 'Jaiye Sajana', word: 'Arz Kiya Hai', mention: 'Tera Yaar Hoon Main', tags: 'Sheesha', long: 'Khat', blank: 'Khamoshiyan', reply: 'Arz Kiya Hai',
-  music: 'Dil Chahta Hai', songs: 'Dil Chahta Hai', tune: 'Dil Chahta Hai', zomato: 'Khaike Paan Banaraswala', swiggytap: 'Chicken Kuk-Doo-Koo', swiggy: 'Chicken Kuk-Doo-Koo', usual: 'Chicken Kuk-Doo-Koo', rides: 'Babuji Dheere Chalna', time: 'Ek Main Aur Ek Tu', streak: 'Dhurandhar Title Track', line: 'Bahane', report: 'Papa Kehte Hain',
-  became: 'Sheesha', status: 'Lutt Le Gaya', flagreport: 'Badtameez Dil', twist: 'Shararat', warm: 'Love You Zindagi', brand: 'Sheesha', rewind: 'Shararat', badge: 'Shararat', badges: 'Naal Nachna', third: 'Sheesha', second: 'Naal Nachna', best: 'Shararat', again: 'Phir Se Ud Chala', full: 'Gehra Hua', ordinary: 'Iktara', work: 'Kar Har Maidaan Fateh', grew: 'Dhurandhar Title Track', pat: 'Aal Izz Well', run: 'Dooron Dooron', thennow: 'Purani Jeans', verdict: 'Shararat', letter: 'Love You Zindagi', proud: 'Dooron Dooron', poll: 'Badtameez Dil', creator: 'Sheesha', beat: 'Naal Nachna', credit: 'Tera Yaar Hoon Main', dare: 'Aal Izz Well'
+// What to add with Instagram's own music sticker when a card is shared. A card has a feeling (SONG), and the song comes from the list of that feeling: a big number gets a loud and proud one, a warm card a soft one, a funny card a playful one. What the friend posts about comes first, as in gift.js. No song comes twice in one wrap.
+// Checked against the year-end lists of reels songs on 29 December 2026. No break-up songs.
+export const FEEL = {
+  loud: ['Dhurandhar Title Track', 'Lutt Le Gaya', 'Naal Nachna', 'Tauba Tauba', 'Param Sundari', 'Sultan', 'Born to Shine', 'Zinda', 'Chak De India', 'Kar Har Maidaan Fateh', 'Malhari', 'Apna Time Aayega', 'Brown Munde', 'Blue Eyes', 'Ghungroo', 'Kala Chashma'],
+  play: ['Shararat', 'Sheesha', 'Badtameez Dil', 'What Jhumka?', 'Gallan Goodiyaan', 'Matargashti', 'London Thumakda', 'Balam Pichkari', 'Nashe Si Chadh Gayi', 'Mauja Hi Mauja', 'Suit Suit', 'Senorita', 'Aal Izz Well', 'Cutiepie', 'Naacho Naacho', 'Dil Dhadakne Do', 'Kar Gayi Chull', 'Ainvayi Ainvayi'],
+  soft: ['Gehra Hua', 'Arz Kiya Hai', 'Dilruba Dilnasheen', 'Dooron Dooron', 'Kesariya', 'Love You Zindagi', 'Sitaare', 'Choti Si Asha', 'Tera Yaar Hoon Main', 'Iktara', 'Safarnama', 'Raataan Lambiyan', 'Ilahi', 'Phir Se Ud Chala', 'Khaabon Ke Parinday', 'Masakali', 'Dil Chahta Hai', 'Suraj Hua Maddham', 'Aashayein', 'Purani Jeans']
 };
+/* the feeling of each card. What isn't here is playful */
+export const SONG = Object.fromEntries(Object.entries({
+  loud: 'views reel hearts beat creator numbers year grew audience besttime best third brand became badges work proud streak',
+  play: 'status flagreport poll dare tags slides clock late blank word emoji reply twist crowd second talked rewind pat poster verdict',
+  soft: 'open moment run credit gem places slept reposted thennow comeback again warm letter ordinary from twin'
+}).flatMap(([feel, ids]) => ids.split(' ').map(id => [id, feel])));
+/* which feeling the songs of a topic have (GIFTS in gift.js) */
+const KIND = { push: 'loud', up: 'loud', style: 'play', move: 'play', sing: 'play', home: 'play', sweet: 'soft', road: 'soft', light: 'soft', slow: 'soft', pals: 'soft', back: 'soft', night: 'soft', calm: 'soft', good: 'soft' }, FIRST = ['beat', 'status', 'verdict', 'credit', 'creator', 'proud', 'became1', 'views', 'reel', 'best', 'run'];
+/* a song for every card, the ones that are shared most first. kind is the friend's topic, names the songs that go with it */
+export function tracks(cards, any, kind = '', names = []) {
+  const used = new Set, at = c => (i => i < 0 ? 99 : i)(FIRST.indexOf(c.id)), base = id => /^post./.test(id) && id !== 'poster' ? 'moment' : id.replace(/\d+$/, '');
+  for (const c of [...cards].sort((a, b) => at(a) - at(b))) { const feel = SONG[base(c.id)] || 'play', L = FEEL[feel], k = any('song-' + feel, L.map((_, i) => i)), own = KIND[kind] === feel ? names : [], pool = [...own, ...L.slice(k), ...L.slice(0, k), ...FEEL[feel === 'soft' ? 'play' : feel === 'loud' ? 'play' : 'loud'], ...FEEL.soft]; c.song = pool.find(t => !used.has(t)) || L[0]; used.add(c.song); }
+}

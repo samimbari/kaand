@@ -2,7 +2,7 @@
 // A light is a shape run through a ramp of colours, from a pale core out into the dark. It is worked out once, very small, and the screen stretches it, so nothing has to be blurred while the wrap runs.
 export const BASE = '#1a1617';
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const RAMPS = { sun: ['#2a1650', '#6d1f78', '#cf2f68', '#ff6f3f', '#ffc06a', '#fff0d2'], dusk: ['#20184f', '#4a2aa6', '#a433a6', '#ff5c86', '#ffae94', '#ffeadf'], ember: ['#38123c', '#8f1c4c', '#dc4236', '#ff8a3c', '#ffcf86', '#fff3da'], night: ['#181a4a', '#38309a', '#7a3ccc', '#dc62bc', '#ffb0c4', '#ffeeec'] };
+const RAMPS = { sun: ['#2a1650', '#6d1f78', '#cf2f68', '#ff6f3f', '#ffc06a', '#fff0d2'], dusk: ['#20184f', '#4a2aa6', '#a433a6', '#ff5c86', '#ffae94', '#ffeadf'], mint: ['#0c3038', '#12605a', '#1f9a72', '#63cf8d', '#c0ecb0', '#f4ffe6'], ember: ['#38123c', '#8f1c4c', '#dc4236', '#ff8a3c', '#ffcf86', '#fff3da'], night: ['#181a4a', '#38309a', '#7a3ccc', '#dc62bc', '#ffb0c4', '#ffeeec'] };
 const COLOURS = Object.fromEntries(Object.entries(RAMPS).map(([k, R]) => [k, R.map(rgb)]));
 const ball = (u, t, a, b, r, s = 1) => Math.exp(-(((u - a) / s) ** 2 + (t - b) ** 2) / (r * r)), bend = (u, t, k) => .035 * Math.sin(u * 5.2 + k) + .03 * Math.sin(t * 6.1 - k * 1.7 + u * 2.3);
 /* u runs over the width, t from the edge of the screen inwards, both in widths of the picture. k makes each one its own */
@@ -20,6 +20,16 @@ export const LIGHTS = {
   loved: { low: ['leak', 'ember', 2.2, .7], high: ['burn', 'sun', 4.2, .62] },
   built: { low: ['sun', 'ember', 5.2, .82], high: ['burn', 'dusk', .9, .62] },
   quiet: { low: ['sun', 'night', 2.9, .6], high: ['sun', 'dusk', 5, .42] },
+  // the opening screens, each with colours of its own
+  'o-back': { low: ['sun', 'sun', .7, .84], high: ['burn', 'ember', 3.3, .62] },
+  'o-memories': { low: ['burn', 'dusk', 5.1, .82], high: ['sun', 'dusk', 1.6, .62] },
+  'o-wall': { low: ['sun', 'ember', 3.8, .82], high: ['leak', 'sun', 2.7, .62] },
+  'o-you': { low: ['leak', 'dusk', 1.4, .78], high: ['sun', 'sun', 4.4, .6] },
+  'o-numbers': { low: ['burn', 'ember', 3.4, .72], high: ['burn', 'sun', .6, .62] },
+  'o-game': { low: ['leak', 'mint', 3.1, .7], high: ['burn', 'ember', 5.4, .6] },
+  'o-twist': { low: ['sun', 'night', 4.2, .74], high: ['leak', 'sun', 1.9, .62] },
+  'o-pat': { low: ['sun', 'ember', 1.8, .5], high: ['sun', 'dusk', 3.6, .42] },
+  'o-verdict': { low: ['sun', 'night', 2.2, .3], high: ['sun', 'night', 5.6, .26] }, // dark violet: only the lock glows there
   song: { low: ['sun', 'ember', 5.2, .34], high: ['leak', 'dusk', 2, .24] }, // almost dark, because their photo is the light there
   gift: { low: ['sun', 'ember', 5.2, .3], high: ['sun', 'ember', 1.4, .62] }, // the same screen without a photo: the light comes from above
   wish: { low: ['sun', 'ember', 5.2, .5], high: ['leak', 'dusk', 2, .3] } // the last card, darker than the others, because its words are made of light

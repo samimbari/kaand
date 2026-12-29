@@ -1,23 +1,23 @@
-import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=66';
-import { SHORT, ABOUT } from './config.js?v=66';
-import { sprinkle, asked } from './you.js?v=66';
-import { wish } from './quotes.js?v=66';
-import { story, facts, withSong, pictured, portraits } from './story.js?v=66';
-import { gift } from './gift.js?v=66';
-import { games } from './flags.js?v=66'; import { arrange } from './best.js?v=66';
-import { JOKES, CELLS, KB, clean } from './words.js?v=66';
-import { sound } from './sound.js?v=66'; import { buckle } from './buckle.js?v=66';
-import { within, nap, again, called, stock } from './ready.js?v=66'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=66';
-import { sample, whole as whole1 } from './sample.js?v=66';
-import { load } from './objects.js?v=66';
-import { twinItem, sampleTwin, STATES } from './twin.js?v=66';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=66';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=66';
-import * as helper from './connect.js?v=66';
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=66';
+import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=67';
+import { SHORT, ABOUT } from './config.js?v=67';
+import { sprinkle, asked } from './you.js?v=67';
+import { wish } from './quotes.js?v=67';
+import { story, facts, withSong, pictured, portraits } from './story.js?v=67';
+import { gift } from './gift.js?v=67';
+import { games } from './flags.js?v=67'; import { arrange } from './best.js?v=67';
+import { JOKES, CELLS, KB, clean } from './words.js?v=67';
+import { sound } from './sound.js?v=67'; import { buckle } from './buckle.js?v=67';
+import { within, nap, again, called, stock } from './ready.js?v=67'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=67';
+import { sample, whole as whole1 } from './sample.js?v=67';
+import { load } from './objects.js?v=67';
+import { twinItem, sampleTwin, STATES } from './twin.js?v=67';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=67';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=67';
+import * as helper from './connect.js?v=67';
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=67';
 document.title = NAME + ' 2026';
-import { scroll, NOTE } from './scroll.js?v=66';
-import { play, photo, give, canShare } from './player.js?v=66';
+import { scroll, NOTE } from './scroll.js?v=67';
+import { play, photo, give, canShare } from './player.js?v=67';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -179,7 +179,7 @@ const again3 = () => { try { const n = +sessionStorage.getItem('kaandround') || 
 const pitch = () => cards.find(c => c.id === 'creator'), main = () => pitch() || cards.find(c => c.extra && !c.tease) || cards.find(c => c.id === 'verdict'), LABEL = () => (canShare ? 'Share ' : 'Save ') + (pitch() ? 'my creator card' : cards.some(c => c.extra && !c.tease) ? 'my story card' : 'my verdict');
 /* a card's picture is made while she looks at it, so it is there when she taps: iPhones refuse to share something that takes long after the tap */
 const shelf = new Map; const shoot = c => { if (!shelf.has(c)) { if (shelf.size > 7) shelf.delete(shelf.keys().next().value); const o = { file: null }; o.job = art.ahead([c]).then(() => photo(c, cards.indexOf(c))).then(f => o.file = f); o.job.catch(() => shelf.delete(c)); shelf.set(c, o); } return shelf.get(c); };
-async function share(c, b) { const o = shoot(c), round = b.querySelector('span'), t = round || b, was = b.dataset.t || 'Share', tell = w => { t.textContent = w; if (round) b.classList.toggle('say', w !== was); }; if (!o.file) { tell('One moment'); try { await o.job; } catch { tell(was); return; } } const r = await give([o.file]); if (r) count('share', c.id); tell(r === null ? 'Ready. Tap again' : was); }
+async function share(c, b) { if (c.film) return look1(c); /* the six story moments have a page of their own first, with the film and a sample sticker */ const o = shoot(c), round = b.querySelector('span'), t = round || b, was = b.dataset.t || 'Share', tell = w => { t.textContent = w; if (round) b.classList.toggle('say', w !== was); }; if (!o.file) { tell('One moment'); try { await o.job; } catch { tell(was); return; } } const r = await give([o.file]); if (r) count('share', c.id); tell(r === null ? 'Ready. Tap again' : was); }
 /* the last screen of the wrap: the card to show around, ready to share. A creator card can say "Open to collabs", and only she switches that on */
 const swap = c => { c.on = !c.on; shelf.delete(c); if (c === main()) vf = null; c.changed?.(); }, finale = () => { const c = main(); return c && { card: c, title: pitch() ? 'Your numbers, on one card. Show them off.' : 'That was your 2026. Show it off.', label: LABEL(), swap: c.swap && (() => swap(c)), picture: async () => { await art.ahead([c]); const x = flat(c, .5); x.setAttribute('aria-hidden', 'true'); return x; } }; };
 const BEST = () => `${canShare ? 'Share' : 'Save'} my best ${best().length}`, best = () => ['creator', 'proud', 'verdict', 'became1', 'credit', 'beat', 'rewind', 'best'].map(id => cards.find(c => c.id === id)).filter(Boolean).slice(0, 5);
@@ -190,7 +190,7 @@ async function results() {
   for (const c of keep) { await art.ahead([c]); await new Promise(r => setTimeout(r)); if (me !== run) return; const b = $(`[data-a="one"][data-i="${cards.indexOf(c)}"]`), i = new Image, size = c === star ? .6 : c.extra ? .45 : .3; i.alt = ''; i.src = flat(c, size).toDataURL('image/jpeg', .84); b?.append(i); if (c.swap) c.changed = () => { i.src = flat(c, size).toDataURL('image/jpeg', .84); const b = $('[data-a=collab]'); if (b) b.textContent = c.swap[+!!c.on]; shelf.delete(c); vf = pack = null; }; }
   const P = []; for (const c of best()) { await art.ahead([c]); P.push(await photo(c, P.length)); if (me !== run) return; } pack = P;
 }
-const look1 = async c => { await art.ahead([c]); play([{ kind: 'card', id: c.id }], cards, { answer() { }, end() { }, single: true, gave: c => count('share', c.id) }); }, one = i => look1(cards[i]);
+const look1 = async c => { await art.ahead([c]); play([{ kind: 'card', id: c.id, card: c }], cards, { file: shelf.get(c)?.file, answer() { }, end() { }, single: true, gave: c => count('share', c.id) }); }, one = i => look1(cards[i]);
 async function copy(t, b, done = 'Copied') { try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } b.textContent = done; }
 
 const go = k => login(k).catch(() => { msg = 'Logins need the https address. Open the hosted version.'; step(); }), done = k => box.set('next', (box.get('next') || []).filter(x => x !== k));
