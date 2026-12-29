@@ -25,7 +25,7 @@ export function wants(x, media) {
   return { sheet: ids(x.sheet, CELLS), whole: Array.isArray(x.sheet) && ids(x.sheet, CELLS).length === x.sheet.length, jokes: ids(x.jokes, 3).filter(m => !HEAVY.test(m.caption)), award: AWARDS.includes(x.award) ? x.award : '', title: TITLES.includes(x.title) ? x.title : '', topic: SUBJECTS.includes(x.topic) ? x.topic : '' };
 }
 /* no two lines that open with the same word, and one yaar in the whole set, never at the end */
-const SPICE = /\b(yaar|bas|arre|thoda|scene)\b/i, END = /\s*,?\s*\b(yaar|bas|arre|na)\b(?=[.!?]*$)/i, first = s => s.toLowerCase().split(/\s+/)[0];
+const SPICE = /\b(yaar|bas|arre|thoda|scene)\b/i, END = /\s*,?\s*\b(yaar|bas|arre|na)\b(?=[.!?]*$)/i, first = s => s.toLowerCase().replace(/^(the|a|an) /, '').split(/\s+/)[0]; // "The sky" and "The menu" don't open the same way
 const TAKEN = new Set([...ask({ award: 'x' }).messages[0].content.matchAll(/: "(.+)"$/gm)].map(m => m[1].toLowerCase()));
 export function pick(raw, W, S) {
   let o = raw; if (typeof o === 'string') { const text = o.slice(0, 9000); try { o = JSON.parse(text.match(/\{[\s\S]*\}/)[0]); } catch { o = {}; for (const [, k, list] of text.matchAll(/"(\w{2,12})"\s*:\s*\[([^\][]*)/g)) o[k] = [...list.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m => m[1]); } }
