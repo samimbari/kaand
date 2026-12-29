@@ -64,7 +64,7 @@ Don't switch any of these on without Sam's yes.
 | Branch | What it holds | State |
 | --- | --- | --- |
 | `main` | What friends see | Live |
-| `song-v86` | The song's player loads earlier, and an early tap is kept | Tested, waits for Sam's yes |
+| `song-v86` | The song's player loads earlier, and an early tap is kept | Live, already in `main`. Nothing left to do |
 | `instagram-login` | Login with Instagram, switched off | Built on an older version. Needs a second Meta app. Stays off `main` |
 | `share-tag` | "Tag us" | Built on an older version. Stays off `main` |
 | `google-signup` | Signing up with Google | Built on an older version. Stays off `main` |

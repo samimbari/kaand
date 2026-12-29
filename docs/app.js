@@ -1,24 +1,24 @@
-import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=85';
-import { SHORT, ABOUT } from './config.js?v=85';
-import { sprinkle, asked } from './you.js?v=85';
-import { wish } from './quotes.js?v=85';
-import { story, facts, withSong, wanted, spares, tops, pictured, portraits, floats } from './story.js?v=85';
-import { gift } from './gift.js?v=85'; import { thanks } from './thanks.js?v=85';
-import { games } from './flags.js?v=85'; import { arrange } from './best.js?v=85';
-import { JOKES, CELLS, KB, clean } from './words.js?v=85';
-import { sound } from './sound.js?v=85'; import { buckle, answered } from './buckle.js?v=85';
-import { within, nap, again, called, stock, until, MOST, SPARE, DURING } from './ready.js?v=85'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=85';
-import { sample, whole as whole1 } from './sample.js?v=85';
-import { load } from './objects.js?v=85';
-import { listItem, sampleJoin } from './join.js?v=85'; import { twinItem, sampleTwin, looking, placed } from './twin.js?v=85';
-import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=85';
-import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=85';
-import * as helper from './connect.js?v=85';
-import { NAME, OPENING, OPEN, SHOW } from './name.js?v=85';
+import { analyse, music, orders, food, flow, factual, quiz as real1, verdict, growth, rides, tender, ENOUGH } from './stats.js?v=86';
+import { SHORT, ABOUT } from './config.js?v=86';
+import { sprinkle, asked } from './you.js?v=86';
+import { wish } from './quotes.js?v=86';
+import { story, facts, withSong, wanted, spares, tops, pictured, portraits, floats } from './story.js?v=86';
+import { gift } from './gift.js?v=86'; import { thanks } from './thanks.js?v=86';
+import { games } from './flags.js?v=86'; import { arrange } from './best.js?v=86';
+import { JOKES, CELLS, KB, clean } from './words.js?v=86';
+import { sound } from './sound.js?v=86'; import { buckle, answered } from './buckle.js?v=86';
+import { within, nap, again, called, stock, until, MOST, SPARE, DURING } from './ready.js?v=86'; import { look as latest, known, soon, jump, noted } from './fresh.js?v=86';
+import { sample, whole as whole1 } from './sample.js?v=86';
+import { load } from './objects.js?v=86';
+import { listItem, sampleJoin } from './join.js?v=86'; import { twinItem, sampleTwin, looking, placed } from './twin.js?v=86';
+import { build, plan, scene, flat, fonts, frost, things, THEMES } from './cards.js?v=86';
+import { box, linked, findIg, picture, canLogin, login, returning, reading, testing, lastYear, brandNumbers, count } from './connect.js?v=86';
+import * as helper from './connect.js?v=86';
+import { NAME, OPENING, OPEN, SHOW } from './name.js?v=86';
 document.title = NAME + ' 2026';
-import { loading, warm, can as canPlay } from './reel.js?v=85';
-import { porch } from './sky.js?v=85'; import { scroll, turn, NOTE } from './scroll.js?v=85';
-import { play, photo, give, canShare, canVideo } from './player.js?v=85';
+import { loading, warm, can as canPlay } from './reel.js?v=86';
+import { porch } from './sky.js?v=86'; import { scroll, turn, NOTE } from './scroll.js?v=86';
+import { play, photo, give, canShare, canVideo } from './player.js?v=86';
 const app = document.getElementById('app'), $ = s => app.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 /* the song is on its way from the first moment, and the pages before the wrap have a small button for it. The crossed-out one means: nothing to hear yet */
 const tone = document.createElement('button'), tint = () => { const h = sound.heard; tone.hidden = !sound.lobby; tone.classList.toggle('off', !h); tone.setAttribute('aria-label', h ? 'Mute the song' : 'Play the song'); };
@@ -192,7 +192,7 @@ function pictures(store = null) {
     /* everything of this card that is on its way is only being unpacked. False when a photo is missing: then the card starts with words, and the photo comes in later */ stuck: c => c.needs.some(art.away),
     ahead: C => { const n = ++batch; return Promise.all(C.flatMap((c, k) => { const m = c.main && c.needs.find(p => p.id === c.main); return [bring(c.mood || [], 520, n, k * 100), m && bring([m], 1100, n, k * 100 + 10), bring(c.needs.filter(p => p !== m), c.px, n, k * 100 + 20)]; })); },
     near(C) { const stay = new Set([...pins, ...C.flatMap(c => [...c.needs, ...c.mood || []]).map(p => p.id)]); for (const [id, c] of got) if (!stay.has(id)) { got.delete(id); asked.delete(id); setTimeout(() => { if (c.close) c.close(); else c.width = 0; }, 15e3); } return art.ahead(C); },
-    get open() { return got.size; }, lead: D.s ? null : scene(3, Math.random() * 360 | 0), pic: null, moji: null, artist: null };
+    get open() { return got.size; }, get busy() { return busy > 0 || !!store?.busy; }, lead: D.s ? null : scene(3, Math.random() * 360 | 0), pic: null, moji: null, artist: null };
   const own = [['pic', D.s?.me.pic], ['moji', D.moji], ['artist', D.music?.artists?.[0]?.img]].map(([key, u]) => u && face(u).then(c => { art[key] = c; }).catch(() => { })); art.face = own[0]; return art;
 }
 

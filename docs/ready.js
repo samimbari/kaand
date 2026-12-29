@@ -31,7 +31,7 @@ export function stock({ most = MOST, asks = ASKS, limit = 15e3, naps = [500, 150
     while (busy < wide && sent < asks) { const i = queue.findIndex(e => !(e.due > Date.now())); if (i < 0) { if (queue.length) later(Math.max(20, Math.min(...queue.map(e => e.due)) - Date.now())); return; } load(queue.splice(i, 1)[0]); }
   }
   return {
-    get sent() { return sent; }, knows: p => all.has(p.id), state: p => all.get(p.id)?.state || '', file: p => all.get(p.id)?.file, of: p => all.get(p.id)?.url || p.img,
+    get sent() { return sent; }, get busy() { return busy > 0 || queue.length > 0; }, knows: p => all.has(p.id), state: p => all.get(p.id)?.state || '', file: p => all.get(p.id)?.file, of: p => all.get(p.id)?.url || p.img,
     /* the photos in the order they are needed. Asked again with another order, only the order changes */
     want(list) { const at = new Map; list.forEach((p, i) => { if (add(p)) at.set(p.id, i); }); queue.sort((a, b) => (at.get(a.id) ?? 1e9) - (at.get(b.id) ?? 1e9)); pump(); },
     /* one photo, now: it goes first. The answer is its address on the phone, or null */

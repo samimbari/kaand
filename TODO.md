@@ -1,10 +1,9 @@
 # To do
 
-What Kaand doesn't do yet, as of 29 December 2026 (version 85 is live).
+What Kaand doesn't do yet, as of 29 December 2026 (version 86 is live).
 
 ## Next
 
-- **Put the song fix live:** on the branch `song-v86`. The player loads earlier, and a tap before it is ready is kept. It waits for Sam's yes.
 - **"Press play to hear it." disappears:** the line fades out after a few seconds, also when the song never started. An iPhone can refuse the sound when the tap came long before the player was ready, and then nothing tells the friend to press play. Suggested: keep the line until the song plays, and put it larger above the player.
 
 ## Not done yet
