@@ -1,10 +1,17 @@
 # To do
 
-What Kaand doesn't do yet, as of 27 December 2026. Nothing here is needed for the version friends get now.
+What Kaand doesn't do yet, as of 29 December 2026 (version 85 is live).
+
+## Next
+
+- **Put the song fix live:** on the branch `song-v86`. The player loads earlier, and a tap before it is ready is kept. It waits for Sam's yes.
+- **"Press play to hear it." disappears:** the line fades out after a few seconds, also when the song never started. An iPhone can refuse the sound when the tap came long before the player was ready, and then nothing tells the friend to press play. Suggested: keep the line until the song plays, and put it larger above the player.
 
 ## Not done yet
 
-- **Try it on a real iPhone:** everything was checked in a computer's browser at iPhone size, with made-up accounts. Sound, the share button and the song at the end are worth a look on a real phone.
+- **Try it on a real iPhone:** the newest versions were checked in a computer's browser, and the song also in an iPhone simulator. Sound, sharing and the song at the end still need a real iPhone and a real Android phone.
+- **AI lines:** built and switched off. Sam reads them first. README, Free AI, says how to switch them on.
+- **Login with Instagram:** on the branch `instagram-login`, switched off. It needs a second Meta app and Meta's review.
 - **Connect Spotify:** built and switched off. Set `SPOTIFY_LOGIN` to `true` in `docs/config.js`, then add each of the five friends at Spotify's developer page.
 - **Swiggy and ride cards:** built and switched off with the Google login, because they read receipts from Gmail. `GOOGLE_LOGIN` in `docs/config.js` brings them back.
 - **Login with a mailed code and a friends' list:** built and switched off. Until it's back, anyone with the invite link can make a wrap of any public creator or business account.
@@ -16,14 +23,13 @@ What Kaand doesn't do yet, as of 27 December 2026. Nothing here is needed for th
 
 ## Ideas for later
 
-- **Sharper jokes from a paid AI:** OpenRouter, with a monthly spending cap. The free one from Cloudflare writes them now.
+- **Sharper jokes from a paid AI:** OpenRouter, with a monthly spending cap. This breaks the rule of free services only, so it needs Sam's yes first.
 - **Friends' age and gender numbers:** Instagram gives these only to the account's owner, so each friend would have to connect their own account to a Meta app.
 - **Trending hashtags and songs from Meta:** needs Meta to look at the app and approve it first.
 - **Snapchat:** name and Bitmoji only. The login is written, and needs an app at Snapchat.
 - **More festivals and places:** the list in `docs/festive.js` has the big Indian ones, with the 2026 dates.
-- **More brands for "best reel vs a brand":** six are read once a day now.
-- **The short films of the six story moments** (`docs/player.js`) are on. They were tried in a computer's browser, not yet on an iPhone.
-- **Cards left out of the best 25:** they are still written. `docs/best.js` says which ones are in.
+- **The short films of the six story moments** (`docs/player.js`) are on. Not yet tried on many different phones.
+- **Cards left out of the wrap:** they are still written. `docs/best.js` says which ones are in.
 - **2027:** the year is written into the cards, so a new year needs its own pass over the words and the dates.
 - A 3D trophy is drawn too, for the awards box. That card only shows when `SHORT` is off, so it still has the flat gift box.
 
