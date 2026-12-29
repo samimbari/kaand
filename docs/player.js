@@ -1,8 +1,8 @@
 // One card at a time, for sharing it as a photo or a video. It also asks the tap questions of friends without Instagram.
-import { NAME } from './name.js?v=79';
-import { layers, flat, frame, seconds, ASKS, FILM, COUNT } from './cards.js?v=79';
-import { sound } from './sound.js?v=79';
-import { question, reveal, turn } from './scroll.js?v=79';
+import { NAME } from './name.js?v=80';
+import { layers, flat, frame, seconds, ASKS, FILM, COUNT } from './cards.js?v=80';
+import { sound } from './sound.js?v=80'; import { tidy } from './mp4.js?v=80';
+import { question, reveal, turn } from './scroll.js?v=80';
 /* the short films of the story moments, the 2027 wish and the brand card. Only mp4, because Instagram takes nothing else. Where a phone can't make one, there is only the picture */
 const MP4 = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.4D0028', 'video/mp4;codecs=avc1.42E028', 'video/mp4'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
 /* the same with sound. Instagram wants AAC, so nothing else counts */
@@ -45,7 +45,7 @@ export function play(items, cards, { answer, end, start = 0, single = false, gav
       const [w, h, rate] = sizes[q]; let hid = false; while (document.hidden && !off()) await new Promise(r => setTimeout(r, 200)); if (off()) return; cvs.width = w; cvs.height = h; L.forEach(l => { l.c.width = 0; }); L = layers(c.film, w / 1080); frame(ctx, L, 0, 0); sheet = []; let m, v, bad = false, tune = null; const parts = []; if (loud) { tune = await sound.clip(TUNE[c.id] || c.tune || 'main', lands(L, len), len); if (off()) return void tune?.off(); if (!tune) loud = false; }
       try { v = cvs.captureStream(30); m = new MediaRecorder(tune ? new MediaStream([...v.getVideoTracks(), ...tune.stream.getAudioTracks()]) : v, { mimeType: tune ? AAC : MP4, videoBitsPerSecond: rate, ...(tune && { audioBitsPerSecond: 16e4 }) }); m.ondataavailable = e => e.data.size && parts.push(e.data); m.onerror = () => { bad = true; }; const end = new Promise(r => { m.onstop = r; }); m.start(); tune?.go(); t = 0; rec = true; paused = false; prev = performance.now(); const t0 = prev; while (!off() && !bad && t < len && performance.now() - t0 < 14e3) { if (document.hidden) { bad = hid = true; break; } await new Promise(r => setTimeout(r, 60)); } await new Promise(r => setTimeout(r, off() ? 0 : 200)); if (m.state !== 'inactive') m.stop(); await Promise.race([end, new Promise(r => setTimeout(r, 3000))]); } catch (e) { console.error(e); bad = true; } rec = false; const heard = !tune || tune.ok(); tune?.off(); v?.getTracks().forEach(x => x.stop()); if (off()) return; if (hid && left-- > 0) { q--; continue; } // she looked at another app: once more, at the same size
       if (tune && (bad || !heard)) { loud = false; q--; continue; } // the sound didn't work here: once more, without it
-      const slow = sheet.length < len * 20 || sheet.filter(d => d > .25).length > 1, f = new File(parts, `${NAME.toLowerCase()}-2026-${c.id}.mp4`, { type: 'video/mp4' }); if (!bad && f.size > 3e4 && (!slow || w === 720 && sheet.length > len * 12)) { clip = f; break; }
+      const slow = sheet.length < len * 20 || sheet.filter(d => d > .25).length > 1, f = new File([await tidy(new Blob(parts, { type: 'video/mp4' }))], `${NAME.toLowerCase()}-2026-${c.id}.mp4`, { type: 'video/mp4' }); if (off()) return; if (!bad && f.size > 3e4 && (!slow || w === 720 && sheet.length > len * 12)) { clip = f; break; }
     } if (!clip) failed = true; paused = true; t = len; frame(ctx, L, t, 0); icon(); reset(); drop();
   }
   function loop(n) { if (!alive) return; const real = (n - prev) / 1000, dt = rec ? Math.min(.12, real) : Math.min(.05, real); prev = n; if (rec) sheet.push(real); if (card && !held && (!paused || rec)) { t = Math.min(len, t + dt); frame(ctx, L, t, card.tapped(t)); if (t > len - 2.2) drop(); if (!rec || single) segs[i].style.width = Math.min(100, t / len * 100) + '%'; if (t >= len && !rec) { if (single) { paused = true; t = len; icon(); } else return show(i + 1); } } raf = requestAnimationFrame(loop); }

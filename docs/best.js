@@ -1,7 +1,7 @@
 // What a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file puts the ones on the owner's list in their order, five parts one after the other, and cuts the words down: one big line, and at most one short thing under it.
 // A card on the list is left out only when the friend has nothing real for it, and then a spare of the same part steps in. Want a card back? Put its id in its part below. Want all of them back? Turn SHORT off.
-import { NAME } from './name.js?v=79';
-import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=79';
+import { NAME } from './name.js?v=80';
+import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=80';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* the parts, in order. A * marks a spare: it comes in only for a card of its part that isn't there, the first one in SPARE first. What stands between the cards, the questions and the games, is put in by arrange() */
 export const PARTS = [

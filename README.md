@@ -88,6 +88,7 @@ Where to change things:
 - `docs/festive.js`: the festival rewind, only when at least two posts name a festival in the words of the caption and did as well as usual, and their best looks of the year. The two are cards of their own.
 - `FESTS` in `docs/festive.js` is off: no celebrations card for anybody. Our own favourite comes only below 15 posts. The story cards are `MOMENTS`, `ALSO`, the twin and the song in `docs/cards.js`.
 - Sound on an iPhone after a visit to another app: it is never trusted, the page asks for a tap and builds a new engine (`iphone` in `docs/sound.js`).
+- `docs/mp4.js`: rewrites a recorded clip, untouched, from the streaming layout iPhones make into an ordinary MP4, which is what Instagram expects.
 - `docs/bass.js`: the bass drop, made in the page. `REVEALS` in `docs/scroll.js` says which cards have one, `drop` in `docs/sound.js` keeps them at least 12 seconds apart.
 - `docs/contact.js`: the rules for name, email and phone, used by the form and by the helper.
 - `docs/share.js`: the cards made for sharing, on the last page.

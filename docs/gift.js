@@ -1,7 +1,7 @@
 // The song dedicated to a friend at the end, picked for their own year: what they posted about (become.js), or else how their year went, chooses one of four moods. The language comes from their movie answer, or else from their captions. The first half of the reason is always a real fact, the second names the mood.
 // To add a song: id is what stands after /track/ in its Spotify link. All of them well known, and never a sad one, nothing about a break-up or about missing somebody.
-import { become } from './become.js?v=79';
-import { growth } from './stats.js?v=79';
+import { become } from './become.js?v=80';
+import { growth } from './stats.js?v=80';
 const S = (id, name, by) => ({ id, name, by });
 export const MOODS = {
   fun: { tail: 'So we picked a fun one.',
