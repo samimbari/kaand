@@ -1,6 +1,6 @@
 // The last card: a little note dedicated to the friend, the way the song before it is, and a wish for 2027. All its words are here. The 48 notes are Kaand's own, and Sam said yes to them: soft, uplifting, spoken to the friend, never advice, and never "he" or "she".
-import { become } from './become.js?v=74';
-import { growth } from './stats.js?v=74';
+import { become } from './become.js?v=75';
+import { growth } from './stats.js?v=75';
 /* six for each answer to the two questions that pick a note (you.js) */
 export const NOTES = {
   softer: ['You stayed soft this year. Look how beautiful that is.', 'Someone smiled this year because of you.', 'Rooms feel warmer when you’re in them.', 'Your kindness was the prettiest thing about 2026.', 'Even on hard days, you were gentle. We noticed.', 'You make people feel safe. That’s rare.'],
