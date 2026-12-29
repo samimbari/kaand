@@ -503,3 +503,8 @@ test('sharing happens in the card, and the loading page says how far it is in pe
 test('the share button keeps its place while it says One moment, and the first reel tells its story as quickly as the others', async () => {
   const css = fs.readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8'); assert.doesNotMatch(css, /(^|[},\n])\.say\{/, 'a bare .say also moves the share button'); const { REEL } = await import('../docs/reel.js'); assert.ok(REEL.full + REEL.up <= 2.1);
 });
+test('the song screen has a photo of theirs also for somebody with one post, or with reels only', async () => {
+  const { portraits } = await import('../docs/story.js');
+  const one = [{ ...YEARS.lots[0], img: 'x', type: 'photo', caption: 'hello' }], D = who(one); assert.equal(portraits(D, [{ id: 'a', post: D.s.posts[0] }]).length, 1, 'although a card right before shows it');
+  const R = who(YEARS.lots.slice(0, 4).map(p => ({ ...p, img: 'x', type: 'reel', caption: 'hello' }))); assert.ok(portraits(R, []).length > 0);
+});
