@@ -4,11 +4,13 @@
 // Fashion Electro by Sub_Clair, from Pixabay, under Pixabay's licence: free to use, no credit asked. The file is made smaller, and only its opening and its strong parts are in it: the long quiet part in the middle is cut out.
 export const TRACK = { name: 'Fashion Electro', by: 'Sub_Clair', file: 'fashion-electro.mp3', bpm: 126, from: .25, long: 48 * 4 * 60 / 126, intro: 8 * 4 * 60 / 126, drops: [8, 16, 24, 32, 40].map(b => b * 4 * 60 / 126) };
 // intro is its quiet opening, heard only once, on the pages before the wrap: from its end on it goes round and round, always at full strength. drops are the seconds, after from, where it can begin on a strong first beat.
-// BEATS are two more for a stretch of the wrap: the memories, and the festivals among them. They are fetched only once the wrap is open, and only when a friend has such cards. When one is not there yet, the first song plays on. To add another: cut the file to a whole number of bars, name it here, and give its cards that name as tune (tuned in best.js).
+// BEATS are more for a stretch of the wrap: the memories, the festivals among them, and the end. They are fetched only once the wrap is open, and only when a friend has such cards. When one is not there yet, the first song plays on. To add another: cut the file to a whole number of bars, name it here, and give its cards that name as tune (tuned in best.js).
 // EONA by Rockot and Midnight Dhol Swagger by tictac, both from Pixabay under the same licence. The drums had four short stops, which sounded like the music had gone, so those beats are filled with beats of their own.
 export const BEATS = {
   memories: { name: 'EONA', by: 'Rockot', file: 'eona.mp3', bpm: 123, from: .25, long: 24 * 4 * 60 / 123 },
-  festival: { name: 'Midnight Dhol Swagger', by: 'tictac', file: 'dhol-swagger.mp3', bpm: 105, from: .25, long: 16 * 4 * 60 / 105 }
+  festival: { name: 'Midnight Dhol Swagger', by: 'tictac', file: 'dhol-swagger.mp3', bpm: 105, from: .25, long: 16 * 4 * 60 / 105 },
+  // Upbeat and Inspiring by danyvin, the closing song, from the thank you card on. Only its soft part and the loud part after it are in the file: eight soft bars, heard once (intro), then it lifts and those 24 bars go round. whole: it always begins at its beginning, and waits until it can be heard.
+  closing: { name: 'Upbeat and Inspiring', by: 'danyvin', file: 'upbeat-inspiring.mp3', bpm: 135, from: .25, long: 32 * 4 * 60 / 135, intro: 8 * 4 * 60 / 135, whole: true }
 };
 // The song dedicated to a friend at the end is picked in gift.js.
 // What to add with Instagram's own music sticker when a card is shared. A card has a feeling (SONG), and the song comes from the list of that feeling: a big number gets a loud and proud one, a warm card a soft one, a funny card a playful one. What the friend posts about comes first, as in gift.js. No song comes twice in one wrap.

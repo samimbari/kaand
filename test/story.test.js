@@ -301,3 +301,10 @@ test('photo credit never goes to a selfie or a mirror photo, not even in a nice 
   assert.ok(!(await wrapped(all(i => BAD[i % 6]))).C.some(c => c.id === 'credit')); // nobody to credit, so no card
   assert.ok((await wrapped(all(() => 'selfish weekend, new mirrorless camera'))).C.some(c => c.id === 'credit'));
 });
+
+test('the thank you card: their name when there is one, true words only, each line with time to be read, and a song that lifts on a full bar', async () => {
+  const { words, thanks, pace } = await import('../docs/thanks.js'); assert.equal(words({ name: 'Mira', posts: 3, reels: 1 }).head, 'Thank you, Mira.'); assert.equal(words({}).head, 'Thank you.');
+  assert.match(words({ posts: 3, reels: 1 }).lines[2], /every reel/); assert.match(words({ posts: 3 }).lines[2], /every post\. Twice/); assert.equal(words({}).lines.length, 1, 'nothing about posts that are not there');
+  assert.doesNotMatch(thanks({ name: '<b>x' }).html, /<b>/); const { at, end } = pace(words({ posts: 3, reels: 1 }).lines); assert.ok([...at.slice(2), end].every((t, i) => t - at[i + 1] >= 2600));
+  const t = BEATS.closing; assert.ok(Math.abs(t.intro * t.bpm / 240 % 1) < 1e-9 && t.intro < t.long); assert.ok(end / 1000 < t.intro && t.intro - end / 1000 < 4.5, 'the lift lands on the last line');
+});

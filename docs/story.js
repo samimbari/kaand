@@ -1,17 +1,17 @@
 // What the cards say, and in which order. Words and facts only, no drawing, so every line can be read and tested here.
 // One idea to a card. A card is made only when there is something real for it, and the line follows this person's own number, so two friends don't get the same one.
-import { best25 } from './best.js?v=68';
-import { NAME } from './name.js?v=68';
-import { tracks } from './songs.js?v=68';
-import { GIFTS, mood as kindOf } from './gift.js?v=68';
-import { beside } from './brand.js?v=68';
-import { become, visited } from './become.js?v=68';
-import { flags, status, twist } from './flags.js?v=68';
-import { rewind, LOOKS } from './festive.js?v=68';
-import { shares, records } from './share.js?v=68';
-import { wish } from './quotes.js?v=68';
-import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=68';
-import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=68';
+import { best25 } from './best.js?v=69';
+import { NAME } from './name.js?v=69';
+import { tracks } from './songs.js?v=69';
+import { GIFTS, mood as kindOf } from './gift.js?v=69';
+import { beside } from './brand.js?v=69';
+import { become, visited } from './become.js?v=69';
+import { flags, status, twist } from './flags.js?v=69';
+import { rewind, LOOKS } from './festive.js?v=69';
+import { shares, records } from './share.js?v=69';
+import { wish } from './quotes.js?v=69';
+import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=69';
+import { MON, DAY, date, time, tapped, job, tender, said, season, growth, TITLES, TAP_TITLES } from './stats.js?v=69';
 export const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const many = (n, one, more = one + 's') => `${nice(n)} ${n === 1 ? one : more}`, up = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
 const cutTo = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n - 1).join('').trimEnd() + '…' : a.join(''); };
@@ -455,6 +455,8 @@ function dream(C, s) {
 // the song dedicated to them comes last, after the last words
 /* photos for the song screen, the best one first: a real photo of theirs, not the cover of a reel, which mostly has words on it, no sad day, and none that was on one of the screens right before */
 export const portraits = (D, cards) => { const C = cards.filter(c => !c.extra), near = new Set(pictured(C.slice(-7)).map(p => p.id)), used = new Set(pictured(C).map(p => p.id)); return withPic((D.s?.posts || []).filter(p => p.type !== 'reel' && !tender(p.caption))).filter(p => !near.has(p.id)).sort((a, b) => used.has(a.id) - used.has(b.id) || (b.likes ?? b.comments ?? 0) - (a.likes ?? a.comments ?? 0)).slice(0, 3); };
+/* a few photos to float by on the thank you card: the loved ones, but not the one behind their song */
+export const floats = (D, cards) => { const no = new Set(portraits(D, cards).map(p => p.id)), L = withPic((D.s?.posts || []).filter(p => !tender(p.caption))).sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)), F = L.filter(p => !no.has(p.id)); return (F.length > 2 ? F : L).slice(0, 5); };
 export const withSong = (items, song) => { if (!song) return items; const i = items.findIndex(x => x.id === 'from'); return i < 0 ? [...items, { kind: 'song', song }] : [...items.slice(0, i), { kind: 'song', song }, ...items.slice(i)]; };
 // every post the cards show, so only those pictures are fetched
 export const pictured = cards => [...new Map(cards.flatMap(c => [c.post, c.bg, ...c.flick || [], ...(c.kind === 'wall' ? spread(c.posts, 15) : c.posts || c.among || [])]).filter(Boolean).map(p => [p.id, p])).values()];
