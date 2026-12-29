@@ -1,7 +1,7 @@
 // What a friend sees when SHORT is on in config.js. story.js still writes every card it can. This file puts the ones on the owner's list in their order, five parts one after the other, and cuts the words down: one big line, and at most one short thing under it.
 // A card on the list is left out only when the friend has nothing real for it, and then a spare of the same part steps in. Want a card back? Put its id in its part below. Want all of them back? Turn SHORT off.
-import { NAME } from './name.js?v=73';
-import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=73';
+import { NAME } from './name.js?v=74';
+import { JOKES, ASKED, TOLD, OPENERS, teller } from './jokes.js?v=74';
 const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n), many = (n, w) => `${nice(n)} ${w}${n === 1 ? '' : 's'}`;
 /* the parts, in order. A * marks a spare: it comes in only for a card of its part that isn't there, the first one in SPARE first. What stands between the cards, the questions and the games, is put in by arrange() */
 export const PARTS = [
@@ -101,9 +101,9 @@ export function arrange(cards, Q = [], flags = [], asks = [], any = (_, a) => a[
   const film = weave(cards.map(c => [...(at.get(c.id) || []), { kind: 'card', id: c.id }]), cards, held); let no = 0; apart([...film.map(x => x.id && cards.find(c => c.id === x.id) || held.find(c => c.id === x.id))]); return film.map(x => x.kind === 'you' ? { ...x, no: ++no } : x);
 }
 /* the same photo never twice in a row. Behind a card it is changed for one that stands somewhere else in the wrap, so nothing more has to be loaded. The night card keeps its own */
-const shows = c => c ? [c.post, c.bg, ...c.flick || [], ...c.kind === 'rewind' || c.kind === 'duo' ? c.posts || [] : []].filter(Boolean) : [];
+const shows = c => c ? [c.post, c.bg, c.shot, ...c.flick || [], ...c.kind === 'rewind' || c.kind === 'duo' ? c.posts || [] : []].filter(Boolean) : [];
 export function apart(row) {
-  const near = (k, p) => [row[k - 1], row[k + 1]].some(o => shows(o).some(q => q.id === p.id)), all = [...new Map(row.flatMap(c => c?.bg ? [c.bg] : []).map(p => [p.id, p])).values()]; row.forEach((c, k) => { if (!c?.bg || c.flick || c.id === 'late' || !near(k, c.bg)) return; const other = all.filter(p => p.id !== c.bg.id && !near(k, p)), p = other.find(p => p.type !== 'reel') || other[0]; if (!p) return; if (c.needs) c.needs = c.needs.map(q => q.id === c.bg.id ? p : q); if (c.main === c.bg.id) c.main = p.id; c.bg = p; });
+  const near = (k, p) => [row[k - 1], row[k + 1]].some(o => shows(o).some(q => q.id === p.id)), all = [...new Map(row.flatMap(c => c?.bg ? [c.bg] : []).map(p => [p.id, p])).values()]; row.forEach((c, k) => { if (!c?.bg || c.flick || c.id === 'late' || !near(k, c.bg)) return; const large = c.id === 'status' ? row.flatMap(o => o?.id === 'poster' ? [o.post] : o?.id === 'verdict' ? [o.shot] : []).filter(Boolean).map(p => p.id) : [], other = all.filter(p => p.id !== c.bg.id && !near(k, p) && !large.includes(p.id)), p = other.find(p => p.type !== 'reel') || other[0]; if (!p) return; if (c.needs) c.needs = c.needs.map(q => q.id === c.bg.id ? p : q); if (c.main === c.bg.id) c.main = p.id; c.bg = p; });
 }
 /* never more than two numbers, questions or games in a row: then one of the memories that were held back. A guess stays with its answer, and a dark screen with what it opens. rows: each card with what comes right before it */
 const PICTURED = new Set(['photo', 'pick', 'reply', 'rewind', 'poster', 'duo', 'credit', 'film']), CALM = new Set(['pat', 'warm', 'verdict', 'b-pat', 'b-verdict', 'letter', 'from']);
