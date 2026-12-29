@@ -7,7 +7,7 @@ import { moodSongs, mood as kindOf } from './gift.js?v=77';
 import { beside } from './brand.js?v=77';
 import { become, visited } from './become.js?v=77';
 import { flags, status, twist } from './flags.js?v=77';
-import { rewind, birthday, CAKE, LOOKS } from './festive.js?v=77';
+import { rewind, fests, looks, birthday, CAKE, LOOKS } from './festive.js?v=77';
 import { shares, records } from './share.js?v=77';
 import { wish } from './quotes.js?v=77';
 import { rate, grade, reel, besttime, talk, slept, tidy } from './engage.js?v=77';
@@ -317,8 +317,9 @@ function insta(D, me, any) {
       s.ranked.slice(1).filter(free).slice(0, 2 - hasTalk - hasShare).forEach(p => taken.add(p.id)); // the next most loved ones step in where one post won twice
       // their own birthday, and then the celebrations, because only those days have them
       const bd = birthday(s, taken); if (bd) { taken.add(bd.p.id); put('birthday', 'photo', { kicker: 'Your birthday', post: use(bd.p), head: bd.age ? `${bd.age} looks good on you.` : any('bday', ['This one was all about you.', 'Main character day.', 'Officially your day.']), theme: 'pink', label: 'Birthday', line: any('cake', CAKE) }); }
-      const base = new Set([first, s.best, bd?.p].filter(Boolean).map(p => p.id)); let r = n > 2 ? rewind(s, any, new Set(taken)) : null; if (n > 1 && !r?.fest) { const b = rewind(s, any, base); if (b?.fest || !r) r = b || rewind(s, any, new Set(bd ? [bd.p.id] : [])); }
-      if (r) { r.posts.forEach(p => taken.add(p.id)); put('rewind', 'rewind', { ...r, posts: r.posts.map(use), theme: 'summer', label: r.fest ? 'Festival rewind' : 'Best looks', len: Math.min(9.4, 3 + r.posts.length * 1.8) }); }
+      const base = new Set([first, s.best, bd?.p].filter(Boolean).map(p => p.id)), row = (id, r, label) => { r.posts.forEach(p => taken.add(p.id)); put(id, 'rewind', { ...r, posts: r.posts.map(use), theme: 'summer', label, len: Math.min(9.4, 3 + r.posts.length * 1.8) }); };
+      const f = n > 2 && fests(s, any, new Set(taken), true); if (f) row('fest', f, 'Festival rewind');
+      const r = n > 1 && ((n > 2 && looks(s, any, new Set(taken))) || looks(s, any, base) || looks(s, any, new Set(bd ? [bd.p.id] : []))); if (r) row('rewind', r, 'Best looks');
       if (hasTalk) put('talked', 'photo', { kicker: 'Your most talked about post', post: use(talked), times: talk(s), head: many(talked.comments, 'comment'), theme: 'mint', label: 'Most talked about', line: 'More chatter than the family group.' });
       if (hasShare) put('reposted', 'photo', { kicker: 'Your most reposted post', post: use(shared), head: many(shared.reposts, 'repost'), theme: 'lilac', label: 'Most reposted', line: 'Good enough to borrow.' });
       if (hasSlept) put('slept', 'photo', { kicker: 'Your most underrated reel', post: use(under.post), head: any('su', ['Instagram slept on this one.', 'This one deserved more.']), theme: 'lilac', label: 'Most underrated', line: `The people who saw it gave it ${under.times} times your usual love for each view.` });

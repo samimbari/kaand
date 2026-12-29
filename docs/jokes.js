@@ -17,6 +17,7 @@ export const JOKES = {
   word: ['Trademark it before someone else does.', 'The dictionary would like some rest.', 'Your autocorrect finishes it for you.'],
   grew1: ['2025 walked so that 2026 could run.', '2025 is asking for a rematch.', 'Your relatives would call this good marks.'],
   open: ['The resolutions were still warm.', 'Every season needs a first episode.', 'And so it began, without a trailer.', 'Somebody had to break the silence.'],
+  fest: ['Every one of these days got the full version of you.', 'The calendar made plans, and you showed up.', 'Sweets were involved. We’re quite sure of it.', 'Nobody had to ask you twice.'],
   rewind: ['The wardrobe did overtime.', 'The mirror remembers every one of them.', 'The ironing alone deserves a mention.', 'Not one of these was “just casual”.'],
   best: ['Even the lurkers came out.', 'That was practically a public holiday.', 'People have taste.', 'House full. Extra chairs were called.'],
   second: ['Silver, but it dressed for gold.', 'Close enough to ask for a recount.'], third: ['The podium needed a third step anyway.', 'Bronze goes with everything.'],

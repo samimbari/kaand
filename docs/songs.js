@@ -25,7 +25,7 @@ export const FEEL = {
 /* the feeling of each card. What isn't here is playful */
 export const SONG = Object.fromEntries(Object.entries({
   loud: 'views reel hearts beat creator numbers year grew audience besttime best third brand became badges work proud streak',
-  play: 'birthday status flagreport poll dare tags slides clock late blank word emoji reply twist crowd second talked rewind pat poster verdict',
+  play: 'birthday fest status flagreport poll dare tags slides clock late blank word emoji reply twist crowd second talked rewind pat poster verdict',
   soft: 'open moment run credit gem places slept reposted thennow comeback again warm letter ordinary from twin'
 }).flatMap(([feel, ids]) => ids.split(' ').map(id => [id, feel])));
 /* which feeling the songs of a mood have (MOODS in gift.js) */

@@ -35,11 +35,16 @@ export const LOOKS = ['The camera liked this one. So did we.', 'Good light, grea
 // the words that name them are words, not people: Puja, Diya and Ganesh are names too
 const day = d => +(d.getMonth() + 1 + d.getDate() / 100).toFixed(2), best = L => [...L].sort((a, b) => (a.type === 'reel') - (b.type === 'reel') || (b.likes ?? 0) - (a.likes ?? 0) || b.comments - a.comments)[0];
 /* { kicker, posts, rows: [[name, compliment]], line, fest }, or null. skip holds the posts that already have a card */
-export function rewind(s, any, skip) {
-  const P = s.posts.filter(p => (p.img || p.drawn) && !skip.has(p.id) && !tender(p.caption)), taken = new Set, all = [];
-  for (const f of FEST) { const p = best(P.filter(p => !taken.has(p.id) && f.when.some(([a, b]) => day(p.d) >= a && day(p.d) <= b) && f.rx.test(p.caption))); if (p) { taken.add(p.id); all.push({ p, name: f.name, line: any('f' + f.name, f.say) }); } }
-  const pack = (L, o) => ({ ...o, posts: L.map(q => q.p), rows: L.map(q => [q.name, q.line]) });
-  if (all.length) { const L = [...all].sort((a, b) => (b.p.likes ?? 0) - (a.p.likes ?? 0)).slice(0, 4).sort((a, b) => a.p.d - b.p.d); const day1 = L[0].name; if (L.length === 1) L[0].name = date(L[0].p.d); /* the heading names the day already, so the date stands below */ return pack(L, { fest: true, kicker: L.length > 1 ? 'Your 2026, one celebration at a time' : `Your ${day1} post`, line: L.length > 1 ? any('fl', ['Every time there was a reason to dress up, you did.', 'You never once arrived underdressed.', 'We’d like to borrow the wardrobe.']) : '' }); }
-  const G = P.filter(p => p.type !== 'reel').sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)).slice(0, 3); if (G.length < 3) return null;
+export const rewind = (s, any, skip) => fests(s, any, skip) || looks(s, any, skip);
+const pack = (L, o) => ({ ...o, posts: L.map(q => q.p), rows: L.map(q => [q.name, q.line]) }), shown = (s, skip) => s.posts.filter(p => (p.img || p.drawn) && !skip.has(p.id) && !tender(p.caption));
+/* strong: for the short wrap, where this card comes only when it is really about the days. Two festivals or more, named in the caption itself and not only in its hashtags, as photos and not as the cover of a reel, and liked at least as much as their usual post */
+export function fests(s, any, skip, strong = false) {
+  const own = t => String(t || '').replace(/#[^\s#]+/g, ' '), P = shown(s, skip).filter(p => !strong || p.type !== 'reel'), taken = new Set, all = [];
+  for (const f of FEST) { const p = best(P.filter(p => !taken.has(p.id) && f.when.some(([a, b]) => day(p.d) >= a && day(p.d) <= b) && f.rx.test(strong ? own(p.caption) : p.caption))); if (p) { taken.add(p.id); all.push({ p, name: f.name, line: any('f' + f.name, f.say) }); } }
+  const mid = L => L.map(p => p.likes).filter(n => n != null).sort((a, b) => a - b), at = L => L[L.length >> 1]; if (strong) { const a = mid(all.map(q => q.p)), b = mid(s.posts); if (all.length < 2 || a.length && at(a) < at(b)) return null; }
+  if (!all.length) return null; { const L = [...all].sort((a, b) => (b.p.likes ?? 0) - (a.p.likes ?? 0)).slice(0, 4).sort((a, b) => a.p.d - b.p.d); const day1 = L[0].name; if (L.length === 1) L[0].name = date(L[0].p.d); /* the heading names the day already, so the date stands below */ return pack(L, { fest: true, kicker: L.length > 1 ? 'Your 2026, one celebration at a time' : `Your ${day1} post`, line: L.length > 1 ? any('fl', ['Every time there was a reason to dress up, you did.', 'You never once arrived underdressed.', 'We’d like to borrow the wardrobe.']) : '' }); }
+}
+export function looks(s, any, skip) {
+  const G = shown(s, skip).filter(p => p.type !== 'reel').sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)).slice(0, 3); if (G.length < 3) return null;
   const k = LOOKS.indexOf(any('look', LOOKS)); return pack(G.sort((a, b) => a.d - b.d).map((p, i) => ({ p, name: date(p.d), line: LOOKS[(k + i * 3) % LOOKS.length] })), { kicker: 'Your best looks of 2026', line: any('ll', ['Three looks. No notes.', 'We tried to pick one. We couldn’t.', 'Best dressed. The jury agreed quickly.']) });
 }

@@ -1,9 +1,9 @@
-// The screens a friend does something on: hold, swipe or scratch, and then the card comes. best.js says which cards have one, about one in every six.
+// The screens a friend does something on: hold or scratch, and then the card comes. best.js says which cards have one, about one in every six.
 // Nothing here can hold anyone up: scrolling goes on past it, a tap works too, and after a while the answer comes by itself. With "reduce motion" on there are none, and the card just shows.
 import { cv } from './cards.js?v=77'; import { feel, grain } from './feel.js?v=77';
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), EASE = 'cubic-bezier(.25,.7,.25,1)', IDLE = 9000;
 const HAND = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V11m0-.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 14.6a1.5 1.5 0 012.4-1.8L9 15.5V11"/></svg>';
-export const WAYS = { hold: 'Press and hold the circle', swipe: 'Swipe them away', scratch: 'Scratch it with your finger', light: 'Tap to open' };
+export const WAYS = { hold: 'Press and hold the circle', scratch: 'Scratch it with your finger', light: 'Tap to open' };
 /* a finger that is busy with the game never moves the page: iPhones look at touchmove, the others at touch-action in style.css. when() says whether this finger is busy */
 const mine = (el, when = () => true) => { let x = 0, y = 0; el.addEventListener('touchstart', e => { [{ clientX: x, clientY: y }] = e.touches; if (when(0, 0, true) === true && e.cancelable) e.preventDefault(); }, { passive: false }); el.addEventListener('touchmove', e => { const t = e.touches[0]; if (e.cancelable && when(t.clientX - x, t.clientY - y)) e.preventDefault(); }, { passive: false }); };
 const GAMES = {
@@ -14,15 +14,6 @@ const GAMES = {
     ring.onfinish = () => { if (ring.playbackRate > 0) { feel('held'); done(); } }; const go = r => all.forEach(a => { a.playbackRate = r; a.play(); });
     b.addEventListener('touchstart', () => { t0 = performance.now(); }, { passive: true }); b.addEventListener('pointerdown', () => { from = performance.now(); feel('hold'); go(1); say('Keep holding'); }); const up = () => { if (!from) return; const short = performance.now() - from < 350; from = 0; if (short && ++taps > 1) return done(); go(-2.2); say(WAYS.hold); }; for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, up);
     mine(b, (a, c, first) => !first && performance.now() - t0 > 200); /* a quick swipe that starts here still scrolls, and a finger that holds on keeps the page still */ b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); done(); } });
-  },
-  /* their photos as a small pile. Each one flies off to the side she sends it to */
-  swipe(stage, { card, art, done }) {
-    const L = card.posts.map((p, i) => [art.of(p), card.rows?.[i]?.[0] || '']).filter(([c]) => c).slice(0, 5); if (L.length < 2) return done(true); const W = 420, H = 540, pile = document.createElement('div'), name = document.createElement('p'); pile.className = 'pile'; name.className = 'who'; stage.append(pile, name); let k = 0;
-    const T = L.map(([c], i) => { const s = cv(W, H), x = s.getContext('2d'), r = Math.max(W / c.width, H / c.height); x.drawImage(c, (W - c.width * r) / 2, (H - c.height * r) * .35, c.width * r, c.height * r); s.style.zIndex = L.length - i; pile.append(s); return s; }), rest = i => `rotate(${i ? (i % 2 ? 5 : -4) : 0}deg) scale(${1 - i * .03})`;
-    const lay = () => { T.forEach((s, i) => { if (i >= k) s.style.transform = rest(i - k); s.classList.toggle('top', i === k); }); name.textContent = L[k][1]; }; lay();
-    const off = (s, to, dx = 0) => { if (s.gone) return; s.gone = true; feel('swipe'); s.animate([{ transform: `translateX(${dx}px) rotate(${dx / 18}deg)` }, { transform: `translateX(${to * 480}px) rotate(${to * 24}deg)`, opacity: 0 }], { duration: 900, easing: EASE, fill: 'forwards' }); if (++k >= L.length) return done(); lay(); };
-    let on = null, x0 = 0, dx = 0, side = false; mine(pile, (a, b, first) => { if (first) return side = false; return side ||= Math.abs(a) > 5 && Math.abs(a) > Math.abs(b); }); /* up and down still scrolls, but once she pulls a photo to the side the page holds still */ pile.addEventListener('pointerdown', e => { on = T[k]; x0 = e.clientX; dx = 0; try { pile.setPointerCapture(e.pointerId); } catch { } }); pile.addEventListener('pointermove', e => { if (!on) return; dx = e.clientX - x0; on.style.transition = 'none'; on.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; });
-    pile.addEventListener('pointerup', () => { const s = on; on = null; if (!s) return; s.style.transition = ''; if (Math.abs(dx) > 46 || Math.abs(dx) < 5) off(s, dx < 0 ? -1 : 1, dx); else lay(); }); pile.addEventListener('pointercancel', () => { if (on) on.style.transition = ''; on = null; lay(); });
   },
   /* a foil over the words. It comes off only where the finger goes, with a ragged edge, and a second rub takes what the first one left. Flakes fall and it sounds like scratching. Nothing is given away early: the words underneath begin faint and come up as the foil goes. The rest fades only when about two thirds of what lies over the words is gone, and only once the finger is up */
   scratch(stage, { card, done, still, say, sound }) {

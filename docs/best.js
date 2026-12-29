@@ -6,13 +6,13 @@ const nice = n => n < 1e4 ? n.toLocaleString('en-IN') : new Intl.NumberFormat('e
 /* the parts, in order. A * marks a spare: it comes in only for a card of its part that isn't there, the first one in SPARE first. What stands between the cards, the questions and the games, is put in by arrange() */
 export const PARTS = [
   { id: 'hello', cards: ['hello', 'pivot'] },
-  { id: 'memories', opens: 2, says: OPENERS.memories, cards: ['open', 'rewind', 'wall', 'best', 'talked', 'reposted', 'second*', 'third*', 'slept', 'birthday', 'places', 'comeback*', 'gem', 'thennow*', 'credit', 'run', 'post*'] },
-  { id: 'numbers', opens: 1, says: OPENERS.numbers, cards: ['views', 'reel', 'numbers', 'blank*', 'hearts', 'audience*', 'year', 'tags', 'crowd', 'slides', 'clock', 'besttime*', 'late*', 'grew1', 'beat', 'flagreport'] },
+  { id: 'memories', opens: 2, says: OPENERS.memories, cards: ['open', 'rewind', 'fest', 'wall', 'best', 'talked', 'reposted', 'second*', 'third*', 'slept', 'birthday', 'places', 'comeback*', 'gem', 'thennow*', 'credit', 'run', 'post*'] },
+  { id: 'numbers', opens: 1, says: OPENERS.numbers, cards: ['views', 'reel', 'numbers', 'blank*', 'hearts', 'audience*', 'year', 'tags', 'crowd', 'slides', 'clock', 'besttime', 'late', 'grew1', 'beat', 'flagreport'] },
   { id: 'twist', opens: 2, says: OPENERS.twist, cards: ['twist', 'reply', 'status', 'word*', 'became1', 'brand', 'poster', 'again*', 'pat', 'warm', 'verdict'] },
   { id: 'end', cards: ['letter*', 'from'] }];
 /* the memories that open the wrap. The others are held back, and arrange() puts them between the numbers, the questions and the games. The ones marked fill are only used where a place is still free */
-export const FRONT = ['open', 'rewind', 'wall', 'best', 'talked', 'reposted', 'second', 'third'];
-export const SPARE = ['second', 'third', 'comeback', 'thennow', 'besttime', 'audience', 'late', 'blank', 'word', 'again', 'letter'];
+export const FRONT = ['open', 'rewind', 'fest', 'wall', 'best', 'talked', 'reposted', 'second', 'third'];
+export const SPARE = ['second', 'third', 'comeback', 'thennow', 'audience', 'blank', 'word', 'again', 'letter'];
 const SKY = { hello: ['open'], memories: ['year', 'loved'], numbers: ['fun', 'built'], twist: ['awards'], end: ['quiet'] };
 const STATUS = { 'Married': 'It knows how you take chai.', 'Inseparable': 'The friends have noticed.', 'A weekend thing': 'Mostly Saturdays and Sundays.', 'Going steady': 'Your families have met.', 'Seeing each other': 'Regular, but you have a life.', 'Just good friends': 'No labels, no drama.', 'Taking some space': 'No pressure from its side.' };
 const key = c => /^post./.test(c.id) && c.id !== 'poster' ? 'post' : c.id;
@@ -26,8 +26,17 @@ const OPENS = {
 /* what the flag game says before its first question. It goes only where there are two questions or more. And what stands before the first question about them */
 const GAME = ['Green flag or red flag?', 'Let’s play. Answer honestly, we’ve seen your posts.'], ABOUT = ['There’s a surprise for you at the end.', 'A title, a song and a note, picked just for you.', 'First, let’s get to know you.'];
 /* something to do on a few cards, never two close together: what is done, and which cards can have it. Friends don't all get it on the same card (play.js). under is what the foil hides */
-const PLAY = [['hold', ['hearts', 'reel', 'views', 'audience']], ['swipe', ['rewind']], ['scratch', ['status', 'crowd', 'besttime', 'late']]], APART = 3;
-export const games = (out, any = (_, a) => a[0]) => { const at = []; for (const [how, all] of PLAY) { const k = any('play-' + how, all.map((_, i) => i)), ids = [...all.slice(k), ...all.slice(0, k)], i = ids.map(id => out.findIndex(c => c.id === id)).find(i => i > 2 && at.every(k => Math.abs(k - i) >= APART) && (how !== 'swipe' || out[i].posts.length > 1) && (how !== 'scratch' || out[i].hero || out[i].when)); if (i == null || at.length > 1 && out.length < 12) continue; at.push(i); const c = out[i]; c.play = how; if (how === 'scratch') c.under = [c.hero, c.when].filter(Boolean).join(' '); } return at; };
+const PLAY = [['hold', ['hearts', 'views']], ['scratch', ['status', 'besttime', 'late']]], APART = 3;
+export const games = (out, any = (_, a) => a[0]) => { const at = []; for (const [how, all] of PLAY) { const k = any('play-' + how, all.map((_, i) => i)), ids = [...all.slice(k), ...all.slice(0, k)], i = ids.map(id => out.findIndex(c => c.id === id)).find(i => i > 2 && at.every(k => Math.abs(k - i) >= APART) && (how !== 'scratch' || out[i].hero || out[i].when)); if (i == null || at.length > 1 && out.length < 12) continue; at.push(i); const c = out[i]; c.play = how; if (how === 'scratch') c.under = [c.hero, c.when].filter(Boolean).join(' '); } return at; };
+/* The best cards always come. The others have to earn their place: worth says how special a card is for this friend, and arrange() leaves out the least special ones until the wrap is short enough. What isn't in here always comes, whenever there is something real for it.
+   most is how many screens there may be. The song, the thank you, the twin and the last page come on top, so the longest wrap has about 50 */
+const WORTH = {
+  pivot: () => 1, open: () => 4, places: c => 3.5 + c.posts.length * .7, slept: c => 3 + Math.min(4, +/(\d[\d.]*) times/.exec(c.line)?.[1] || 0), fest: c => 5 + c.posts.length * .7, second: () => 5, third: () => 5, comeback: () => 4.5, thennow: () => 3, gem: () => 4.2,
+  reel: () => 3.2, numbers: (c, s) => s.n > 150 ? 5 : s.n > 80 ? 4 : 3, blank: () => 3, audience: () => 3.5, year: (c, s) => 2.5 + 5 * s.daysOn / 365, crowd: () => 3.4, slides: (c, s) => 2.4 + Math.min(3, s.slides / 150), grew1: () => 4.6, flagreport: () => 5.5,
+  twist: () => 4.8, reply: () => 5, word: () => 3.6, again: () => 2.6, pat: () => 5.2, warm: () => 3.4, letter: () => 4 };
+export const most = n => n >= 40 ? 46 : n >= 15 ? 44 : n >= 6 ? 40 : 34;
+/* when they post: one card always, the strongest of the three. A best time counts for as much as it beats their usual, a late night for how late it got */
+const HOURS = { clock: () => 1.2, besttime: c => +/got ([\d.]+) times/.exec(c.line)?.[1] || 1, late: c => 1 + (c.ref?.d.getHours() ?? 0) % 12 / 3 };
 /* the short words of each card. kind is what sort of year it was (see shape in story.js) */
 const SAY = {
   pivot: (c, { any }) => ({ line: any('opener-pivot', OPENERS.pivot) }),
@@ -44,7 +53,7 @@ const SAY = {
   talked: c => ({ line: c.times >= 1.5 ? `${c.times} times your usual.` : '' }),
   reel: () => ({ kicker: 'Your usual reel', rows: [], foot: '' }),
   numbers: () => ({ kicker: 'Posts you shared' }),
-  rewind: c => ({ ...(c.fest && c.posts.length > 1 && { kicker: 'Your 2026 celebrations', line: '' }), rows: c.posts.length > 1 ? c.rows.map(([n]) => [n, '']) : c.rows }),
+  fest: c => ({ kicker: 'Your 2026 celebrations', line: '', rows: c.rows.map(([n]) => [n, '']) }), rewind: c => ({ rows: c.posts.length > 1 ? c.rows.map(([n]) => [n, '']) : c.rows }),
   reply: () => ({ kicker: 'Your caption, our reply' }),
   besttime: c => { const m = /got ([\d.]+) times/.exec(c.line); return { line: m ? `${m[1]} times your usual.` : '', foot: 'In Indian time.' }; },
   clock: () => ({ intro: 'Around when you post most' }),
@@ -73,15 +82,15 @@ export function tuneOf(S, i) {
 /* all cards in, the ones on the list out, in their order. The cards made for sharing stay as they are */
 export function best25(C, D, any, kind) {
   const tell = teller(any), told = c => { const id = key(c); if (!JOKES[id] || ['twist', 'brand'].includes(id)) return; if (['hearts', 'views'].includes(id) && /applause|Eden|Wankhede/.test(c.line)) return; const fact = ['best', 'talked', 'slept', 'besttime'].includes(id) && c.line, joke = tell(id); c.line = fact ? `${fact} ${joke}` : joke || c.line; }; // one dry line for each card (jokes.js). A fact keeps its place in front of it
-  const s = D.s, first = String(D.name).split(' ')[0], me = first === 'You' ? '' : [...first].slice(0, 16).join(''), film = C.filter(c => !c.extra), out = [], all = c => c.posts || (c.post ? [c.post] : []);
+  const s = D.s, first = String(D.name).split(' ')[0], me = first === 'You' ? '' : [...first].slice(0, 16).join(''), film = C.filter(c => !c.extra), when = film.filter(c => HOURS[c.id]).sort((a, b) => HOURS[b.id](b) - HOURS[a.id](a)).slice(1), out = [], all = c => c.posts || (c.post ? [c.post] : []);
   for (const part of PARTS) {
-    const have = k => film.filter(c => key(c) === k), must = part.cards.filter(k => !k.endsWith('*')), gone = must.filter(k => !have(k).length).length, shown = new Set(must.flatMap(have).flatMap(all).map(p => p.id));
+    const have = k => film.filter(c => key(c) === k && !when.includes(c)), must = part.cards.filter(k => !k.endsWith('*') && !HOURS[k]), gone = must.filter(k => !have(k).length).length, shown = new Set(must.flatMap(have).flatMap(all).map(p => p.id));
     // a spare with a post that another card shows already is no spare
     const spare = SPARE.filter(k => part.cards.includes(k + '*')).filter(k => !/second|third/.test(k)).flatMap(have).filter(c => c.id === 'thennow' || !all(c).some(p => shown.has(p.id))).slice(0, part.id === 'end' && have('from').length ? 0 : gone), seconds = have('second').concat(have('third')).filter(c => !['best', 'talked', 'reposted', 'rewind', 'open', 'slept'].flatMap(have).flatMap(all).some(p => p.id === c.post.id)).slice(0, ['talked', 'reposted'].filter(k => !have(k).length).length), L = part.cards.flatMap(k => k === 'post*' ? have('post') : /^(second|third)\*$/.test(k) ? seconds.filter(c => key(c) === k.slice(0, -1)) : k.endsWith('*') ? spare.filter(c => key(c) === k.slice(0, -1)) : have(k)); if (!L.length) continue;
-    const skies = SKY[part.id]; L.forEach((c, i) => { Object.assign(c, SAY[key(c)]?.(c, { me, s, any, kind }) || {}); c.sec = part.id; if (part.id === 'memories' && !FRONT.includes(key(c))) c.held = true; c.sky0 = skies[Math.floor(i / L.length * skies.length)]; if (c.id === 'verdict') c.locked = true; told(c); }); out.push(...L);
+    const skies = SKY[part.id]; L.forEach((c, i) => { const w = WORTH[key(c)]; if (w) c.worth = w(c, s); Object.assign(c, SAY[key(c)]?.(c, { me, s, any, kind }) || {}); c.sec = part.id; if (part.id === 'memories' && !FRONT.includes(key(c))) c.held = true; c.sky0 = skies[Math.floor(i / L.length * skies.length)]; if (c.id === 'verdict') c.locked = true; told(c); }); out.push(...L);
   }
   { const w = out.findIndex(c => c.id === 'wall'), three = out.filter(c => ['best', 'talked', 'reposted', 'second', 'third'].includes(c.id)).length; if (w >= 0 && three < 3) out.splice(w, 1); }
-  games(out, any);
+  games(out, any); if (out[0]) out[0].most = most(s.n);
   const before = (i, id, opens, says) => out.splice(i, 0, { id: 'b-' + id, kind: 'before', part: id, tease: true, opens, even: id === 'pat', says, hero: says[0], line: says.slice(1).join(' '), theme: out[i].theme, sky0: 'quiet' });
   for (const id in OPENS) { const i = out.findIndex(c => c.id === id); if (i > 0) before(i, id, id === 'pat' ? 1 : 2, OPENS[id](s)); } // the pat and the title stand close together, so the song plays on for the first and only the title gets the big drop
   for (const p of PARTS) { const i = out.findIndex(c => c.sec === p.id); const says = p.says && any('opener-' + p.id, p.says); if (says && i > 0 && out[i - 1].kind !== 'before') before(i, p.id, p.opens, says); }
@@ -91,20 +100,27 @@ export function best25(C, D, any, kind) {
    cards: the wrap without what is only for sharing. Q: questions with a real answer (quiz in stats.js). flags: the flag game (flags.js). asks: the five about them (you.js) */
 const GUESS = ['views', 'hearts', 'numbers', 'clock', 'year', 'late'];
 export function arrange(cards, Q = [], flags = [], asks = [], any = (_, a) => a[0]) {
+  const max = cards.find(c => c.most)?.most || 99, out = new Set, cut = { asks: 3, flags: 3, emoji: true, guess: true, reels: 0 }, go = () => order(cards.filter(c => !out.has(c.id)), Q, flags, asks, any, cut); let film = go();
+  /* what can go, the least special first. Two questions about them always stay, for the song and the last wish */
+  const less = [...cards.filter(c => c.worth).map(c => [c.worth, () => { out.add(c.id); if (c.id === 'pat') out.add('b-pat'); }]), [2.2, () => { cut.asks = 2; }], [2.8, () => { cut.asks = 1; }], [4.4, () => { cut.asks = 0; }], [3.3, () => { cut.flags = 2; }], [3.1, () => { cut.emoji = false; }], [4.3, () => { cut.guess = false; }], ...[1.5, 2.3, 3.05, 4.1, 4.7].map(w => [w, () => { cut.reels += w < 4 ? 2 : 1; }])].sort((a, b) => a[0] - b[0]);
+  for (const [, f] of less) { if (film.length <= max) break; f(); film = go(); }
+  const kept = cards.filter(c => !out.has(c.id)); tuned(kept); let no = 0; apart(film.map(x => x.id && kept.find(c => c.id === x.id))); return film.map(x => x.kind === 'you' ? { ...x, no: ++no } : x);
+}
+function order(cards, Q, flags, asks, any, cut) {
   const held = cards.filter(c => c.held), at = new Map, put = (c, ...x) => at.set(c.id, [...at.get(c.id) || [], ...x]), ask = k => { const a = asks.find(a => a.key === k); return a && { kind: 'you', key: a.key, q: a.q, opts: a.opts.map(o => [o[0], null]), as: a.opts.map(o => ({ word: o[1], said: o[2] || '' })) }; }, of = id => cards.filter(c => c.sec === id && c.kind !== 'before'), say = teller(any);
   const guess = id => { const q = Q.find(q => q.at === id); return q && { kind: 'guess', ...q, wit: say('ask', ASKED), tell: `${q.tell} ${say('told-' + id, TOLD[id] || TOLD.any)}` }; };
   cards = cards.filter(c => !c.held); const free = L => L.filter((c, i) => i && !at.has(c.id) && cards[cards.indexOf(c) - 1]?.kind !== 'before'); // nothing comes between a dark screen and what it opens
   /* the free places are cut into as many stretches as there are questions, and each one gets a place somewhere in its own stretch. So they are spread out, and never two in a row */
   const deal = (L, items, name) => { const left = items.slice(L.length); items = items.slice(0, L.length); items.forEach((x, i) => { const a = Math.floor(i * L.length / items.length), b = Math.floor((i + 1) * L.length / items.length), part = L.slice(a, b), calm = part.filter(c => !c.play); put(any(`${name}-${i}`, calm.length ? calm : part), ...[x].flat()); }); return left; };
-  const mem = ['where', 'film', 'taught'], turn = any('turn', [0, 1, 2]), about = [...mem.slice(turn), ...mem.slice(0, turn), 'kept'].map(ask).filter(Boolean);
+  const mem = ['where', 'film', 'taught'], turn = any('turn', [0, 1, 2]), about = [...mem.slice(turn), ...mem.slice(0, turn), 'kept'].map(ask).filter(Boolean).slice(0, 1 + cut.asks);
   // the first question about them comes early, after a screen that says what it is for
   const door = ['rewind', 'b-numbers', 'b-twist', 'b-pat', 'pat'].map(id => cards.find(c => c.id === id)).find(Boolean); if (door && about.length) put(door, { kind: 'card', id: 'ask0' }, about.shift());
-  const num = of('numbers'), can = free(num).filter(c => GUESS.includes(c.id) && !c.play && Q.some(q => q.at === c.id)); if (can.length) { const c = any('guess', can); put(c, guess(c.id)); }
+  const num = of('numbers'), can = free(num).filter(c => GUESS.includes(c.id) && !c.play && Q.some(q => q.at === c.id)); if (can.length && cut.guess) { const c = any('guess', can); put(c, guess(c.id)); }
   // the emoji has no card of its own: its question says it all
-  const back = deal(free(of('twist')).filter(c => !['pat', 'warm', 'verdict'].includes(c.id)), [about.length > 2 && about.pop(), Q.some(q => q.at === 'emoji') && guess('emoji')].filter(Boolean), 'twist').filter(x => x.kind === 'you');
-  { const end = num.findIndex(c => c.id === 'flagreport'), room = free(end < 0 ? num : num.slice(0, end + 1)), F = end < 0 ? [] : flags.slice(0, room.length > 3 ? 3 : Math.max(0, room.length - 1)), more = [...about, ...back], items = F.map((f, i) => i || F.length < 2 ? f : [{ kind: 'card', id: 'game' }, f]); more.forEach((q, i) => items.splice(any('kept' + i, Array.from({ length: items.length + 1 }, (_, k) => k)), 0, q)); deal(room, items, 'num'); }
+  const back = deal(free(of('twist')).filter(c => !['pat', 'warm', 'verdict'].includes(c.id)), [about.length > 2 && about.pop(), cut.emoji && Q.some(q => q.at === 'emoji') && guess('emoji')].filter(Boolean), 'twist').filter(x => x.kind === 'you');
+  { const end = num.findIndex(c => c.id === 'flagreport'), room = free(end < 0 ? num : num.slice(0, end + 1)), more = [...about, ...back], F = end < 0 ? [] : flags.slice(0, Math.max(0, Math.min(room.length > 3 ? cut.flags : room.length - 1, room.length - more.length))), items = F.map((f, i) => i || F.length < 2 ? f : [{ kind: 'card', id: 'game' }, f]); more.forEach((q, i) => items.splice(any('kept' + i, Array.from({ length: items.length + 1 }, (_, k) => k)), 0, q)); deal(room, items, 'num'); }
   const last = cards.find(c => c.id === 'from'), wish = ask('want'); if (last && wish) put(last, wish);
-  const film = weave(cards.map(c => [...(at.get(c.id) || []), { kind: 'card', id: c.id }]), cards, held); let no = 0; apart([...film.map(x => x.id && cards.find(c => c.id === x.id) || held.find(c => c.id === x.id))]); return film.map(x => x.kind === 'you' ? { ...x, no: ++no } : x);
+  return weave(cards.map(c => [...(at.get(c.id) || []), { kind: 'card', id: c.id }]), cards, held, cut.reels);
 }
 /* the same photo never twice in a row. Behind a card it is changed for one that stands somewhere else in the wrap, so nothing more has to be loaded. The night card keeps its own */
 const shows = c => c ? [c.post, c.bg, c.shot, ...c.flick || [], ...c.kind === 'rewind' || c.kind === 'duo' ? c.posts || [] : []].filter(Boolean) : [];
@@ -113,20 +129,20 @@ export function apart(row) {
 }
 /* never more than two numbers, questions or games in a row: then one of the memories that were held back. A guess stays with its answer, and a dark screen with what it opens. rows: each card with what comes right before it */
 const PICTURED = new Set(['photo', 'pick', 'reply', 'rewind', 'poster', 'duo', 'credit', 'film']), CALM = new Set(['pat', 'warm', 'verdict', 'b-pat', 'b-verdict', 'letter', 'from']);
-export function weave(rows, cards, held) {
+export function weave(rows, cards, held, fewer = 0) {
   const by = new Map(cards.map(c => [c.id, c])), units = []; let open = [];
   for (const x of rows.flat()) { open.push(x); const c = x.kind === 'card' && (by.get(x.id) || { kind: 'before' }); if (c && c.kind === 'before' || x.kind === 'guess' && x.at !== 'emoji') continue; units.push(open); open = []; } if (open.length) units.push(open);
   const inside = u => u.map(x => x.kind === 'card' ? by.get(x.id) : null), start = units.reduce((m, u, i) => inside(u).some(c => c?.sec === 'memories') ? i + 1 : m, 1), cuts = []; let run = 0;
   units.forEach((u, i) => { const C = inside(u), pic = C.some(c => c && (PICTURED.has(c.kind) || c.kind === 'twist' && c.post)), calm = u.some(x => CALM.has(x.id)), w = u.filter((x, k) => x.kind !== 'card' || C[k] && C[k].kind !== 'before').length - (pic ? 1 : 0); if (i < start || calm) { run = 0; return; } if (run && run + w > 2) { cuts.push(i); run = 0; } run = pic ? 0 : run + w; });
   const must = held.filter(c => !c.fill), fill = held.filter(c => c.fill), n = Math.max(0, cuts.length - must.length), line = []; let m = 0, f = 0; for (let k = 0; k < cuts.length && (m < must.length || f < Math.min(n, fill.length)); k++) { const wantFill = f < Math.min(n, fill.length) && (m >= must.length || f * must.length <= m * Math.min(n, fill.length) && k > 0); line.push(wantFill ? fill[f++] : must[m++]); }
   const where = new Map, add = (i, c) => where.set(i, [...where.get(i) || [], { kind: 'card', id: c.id }]), short = line.length < cuts.length; line.forEach((c, k) => add(cuts[short ? Math.floor(k * cuts.length / line.length) : k], c)); { const end = units.findIndex(u => u.some(x => CALM.has(x.id))), a = Math.min(start, units.length - 1), z = Math.max(a, end < 0 ? units.length - 1 : end), rest = must.slice(m); rest.forEach((c, k) => add(cuts.length ? cuts[Math.floor((k + 1) * cuts.length / (rest.length + 1))] : a + Math.floor(k * (z - a + 1) / rest.length), c)); }
-  return mix(units.flatMap((u, i) => { const L = (where.get(i) || []).map(x => [x]); L.forEach(x => { x.at = i; }); u.at = i; return [...L, u]; }), start, by, held, line);
+  return mix(units.flatMap((u, i) => { const L = (where.get(i) || []).map(x => [x]); L.forEach(x => { x.at = i; }); u.at = i; return [...L, u]; }), start, by, held, line, fewer);
 }
-/* about twelve reels play in a wrap, a few more for somebody who mostly makes reels, and as many as there are when there are fewer. They are spread over all of it, the best ones first, always with something else in between. A card that plays: its post is a reel that has a video, and nothing is played on it by hand */
+/* about twelve reels play in a wrap that has room for them, fewer in a full one, a few more for somebody who mostly makes reels, and as many as there are when there are fewer. They are spread over all of it, the best ones first, always with something else in between. A card that plays: its post is a reel that has a video, and nothing is played on it by hand */
 export const REELS = 12, plays = c => !!c && !c.play && ['pick', 'photo', 'reply', 'full', 'rewind'].includes(c.kind) && (c => c?.type === 'reel' && !!c.clip)(c.kind === 'rewind' ? c.posts?.length === 1 && c.posts[0] : c.post);
-function mix(units, start, by, held, line) {
+function mix(units, start, by, held, line, fewer) {
   const card = x => x.kind === 'card' ? by.get(x.id) || held.find(c => c.id === x.id) : null, used = new Set(units.flat().map(x => x.id)), more = held.filter(c => c.fill && c.plays && !used.has(c.id)), all = held.concat([...by.values()]), many = all.filter(c => c.post).length && all.filter(c => c.post?.type === 'reel').length / all.filter(c => c.post).length > .6, count = () => units.flat().filter(x => plays(card(x))).length;
-  for (let left = (many ? REELS + 2 : REELS) - count(); left > 0 && more.length; left--) { // each new one goes where the next reel is furthest away
+  for (let left = (many ? REELS + 2 : REELS) - fewer - count(); left > 0 && more.length; left--) { // each new one goes where the next reel is furthest away
     const flat = units.map(u => [u.length, u.some(x => plays(card(x)))]), end = units.findIndex(u => u.some(x => CALM.has(x.id))), last = end < 0 ? units.length : end; let best = -1, far = 1; for (let i = Math.min(start, last); i <= last; i++) { let a = 0, b = 0, j = i - 1, k = i; while (j >= 0 && !flat[j][1]) a += flat[j--][0]; while (k < flat.length && !flat[k][1]) b += flat[k++][0]; if (j < 0) a = 99; if (k >= flat.length) b = 99; const d = Math.min(a, b); if (d > far) { far = d; best = i; } }
     if (best < 0) break; units.splice(best, 0, [{ kind: 'card', id: more.shift().id }]); }
   return units.flat();
