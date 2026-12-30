@@ -129,7 +129,7 @@ async function place(env, name, ip, guest) {
   await reread(env);
   const all = Object.entries(book.log).filter(([x]) => x !== id).map(x => x[1]), last = book.log[id], none = last?.[2] === 3, mine = none ? last.slice(0, 2) : last, own = mine && !mine[2] && mine[0] > now - HOUR ? mine[1] : 0; if (none && last[0] > now - 6e5) throw fail('personal'); /* another machine asked just now, and there is no such account */ if (mine?.[2] && mine[0] > now) throw Object.assign(fail('busy'), { at: mine[0] });
   if (!mine?.[2] || mine[0] < now - HOUR) { // not someone whose turn has come
-    const seen = book.who[who] || []; if (seen.length >= (guest ? GUEST : HOURLY)) throw fail('slow'); if (all.filter(([t, , w]) => t > now - 864e5 && w !== 2).length >= (guest ? +env.GUESTS || 80 : +env.DAILY || 200)) throw fail('full'); { let t = now; while (seen.includes(t)) t++; /* two in the same millisecond are still two */ book.who[who] = [...seen, t]; }
+    const seen = book.who[who] || []; if (seen.length >= (guest ? GUEST : HOURLY)) throw fail('slow'); if (Object.entries(book.log).filter(([x, [t, , w]]) => x !== id && x[0] !== '+' && t > now - 864e5 && w !== 2).length >= (guest ? +env.GUESTS || 80 : +env.DAILY || 200)) throw fail('full'); { let t = now; while (seen.includes(t)) t++; /* two in the same millisecond are still two */ book.who[who] = [...seen, t]; }
     const full = at => all.reduce((n, [t, c]) => n + (t > at - HOUR && t <= at ? c : 0), GUESS + own) > room, start = Math.max(now, book.until), at = [start, ...all.map(([t]) => t + HOUR + 1)].filter(t => t >= start).sort((a, b) => a - b).find(at => !full(at) && !all.some(([t]) => t > at && t < at + HOUR && full(t))) || start + HOUR;
     if (at > now) { const t = clear(at); book.log[id] = [t, GUESS, 1]; throw Object.assign(fail('busy'), { at: t, book: 1 }); }
   } else if (book.until > now) { const t = clear(book.until); book.log[id] = [t, GUESS, 1]; throw Object.assign(fail('busy'), { at: t, book: 1 }); }
@@ -142,6 +142,16 @@ async function wrap(env, name, ip, later, guest) { // a copy up to twelve hours 
     let { at } = e; if (old) return old.data; const why = e.why || (e.code === 190 ? 'off' : LIMIT.includes(e.code) ? 'busy' : nobody(e) ? 'personal' : 'instagram'); if (nope.size > 5000) nope.clear(); if (why === 'personal') nope.set(name, Date.now()); if (!e.why) console.log('lookup failed', +e.code || 0, +e.sub || 0); /* numbers only: Meta's messages can repeat the token */
     if (why === 'busy' && !at) { at = book.until = clear(Date.now() + 9e5); book.log[id] = [at, GUESS, 1]; } /* Meta said stop: leave it alone for a quarter of an hour */ else if (id && !wrote) book.log[id] = [Date.now(), book.log[id][1] - GUESS + 2, ...(why === 'personal' ? [3] : [])]; if (!wrote && (id || e.book)) note(); throw Object.assign(fail(why), { at });
   }
+}
+// the card page, docs/card: one card for whoever taps the link sticker in a story, without a key. It has a day's limit of its own (CARDS, 100 if left out, 0 shuts it) and marks its lines in the book with a +, so they never count as friends' wraps. It takes no more than half of Meta's hour and never keeps a place in it, so friends don't wait for it. Accounts that can't be read count too, because they cost a question as well
+const VISITS = 10;
+async function card(env, typed, ip, later) {
+  const name = username(typed); if (!name) throw fail('name'); const w = await saved(env, name), now = Date.now(); if (w && now - w.at < FRESH) return w.data; if (now - nope.get(name) < 6e5) throw fail('personal');
+  const id = '+' + (await print('', name, '')).slice(0, 12), who = '+' + (await hmac('visitor' + env.IG_TOKEN, spot(ip))).slice(0, 12), calm = await quiet(env, .5), last = book.log[id]; if (last?.[2] === 3) throw fail('personal'); // asked today already
+  const seen = book.who[who] || []; if (seen.length >= VISITS) throw fail('slow'); if (!calm || Object.entries(book.log).filter(([x, [t]]) => x[0] === '+' && x !== id && t > now - 864e5).length >= +(env.CARDS ?? 100)) throw fail('full');
+  const own = last && last[0] > now - HOUR ? last[1] : 0; let t = now; while (seen.includes(t)) t++; book.who[who] = [...seen, t]; book.log[id] = [now, GUESS + own]; const note = () => later(env.WRAPS.put('use', JSON.stringify(book), { expirationTtl: 2 * 86400 }));
+  try { const { calls, ...data } = await read(env, name), x = { at: Date.now() - (data.part ? FRESH - 6e5 : 0), data }; book.log[id] = [Date.now(), own + Math.max(calls, Math.ceil(data.media.length / 27))]; if (book.used > 89) book.until = Date.now() + 6e5; if (memory.size > 200) memory.clear(); memory.set('w2:' + name, x); note(); later(env.WRAPS.put('w2:' + name, JSON.stringify(x), { expirationTtl: 2 * 86400 })); return data; }
+  catch (e) { const none = nobody(e); if (LIMIT.includes(e.code)) book.until = Math.max(book.until, clear(Date.now() + 9e5)); if (none) { if (nope.size > 5000) nope.clear(); nope.set(name, Date.now()); } else console.log('card failed', +e.code || 0, +e.sub || 0); book.log[id] = [Date.now(), own + 2, ...(none ? [3] : [])]; note(); throw fail(none ? 'personal' : e.code === 190 ? 'off' : LIMIT.includes(e.code) ? 'full' : 'instagram'); }
 }
 // last year, for comparing: only counts and medians, up to the same day. It never takes room that this year's wraps may need: with the hour half full, or anyone waiting, it is left out
 const mid = L => { const a = L.filter(Number.isFinite).sort((x, y) => x - y), n = a.length; return n < 5 ? null : n % 2 ? a[n >> 1] : (a[n / 2 - 1] + a[n / 2]) / 2; }; // too few to go by: nothing
@@ -319,7 +329,7 @@ async function answer(req, env, ctx) {
     if (!going.has(k)) going.set(k, lines(env, who, w, said, jpeg, later).catch(() => null).finally(() => going.delete(k))); return say({ lines: await going.get(k) });
   }
   if (req.method !== 'GET') return say({ error: 'no' }, 405);
-  if (!['/wrap', '/past', '/brands', '/did', '/seen', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
+  if (!['/wrap', '/card', '/past', '/brands', '/did', '/seen', '/img'].includes(u.pathname)) return say({ error: 'no' }, 404);
   if (req.headers.get('Origin') !== site) return say({ error: 'no' }, 403); // stops other websites. Scripts can fake this, but they still need a key or a friend's Google login
   if (u.pathname === '/wrap') {
     const ip = req.headers.get('CF-Connecting-IP') || '?';
@@ -328,6 +338,10 @@ async function answer(req, env, ctx) {
       const seen = shown(data.media), pass = await ticket(env, name, Date.now() + 12 * HOUR); return say({ ...data, me: { ...data.me, pic: await sign(data.me.pic) }, media: await Promise.all(data.media.map(async p => { const { clip, ...m } = p; return { ...m, ...(clip && alive(clip) && { clip }), img: seen.has(p) ? await sign(m.img) : m.img && `${u.origin}/img?p=${m.id}&t=${pass}` }; })), sp, ...(note && { note }), ...(open1(env) && { list: true }), ticket: pass });
     } catch (e) { return say({ error: e.why || 'instagram', ...(e.at && { at: e.at }) }, { login: 401, key: 401, code: 401, name: 401, stranger: 403, nomatch: 403, locked: 429, personal: 404, slow: 429, full: 429, busy: 429, store: 503 }[e.why] || 502); }
   }
+  if (u.pathname === '/card') try { // only what the title, the number and the song are made from: no photos, no links, no ticket
+    if (!env.IG_TOKEN || !env.WRAPS || !/^\d+$/.test(env.IG_ID)) throw fail('off'); const typed = req.headers.get('x-name'), k = 'card ' + username(typed); if (!going.has(k)) going.set(k, card(env, typed, req.headers.get('CF-Connecting-IP') || '?', later).finally(() => going.delete(k))); const { me, more, commentsOk, media } = await going.get(k);
+    return say({ me: { username: me.username, name: me.name, followers: me.followers, posts: me.posts }, more, commentsOk, media: media.map(({ img, clip, link, ...p }) => p) });
+  } catch (e) { return say({ error: e.why || 'instagram' }, { name: 400, personal: 404, slow: 429, full: 429 }[e.why] || 502); }
   if (u.pathname === '/seen') try { await unlock(env, 'owner', req.headers.get('x-owner') || '', req.headers.get('CF-Connecting-IP') || '?'); return say(await seen(env)); } catch (e) { return say({ error: e.why || 'store' }, { key: 401, locked: 429 }[e.why] || 503); }
   if (['/past', '/brands', '/did'].includes(u.pathname)) {
     const who = await holder(env, req.headers.get('x-past')), z = Number(req.headers.get('x-zone') || 0), zone = Number.isInteger(z) && Math.abs(z) <= 840 ? z : 0; if (!who) return say({ error: 'no' }, 403);

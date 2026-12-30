@@ -30,6 +30,7 @@ There is no build step: `docs/` is the site as it is served.
 | `docs/spotify.js`, `docs/gift.js` | Spotify's player; which song is picked |
 | `docs/sound.js`, `docs/songs.js` | The music behind the wrap |
 | `docs/name.js` | The app's name. Take it from here, never type it in other code |
+| `docs/card/` | The page behind a story's link sticker: a username, or else a birth month, gives one card. It asks the helper's `/card`, which has its own daily limit (`CARDS`) |
 | `worker/` | The helper on Cloudflare: reads Instagram, twins, counting, creator list |
 | `pages/_worker.js` | Serves the friends' address |
 | `test/`, `dev/` | Tests; tools for this computer |
