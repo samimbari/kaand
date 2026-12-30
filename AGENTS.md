@@ -30,7 +30,6 @@ There is no build step: `docs/` is the site as it is served.
 | `docs/spotify.js`, `docs/gift.js` | Spotify's player; which song is picked |
 | `docs/sound.js`, `docs/songs.js` | The music behind the wrap |
 | `docs/name.js` | The app's name. Take it from here, never type it in other code |
-| `docs/card/` | The page behind a story's link sticker: a username, or else a birth month, gives one card. It asks the helper's `/card`, which has its own daily limit (`CARDS`) |
 | `worker/` | The helper on Cloudflare: reads Instagram, twins, counting, creator list |
 | `pages/_worker.js` | Serves the friends' address |
 | `test/`, `dev/` | Tests; tools for this computer |
@@ -67,6 +66,7 @@ Don't switch any of these on without Sam's yes.
 | --- | --- | --- |
 | `main` | What friends see | Live |
 | `song-v86` | The song's player loads earlier, and an early tap is kept | Live, already in `main`. Nothing left to do |
+| `score-card` | The score card page, live at its own address, `https://kaand-card.kaand-app.workers.dev` | Stays off `main`. The helper's part, `/card`, is in `main`, so don't remove it there |
 | `instagram-login` | Login with Instagram, switched off | Built on an older version. Needs a second Meta app. Stays off `main` |
 | `share-tag` | "Tag us" | Built on an older version. Stays off `main` |
 | `google-signup` | Signing up with Google | Built on an older version. Stays off `main` |
