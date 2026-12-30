@@ -527,3 +527,17 @@ test('the song player comes early: after the answers that choose the song, never
   assert.deepEqual([2, 11, 19, 20, 25].map(n => run(n, S)), [false, false, false, true, true]); assert.equal(run(20, S, { reel: 1 }), false); assert.equal(run(20, S, { photo: 1 }), false); assert.equal(run(20, S, { again: Date.now() + 1e4 }), false); assert.equal(run(36, S, { reel: 1, photo: 1, again: Date.now() + 1e4 }), true, 'near the end it waits for nothing'); assert.match(js, /if \(vid \|\| !due\(\)\) return/); assert.match(js, /!close1\(\)\) await/);
 });
 test('a slow player is not taken away after a few seconds', () => { const js = fs.readFileSync(new URL('../docs/spotify.js', import.meta.url), 'utf8'), ms = +/if \(!talks && !used\) change\(\); \}, ([\de]+)\)/.exec(js)[1]; assert.ok(ms >= 9000 && ms < 12000, String(ms)); });
+
+test('Punjabi captions get a Punjabi song, Hindi and Bengali ones do not', async () => {
+  const { gift, tongue, MOODS, TOLD } = await import('../docs/gift.js'), say = L => Array.from({ length: 10 }, (_, i) => ({ caption: L[i % L.length] }));
+  const gurmukhi = ['ਅੱਜ ਦਾ ਦਿਨ ਬਹੁਤ ਸੋਹਣਾ ਸੀ', 'ਯਾਰਾਂ ਨਾਲ ਸ਼ਾਮ ।।', 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ'], roman = ['Ajj da din bahut vadhiya si', 'yaaran naal shaam', 'tussi kiddan ho', 'mainu ki pata yaar', 'Punjab di kudi', 'dil da mamla hai'];
+  const hindi = ['yeh dil maange more yaar', 'aaj ka din bahut accha tha', 'kya baat hai yaar', 'Assi ghat ki subah', 'woh kudi bahut pyari hai', 'tussi great ho', 'doston ke saath chai aur menu', 'mera dil de diya', 'आज का दिन बहुत अच्छा था।', 'यारों के साथ शाम'], bengali = ['ami tomar sathe jabo', 'khub bhalo din', 'Rahul da ar Mita di ekta chobi', 'surjo othe bhor bela, amar shohor', 'আজ খুব ভালো দিন', 'বন্ধুদের সাথে'];
+  assert.equal(tongue(say(gurmukhi)), 'punjabi'); for (const c of [...gurmukhi, ...roman]) assert.equal(tongue(say([c])), 'punjabi', c);
+  assert.equal(tongue(say(hindi)), 'desi'); assert.equal(tongue(say(bengali)), 'desi'); for (const c of [...hindi.filter(c => c !== 'tussi great ho'), ...bengali]) assert.notEqual(tongue(say([c])), 'punjabi', c);
+  assert.equal(tongue(say(['this is the best day of my life'])), 'english'); assert.equal(tongue(say([roman[0], hindi[1]])), 'desi', 'half and half is not mostly Punjabi'); assert.equal(tongue(say(['the gal and the menu of my day', 'dinner with my jatt friends'])), 'english');
+  const who = (posts, you, i = 0) => ({ handle: 'friend' + i, name: 'Asha', you, s: { n: 3, posts } });
+  for (const where of Object.keys(TOLD)) { const own = MOODS[TOLD[where].mood].desi.filter(v => v.punjabi); assert.ok(own.length, where);
+    for (let i = 0; i < 20; i++) for (const film of [undefined, 'desi']) { const g = gift(who(say(roman), { where, film }, i)); assert.ok(g.punjabi, where); assert.ok(g.more.slice(0, own.length - 1).every(v => v.punjabi)); const ids = [g, ...g.more].map(v => v.id); assert.equal(new Set(ids).size, ids.length); }
+    assert.ok(MOODS[TOLD[where].mood].english.some(v => v.id === gift(who(say(roman), { where, film: 'english' })).id)); }
+  assert.ok(gift(who(say(gurmukhi))).punjabi); assert.equal(MOODS.romantic.desi.length, 22);
+});

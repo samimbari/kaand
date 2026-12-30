@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { createHash } from 'node:crypto'; import w from '../worker/index.js'; import { analyse } from '../docs/stats.js?v=86'; import { shares } from '../docs/share.js?v=86'; import { SHORT } from '../docs/config.js?v=86';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { createHash } from 'node:crypto'; import w from '../worker/index.js'; import { analyse } from '../docs/stats.js?v=87'; import { shares } from '../docs/share.js?v=87'; import { SHORT } from '../docs/config.js?v=87';
 // the card page's own way into the helper. Everyone here is made up
 const kv = new Map, WRAPS = { get: async (k, t) => t ? JSON.parse(kv.get(k) || 'null') : kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } }, site = 'https://me.github.io', KEY = 'iv_-'.repeat(9); kv.set('invite', createHash('sha256').update('invite|' + KEY).digest('hex') + ' ' + (Date.now() + 9e9));
 const env = { SITE: site + '/m/', IG_ID: '99', IG_TOKEN: 'TOK', WRAPS, ROOM: '1000000', NAP: 1 }; let ip = 0, asked = 0;

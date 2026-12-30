@@ -1,6 +1,6 @@
 # To do
 
-What Kaand doesn't do yet, as of 29 December 2026 (version 86 is live).
+What Kaand doesn't do yet, as of 31 December 2026 (version 87 is live).
 
 ## Next
 
